@@ -11,7 +11,8 @@ on:
     paths:
       - 'sites/orkhideya-catalog/**'
       - 'sites/orkhideya/public/data/shop.json'
-      - 'sites/orkhideya/public/img/photos/**'
+      - 'sites/orkhideya/public/img/**'
+      - 'sites/orkhideya/public/data/logo.json'
       - 'sites/orkhideya/public/assets/flowers.js'
       - 'sites/orkhideya/public/assets/scenes.js'
       - '.github/workflows/deploy-orkhideya-catalog.yml'

@@ -7,7 +7,7 @@ const srv = http.createServer((q, r) => { const u = q.url.split('?')[0], f = u =
 srv.listen(0, async () => {
   const ideas = JSON.parse(fs.readFileSync(path.join(pub, 'data/shop.json'))).ideas.map((x) => [`idea-${x.id}`, `idea=${x.id}`, 720, 720]);
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  await Promise.all([...ideas, ['branch', 'branch', 1600, 1000], ['favicon', 'icon', 256, 256]].map(async ([n, q, width, height]) => {
+  await Promise.all([...ideas, ['branch', 'branch', 1600, 1000]].map(async ([n, q, width, height]) => {
     const p = await b.newPage({ viewport: { width, height } }); p.on('pageerror', (e) => { console.error(e.message); process.exit(1); });
     await p.goto(`http://localhost:${srv.address().port}/lab.html?${q}`); await p.waitForFunction('window.ready', null, { timeout: 40000 });
     await p.screenshot({ path: `${tmp}/${n}.png`, omitBackground: true });
@@ -19,7 +19,6 @@ from PIL import Image,ImageDraw,ImageFont
 t,o=sys.argv[1:]
 for f in glob.glob(t+'/*.png'):
     n=os.path.basename(f)[:-4]; i=Image.open(f)
-    i.save(f'{o}/{n}.png' if n=='favicon' else f'{o}/{n}.webp',**({} if n=='favicon' else dict(quality=84)))
-g=Image.new('RGB',(1200,630),'#e7aecf'); b=Image.open(t+'/branch.png').resize((1200,750)); g.paste(b,(0,-20),b); g.save(o+'/share.jpg',quality=86)`, tmp, img]);
+    i.save(f'{o}/{n}.png' if n=='favicon' else f'{o}/{n}.webp',**({} if n=='favicon' else dict(quality=84)))`, tmp, img]);
   fs.rmSync(tmp, { recursive: true });
 });

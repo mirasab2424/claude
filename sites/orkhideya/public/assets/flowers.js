@@ -369,6 +369,30 @@ export function buildBranch(palette = FLOWERS.orchid.colors.white) {
   return g;
 }
 
+/* ---------- объёмный логотип с вывески ---------- */
+export function buildLogo(data) {
+  const root = new THREE.Group(), ring = new THREE.Group(), word = new THREE.Group(), blooms = [], R = rng(9); root.add(ring, word);
+  const path = (pts, to) => { pts.forEach(([x, y], i) => (i ? to.lineTo(x, y) : to.moveTo(x, y))); return to; };
+  const shapes = (list) => list.map(([outer, ...holes]) => { const s = path(outer, new THREE.Shape()); s.holes = holes.map((h) => path(h, new THREE.Path())); return s; });
+  const solid = (list, depth, bevel, mats, to, z = 0) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shapes(list), { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.7, bevelOffset: -bevel * 0.5, bevelSegments: 3 }), mats); m.position.z = z; m.castShadow = m.receiveShadow = true; to.add(m); };
+  const std = (color, roughness = 0.5) => new THREE.MeshStandardMaterial({ color, roughness, envMapIntensity: 0.8 });
+  const letters = [std('#ece4e9', 0.45), std('#d9c6d3', 0.55)], leafs = [std('#6fb389'), std('#3f7d5b')];
+  solid(data.word, 0.5, 0.035, letters, word); solid(data.ring, 0.5, 0.035, letters, ring);
+  data.leaves.forEach((s) => solid([s], 0.06, 0.04, leafs, ring, 0.56));
+  const geo = orchid(['#8e1547', '#f08fae', '#8a0f3c']);
+  // стебель под цветами, от «О» к бутонам
+  const at = [...data.blooms, ...data.buds].map(([x, y], i) => new THREE.Vector3(x, y, i < 3 ? 0.62 : 0.7));
+  const stem = new THREE.CatmullRomCurve3([new THREE.Vector3(at[0].x - 0.75, at[0].y - 0.85, 0.3), ...at.slice(0, 4), at[6]]);
+  ring.add(flowerMesh(paint(new THREE.TubeGeometry(stem, 60, 0.035, 8), '#5f8a4e'), greenMaterial));
+  data.blooms.forEach(([x, y, d, a, t], i) => {
+    const pivot = new THREE.Group(); pivot.position.set(x, y, 0.95 - i * 0.05);
+    const m = flowerMesh(geo, petalMaterial); m.rotation.x = Math.PI / 2 - 0.05; m.scale.setScalar(d / 1.75);
+    pivot.rotation.set(0.08, t, (-a * Math.PI) / 180); pivot.add(m); pivot.userData = { base: pivot.rotation.clone(), k: i * 1.3 }; ring.add(pivot); blooms.push(pivot);
+  });
+  data.buds.forEach(([x, y, d, a], i) => { const b = flowerMesh(ball(d * 0.4, i > 1 ? '#f3b6c8' : '#ea8dab', 0, 0, 0, 1.3, 18), petalMaterial); b.position.set(x, y, 0.75); b.rotation.z = (-a * Math.PI) / 180; ring.add(b); });
+  return { root, ring, word, blooms };
+}
+
 /* ---------- сцена ---------- */
 export function makeStage(canvas, { fov = 28, shadow = 1024 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: canvas.dataset.capture === '1' });

@@ -199,8 +199,8 @@ if (fromHash()) $('#builder').scrollIntoView();
 addEventListener('hashchange', () => { const s = fromHash(); if (s) { load(s); changed(); } });
 
 try {
-  const { startHero, startBouquet } = await import('./scenes.js?v=5');
-  try { startHero($('#hero'), () => $('.hero').classList.add('live')); } catch (e) { console.warn('Ветка недоступна:', e); }
+  const { startHero, startBouquet } = await import('./scenes.js?v=6');
+  startHero($('#hero'), () => $('.hero').classList.add('live')).catch((e) => console.warn('3D-логотип недоступен:', e));
   view = startBouquet($('#bouquet'));
   draw();
 } catch (e) {

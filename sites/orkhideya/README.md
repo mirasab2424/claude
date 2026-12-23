@@ -22,3 +22,9 @@ python3 -m http.server 8098 -d sites/orkhideya/public
 
 Деплой: `.github/workflows/deploy-orkhideya.yml` → `/orkhideya.likesyou.org/htdocs/` (тот же FTP-аккаунт, секреты `FTP_*`).
 После загрузки `tools/ftp_verify.py` сверяет размеры на сервере и перезаливает файлы, которые хостинг сохранил пустыми.
+
+## Логотип
+
+Обведён с вывески магазина: `tools/logo.py` (координаты линий) → `img/logo.svg`, `logo-white.svg`, `mark.svg` и `data/logo.json`.
+Из `logo.json` первый экран строит объёмные буквы, цветы на «О» — 3D-орхидеи (`buildLogo` в `flowers.js`).
+Иконка вкладки и превью ссылок — `node tools/share.cjs`. Если у магазина есть исходник логотипа, лучше заменить им SVG.
