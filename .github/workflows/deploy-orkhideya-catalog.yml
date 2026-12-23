@@ -1,6 +1,7 @@
 name: Deploy Orkhideya catalog
 
-# Каталог + 3D-конструктор «Орхидея» → orkhideya.loveslife.biz (тот же FTP-аккаунт InfinityFree). Статика.
+# Каталог + 3D-конструктор «Орхидея» → orkhideya.loveslife.biz (тот же FTP-аккаунт InfinityFree).
+# Правки магазина (admin/storage, uploads) живут только на сервере: деплой их не присылает и не удаляет.
 
 on:
   push:
@@ -34,6 +35,9 @@ jobs:
       - name: Build
         run: |
           cp -rL sites/orkhideya-catalog/public dist
+          rm -f dist/admin/storage/*.* dist/uploads/*.*
+          find dist -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+          node sites/orkhideya-catalog/tools/check_dict.cjs
           for f in app catalog scenes flowers; do node --check "dist/assets/$f.js"; done
           python3 -c "import json,os; [json.load(open(f'dist/data/{n}.json')) for n in ('catalog','shop')]"
       - name: Upload by FTP

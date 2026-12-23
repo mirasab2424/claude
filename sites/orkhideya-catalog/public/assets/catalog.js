@@ -1,21 +1,21 @@
 // Каталог, карточка букета и общая корзина. Товары — data/catalog.json; свои букеты приходят из конструктора (studio).
 const L = {
-  ru: { cats: { all: 'Все цветы', mixed: 'Сборные букеты', roses: 'Розы', tulips: 'Тюльпаны', peonies: 'Пионы', chrys: 'Хризантемы', single: 'Поштучно' },
+  ru: { cats: { all: 'Все цветы', mixed: 'Сборные букеты', roses: 'Розы', tulips: 'Тюльпаны', peonies: 'Пионы', chrys: 'Хризантемы', single: 'Поштучно', plants: 'Комнатные растения', forever: 'Искусственные и стабилизированные', gifts: 'Игрушки, шары, подарки' },
     occasion: { _: 'Любой повод', birthday: 'День рождения', love: 'Любимому человеку', march8: '8 Марта', teacher: 'Учителю', wedding: 'Свадьба' },
     color: { _: 'Любой цвет', red: 'Красный и коралловый', pink: 'Розовый', white: 'Белый', peach: 'Персиковый', yellow: 'Жёлтый', purple: 'Фиолетовый', mixed: 'Разные цвета' },
     sort: { cheap: 'Сначала дешевле', dear: 'Сначала дороже' }, sortDefault: 'Обычный порядок',
-    real: 'Фото из карточки магазина в 2ГИС. Наличие и точный состав подтвердит магазин.', own: 'Свой букет', similar: 'Собрать похожий в 3D', close: 'Закрыть', cats_: 'Категории', ask: 'Цена по запросу', add: 'В корзину', inCart: 'В корзине', open: 'Открыть', what: 'Состав', wrap: 'Упаковка', more: 'больше', less: 'меньше', del: 'Удалить', empty: 'Пока пусто. Добавьте букет из каталога.', eg: 'Фото для примера. Точный состав и вид букета подтвердит магазин.',
+    mine: 'Фото магазина. Наличие и точный состав подтвердит магазин.', real: 'Фото из карточки магазина в 2ГИС. Наличие и точный состав подтвердит магазин.', own: 'Свой букет', similar: 'Собрать похожий в 3D', close: 'Закрыть', cats_: 'Категории', ask: 'Цена по запросу', add: 'В корзину', inCart: 'В корзине', open: 'Открыть', what: 'Состав', wrap: 'Упаковка', more: 'больше', less: 'меньше', del: 'Удалить', empty: 'Пока пусто. Добавьте букет из каталога.', eg: 'Фото для примера. Точный состав и вид букета подтвердит магазин.',
     send: 'Отправить в WhatsApp', copied: 'Заявка скопирована. Вставьте её в сообщение магазину.', failed: 'Не получилось скопировать. Выделите текст вручную:', hello: 'Здравствуйте! Хочу заказать цветы.', pcs: 'шт.', photo: 'Букет на сайте', see3d: 'Посмотреть в 3D', askEnd: 'Подскажите, пожалуйста, наличие и цену.', okEnd: 'Подтвердите, пожалуйста, заказ.', one: 'Заказать в WhatsApp', pick: 'В WhatsApp выберите чат магазина и нажмите «Отправить».', opened: 'Открываем WhatsApp с готовым текстом.', copyText: 'Скопировать текст заявки', greet: 'Здравствуйте! Пишу с сайта «Орхидея».', total: 'Итого', totalAsk: 'Сумму подтвердит магазин', name: 'Имя', phone: 'Телефон', when: 'Когда', note: 'Пожелание',
     address: 'Адрес', hours: 'Часы работы', delivery: 'Доставка', payment: 'Оплата', soon: 'уточняется', gis: 'Открыть в 2ГИС', call: 'Позвонить', view: 'Вид', off: 'Нет в наличии' },
-  kz: { cats: { all: 'Барлық гүлдер', mixed: 'Аралас гүлдестелер', roses: 'Раушан', tulips: 'Қызғалдақ', peonies: 'Пион', chrys: 'Хризантема', single: 'Даналап' },
+  kz: { cats: { all: 'Барлық гүлдер', mixed: 'Аралас гүлдестелер', roses: 'Раушан', tulips: 'Қызғалдақ', peonies: 'Пион', chrys: 'Хризантема', single: 'Даналап', plants: 'Бөлме өсімдіктері', forever: 'Жасанды және тұрақтандырылған', gifts: 'Ойыншықтар, шарлар, сыйлықтар' },
     occasion: { _: 'Кез келген мереке', birthday: 'Туған күн', love: 'Сүйікті адамға', march8: '8 Наурыз', teacher: 'Ұстазға', wedding: 'Үйлену тойы' },
     color: { _: 'Кез келген түс', red: 'Қызыл және маржан түсті', pink: 'Қызғылт', white: 'Ақ', peach: 'Шабдалы түсті', yellow: 'Сары', purple: 'Күлгін', mixed: 'Түрлі түсті' },
     sort: { cheap: 'Алдымен арзаны', dear: 'Алдымен қымбаты' }, sortDefault: 'Қалыпты рет',
-    real: 'Сурет дүкеннің 2ГИС парақшасынан. Бар-жоғын және нақты құрамын дүкен растайды.', own: 'Өз гүлдестем', similar: 'Ұқсасын 3D-де жинау', close: 'Жабу', cats_: 'Санаттар', ask: 'Бағасы сұраныс бойынша', add: 'Себетке', inCart: 'Себетте', open: 'Ашу', what: 'Құрамы', wrap: 'Орама', more: 'көбейту', less: 'азайту', del: 'Жою', empty: 'Әзірге бос. Каталогтан гүлдесте қосыңыз.', eg: 'Фото мысал ретінде берілген. Гүлдестенің нақты құрамы мен түрін дүкен растайды.',
+    mine: 'Дүкеннің өз суреті. Бар-жоғын және нақты құрамын дүкен растайды.', real: 'Сурет дүкеннің 2ГИС парақшасынан. Бар-жоғын және нақты құрамын дүкен растайды.', own: 'Өз гүлдестем', similar: 'Ұқсасын 3D-де жинау', close: 'Жабу', cats_: 'Санаттар', ask: 'Бағасы сұраныс бойынша', add: 'Себетке', inCart: 'Себетте', open: 'Ашу', what: 'Құрамы', wrap: 'Орама', more: 'көбейту', less: 'азайту', del: 'Жою', empty: 'Әзірге бос. Каталогтан гүлдесте қосыңыз.', eg: 'Фото мысал ретінде берілген. Гүлдестенің нақты құрамы мен түрін дүкен растайды.',
     send: 'WhatsApp арқылы жіберу', copied: 'Өтінім көшірілді. Оны дүкенге хабарламаға қойыңыз.', failed: 'Көшіру мүмкін болмады. Мәтінді қолмен белгілеңіз:', hello: 'Сәлеметсіз бе! Гүлге тапсырыс бергім келеді.', pcs: 'дана', photo: 'Сайттағы гүлдесте', see3d: '3D түрінде көру', askEnd: 'Бар-жоғын және бағасын айтып жіберіңізші.', okEnd: 'Тапсырысты растаңызшы.', one: 'WhatsApp арқылы тапсырыс', pick: 'WhatsApp-та дүкеннің чатын таңдап, «Жіберу» түймесін басыңыз.', opened: 'WhatsApp дайын мәтінмен ашылуда.', copyText: 'Өтінім мәтінін көшіру', greet: 'Сәлеметсіз бе! «Орхидея» сайтынан жазып отырмын.', total: 'Барлығы', totalAsk: 'Соманы дүкен растайды', name: 'Аты', phone: 'Телефон', when: 'Қашан', note: 'Тілек',
     address: 'Мекенжай', hours: 'Жұмыс уақыты', delivery: 'Жеткізу', payment: 'Төлем', soon: 'нақтылануда', gis: '2ГИС-те ашу', call: 'Қоңырау шалу', view: 'Көрініс', off: 'Қазір жоқ' },
 };
-const W = { rose: ['Розы', 'Раушан'], srose: ['Кустовые розы', 'Бұталы раушан'], peony: ['Пионы', 'Пион'], tulip: ['Тюльпаны', 'Қызғалдақ'], chrys: ['Хризантемы', 'Хризантема'], lily: ['Лилии', 'Лалагүл'], carnation: ['Гвоздики', 'Қалампыр'], eustoma: ['Эустома', 'Эустома'], sunflower: ['Подсолнух', 'Күнбағыс'], anemone: ['Анемоны', 'Анемон'], protea: ['Протея', 'Протея'], daisy: ['Ромашки', 'Түймедақ'], field: ['Полевые цветы', 'Дала гүлдері'], eucalyptus: ['Эвкалипт', 'Эвкалипт'], greens: ['Зелень', 'Жасыл желек'], filler: ['Мелкие цветы и зелень', 'Ұсақ гүлдер мен жасыл желек'], gyps: ['Гипсофила', 'Гипсофила'], fir: ['Ель', 'Шырша'], hyper: ['Ягоды гиперикума', 'Гиперикум жидектері'], kraft: ['Крафт', 'Крафт'], paper: ['Белая или светлая бумага', 'Ақ немесе ашық қағаз'] };
+const W = { rose: ['Розы', 'Раушан'], srose: ['Кустовые розы', 'Бұталы раушан'], peony: ['Пионы', 'Пион'], tulip: ['Тюльпаны', 'Қызғалдақ'], chrys: ['Хризантемы', 'Хризантема'], lily: ['Лилии', 'Лалагүл'], orchid: ['Орхидеи', 'Орхидея'], gerbera: ['Герберы', 'Гербера'], carnation: ['Гвоздики', 'Қалампыр'], eustoma: ['Эустома', 'Эустома'], sunflower: ['Подсолнух', 'Күнбағыс'], anemone: ['Анемоны', 'Анемон'], protea: ['Протея', 'Протея'], daisy: ['Ромашки', 'Түймедақ'], field: ['Полевые цветы', 'Дала гүлдері'], eucalyptus: ['Эвкалипт', 'Эвкалипт'], greens: ['Зелень', 'Жасыл желек'], filler: ['Мелкие цветы и зелень', 'Ұсақ гүлдер мен жасыл желек'], gyps: ['Гипсофила', 'Гипсофила'], fir: ['Ель', 'Шырша'], hyper: ['Ягоды гиперикума', 'Гиперикум жидектері'], kraft: ['Крафт', 'Крафт'], paper: ['Белая или светлая бумага', 'Ақ немесе ашық қағаз'] };
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
@@ -24,7 +24,9 @@ let items = [], stock = true, shop = { contacts: {} }, byId = new Map(), studio 
 let lang = 'ru';
 const t = (k) => L[lang][k], w = (k) => W[k][lang === 'kz' ? 1 : 0];
 
-const pics = (x) => x.photos;
+const pics = (x) => (x.photos.length ? x.photos : ['img/branch.webp']);
+const mine = (x) => x.photos.length > 0 && x.photos.every((p) => p.startsWith('uploads/')); // загружены магазином в админке
+const made = (x) => x.flowers.map((k, i) => (i ? w(k).toLowerCase() : w(k))).join(', ');
 const money = (n) => `${n.toLocaleString('ru-RU')} ₸`;
 const price = (x) => el('span', { className: 'price' + (x.price ? '' : ' ask'), textContent: x.price ? money(x.price) : t('ask') });
 
@@ -34,7 +36,7 @@ const norm = (s) => s.toLowerCase().replaceAll('ё', 'е');
 function found() {
   const words = norm(F.q).split(/\s+/).filter(Boolean);
   const r = items.filter((x) => (F.cat === 'all' || x.cats.includes(F.cat)) && (!F.occasion || x.occasions.includes(F.occasion)) && (!F.color || x.color === F.color)
-    && words.every((q) => norm([x.name.ru, x.name.kz, ...x.flowers.flatMap((f) => W[f])].join(' ')).includes(q)));
+    && words.every((q) => norm([x.name.ru, x.name.kz, x.desc?.ru || '', x.desc?.kz || '', ...x.flowers.flatMap((f) => W[f])].join(' ')).includes(q)));
   const by = { cheap: (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || 0, dear: (a, b) => (b.price ?? 0) - (a.price ?? 0) }[F.sort];
   return by ? r.sort(by) : r;
 }
@@ -58,7 +60,7 @@ function list() {
     const ph = el('button', { type: 'button', className: 'ph', onclick: open, tabIndex: -1 }, el('img', { src: a, alt: '', width: 900, height: 1080, loading: i < 4 ? 'eager' : 'lazy' }), b && el('img', { src: b, alt: '', width: 900, height: 1080, loading: 'lazy' }));
     ph.setAttribute('aria-hidden', 'true');
     const add = el('button', { type: 'button', className: 'add', onclick: () => { cart[x.id] ? openCart() : put(x.id, 1); } }); add.dataset.add = x.id;
-    return el('article', { className: 'card' }, ph, el('h3', {}, el('button', { type: 'button', textContent: x.name[lang], onclick: open })), el('p', { className: 'what', textContent: x.flowers.map((k, i) => (i ? w(k).toLowerCase() : w(k))).join(', ') }),
+    return el('article', { className: 'card' }, ph, el('h3', {}, el('button', { type: 'button', textContent: x.name[lang], onclick: open })), el('p', { className: 'what', textContent: made(x) || x.desc?.[lang] || '' }),
       el('div', { className: 'row' }, price(x), x.available ? add : el('span', { textContent: t('off') })));
   }));
   marks();
@@ -82,9 +84,9 @@ function product(x) {
   const thumbs = el('div', { className: 'thumbs' }, ...src.map((s, i) => { const b = el('button', { type: 'button', onclick: () => { big.src = s; thumbs.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); } }, el('img', { src: s, alt: '' })); b.setAttribute('aria-label', `${t('view')} ${i + 1}`); b.setAttribute('aria-pressed', String(!i)); return b; }));
   let n = cart[x.id] || 1;
   const go = el('button', { type: 'button', className: 'btn', textContent: t('add'), disabled: !x.available, onclick: () => { put(x.id, n); $('#product').close(); openCart(); } });
-  $('#p').replaceChildren(el('div', { className: 'pics' }, big, src.length > 1 ? thumbs : null), el('div', { className: 'pi' }, el('h2', { id: 'p-name', textContent: x.name[lang] }), el('div', {}, price(x)),
-    el('h3', { textContent: t('what') }), el('ul', {}, ...x.flowers.map((k) => el('li', {}, w(k))), W[x.pack] ? el('li', {}, t('wrap'), el('span', { textContent: w(x.pack) })) : null),
-    el('div', { className: 'buy' }, qty(() => n, (v) => { n = v; }), go, x.available ? el('button', { type: 'button', className: 'btn ghost', textContent: t('one'), onclick: () => openWa(compose([[x, n]], [])) }) : null), x.spec && studio ? el('button', { type: 'button', className: 'link', textContent: t('similar'), onclick: () => { $('#product').close(); studio.load(x.spec); } }) : null, x.own ? el('p', { className: 'eg', textContent: t('real') }) : !stock ? null : el('p', { className: 'eg', textContent: t('eg') })));
+  $('#p').replaceChildren(el('div', { className: 'pics' }, big, src.length > 1 ? thumbs : null), el('div', { className: 'pi' }, el('h2', { id: 'p-name', textContent: x.name[lang] }), el('div', {}, price(x)), x.desc?.[lang] ? el('p', { textContent: x.desc[lang], style: 'white-space:pre-line' }) : null,
+    ...(x.flowers.length || W[x.pack] ? [el('h3', { textContent: t('what') }), el('ul', {}, ...x.flowers.map((k) => el('li', {}, w(k))), W[x.pack] ? el('li', {}, t('wrap'), el('span', { textContent: w(x.pack) })) : null)] : []),
+    el('div', { className: 'buy' }, qty(() => n, (v) => { n = v; }), go, x.available ? el('button', { type: 'button', className: 'btn ghost', textContent: t('one'), onclick: () => openWa(compose([[x, n]], [])) }) : null), x.spec && studio ? el('button', { type: 'button', className: 'link', textContent: t('similar'), onclick: () => { $('#product').close(); studio.load(x.spec); } }) : null, mine(x) ? el('p', { className: 'eg', textContent: t('mine') }) : x.own ? el('p', { className: 'eg', textContent: t('real') }) : !stock ? null : el('p', { className: 'eg', textContent: t('eg') })));
 }
 function route() {
   const x = location.hash.startsWith('#p=') && byId.get(location.hash.slice(3)), d = $('#product');
@@ -136,7 +138,7 @@ export const waContact = () => waLink(t('greet'));
 export function initShop(data, shopData, studioApi) {
   ({ items, stock } = data); shop = shopData; studio = studioApi;
   byId = new Map(items.map((x) => [x.id, x])); wa = String(shop.contacts.whatsapp || '').replace(/\D/g, '').replace(/^8(?=\d{10}$)/, '7');
-  cart = Object.fromEntries(Object.entries(store.get('ork-cart', {})).filter(([id, n]) => byId.has(id) && Number.isInteger(n) && n > 0 && n < 100));
+  cart = Object.fromEntries(Object.entries(store.get('ork-cart', {})).filter(([id, n]) => byId.get(id)?.available && Number.isInteger(n) && n > 0 && n < 100));
   const saved = store.get('ork-custom', []);
   custom = (Array.isArray(saved) ? saved : []).filter((c) => c && typeof c.code === 'string' && Number.isInteger(c.n) && c.n > 0 && c.n < 100).slice(0, 20).map((c) => ({ code: c.code, n: c.n, pic: /^data:image\/jpeg;base64,/.test(c.pic) ? c.pic : '' }));
   $('#q').addEventListener('input', (e) => { F.q = e.target.value; list(); });

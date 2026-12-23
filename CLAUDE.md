@@ -80,6 +80,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 Объединённый сайт `sites/orkhideya-catalog/` → orkhideya.loveslife.biz: каталог с живыми фото + 3D-конструктор + общая корзина. Товары —
 `public/data/catalog.json` (`price: null` = «Цена по запросу»; `spec` — похожий букет для 3D), фото пока стоковые (`img/CREDITS.txt`), в карточках только
 фото, не 3D. `flowers.js`, `scenes.js`, three, `shop.json` — symlink на первый сайт: правка там меняет оба, поднимайте `?v=` в обоих.
+Админка `/admin` (PHP, `public/admin/`, инструкция внутри): правки магазина живут на сервере (`admin/storage`, `uploads`) и важнее `data/*.json`; сайт читает
+их через `content.php`. Списки в `admin/lib/Dict.php` и `assets/catalog.js` держать одинаковыми. Паролей в репозитории нет, только хеш.
 Логотип — по вывеске магазина, буквы из шрифта Great Vibes (`sites/orkhideya/tools/logo.py` → SVG и `data/logo.json` для 3D-баннера); обводка от руки не понравилась.
 Хостинг иногда сохраняет файл пустым: оба деплоя сверяют размеры (`sites/orkhideya/tools/ftp_verify.py`) и открывают живой сайт (`smoke.cjs`).
 

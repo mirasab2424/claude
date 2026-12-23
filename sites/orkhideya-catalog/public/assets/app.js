@@ -1,5 +1,5 @@
 // «Орхидея»: язык, 3D-конструктор, сведения о магазине. Каталог и корзина — catalog.js. 3D грузится отдельно, без него страница работает.
-import { initShop, addCustom, shopLang, orderCustom, waContact } from './catalog.js?v=5';
+import { initShop, addCustom, shopLang, orderCustom, waContact } from './catalog.js?v=6';
 
 const KZ = {
   search: 'Каталогтан іздеу', navCat: 'Каталог', cart: 'Себет', none: 'Бұл шарттар бойынша гүлдесте жоқ.', reset: 'Сүзгілерді тазалау', fName: 'Атыңыз', fPhone: 'Телефон', fWhen: 'Гүлдесте қашан керек', fNote: 'Ашықхат мәтіні, мекенжай немесе тілек', demo: 'Демо-нұсқа. 2ГИС белгісі бар суреттер дүкеннің парақшасынан, қалғандары мысал үшін алынған (Unsplash). Ассортимент пен бағаны және байланыс деректерін дүкен әлі растаған жоқ.', 
@@ -46,7 +46,9 @@ const name = (k) => N[k][lang === 'kz' ? 1 : 0];
 const t = (k) => UI[lang][k];
 
 const grab = (u, d) => fetch(u).then((r) => r.json()).catch(() => d);
-const [shop, catalog] = await Promise.all([grab('data/shop.json', { demo: true, contacts: { gis: 'https://2gis.kz/taraz/firm/70000001051984600' }, ideas: [] }), grab('data/catalog.json', { items: [] })]);
+// правки из админки отдаёт content.php; без PHP берём исходные файлы
+const live = await grab('content.php', null);
+const [shop, catalog] = live?.catalog?.items ? [live.shop, live.catalog] : await Promise.all([grab('data/shop.json', { demo: true, contacts: { gis: 'https://2gis.kz/taraz/firm/70000001051984600' }, ideas: [] }), grab('data/catalog.json', { items: [] })]);
 const contacts = shop.contacts;
 
 /* ---------- состояние букета ---------- */
