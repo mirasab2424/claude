@@ -16,7 +16,9 @@ final class Store
     {
         $shop = self::json("$this->root/data/shop.json") ?? [];
 
-        return ['items' => self::json("$this->root/data/catalog.json")['items'] ?? [], 'trash' => [], 'contacts' => $shop['contacts'] ?? [], 'about' => $shop['about'] ?? ['ru' => '', 'kz' => ''], 'photos' => $shop['photos'] ?? [], 'demo' => $shop['demo'] ?? false];
+        return ['items' => self::json("$this->root/data/catalog.json")['items'] ?? [], 'trash' => [], 'contacts' => $shop['contacts'] ?? [], 'about' => $shop['about'] ?? ['ru' => '', 'kz' => ''], 'photos' => $shop['photos'] ?? [], 'demo' => $shop['demo'] ?? false,
+            'ideas' => $shop['ideas'] ?? [], 'start' => ['flowers' => [['type' => 'rose', 'color' => 'pink', 'count' => 5], ['type' => 'peony', 'color' => 'white', 'count' => 3], ['type' => 'orchid', 'color' => 'magenta', 'count' => 1]], 'greens' => ['eucalyptus'], 'wrap' => 'kraft'],
+            'builder' => ['off' => [], 'price' => []], 'texts' => [], 'hide' => []];
     }
 
     public function read(): array
@@ -25,11 +27,11 @@ final class Store
         foreach (['content', 'content.bak'] as $name) {
             $d = self::json("$this->dir/$name.json");
             if (isset($d['items'])) {
-                return $d;
+                return $d + $this->defaults(); // в старых сохранениях новых разделов ещё нет
             }
         }
         foreach ($this->history() as $h) {
-            return $h['data'];
+            return $h['data'] + $this->defaults();
         }
 
         return $this->defaults();
@@ -114,9 +116,13 @@ final class Store
             $p['alt'] = $fill($p['alt'] ?? '');
         }
         unset($p);
+        foreach ($d['ideas'] as &$x) {
+            $x['name'] = $fill($x['name']);
+        }
+        unset($x);
         $shop = self::json("$this->root/data/shop.json") ?? [];
 
-        return ['shop' => ['contacts' => $d['contacts'], 'about' => $fill($d['about']), 'photos' => $d['photos'], 'demo' => $d['demo'] ?? $shop['demo'] ?? false] + $shop, 'catalog' => ['items' => $d['items']] + (self::json("$this->root/data/catalog.json") ?? [])];
+        return ['shop' => ['ideas' => $d['ideas'], 'start' => $d['start'], 'builder' => $d['builder'], 'texts' => (object) array_map($fill, $d['texts']), 'hide' => $d['hide'], 'contacts' => $d['contacts'], 'about' => $fill($d['about']), 'photos' => $d['photos'], 'demo' => $d['demo'] ?? $shop['demo'] ?? false] + $shop, 'catalog' => ['items' => $d['items']] + (self::json("$this->root/data/catalog.json") ?? [])];
     }
 
     /** Служебные данные (пароль, попытки входа) — .php с выходом в первой строке, чтобы их нельзя было прочитать из браузера. */

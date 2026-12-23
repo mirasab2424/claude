@@ -3,15 +3,17 @@
 // Админка «Орхидеи»: букеты, контакты, о магазине, помощь, настройки. Без базы и библиотек, данные — lib/Store.php.
 ini_set('display_errors', '0');
 require __DIR__ . '/lib/Dict.php';
+require __DIR__ . '/lib/Site.php';
 require __DIR__ . '/lib/Store.php';
 require __DIR__ . '/lib/Auth.php';
 date_default_timezone_set('Asia/Almaty');
 mb_internal_encoding('UTF-8');
 header('Cache-Control: no-store');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+$nonce = bin2hex(random_bytes(12));
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-$nonce'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
 
 const ROOT = __DIR__ . '/..';
-const V = 1; // версия admin.css и admin.js
+const V = 2; // версия admin.css и admin.js
 set_exception_handler(function (Throwable $e) {
     error_log((string) $e);
     http_response_code(503);
@@ -135,14 +137,14 @@ if ($post && !$in) {
             $error = $e->getMessage();
         }
         $resume = txt('resume');
-        if ($error === '' && in_array($resume, ['item', 'contacts', 'about'], true)) {
+        if ($error === '' && in_array($resume, ['item', 'idea', 'builder', 'texts', 'contacts', 'about'], true)) {
             // Вход закончился посреди заполнения формы: возвращаем её с тем, что уже введено
             [$in, $act, $_POST['a']] = [true, $resume, $resume];
             $error = 'Вы снова вошли. Всё, что вы заполнили, на месте. Проверьте и нажмите кнопку сохранения.';
         } elseif ($error === '') {
             go('');
         }
-    } elseif (in_array($act, ['item', 'contacts', 'about'], true) && ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin') {
+    } elseif (in_array($act, ['item', 'idea', 'builder', 'texts', 'contacts', 'about'], true) && ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin') {
         $_POST['resume'] = $act;
         $error = 'Время входа закончилось. Введите пароль, и всё, что вы заполнили, вернётся.';
     }
@@ -187,6 +189,9 @@ if ($post && !$in) {
                 if (!$new['cats']) {
                     throw new DomainException('Отметьте хотя бы один раздел каталога, чтобы букет можно было найти.');
                 }
+                if (isset($_POST['keep3d'])) {
+                    $new['spec'] = Site::spec(txt('spec', 2000)) ?? throw new DomainException('Похожий букет в 3D пустой. Добавьте в него цветы или снимите галочку.');
+                }
                 $place = max(1, (int) txt('place'));
                 $moved = $place !== (int) txt('place_was');
                 $once = txt('once', 32);
@@ -216,10 +221,8 @@ if ($post && !$in) {
                             $place = $i + 1;
                         }
                         [$x] = array_splice($d['items'], $i, 1);
-                        if (!isset($_POST['keep3d'])) {
-                            unset($x['spec']);
-                        }
                     }
+                    unset($x['spec']);
                     if ($new['pack'] !== ($x['pack'] ?? '') && !isset(Dict::PACKS[$new['pack']])) {
                         $new['pack'] = '';
                     }
@@ -264,6 +267,70 @@ if ($post && !$in) {
                 $demo = !isset($_POST['sure']);
                 $store->update('Изменены контакты', function (&$d) use ($c, $demo) { $d['demo'] = $demo; $d['contacts'] = array_merge($d['contacts'], $c); });
                 go('?p=contacts&ok=saved');
+            case 'builder':
+                // в форме отмечено то, что есть; храним то, чего нет, чтобы новые цветы появлялись сами
+                $all = [];
+                foreach (Site::FLOWERS as $k => [, $colors]) {
+                    foreach ($colors as $c => $_) {
+                        $all["$k.$c"] = 1;
+                    }
+                }
+                $has = ['flowers' => picks('flowers', $all), 'greens' => picks('greens', Site::GREENS), 'wraps' => picks('wraps', Site::WRAPS)];
+                if (!$has['flowers']) {
+                    throw new DomainException('Оставьте хотя бы один цветок. Если конструктор не нужен совсем, скройте его в разделе «Блоки и тексты».');
+                }
+                if (!$has['wraps']) {
+                    throw new DomainException('Оставьте хотя бы один вид упаковки, например «Без упаковки».');
+                }
+                $b = ['off' => ['flowers' => array_values(array_diff(array_keys($all), $has['flowers'])), 'greens' => array_values(array_diff(array_keys(Site::GREENS), $has['greens'])), 'wraps' => array_values(array_diff(array_keys(Site::WRAPS), $has['wraps']))], 'price' => []];
+                foreach (['flowers' => Site::FLOWERS, 'greens' => Site::GREENS, 'wraps' => Site::WRAPS] as $kind => $dict) {
+                    foreach ($dict as $k => $_) {
+                        $p = price(txt("p_{$kind}_$k"));
+                        $p && $b['price'][$kind][$k] = $p;
+                    }
+                }
+                $store->update('Изменены цветы и цены в конструкторе 3D', function (&$d) use ($b) { $d['builder'] = $b; });
+                go('?p=builder&ok=saved');
+            case 'idea':
+                $id = txt('id');
+                $spec = Site::spec(txt('spec', 2000)) ?? throw new DomainException('Букет пустой. Добавьте в него хотя бы один цветок.');
+                if ($id === 'start') {
+                    $store->update('Изменён букет, который виден в 3D сразу', function (&$d) use ($spec) { $d['start'] = $spec; });
+                    go('?p=builder&ok=saved#ideas');
+                }
+                $name = ['ru' => txt('name_ru', 60), 'kz' => txt('name_kz', 60)];
+                if ($name['ru'] === '') {
+                    throw new DomainException('Напишите название примера на русском.');
+                }
+                $place = max(1, (int) txt('place'));
+                $store->update(($id === '' ? 'Добавлен' : 'Изменён') . " пример 3D «{$name['ru']}»", function (&$d) use ($id, $name, $spec, $place) {
+                    $i = $id === '' ? null : byId($d['ideas'], $id);
+                    $x = ['id' => slug($name['ru'], [...array_column($d['ideas'], 'id'), 'start'])];
+                    if ($i !== null) {
+                        [$x] = array_splice($d['ideas'], $i, 1);
+                    } elseif (array_filter($d['ideas'], fn ($o) => $o['name'] == $name && $o['spec'] == $spec)) {
+                        return; // двойное нажатие
+                    }
+                    array_splice($d['ideas'], $place - 1, 0, [array_merge($x, ['name' => $name, 'spec' => $spec])]);
+                });
+                go('?p=builder&ok=saved#ideas');
+            case 'idea_delete':
+                $id = txt('id');
+                $store->update('Удалён пример 3D', function (&$d) use ($id) { $d['ideas'] = array_values(array_filter($d['ideas'], fn ($x) => $x['id'] !== $id)); });
+                go('?p=builder&ok=gone#ideas');
+            case 'texts':
+                $base = Site::texts(ROOT);
+                $texts = [];
+                foreach ($base as $k => $was) {
+                    $one = ['ru' => txt("{$k}_ru", 1500), 'kz' => txt("{$k}_kz", 1500)];
+                    // стёрли русский текст — вернулся исходный
+                    if ($one['ru'] !== '' && $one != $was) {
+                        $texts[$k] = $one;
+                    }
+                }
+                $hide = array_values(array_diff(array_keys(Site::BLOCKS), picks('show', Site::BLOCKS)));
+                $store->update('Изменены блоки и тексты', function (&$d) use ($texts, $hide) { $d['texts'] = $texts; $d['hide'] = $hide; });
+                go('?p=texts&ok=saved');
             case 'about':
                 $about = ['ru' => txt('about_ru', 2000), 'kz' => txt('about_kz', 2000)];
                 if ($about['ru'] === '') {
@@ -331,7 +398,7 @@ $d = $in ? $store->read() : [];
 $token = $in ? $auth->csrf() : '';
 $hidden = fn (string $a, string $id = '') => '<input type="hidden" name="a" value="' . $a . '"><input type="hidden" name="t" value="' . $token . '">' . ($id !== '' ? '<input type="hidden" name="id" value="' . h($id) . '">' : '');
 // после ошибки в форме остаётся то, что человек уже ввёл
-$bad = $error !== '' && in_array($act, ['item', 'contacts', 'about', 'password'], true);
+$bad = $error !== '' && in_array($act, ['item', 'idea', 'builder', 'texts', 'contacts', 'about', 'password'], true);
 $val = fn (string $k, $was) => $bad && isset($_POST[$k]) && is_string($_POST[$k]) ? $_POST[$k] : ($was ?? '');
 
 function field(string $name, string $label, string $value, string $hint = '', string $attr = '', int|bool $area = false): void
@@ -364,7 +431,21 @@ function kz(callable $inner, bool $filled): void
     echo '</details>';
 }
 
-$titles = ['items' => 'Букеты', 'item' => 'Букет', 'contacts' => 'Контакты', 'about' => 'О магазине', 'help' => 'Инструкция', 'settings' => 'Настройки'];
+/** Редактор букета: строки «цветок, цвет, количество», зелень, упаковка и 3D-просмотр. Данные уходят одним полем spec. */
+function bouquet(string $code): void
+{
+    $data = ['flowers' => [], 'greens' => Site::GREENS, 'wraps' => array_map(fn ($w) => $w[0], Site::WRAPS), 'most' => Site::MOST];
+    foreach (Site::FLOWERS as $k => [$name, $colors]) {
+        foreach ($colors as $c => [$cn]) {
+            $data['flowers'][] = ["$k.$c", "$name $cn"];
+        }
+    }
+    // версия scenes.js та же, что на сайте
+    preg_match('~scenes\.js\?v=\d+~', (string) file_get_contents(ROOT . '/assets/app.js'), $m);
+    echo '<div class="b3d" data-bouquet="' . h(json_encode($data, JSON_UNESCAPED_UNICODE)) . '" data-scenes="../assets/' . h($m[0] ?? 'scenes.js') . '"><input type="hidden" name="spec" value="' . h($code) . '"><div class="view3d"><canvas role="img" aria-label="Букет в 3D"></canvas><p class="hint">Крутите букет пальцем или мышью</p></div><div class="parts"></div></div>';
+}
+
+$titles = ['items' => 'Букеты', 'builder' => '3D-букеты', 'texts' => 'Блоки и тексты', 'idea' => 'Пример', 'item' => 'Букет', 'contacts' => 'Контакты', 'about' => 'О магазине', 'help' => 'Инструкция', 'settings' => 'Настройки'];
 if (!isset($titles[$page])) {
     $page = 'items';
 }
@@ -378,8 +459,18 @@ if ($in && $page === 'item') {
     $item = $at === null ? null : $d['items'][$at];
     $titles['item'] = $item ? $item['name']['ru'] : 'Новый букет';
 }
+$idea = null;
+if ($in && $page === 'idea') {
+    $id = is_string($_GET['id'] ?? null) ? $_GET['id'] : '';
+    $at = $id === '' ? null : byId($d['ideas'], $id);
+    $idea = $id === 'start' ? ['id' => 'start', 'name' => ['ru' => 'Букет, который виден сразу', 'kz' => ''], 'spec' => $d['start']] : ($at === null ? null : $d['ideas'][$at]);
+    if ($id !== '' && !$idea && !$bad) {
+        go('?p=builder');
+    }
+    $titles['idea'] = $idea ? $idea['name']['ru'] : 'Новый пример';
+}
 $okId = is_string($_GET['id'] ?? null) ? $_GET['id'] : '';
-$ok = ['saved' => 'Сохранено. На сайте уже новые данные.', 'item' => 'Букет сохранён. На сайте уже новые данные.', 'added' => 'Букет добавлен в каталог.', 'deleted' => 'Букет удалён с сайта. Вернуть его можно внизу этой страницы.', 'restored' => 'Букет вернулся в каталог, он первый в списке.', 'password' => 'Пароль сменён. На других устройствах нужно войти заново с новым паролем.', 'undone' => 'Готово. Сайт выглядит как раньше.'][is_string($_GET['ok'] ?? null) ? $_GET['ok'] : ''] ?? '';
+$ok = ['saved' => 'Сохранено. На сайте уже новые данные.', 'item' => 'Букет сохранён. На сайте уже новые данные.', 'added' => 'Букет добавлен в каталог.', 'deleted' => 'Букет удалён с сайта. Вернуть его можно внизу этой страницы.', 'restored' => 'Букет вернулся в каталог, он первый в списке.', 'gone' => 'Пример удалён. Вернуть его можно в «Настройках», в списке изменений.', 'password' => 'Пароль сменён. На других устройствах нужно войти заново с новым паролем.', 'undone' => 'Готово. Сайт выглядит как раньше.'][is_string($_GET['ok'] ?? null) ? $_GET['ok'] : ''] ?? '';
 $site = '../';
 ?>
 <!DOCTYPE html>
@@ -392,6 +483,8 @@ $site = '../';
 <link rel="icon" href="../img/favicon.png?v=3">
 <link rel="stylesheet" href="admin.css?v=<?= V ?>">
 <script src="admin.js?v=<?= V ?>" defer></script>
+<?php if ($in && ($page === 'item' || $page === 'idea')): ?><script type="importmap" nonce="<?= $nonce ?>">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script type="module" src="bouquet.js?v=<?= V ?>"></script><?php endif ?>
 </head>
 <body data-t="<?= $token ?>">
 <?php if (!$in): ?>
@@ -414,7 +507,7 @@ $site = '../';
 <header class="top">
   <a class="brand" href="./"><img src="../img/logo.svg?v=3" alt="Орхидея, админка" width="100" height="51"></a>
   <nav aria-label="Разделы">
-    <?php foreach (['items', 'contacts', 'about', 'help', 'settings'] as $p): ?><a href="?p=<?= $p ?>"<?= $p === $page || ($p === 'items' && $page === 'item') ? ' aria-current="page"' : '' ?>><?= $titles[$p] ?></a><?php endforeach ?>
+    <?php foreach (['items', 'builder', 'texts', 'about', 'contacts', 'help', 'settings'] as $p): ?><a href="?p=<?= $p ?>"<?= $p === $page || ($p === 'items' && $page === 'item') || ($p === 'builder' && $page === 'idea') ? ' aria-current="page"' : '' ?>><?= $titles[$p] ?></a><?php endforeach ?>
   </nav>
   <a class="view" href="<?= $site ?>" target="_blank" rel="noopener">Открыть сайт</a>
 </header>
@@ -495,7 +588,11 @@ $site = '../';
         <div class="f"><label for="pack">Упаковка</label><select id="pack" name="pack"><?php foreach (Dict::PACKS + ($x['pack'] === 'vase' ? ['vase' => 'Ваза'] : []) as $k => $v): ?><option value="<?= $k ?>"<?= $val('pack', $x['pack']) === $k ? ' selected' : '' ?>><?= $v ?></option><?php endforeach ?></select></div>
         <div class="f"><label for="place">Место в каталоге</label><select id="place" name="place"><?php for ($i = 1; $i <= $total; $i++): ?><option value="<?= $i ?>"<?= $i === $place ? ' selected' : '' ?>><?= $i === 1 ? '1, самый первый' : ($i === $total ? "$i, последний" : $i) ?></option><?php endfor ?></select></div>
       </div>
-      <?php if (!empty($item['spec'])): ?><label class="see"><input type="checkbox" name="keep3d"<?= !$bad || isset($_POST['keep3d']) ? ' checked' : '' ?>> Показывать кнопку «Собрать похожий в 3D»</label><?php endif ?>
+    </section>
+    <section class="box"><h2>Похожий букет в 3D</h2>
+      <label class="see"><input type="checkbox" name="keep3d" data-open="b3d"<?= ($bad ? isset($_POST['keep3d']) : !empty($item['spec'])) ? ' checked' : '' ?>> Показывать кнопку «Собрать похожий в 3D»</label>
+      <p class="hint">Покупатель нажмёт её, и в конструкторе откроется букет, который вы соберёте здесь.</p>
+      <div id="b3d"><?php bouquet($val('spec', Site::code($item['spec'] ?? null))) ?></div>
     </section>
     <section class="box"><?php kz(function () use ($val, $x) {
         field('name_kz', 'Название на казахском', $val('name_kz', $x['name']['kz']), '', 'maxlength="80" lang="kk"');
@@ -506,6 +603,8 @@ $site = '../';
   <?php if ($item): ?>
   <form method="post" data-ask="Удалить «<?= h($item['name']['ru']) ?>» с сайта? Потом его можно будет вернуть." class="danger"><?= $hidden('delete', $x['id']) ?><button class="link">Удалить букет</button><p class="hint">Закончился ненадолго? Не удаляйте, а выключите «В наличии».</p></form>
   <?php endif ?>
+
+<?php elseif ($page === 'builder' || $page === 'idea' || $page === 'texts'): require __DIR__ . "/lib/page-$page.php" ?>
 
 <?php elseif ($page === 'contacts'): $c = $d['contacts'] ?>
   <h1>Контакты</h1>

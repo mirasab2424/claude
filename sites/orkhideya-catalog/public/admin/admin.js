@@ -26,8 +26,9 @@ $$('.items li').forEach((li) => {
   cost.addEventListener('keydown', (e) => { if (e.key === 'Enter') cost.blur(); });
   sw.addEventListener('change', () => later(async () => { say(p, 'Сохраняем…'); try { await send({ a: 'stock', id, value: sw.checked ? 1 : 0 }); say(p, sw.checked ? 'Сохранено: букет можно заказать' : 'Сохранено: на сайте «Нет в наличии»'); } catch (e) { sw.checked = !sw.checked; label(sw); say(p, e.message, true); } }));
 });
-const label = (i) => { $('em', i.parentElement).textContent = i.checked ? 'В наличии' : 'Нет в наличии'; };
+const label = (i) => { $('em', i.parentElement).textContent = i.checked ? i.parentElement.dataset.on || 'В наличии' : i.parentElement.dataset.off || 'Нет в наличии'; };
 $$('.sw input').forEach((i) => i.addEventListener('change', () => label(i)));
+$$('[data-open]').forEach((i) => { const show = () => { document.getElementById(i.dataset.open).hidden = !i.checked; }; i.addEventListener('change', show); show(); });
 $('#find')?.addEventListener('input', (e) => { const q = e.target.value.trim().toLowerCase(); let n = 0; $$('.items li').forEach((li) => { li.hidden = !li.dataset.name.includes(q); n += !li.hidden; }); $('#nofind').hidden = n > 0; });
 
 /* фото: уменьшаем на телефоне, чтобы загружалось быстро, и отправляем по одному */

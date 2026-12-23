@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.loveslife.biz/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -73,6 +73,7 @@
       <fieldset><legend data-t="wrap">Упаковка</legend><div id="wraps" class="chips"></div></fieldset>
       <div class="order">
         <p class="sum" id="sum" aria-live="polite"></p>
+        <p class="guess" id="guess" hidden></p>
         <p class="even" id="even" hidden data-t="even">Сейчас чётное число цветов. Для праздника обычно берут нечётное.</p>
         <div class="acts" id="acts"></div>
         <p class="small" data-t="priceNote">Наличие и цену подтвердит магазин.</p>
@@ -94,7 +95,7 @@
     <div class="cols">
       <div>
         <h3 data-t="c1">Букет в вазе</h3>
-        <ul>
+        <ul data-care="care1">
           <li data-t="c11">Подрежьте стебли наискосок на 2–3 см острым ножом.</li>
           <li data-t="c12">Снимите листья, которые окажутся в воде.</li>
           <li data-t="c13">Меняйте воду каждый день или через день и мойте вазу.</li>
@@ -103,7 +104,7 @@
       </div>
       <div>
         <h3 data-t="c2">Орхидея в горшке</h3>
-        <ul>
+        <ul data-care="care2">
           <li data-t="c21">Поливайте, когда корни из зелёных стали серебристыми, обычно раз в 7–10 дней.</li>
           <li data-t="c22">Слейте воду из кашпо через 15–20 минут после полива.</li>
           <li data-t="c23">Поставьте на светлое окно без прямого солнца в полдень.</li>
@@ -138,6 +139,6 @@
     <p class="status" id="cart-status" role="status"></p>
   </form>
 </dialog>
-<script type="module" src="assets/app.js?v=11"></script>
+<script type="module" src="assets/app.js?v=12"></script>
 </body>
 </html>
