@@ -28,3 +28,8 @@ python3 -m http.server 8098 -d sites/orkhideya/public
 По вывеске магазина: `tools/logo.py`, «рхидея» — шрифт Great Vibes (OFL, самый похожий из открытых; точный шрифт вывески не найден), «О» построена по кривым → `img/logo.svg`, `logo-white.svg`, `mark.svg` и `data/logo.json`.
 Из `logo.json` первый экран строит объёмные буквы, цветы на «О» — 3D-орхидеи (`buildLogo` в `flowers.js`).
 Иконка вкладки и превью ссылок — `node tools/share.cjs`. Если у магазина есть исходник логотипа, лучше заменить им SVG.
+
+## Брендбук (`brand/`)
+Правила, логотипы, буклет, визитка, наклейки, таблички для здания, заготовки Instagram. Файлы не правим руками, их собирают
+`python3 tools/brand_mono.py` (одноцветный логотип) и `node tools/brand.cjs` (всё остальное; страницы — `tools/brand_book.cjs`, нужен `pip install segno shapely`).
+Контакты берутся из `shop.json`, QR ведёт на orkhideya.loveslife.biz. На сайт папка не выкладывается.

@@ -83,6 +83,7 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 Админка `/admin` (PHP, `public/admin/`, инструкция внутри): правки магазина живут на сервере (`admin/storage`, `uploads`) и важнее `data/*.json`; сайт читает
 их через `content.php`. Списки в `admin/lib/Dict.php` и `assets/catalog.js` держать одинаковыми. Паролей в репозитории нет, только хеш.
 Логотип — по вывеске магазина, буквы из шрифта Great Vibes (`sites/orkhideya/tools/logo.py` → SVG и `data/logo.json` для 3D-баннера); обводка от руки не понравилась.
+Брендбук и печатные макеты — `sites/orkhideya/brand/`, собирает `tools/brand.cjs` (не править руками).
 Хостинг иногда сохраняет файл пустым: оба деплоя сверяют размеры (`sites/orkhideya/tools/ftp_verify.py`) и открывают живой сайт (`smoke.cjs`).
 
 ## Команды
