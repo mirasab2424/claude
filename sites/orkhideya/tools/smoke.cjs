@@ -11,5 +11,14 @@ const { chromium } = require('playwright');
   const ok = await p.waitForSelector('.hero.live', { timeout: 30000 }).then(() => true, () => false);
   const nogl = await p.locator('.nogl').isVisible().catch(() => null);
   console.log('3D:', ok, '| заглушка видна:', nogl, '|', await p.title());
-  await b.close(); process.exit(ok && !nogl ? 0 : 1);
+  // побайтная сверка сервера с репозиторием: бесплатный хостинг иногда портит загрузку
+  const fs = require('fs'), path = require('path'), root = process.argv[3], bad = [];
+  if (root) for (const f of fs.readdirSync(root, { recursive: true })) {
+    const full = path.join(root, f); if (!fs.statSync(full).isFile() || path.basename(f).startsWith('.')) continue;
+    const want = fs.readFileSync(full).toString('base64');
+    const got = await p.evaluate(async (u) => { try { const r = await fetch(u, { cache: 'no-store' }); const a = new Uint8Array(await r.arrayBuffer()); let x = ''; for (let i = 0; i < a.length; i += 8192) x += String.fromCharCode(...a.subarray(i, i + 8192)); return { status: r.status, body: btoa(x), size: a.length }; } catch (e) { return { status: String(e), body: '', size: 0 }; } }, '/' + f);
+    if (got.body !== want) { bad.push(f); console.log('Error: файл отличается', f, 'статус', got.status, 'байт', got.size, 'вместо', fs.statSync(full).size, '|', Buffer.from(got.body, 'base64').toString('utf8').slice(0, 160).replace(/\s+/g, ' ')); }
+  }
+  console.log('3D: отличающихся файлов:', bad.length);
+  await b.close(); process.exit(ok && !nogl && !bad.length ? 0 : 1);
 })();

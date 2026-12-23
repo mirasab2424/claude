@@ -7,6 +7,7 @@ on:
     branches:
       - claude/hopeful-lamport-82altn
     paths:
+      - 'sites/orkhideya/tools/smoke.cjs'
       - '.github/workflows/smoke-orkhideya.yml'
   workflow_run:
     workflows: ['Deploy Orkhideya']
@@ -24,4 +25,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright-core --silent
-          cp "$GITHUB_WORKSPACE/sites/orkhideya/tools/smoke.cjs" . && sed -i "s#playwright'#playwright-core'#" smoke.cjs && node smoke.cjs http://orkhideya.likesyou.org/
+          cp "$GITHUB_WORKSPACE/sites/orkhideya/tools/smoke.cjs" . && sed -i "s#playwright'#playwright-core'#" smoke.cjs && node smoke.cjs http://orkhideya.likesyou.org/ "$GITHUB_WORKSPACE/sites/orkhideya/public"
