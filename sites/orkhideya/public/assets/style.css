@@ -73,6 +73,17 @@ legend,.note span{font-weight:600;margin-bottom:10px;padding:0;display:block}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 .small{margin-top:14px;font-size:15px}.status{min-height:26px;margin-top:6px;font-weight:600;color:#1c6b3f}
 
+.about{padding:clamp(64px,10vh,120px) var(--pad)}
+.about-head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px clamp(32px,5vw,80px);align-items:end}
+.about .sub{margin-bottom:0}
+.about dl div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.about dd{margin:0;font-weight:600}.about .soon dd{font-weight:400;color:#7d5a72}
+.photos{display:grid;grid-template-columns:2fr 1fr 1fr;grid-auto-rows:clamp(180px,20vw,300px);gap:clamp(10px,1.2vw,18px);margin-top:44px}
+.photos figure{border-radius:20px;overflow:hidden;background:var(--mist)}
+.photos figure:first-child{grid-row:span 2}
+.photos img,.photos video{display:block;width:100%;height:100%;object-fit:cover}
+.slot{display:grid;place-items:end start;padding:18px 20px;color:#6b4460}
+.slot:nth-child(3n+2){background:#d5e3d6}.slot:nth-child(3n){background:var(--pink)}
 .ideas{padding:clamp(64px,10vh,120px) var(--pad)}
 .sub{max-width:52ch;margin:14px 0 36px;font-size:19px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.8vw,28px)}
@@ -93,6 +104,7 @@ legend,.note span{font-weight:600;margin-bottom:10px;padding:0;display:block}
 footer{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;background:var(--pink);border-top:1px solid var(--line);padding:22px var(--pad) 30px;font-size:15px}
 #demo{max-width:62ch}
 
+@media (max-width:1000px){.top nav{gap:18px;font-size:15px}}
 @media (max-width:860px){
   .top nav{display:none}.lang{margin-left:auto}
   .hero h1{top:51%;font-size:22.5vw}
@@ -102,6 +114,8 @@ footer{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;ba
   .hint{bottom:8px;font-size:14px}
   .panel{padding-top:32px}
   html{scroll-padding-top:60px}
+  .about-head{grid-template-columns:minmax(0,1fr)}
+  .photos{grid-template-columns:1fr 1fr;grid-auto-rows:44vw}.photos figure:first-child{grid-row:auto;grid-column:1/-1}
   .grid{grid-template-columns:1fr 1fr}
   .idea b{font-size:16px}
   .contacts{background-position:left 20vw bottom -8px;background-size:130vw;padding-bottom:78vw}

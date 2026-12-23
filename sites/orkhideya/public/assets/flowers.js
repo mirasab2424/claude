@@ -1,7 +1,6 @@
 // Процедурные цветы: лепестки строятся формулами, без внешних моделей.
 // Каждый цветок — одна геометрия с цветами вершин; основание в (0,0,0), «лицо» смотрит вверх по +Y.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const TAU = Math.PI * 2;
@@ -77,7 +76,19 @@ export function tube(points, r, color, seg = 14, rad = 6) {
 }
 // профиль лепестка: узкое основание, скруглённый кончик; k сдвигает широкую часть
 const petalTip = (v, k) => Math.pow(clamp(Math.sin(Math.PI * Math.pow(clamp(v * 0.95 + 0.05), k))), 0.6);
-const merge = (list) => mergeGeometries(list, false);
+/** Склейка индексированных геометрий с position/normal/color в одну. */
+function merge(list) {
+  const out = new THREE.BufferGeometry(), idx = [];
+  let base = 0;
+  for (const g of list) { const n = g.attributes.position.count; if (g.index) for (const i of g.index.array) idx.push(i + base); else for (let i = 0; i < n; i++) idx.push(i + base); base += n; }
+  for (const key of ['position', 'normal', 'color']) {
+    const a = new Float32Array(base * 3); let o = 0;
+    for (const g of list) { a.set(g.attributes[key].array, o); o += g.attributes[key].array.length; }
+    out.setAttribute(key, new THREE.BufferAttribute(a, 3));
+  }
+  out.setIndex(idx);
+  return out;
+}
 const grad = (deep, body, tip, k = 0) => {
   const a = C(deep), b = C(body), c = C(tip);
   return (u, v, o) => { if (v < 0.55) o.copy(a).lerp(b, smooth(0, 0.55, v)); else o.copy(b).lerp(c, smooth(0.55, 1, v)); if (k) o.multiplyScalar(1 - k * (1 - v)); };

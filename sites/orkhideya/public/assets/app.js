@@ -1,6 +1,6 @@
 // «Орхидея»: язык, конструктор букета, заявка. 3D грузится отдельно, без него страница работает.
 const KZ = {
-  skip: 'Бірден гүлдестеге', navBuilder: 'Гүлдесте жинау', navIdeas: 'Идеялар', navCare: 'Күтім', navContacts: 'Байланыс',
+  skip: 'Бірден гүлдестеге', navAbout: 'Дүкен туралы', aTitle: '«Орхидея» гүл дүкені', aLead: 'Тараздағы гүл дүкені.', navBuilder: 'Гүлдесте жинау', navIdeas: 'Идеялар', navCare: 'Күтім', navContacts: 'Байланыс',
   lead: 'Тараздағы гүл дүкені. Гүлдестені осы жерде 3D түрінде жинаңыз, содан кейін флористке көрсетіңіз.', cta: 'Гүлдесте жинау',
   drag: 'Гүлдестені саусақпен немесе тінтуірмен айналдырыңыз', nogl: 'Бұл браузер 3D көрсетпейді. Гүлдерді таңдап, өтінім жіберуге бәрібір болады.',
   bTitle: 'Сіздің гүлдестеңіз', greens: 'Жасыл желек', wrap: 'Орама', noteLabel: 'Ашықхатқа мәтін немесе тілек',
@@ -12,9 +12,9 @@ const KZ = {
 };
 const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
 const UI = {
-  ru: { title: document.title, send: 'Отправить в WhatsApp', copy: 'Скопировать заявку', link: 'Скопировать ссылку на букет', gis: 'Открыть в 2ГИС', call: 'Позвонить', insta: 'Instagram', address: 'Адрес', hours: 'Часы работы', phone: 'Телефон', cityFact: 'Город',
+  ru: { title: document.title, send: 'Отправить в WhatsApp', copy: 'Скопировать заявку', link: 'Скопировать ссылку на букет', gis: 'Открыть в 2ГИС', call: 'Позвонить', insta: 'Instagram', address: 'Адрес', hours: 'Часы работы', phone: 'Телефон', cityFact: 'Город', delivery: 'Доставка', payment: 'Оплата', soon: 'уточняется', slots: ['Фото: витрина или вход', 'Фото: букет крупно', 'Фото: флорист за работой', 'Фото: букет у покупателя', 'Видео: 10–15 секунд'], photo: 'Фото магазина «Орхидея»',
     copied: 'Заявка скопирована. Вставьте её в сообщение магазину.', linked: 'Ссылка скопирована.', failed: 'Не получилось скопировать. Выделите текст вручную:', empty: 'Добавьте хотя бы один цветок.', hello: 'Здравствуйте! Хочу такой букет:', green: 'Зелень', wrap: 'Упаковка', note: 'Пожелание', see: 'Посмотреть в 3D', less: 'меньше', more: 'больше', max: 'Это максимум для конструктора: 35 цветов.' },
-  kz: { title: 'Орхидея — Тараздағы гүл дүкені', send: 'WhatsApp арқылы жіберу', copy: 'Өтінімді көшіру', link: 'Гүлдесте сілтемесін көшіру', gis: '2ГИС-те ашу', call: 'Қоңырау шалу', insta: 'Instagram', address: 'Мекенжай', hours: 'Жұмыс уақыты', phone: 'Телефон', cityFact: 'Қала',
+  kz: { title: 'Орхидея — Тараздағы гүл дүкені', send: 'WhatsApp арқылы жіберу', copy: 'Өтінімді көшіру', link: 'Гүлдесте сілтемесін көшіру', gis: '2ГИС-те ашу', call: 'Қоңырау шалу', insta: 'Instagram', address: 'Мекенжай', hours: 'Жұмыс уақыты', phone: 'Телефон', cityFact: 'Қала', delivery: 'Жеткізу', payment: 'Төлем', soon: 'нақтылануда', slots: ['Фото: витрина немесе кіреберіс', 'Фото: гүлдесте жақыннан', 'Фото: флорист жұмыста', 'Фото: сатып алушының гүлдестесі', 'Видео: 10–15 секунд'], photo: '«Орхидея» дүкенінің фотосы',
     copied: 'Өтінім көшірілді. Оны дүкенге хабарламаға қойыңыз.', linked: 'Сілтеме көшірілді.', failed: 'Көшіру мүмкін болмады. Мәтінді қолмен белгілеңіз:', empty: 'Кемінде бір гүл қосыңыз.', hello: 'Сәлеметсіз бе! Осындай гүлдесте алғым келеді:', green: 'Жасыл желек', wrap: 'Орама', note: 'Тілек', see: '3D түрінде көру', less: 'азайту', more: 'көбейту', max: 'Конструктордағы ең көп сан — 35 гүл.' },
 };
 const N = {
@@ -134,6 +134,16 @@ function ideas() {
     return el('button', { type: 'button', className: 'idea', onclick: () => { load(x.spec); changed(null); $('#builder').scrollIntoView(); } }, pic, el('b', { textContent: x.name[lang] }));
   }));
 }
+/** Блок о компании: факты и фото. В демо-режиме пустые места подписаны, иначе просто не показываются. */
+function about() {
+  const c = contacts, facts = [['address', c.address?.[lang]], ['hours', c.hours?.[lang]], ['phone', c.phone], ['delivery', c.delivery?.[lang]], ['payment', c.payment?.[lang]]].filter((f) => f[1] || shop.demo);
+  $('#about-facts').replaceChildren(...facts.map(([k, v]) => el('div', { className: v ? '' : 'soon' }, el('dt', { textContent: t(k) }), el('dd', { textContent: v || t('soon') }))));
+  if (shop.about?.[lang]) $('#about-text').textContent = shop.about[lang];
+  const media = (shop.photos || []).map((p) => el('figure', {}, el('img', { src: p.src, alt: p.alt?.[lang] || t('photo'), loading: 'lazy' })));
+  if (shop.video?.src) media.push(el('figure', {}, el('video', { src: shop.video.src, poster: shop.video.poster || '', controls: true, muted: true, playsInline: true, preload: 'none' })));
+  if (shop.demo) t('slots').forEach((text, i) => { if (i === 4 ? !shop.video?.src : i >= (shop.photos || []).length) media.push(el('figure', { className: 'slot' }, el('figcaption', { textContent: text }))); });
+  $('#photos').replaceChildren(...media); $('#photos').hidden = !media.length;
+}
 function contactBlock() {
   const facts = [[t('cityFact'), lang === 'kz' ? KZ.city : RU.city], [t('address'), contacts.address?.[lang]], [t('hours'), contacts.hours?.[lang]], [t('phone'), contacts.phone]].filter((f) => f[1]);
   $('#facts').replaceChildren(...facts.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
@@ -147,7 +157,7 @@ function setLang(l) {
   lang = l; store.set('lang', l); document.documentElement.lang = l === 'kz' ? 'kk' : 'ru'; document.title = t('title');
   document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
-  rows(); chips(); summary(); ideas(); contactBlock();
+  rows(); chips(); summary(); ideas(); contactBlock(); about();
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 $('#demo').hidden = !shop.demo;
@@ -161,8 +171,8 @@ if (fromHash()) $('#builder').scrollIntoView();
 addEventListener('hashchange', () => { const s = fromHash(); if (s) { load(s); changed(); } });
 
 try {
-  const { startHero, startBouquet } = await import('./scenes.js');
-  startHero($('#hero'), () => $('.hero').classList.add('live'));
+  const { startHero, startBouquet } = await import('./scenes.js?v=2');
+  try { startHero($('#hero'), () => $('.hero').classList.add('live')); } catch (e) { console.warn('Ветка недоступна:', e); }
   view = startBouquet($('#bouquet'));
   view.update(fullSpec());
 } catch (e) {

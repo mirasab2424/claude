@@ -1,5 +1,5 @@
 // Две живые сцены: ветка на первом экране и букет в конструкторе. Рисуем, только когда сцена видна.
-import { makeStage, buildBranch, buildBouquet, frameBouquet } from './flowers.js';
+import { makeStage, buildBranch, buildBouquet, frameBouquet } from './flowers.js?v=2';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

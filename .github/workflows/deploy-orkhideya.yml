@@ -40,3 +40,16 @@ jobs:
           local-dir: sites/orkhideya/public/
           protocol: ftp
           timeout: 600000
+
+  # Хостинг, бывает, сохраняет файл пустым, хотя загрузка «успешна»: открываем живой сайт и сверяем файлы.
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check live site
+        run: |
+          mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright-core --silent
+          sed "s#playwright'#playwright-core'#" "$GITHUB_WORKSPACE/sites/orkhideya/tools/smoke.cjs" > smoke.cjs
+          node smoke.cjs http://orkhideya.likesyou.org/ "$GITHUB_WORKSPACE/sites/orkhideya/public"

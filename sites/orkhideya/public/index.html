@@ -9,10 +9,10 @@
 <meta name="theme-color" content="#e7aecf">
 <meta property="og:title" content="Орхидея — цветы в Таразе">
 <meta property="og:description" content="Соберите букет в 3D и отправьте его в магазин.">
-<meta property="og:image" content="https://orkhideya.likesyou.org/img/og.jpg">
-<link rel="icon" href="img/icon.png">
+<meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
+<link rel="icon" href="img/favicon.png">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=1">
+<link rel="stylesheet" href="assets/style.css?v=2">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -21,6 +21,7 @@
 <header class="top">
   <a class="brand" href="#top">Орхидея</a>
   <nav>
+    <a href="#about" data-t="navAbout">О магазине</a>
     <a href="#builder" data-t="navBuilder">Собрать букет</a>
     <a href="#ideas" data-t="navIdeas">Идеи</a>
     <a href="#care" data-t="navCare">Уход</a>
@@ -40,6 +41,14 @@
       <p data-t="lead">Цветочный магазин в Таразе. Соберите букет здесь, в 3D, и покажите его флористу.</p>
       <a class="btn" href="#builder" data-t="cta">Собрать букет</a>
     </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="about-head">
+      <div><h2 data-t="aTitle">Цветочный магазин «Орхидея»</h2><p class="sub" id="about-text" data-t="aLead">Магазин цветов в Таразе.</p></div>
+      <dl id="about-facts"></dl>
+    </div>
+    <div class="photos" id="photos"></div>
   </section>
 
   <section class="builder" id="builder">
@@ -102,6 +111,6 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты на сайте — 3D-модели, не фотографии.</p></footer>
-<script type="module" src="assets/app.js?v=1"></script>
+<script type="module" src="assets/app.js?v=2"></script>
 </body>
 </html>

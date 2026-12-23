@@ -5,8 +5,31 @@
     "whatsapp": "",
     "phone": "",
     "instagram": "",
-    "address": { "ru": "", "kz": "" },
-    "hours": { "ru": "", "kz": "" }
+    "address": {
+      "ru": "",
+      "kz": ""
+    },
+    "hours": {
+      "ru": "",
+      "kz": ""
+    },
+    "delivery": {
+      "ru": "",
+      "kz": ""
+    },
+    "payment": {
+      "ru": "",
+      "kz": ""
+    }
+  },
+  "about": {
+    "ru": "",
+    "kz": ""
+  },
+  "photos": [],
+  "video": {
+    "src": "",
+    "poster": ""
   },
   "ideas": [
     { "id": "morning", "ground": "#f3cfe2", "name": { "ru": "Нежный, на день рождения", "kz": "Туған күнге нәзік гүлдесте" }, "spec": { "flowers": [{ "type": "rose", "color": "pink", "count": 7 }, { "type": "peony", "color": "white", "count": 4 }], "greens": ["eucalyptus"], "wrap": "lilac" } },
