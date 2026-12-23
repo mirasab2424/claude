@@ -199,5 +199,7 @@ dialog{border:0;padding:0;color:inherit;background:#fff;overscroll-behavior:cont
 .hero-foot{color:#fff}.hero-foot .btn{background:#fff;color:var(--plum)}.hero-foot .btn:hover{background:var(--pink)}
 .hero-foot .btn.ghost{background:none;color:#fff;border-color:#fff}.hero-foot .btn.ghost:hover{background:#fff;color:var(--plum)}
 @media (max-width:860px){.brand img{height:44px}}
-@media (max-width:480px){.hero-acts{flex-wrap:nowrap;gap:8px}.hero-foot .btn{padding:12px 16px;font-size:15px}.hero-still{inset:16% 6% 34%;width:88%;height:50%}}
+@media (max-width:480px){.hero-acts{flex-wrap:nowrap;gap:8px}.hero-foot .btn{padding:12px 16px;font-size:15px}}
 .guess{font-size:21px;font-weight:600}
+/* телефон: логотип цельный, экран ниже, чтобы вокруг него не было пустоты */
+@media (max-width:860px){.hero{height:min(calc(100svh - 64px),max(540px,78vw + 250px));min-height:480px}.hero-still{inset:4% 6% 40%;width:88%;height:56%}}

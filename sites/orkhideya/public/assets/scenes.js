@@ -21,7 +21,7 @@ function loop(canvas, stage, tick) {
 /** Первый экран: логотип с вывески в объёме (контуры — data/logo.json, делает tools/logo.py). */
 export async function startHero(canvas, onReady) {
   const data = await fetch('data/logo.json?v=3').then((r) => r.json());
-  const stage = makeStage(canvas, { fov: 24, shadow: 2048 }), { root, ring, word, blooms } = buildLogo(data);
+  const stage = makeStage(canvas, { fov: 24, shadow: 2048 }), { root, blooms } = buildLogo(data);
   stage.scene.add(root);
   const mouse = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
   let first = true, intro = calm ? 1 : 0;
@@ -37,11 +37,11 @@ export async function startHero(canvas, onReady) {
   });
   const fit = () => {
     if (!stage.resize()) return;
-    const a = stage.camera.aspect, half = Math.tan((stage.camera.fov * Math.PI) / 360), tall = a < 0.9;
-    // на телефоне «О» с цветами встаёт крупно над остальными буквами
-    ring.scale.setScalar(tall ? 1.5 : 1); ring.position.set(tall ? 5.2 : 0, tall ? 2.35 : 0, 0); word.position.set(tall ? -0.95 : 0, tall ? -1.5 : 0, 0);
-    const w = tall ? 9 : 10.9, h = tall ? 11.4 : 7.4;
-    stage.camera.position.set(tall ? 0.1 : 0, tall ? -0.5 : -0.35, Math.max(w / a, h) / 2 / half + 0.9); l.invalidate();
+    // логотип всегда цельный, как на вывеске; на узком экране он встаёт по центру места над текстом
+    const cam = stage.camera, w = canvas.clientWidth, h = canvas.clientHeight, half = Math.tan((cam.fov * Math.PI) / 360), foot = canvas.parentElement.querySelector('.hero-foot');
+    const narrow = w <= 860, room = narrow && foot ? Math.max(h * 0.4, foot.offsetTop) : h;
+    cam.position.set(0, -0.35, Math.max((narrow ? 11.2 : 10.9) / cam.aspect, (7.4 * h) / room) / 2 / half + 0.9);
+    cam.setViewOffset(w, h, 0, (h - room) / 2, w, h); l.invalidate();
   };
   new ResizeObserver(fit).observe(canvas); fit();
   if (!calm && matchMedia('(hover: hover)').matches) addEventListener('pointermove', (e) => { mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
