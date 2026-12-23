@@ -7,8 +7,8 @@
 <meta name="description" content="Каталог букетов цветочного магазина «Орхидея» в Таразе: розы, тюльпаны, пионы, сборные букеты. Выберите букет и отправьте заявку.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="img/favicon.png">
-<link rel="stylesheet" href="assets/style.css?v=1">
+<link rel="icon" href="img/icon.webp">
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#catalog" data-t="skip">К каталогу</a>
@@ -24,8 +24,12 @@
 
 <main>
   <section class="intro">
-    <h1 data-t="h1">Букеты в Таразе</h1>
-    <p data-t="lead">Выберите букет и отправьте заявку. Магазин подтвердит наличие, цену и время.</p>
+    <div>
+      <h1 data-t="h1">Живые цветы в Таразе</h1>
+      <p data-t="lead">Выберите букет и отправьте заявку. Магазин подтвердит наличие, цену и время.</p>
+      <a class="btn" href="#catalog" data-t="see">Смотреть каталог</a>
+    </div>
+    <img src="img/intro.webp" alt="" width="1500" height="1000">
   </section>
   <div id="catalog" class="cats" role="group" aria-label="Категории"></div>
   <div class="tools">
@@ -35,17 +39,12 @@
   <div class="grid" id="grid"></div>
   <p class="none" id="none" hidden><span data-t="none">По этим условиям букетов нет.</span> <button type="button" class="link" id="reset" data-t="reset">Сбросить фильтры</button></p>
 
-  <section class="own">
-    <div><h2 data-t="ownT">Не нашли свой букет?</h2><p data-t="ownP">Соберите его сами в 3D: выберите цветы, количество и упаковку.</p></div>
-    <a class="btn ghost" href="http://orkhideya.likesyou.org/#builder" data-t="ownB">Собрать букет</a>
-  </section>
-
   <section class="info" id="info">
     <div><h2 data-t="navInfo">Доставка и оплата</h2><dl id="info-list"></dl></div>
     <div id="contacts"><h2 data-t="navCon">Контакты</h2><dl id="con-list"></dl><div class="acts" id="con-links"></div></div>
   </section>
 </main>
-<footer><span>Орхидея, <span data-t="city">Тараз</span></span><span id="demo" hidden data-t="demo">Демо-версия. Букеты показаны для примера: это 3D-изображения, не фото работ магазина. Ассортимент, цены и контакты магазин ещё не подтвердил.</span></footer>
+<footer><span>Орхидея, <span data-t="city">Тараз</span></span><span id="demo" hidden data-t="demo">Демо-версия. Фото взяты для примера (Unsplash), это не работы магазина. Ассортимент, цены и контакты магазин ещё не подтвердил.</span></footer>
 
 <dialog id="product" aria-labelledby="p-name"><button type="button" class="x" data-close aria-label="Закрыть">×</button><div class="p" id="p"></div></dialog>
 <dialog id="cart" class="side" aria-labelledby="cart-h">
@@ -62,6 +61,6 @@
     <p class="status" id="status" role="status"></p>
   </form>
 </dialog>
-<script type="module" src="assets/app.js?v=1"></script>
+<script type="module" src="assets/app.js?v=2"></script>
 </body>
 </html>

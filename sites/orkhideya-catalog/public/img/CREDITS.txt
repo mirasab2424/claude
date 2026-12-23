@@ -1,0 +1,21 @@
+Фотографии-примеры: Unsplash, https://unsplash.com/license
+Это не работы магазина; заменить фотографиями магазина.
+
+rozy-gvozdiki-kraft.webp  https://images.unsplash.com/photo-1596438459194-f275f413d6ff
+rozovye-rozy-bumaga.webp  https://images.unsplash.com/photo-1523693916903-027d144a2b7d
+krasnye-rozy.webp  https://images.unsplash.com/photo-1518709779341-56cf4535e94b
+piony-evkalipt.webp  https://images.unsplash.com/photo-1563241527-3004b7be0ffd
+belye-tyulpany.webp  https://images.unsplash.com/photo-1589994160839-163cd867cfe8
+persikovye-rozy.webp  https://images.unsplash.com/photo-1572454591674-2739f30d8c40
+kustovye-rozy.webp  https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11
+podsolnuh-kraft.webp  https://images.unsplash.com/photo-1567696153798-9111f9cd3d0d
+rozovye-tyulpany.webp  https://images.unsplash.com/photo-1561181286-d3fee7d55364
+koralovyj.webp  https://images.unsplash.com/photo-1533616688419-b7a585564566
+kremovye-rozy.webp  https://images.unsplash.com/photo-1591886960571-74d43a9d4166
+polevoj.webp  https://images.unsplash.com/photo-1531120364508-a6b656c3e78d
+liliya.webp  https://images.unsplash.com/photo-1502977249166-824b3a8a4d6d
+belye-hrizantemy.webp  https://images.unsplash.com/photo-1460039230329-eb070fc6c77c
+nezhnaya-roza.webp  https://images.unsplash.com/photo-1578972497170-bfc780c65f65
+yarkij-miks.webp  https://images.unsplash.com/photo-1457089328109-e5d9bd499191
+intro.webp  https://images.unsplash.com/photo-1561848355-890d054dc55a
+icon.webp  https://images.unsplash.com/photo-1502977249166-824b3a8a4d6d

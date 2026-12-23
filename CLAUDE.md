@@ -78,7 +78,7 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 делает `tools/render.cjs`. Пока магазин не подтвердил данные: `demo: true` и `noindex`. Деплой `.github/workflows/deploy-orkhideya.yml`.
 
 Второй вариант того же магазина — спокойный каталог `sites/orkhideya-catalog/` → orkhideya.loveslife.biz: товары в `public/data/catalog.json`
-(`price: null` = «Цена по запросу»), контакты общие (symlink на `shop.json` первого сайта), картинки-примеры — `tools/render.cjs`.
+(`price: null` = «Цена по запросу»), контакты общие (symlink на `shop.json` первого сайта), только живые фото, без 3D (пока стоковые, `img/CREDITS.txt`).
 Хостинг иногда сохраняет файл пустым: оба деплоя сверяют размеры (`sites/orkhideya/tools/ftp_verify.py`) и открывают живой сайт (`smoke.cjs`).
 
 ## Команды
