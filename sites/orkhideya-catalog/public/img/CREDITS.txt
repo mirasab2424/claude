@@ -19,3 +19,4 @@ nezhnaya-roza.webp  https://images.unsplash.com/photo-1578972497170-bfc780c65f65
 yarkij-miks.webp  https://images.unsplash.com/photo-1457089328109-e5d9bd499191
 intro.webp  https://images.unsplash.com/photo-1561848355-890d054dc55a
 icon.webp  https://images.unsplash.com/photo-1502977249166-824b3a8a4d6d
+rozy-gipsofila.webp, krasnye-rozy-el.webp и photos/*  карточка магазина в 2ГИС (ссылки прислал владелец проекта); использование подтвердить у магазина

@@ -182,3 +182,6 @@ dialog{border:0;padding:0;color:inherit;background:#fff;overscroll-behavior:cont
 @media (min-width:861px) and (max-width:1200px){.hero-foot p{max-width:17em}}
 @media (max-width:700px){.start .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1*var(--pad));padding:2px var(--pad);scrollbar-width:none}.start .chips button{flex:none}.start{min-width:0}}
 #copy{justify-self:start;min-height:44px;color:var(--dim)}#acts .link{min-height:44px}
+/* четыре фото: последнее закрывает ряд */
+.photos figure:nth-child(4):last-child{grid-column:span 2}
+.photos figure:first-child img{object-position:50% 8%}

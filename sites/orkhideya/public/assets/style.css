@@ -128,3 +128,6 @@ footer{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;ba
   .acts .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* четыре фото: последнее закрывает ряд */
+.photos figure:nth-child(4):last-child{grid-column:span 2}
+.photos figure:first-child img{object-position:50% 8%}
