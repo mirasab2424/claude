@@ -20,7 +20,15 @@ def size(ftp, path):
         return None
 
 
+def fine(p, got):
+    want = p.stat().st_size
+    if p.suffix in {'.webp', '.png', '.jpg'}:  # хостинг сам пережимает картинки после загрузки
+        return bool(got) and got > want * 0.5
+    return got == want
+
+
 bad = files
+time.sleep(5)  # сразу после загрузки хостинг ещё обрабатывает файлы
 for attempt in range(6):
     try:
         ftp = connect()
@@ -28,18 +36,21 @@ for attempt in range(6):
         for p in bad:
             path = f'{remote}/{p.relative_to(root).as_posix()}'
             got = size(ftp, path)
-            if got != p.stat().st_size:
+            if not fine(p, got):
                 broken.append(p)
                 print(f'попытка {attempt + 1}: {path} — {got} вместо {p.stat().st_size}, перезаливаю', flush=True)
-                with p.open('rb') as fh:
-                    ftp.storbinary(f'STOR {path}', fh)
+                try:
+                    with p.open('rb') as fh:
+                        ftp.storbinary(f'STOR {path}', fh)
+                except ftplib.error_perm as e:  # файл занят обработкой — вернёмся к нему в следующей попытке
+                    print(f'  {e}', flush=True)
         ftp.close()
         bad = broken
         if not bad:
             break
     except (OSError, EOFError, ftplib.Error) as e:
         print(f'попытка {attempt + 1}: {type(e).__name__}: {e}', flush=True)
-    time.sleep(3)
+    time.sleep(10)
 else:
     sys.exit(f'Не удалось исправить: {[str(p) for p in bad]}')
 print(f'Все файлы на месте: {len(files)}')
