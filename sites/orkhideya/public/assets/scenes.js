@@ -24,12 +24,14 @@ export async function startHero(canvas, onReady) {
   const stage = makeStage(canvas, { fov: 24, shadow: 2048 }), { root, ring, word, blooms } = buildLogo(data);
   stage.scene.add(root);
   const mouse = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
-  let first = true;
+  let first = true, intro = calm ? 1 : 0;
   const l = loop(canvas, stage, (t, dt) => {
+    if (!first && intro < 1) intro = Math.min(1, intro + dt / 1.4);
+    const turn = Math.pow(1 - intro, 3) * 0.7; // при появлении логотип плавно доворачивается к зрителю
     if (first) { first = false; onReady(); } else if (calm) return false;
     const k = 1 - Math.exp(-dt * 3); cur.x += (mouse.x - cur.x) * k; cur.y += (mouse.y - cur.y) * k;
     const wind = calm ? 0 : 1;
-    root.rotation.set(cur.y * 0.1, -0.1 + cur.x * 0.2 + Math.sin(t * 0.45) * 0.05 * wind, 0);
+    root.rotation.set(cur.y * 0.1, -0.1 - turn + cur.x * 0.2 + Math.sin(t * 0.45) * 0.05 * wind, 0);
     for (const b of blooms) { const { base, k: p } = b.userData; b.rotation.set(base.x + Math.sin(t * 1.1 + p) * 0.05 * wind + cur.y * 0.2, base.y + Math.sin(t * 0.8 + p * 1.7) * 0.07 * wind + cur.x * 0.3, base.z + Math.sin(t * 0.9 + p) * 0.03 * wind); }
     return true;
   });

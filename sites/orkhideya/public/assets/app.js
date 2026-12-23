@@ -196,11 +196,11 @@ if (fromHash()) $('#builder').scrollIntoView();
 addEventListener('hashchange', () => { const s = fromHash(); if (s) { load(s); changed(); } });
 
 try {
-  const { startHero, startBouquet } = await import('./scenes.js?v=7');
-  startHero($('#hero'), () => $('.hero').classList.add('live')).catch((e) => console.warn('3D-логотип недоступен:', e));
+  const { startHero, startBouquet } = await import('./scenes.js?v=8');
+  startHero($('#hero'), () => $('.hero').classList.add('live')).catch((e) => { console.warn('3D-логотип недоступен:', e); $('.hero').classList.add('flat'); });
   view = startBouquet($('#bouquet'));
   draw();
 } catch (e) {
   console.warn('3D недоступно:', e); view = null;
-  $('.nogl').hidden = false; $('.hint').hidden = true;
+  $('.hero').classList.add('flat'); $('.nogl').hidden = false; $('.hint').hidden = true;
 }
