@@ -41,6 +41,22 @@ jobs:
           for f in app catalog scenes flowers; do node --check "dist/assets/$f.js"; done
           python3 -c "import json,os; [json.load(open(f'dist/data/{n}.json')) for n in ('catalog','shop')]"
       - name: Upload by FTP
+        id: up1
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /orkhideya.loveslife.biz/htdocs/
+          local-dir: dist/
+          protocol: ftp
+          timeout: 600000
+      - name: Pause before retry
+        if: steps.up1.outcome == 'failure'
+        run: sleep 45
+      - name: Upload by FTP again # хостинг иногда рвёт соединение посреди загрузки
+        if: steps.up1.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
