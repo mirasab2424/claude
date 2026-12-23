@@ -3,52 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Орхидея — каталог букетов, Тараз</title>
-<meta name="description" content="Каталог букетов цветочного магазина «Орхидея» в Таразе: розы, тюльпаны, пионы, сборные букеты. Выберите букет и отправьте заявку.">
+<title>Орхидея — цветочный магазин в Таразе</title>
+<meta name="description" content="Каталог букетов и 3D-конструктор цветочного магазина «Орхидея» в Таразе. Выберите готовый букет или соберите свой и отправьте заявку.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#e7aecf">
+<meta property="og:title" content="Орхидея — цветы в Таразе">
+<meta property="og:description" content="Готовые букеты и 3D-конструктор.">
+<meta property="og:image" content="https://orkhideya.loveslife.biz/img/intro.webp">
 <link rel="icon" href="img/icon.webp">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=3">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
 <a class="skip" href="#catalog" data-t="skip">К каталогу</a>
+
 <header class="top">
-  <a class="brand" href="#">Орхидея</a>
-  <label class="search"><span class="vh" data-t="search">Поиск по каталогу</span>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-    <input id="q" type="search" autocomplete="off"></label>
-  <nav><a href="#catalog" data-t="navCat">Каталог</a><a href="#info" data-t="navInfo">Доставка и оплата</a><a href="#contacts" data-t="navCon">Контакты</a></nav>
-  <div class="lang" role="group" aria-label="Язык / Тіл"><button type="button" data-lang="ru">Рус</button><button type="button" data-lang="kz" lang="kk">Қаз</button></div>
-  <button type="button" class="cart-btn" id="cart-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><span data-t="cart">Корзина</span> <b id="cart-n" hidden></b></button>
+  <a class="brand" href="#top">Орхидея</a>
+  <nav>
+    <a href="#catalog" data-t="navCat">Каталог</a>
+    <a href="#builder" data-t="navBuilder">Собрать букет</a>
+    <a href="#about" data-t="navAbout">О магазине</a>
+    <a href="#care" data-t="navCare">Уход</a>
+    <a href="#contacts" data-t="navContacts">Контакты</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+  <button type="button" class="cart-btn" id="cart-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><span data-t="cart">Корзина</span><b id="cart-n" hidden></b></button>
 </header>
 
-<main>
-  <section class="intro">
-    <div>
-      <h1 data-t="h1">Живые цветы в Таразе</h1>
-      <p data-t="lead">Выберите букет и отправьте заявку. Магазин подтвердит наличие, цену и время.</p>
-      <a class="btn" href="#catalog" data-t="see">Смотреть каталог</a>
+<main id="top">
+  <section class="hero">
+    <h1>Орхидея</h1>
+    <img class="hero-still" src="img/branch.webp" alt="" width="1600" height="1000">
+    <canvas id="hero" aria-hidden="true"></canvas>
+    <div class="hero-foot">
+      <p data-t="lead">Цветочный магазин в Таразе. Выберите готовый букет или соберите свой.</p>
+      <div class="hero-acts"><a class="btn" href="#catalog" data-t="cta">Смотреть каталог</a><a class="btn ghost" href="#builder" data-t="cta2">Собрать в 3D</a></div>
     </div>
-    <img src="img/intro.webp" alt="" width="1500" height="1000">
   </section>
-  <div id="catalog" class="cats" role="group" aria-label="Категории"></div>
-  <div class="tools">
-    <div class="filters" id="filters"></div>
-    <p id="count" aria-live="polite"></p>
-  </div>
-  <div class="grid" id="grid"></div>
-  <p class="none" id="none" hidden><span data-t="none">По этим условиям букетов нет.</span> <button type="button" class="link" id="reset" data-t="reset">Сбросить фильтры</button></p>
 
-  <section class="info" id="info">
-    <div><h2 data-t="navInfo">Доставка и оплата</h2><dl id="info-list"></dl></div>
-    <div id="contacts"><h2 data-t="navCon">Контакты</h2><dl id="con-list"></dl><div class="acts" id="con-links"></div></div>
+  <section class="shop" id="catalog">
+    <div class="shop-head"><h2 data-t="catT">Букеты и цветы</h2>
+      <label class="search"><span class="vh" data-t="search">Поиск по каталогу</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" autocomplete="off"></label></div>
+    <div id="cats" class="cats"></div>
+    <div class="tools"><div class="filters" id="filters"></div><p id="count" aria-live="polite"></p></div>
+    <div class="grid" id="grid"></div>
+    <p class="none" id="none" hidden><span data-t="none">По этим условиям букетов нет.</span> <button type="button" class="link" id="reset" data-t="reset">Сбросить фильтры</button></p>
+  </section>
+
+  <section class="builder" id="builder">
+    <div class="stage">
+      <canvas id="bouquet" role="img" aria-label="Букет в 3D"></canvas>
+      <p class="hint" data-t="drag">Покрутите букет пальцем или мышью</p>
+      <p class="nogl" hidden data-t="nogl">Этот браузер не показывает 3D. Выбрать цветы и отправить заявку всё равно можно.</p>
+    </div>
+    <div class="panel">
+      <h2 data-t="bTitle">Соберите свой букет</h2>
+      <fieldset class="start"><legend data-t="startT">Начать с примера</legend><div id="ideas" class="chips"></div></fieldset>
+      <div id="flowers" class="flowers"></div>
+      <fieldset><legend data-t="greens">Зелень</legend><div id="greens" class="chips"></div></fieldset>
+      <fieldset><legend data-t="wrap">Упаковка</legend><div id="wraps" class="chips"></div></fieldset>
+      <div class="order">
+        <p class="sum" id="sum" aria-live="polite"></p>
+        <p class="even" id="even" hidden data-t="even">Сейчас чётное число цветов. Для праздника обычно берут нечётное.</p>
+        <div class="acts" id="acts"></div>
+        <p class="small" data-t="priceNote">Наличие и цену подтвердит магазин.</p>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="about-head">
+      <div><h2 data-t="aTitle">Цветочный магазин «Орхидея»</h2><p class="sub" id="about-text" data-t="aLead">Магазин цветов в Таразе.</p></div>
+      <dl id="about-facts"></dl>
+    </div>
+    <div class="photos" id="photos"></div>
+  </section>
+
+  <section class="care" id="care">
+    <h2 data-t="cTitle">Чтобы цветы стояли дольше</h2>
+    <div class="cols">
+      <div>
+        <h3 data-t="c1">Букет в вазе</h3>
+        <ul>
+          <li data-t="c11">Подрежьте стебли наискосок на 2–3 см острым ножом.</li>
+          <li data-t="c12">Снимите листья, которые окажутся в воде.</li>
+          <li data-t="c13">Меняйте воду каждый день или через день и мойте вазу.</li>
+          <li data-t="c14">Не ставьте букет у батареи, на солнце и рядом с фруктами.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 data-t="c2">Орхидея в горшке</h3>
+        <ul>
+          <li data-t="c21">Поливайте, когда корни из зелёных стали серебристыми, обычно раз в 7–10 дней.</li>
+          <li data-t="c22">Слейте воду из кашпо через 15–20 минут после полива.</li>
+          <li data-t="c23">Поставьте на светлое окно без прямого солнца в полдень.</li>
+          <li data-t="c24">Не обрезайте зелёный цветонос: он может зацвести снова.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="contacts" id="contacts">
+    <h2 data-t="kTitle">Приходите за цветами</h2>
+    <dl id="facts"></dl>
+    <div class="acts" id="links"></div>
   </section>
 </main>
-<footer><span>Орхидея, <span data-t="city">Тараз</span></span><span id="demo" hidden data-t="demo">Демо-версия. Фото взяты для примера (Unsplash), это не работы магазина. Ассортимент, цены и контакты магазин ещё не подтвердил.</span></footer>
 
-<dialog id="product" aria-labelledby="p-name"><button type="button" class="x" data-close aria-label="Закрыть">×</button><div class="p" id="p"></div></dialog>
+<footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия. Фото взяты для примера (Unsplash), это не работы магазина. Ассортимент, цены и контакты магазин ещё не подтвердил.</p></footer>
+
+<dialog id="product" aria-labelledby="p-name"><button type="button" class="x" data-close>×</button><div class="p" id="p"></div></dialog>
 <dialog id="cart" class="side" aria-labelledby="cart-h">
-  <button type="button" class="x" data-close aria-label="Закрыть">×</button>
+  <button type="button" class="x" data-close>×</button>
   <h2 id="cart-h" data-t="cart">Корзина</h2>
   <div id="cart-list"></div>
   <form id="order" hidden>
@@ -58,9 +128,9 @@
     <label><span data-t="fNote">Текст открытки, адрес или пожелание</span><textarea name="note" rows="2" maxlength="400"></textarea></label>
     <p class="total" id="total"></p>
     <button class="btn" id="send"></button>
-    <p class="status" id="status" role="status"></p>
+    <p class="status" id="cart-status" role="status"></p>
   </form>
 </dialog>
-<script type="module" src="assets/app.js?v=2"></script>
+<script type="module" src="assets/app.js?v=3"></script>
 </body>
 </html>

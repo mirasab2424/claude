@@ -1,146 +1,207 @@
-// Каталог «Орхидеи». Товары — data/catalog.json, контакты — data/shop.json (общий с orkhideya.likesyou.org).
+// «Орхидея»: язык, 3D-конструктор, сведения о магазине. Каталог и корзина — catalog.js. 3D грузится отдельно, без него страница работает.
+import { initShop, addCustom, shopLang } from './catalog.js?v=3';
+
 const KZ = {
-  skip: 'Каталогқа', search: 'Каталогтан іздеу', navCat: 'Каталог', navInfo: 'Жеткізу және төлем', navCon: 'Байланыс', cart: 'Себет', h1: 'Тараздағы тірі гүлдер',
-  lead: 'Гүлдестені таңдап, өтінім жіберіңіз. Дүкен бар-жоғын, бағасын және уақытын растайды.', none: 'Бұл шарттар бойынша гүлдесте жоқ.', reset: 'Сүзгілерді тазалау',
-  see: 'Каталогты көру', city: 'Тараз',
-  demo: 'Демо-нұсқа. Фотолар мысал ретінде алынған (Unsplash), бұл дүкеннің жұмыстары емес. Ассортиментті, бағаны және байланыс деректерін дүкен әлі растаған жоқ.',
-  fName: 'Атыңыз', fPhone: 'Телефон', fWhen: 'Гүлдесте қашан керек', fNote: 'Ашықхат мәтіні, мекенжай немесе тілек',
+  search: 'Каталогтан іздеу', navCat: 'Каталог', cart: 'Себет', none: 'Бұл шарттар бойынша гүлдесте жоқ.', reset: 'Сүзгілерді тазалау', fName: 'Атыңыз', fPhone: 'Телефон', fWhen: 'Гүлдесте қашан керек', fNote: 'Ашықхат мәтіні, мекенжай немесе тілек', demo: 'Демо-нұсқа. Фотолар мысал ретінде алынған (Unsplash), бұл дүкеннің жұмыстары емес. Ассортиментті, бағаны және байланыс деректерін дүкен әлі растаған жоқ.', 
+  catT: 'Гүлдестелер мен гүлдер', cta2: '3D-де жинау', startT: 'Мысалдан бастау',
+  skip: 'Каталогқа', navAbout: 'Дүкен туралы', aTitle: '«Орхидея» гүл дүкені', aLead: 'Тараздағы гүл дүкені.', navBuilder: 'Гүлдесте жинау', navIdeas: 'Идеялар', navCare: 'Күтім', navContacts: 'Байланыс',
+  lead: 'Тараздағы гүл дүкені. Дайын гүлдестені таңдаңыз немесе өзіңіз жинаңыз.', cta: 'Каталогты көру',
+  drag: 'Гүлдестені саусақпен немесе тінтуірмен айналдырыңыз', nogl: 'Бұл браузер 3D көрсетпейді. Гүлдерді таңдап, өтінім жіберуге бәрібір болады.',
+  bTitle: 'Өз гүлдестеңізді жинаңыз', greens: 'Жасыл желек', wrap: 'Орама', noteLabel: 'Ашықхатқа мәтін немесе тілек',
+  even: 'Қазір гүл саны жұп. Мерекеге әдетте тақ сан алады.', priceNote: 'Гүлдердің бар-жоғын және бағасын дүкен растайды.',
+  iTitle: 'Неден бастау керек', iSub: 'Гүлдестені басыңыз, ол конструкторда ашылады. Әрі қарай қалағаныңызша өзгертіңіз.',
+  cTitle: 'Гүлдер ұзақ тұруы үшін', c1: 'Құмырадағы гүлдесте', c11: 'Сабақтарын өткір пышақпен қиғаштап 2–3 см кесіңіз.', c12: 'Суға батып тұратын жапырақтарды алып тастаңыз.', c13: 'Суды күн сайын немесе күнара ауыстырып, құмыраны жуыңыз.', c14: 'Гүлдестені батареяның жанына, күн астына және жемістердің қасына қоймаңыз.',
+  c2: 'Құмыра топырағындағы орхидея', c21: 'Тамырлары жасылдан күміс түске өзгергенде суарыңыз, әдетте 7–10 күнде бір рет.', c22: 'Суарғаннан кейін 15–20 минуттан соң сыртқы ыдыстағы суды төгіңіз.', c23: 'Түскі күн тікелей түспейтін жарық терезеге қойыңыз.', c24: 'Жасыл гүл сабағын кеспеңіз: ол қайта гүлдеуі мүмкін.',
+  kTitle: 'Гүлге келіңіз', city: 'Тараз', demo: 'Демо-нұсқа: ассортимент пен байланыс деректерін дүкен әлі растаған жоқ. Сайттағы гүлдестелер — фотосурет емес, 3D-модельдер.',
 };
 const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
-const L = {
-  ru: { title: document.title, cats: { all: 'Все цветы', mixed: 'Сборные букеты', roses: 'Розы', tulips: 'Тюльпаны', peonies: 'Пионы', chrys: 'Хризантемы', single: 'Поштучно' },
-    occasion: { _: 'Любой повод', birthday: 'День рождения', love: 'Любимому человеку', march8: '8 Марта', teacher: 'Учителю', wedding: 'Свадьба' },
-    color: { _: 'Любой цвет', red: 'Красный и коралловый', pink: 'Розовый', white: 'Белый', peach: 'Персиковый', yellow: 'Жёлтый', purple: 'Фиолетовый', mixed: 'Разные цвета' },
-    sort: { cheap: 'Сначала дешевле', dear: 'Сначала дороже' }, sortDefault: 'Обычный порядок',
-    ask: 'Цена по запросу', add: 'В корзину', inCart: 'В корзине', open: 'Открыть', what: 'Состав', wrap: 'Упаковка', more: 'больше', less: 'меньше', del: 'Удалить', empty: 'Пока пусто. Добавьте букет из каталога.', eg: 'Фото для примера. Точный состав и вид букета подтвердит магазин.',
-    send: 'Отправить в WhatsApp', copy: 'Скопировать заявку', copied: 'Заявка скопирована. Вставьте её в сообщение магазину.', failed: 'Не получилось скопировать. Выделите текст вручную:', hello: 'Здравствуйте! Хочу заказать:', total: 'Итого', totalAsk: 'Сумму подтвердит магазин', name: 'Имя', phone: 'Телефон', when: 'Когда', note: 'Пожелание',
-    address: 'Адрес', hours: 'Часы работы', delivery: 'Доставка', payment: 'Оплата', soon: 'уточняется', gis: 'Открыть в 2ГИС', call: 'Позвонить', view: 'Вид', off: 'Нет в наличии' },
-  kz: { title: 'Орхидея — гүлдестелер каталогы, Тараз', cats: { all: 'Барлық гүлдер', mixed: 'Аралас гүлдестелер', roses: 'Раушан', tulips: 'Қызғалдақ', peonies: 'Пион', chrys: 'Хризантема', single: 'Даналап' },
-    occasion: { _: 'Кез келген мереке', birthday: 'Туған күн', love: 'Сүйікті адамға', march8: '8 Наурыз', teacher: 'Ұстазға', wedding: 'Үйлену тойы' },
-    color: { _: 'Кез келген түс', red: 'Қызыл және маржан түсті', pink: 'Қызғылт', white: 'Ақ', peach: 'Шабдалы түсті', yellow: 'Сары', purple: 'Күлгін', mixed: 'Түрлі түсті' },
-    sort: { cheap: 'Алдымен арзаны', dear: 'Алдымен қымбаты' }, sortDefault: 'Қалыпты рет',
-    ask: 'Бағасы сұраныс бойынша', add: 'Себетке', inCart: 'Себетте', open: 'Ашу', what: 'Құрамы', wrap: 'Орама', more: 'көбейту', less: 'азайту', del: 'Жою', empty: 'Әзірге бос. Каталогтан гүлдесте қосыңыз.', eg: 'Фото мысал ретінде берілген. Гүлдестенің нақты құрамы мен түрін дүкен растайды.',
-    send: 'WhatsApp арқылы жіберу', copy: 'Өтінімді көшіру', copied: 'Өтінім көшірілді. Оны дүкенге хабарламаға қойыңыз.', failed: 'Көшіру мүмкін болмады. Мәтінді қолмен белгілеңіз:', hello: 'Сәлеметсіз бе! Тапсырыс бергім келеді:', total: 'Барлығы', totalAsk: 'Соманы дүкен растайды', name: 'Аты', phone: 'Телефон', when: 'Қашан', note: 'Тілек',
-    address: 'Мекенжай', hours: 'Жұмыс уақыты', delivery: 'Жеткізу', payment: 'Төлем', soon: 'нақтылануда', gis: '2ГИС-те ашу', call: 'Қоңырау шалу', view: 'Көрініс', off: 'Қазір жоқ' },
+const UI = {
+  ru: { title: document.title, toCart: 'В корзину', link: 'Скопировать ссылку на букет', gis: 'Открыть в 2ГИС', call: 'Позвонить', insta: 'Instagram', address: 'Адрес', hours: 'Часы работы', phone: 'Телефон', cityFact: 'Город', delivery: 'Доставка', payment: 'Оплата', soon: 'уточняется', photo: 'Фото магазина «Орхидея»',
+    copied: 'Заявка скопирована. Вставьте её в сообщение магазину.', linked: 'Ссылка скопирована.', failed: 'Не получилось скопировать. Выделите текст вручную:', empty: 'Добавьте хотя бы один цветок.', hello: 'Здравствуйте! Хочу такой букет:', green: 'Зелень', wrap: 'Упаковка', note: 'Пожелание', see: 'Посмотреть в 3D', less: 'меньше', more: 'больше', max: 'Это максимум для одной заявки: 999 цветов.', shown: 'В 3D показан 101 цветок, в заявке будет всё количество.', qty: 'количество' },
+  kz: { title: 'Орхидея — Тараздағы гүл дүкені', toCart: 'Себетке', link: 'Гүлдесте сілтемесін көшіру', gis: '2ГИС-те ашу', call: 'Қоңырау шалу', insta: 'Instagram', address: 'Мекенжай', hours: 'Жұмыс уақыты', phone: 'Телефон', cityFact: 'Қала', delivery: 'Жеткізу', payment: 'Төлем', soon: 'нақтылануда', photo: '«Орхидея» дүкенінің фотосы',
+    copied: 'Өтінім көшірілді. Оны дүкенге хабарламаға қойыңыз.', linked: 'Сілтеме көшірілді.', failed: 'Көшіру мүмкін болмады. Мәтінді қолмен белгілеңіз:', empty: 'Кемінде бір гүл қосыңыз.', hello: 'Сәлеметсіз бе! Осындай гүлдесте алғым келеді:', green: 'Жасыл желек', wrap: 'Орама', note: 'Тілек', see: '3D түрінде көру', less: 'азайту', more: 'көбейту', max: 'Бір өтінімдегі ең көп сан — 999 гүл.', shown: '3D-де 101 гүл көрсетілген, өтінімде толық саны болады.', qty: 'саны' },
 };
-const W = { rose: ['Розы', 'Раушан'], srose: ['Кустовые розы', 'Бұталы раушан'], peony: ['Пионы', 'Пион'], tulip: ['Тюльпаны', 'Қызғалдақ'], chrys: ['Хризантемы', 'Хризантема'], lily: ['Лилии', 'Лалагүл'], carnation: ['Гвоздики', 'Қалампыр'], eustoma: ['Эустома', 'Эустома'], sunflower: ['Подсолнух', 'Күнбағыс'], anemone: ['Анемоны', 'Анемон'], protea: ['Протея', 'Протея'], daisy: ['Ромашки', 'Түймедақ'], field: ['Полевые цветы', 'Дала гүлдері'], eucalyptus: ['Эвкалипт', 'Эвкалипт'], greens: ['Зелень', 'Жасыл желек'], filler: ['Мелкие цветы и зелень', 'Ұсақ гүлдер мен жасыл желек'], kraft: ['Крафт', 'Крафт'], paper: ['Белая или светлая бумага', 'Ақ немесе ашық қағаз'] };
+const N = {
+  rose: ['Розы', 'Раушан'], peony: ['Пионы', 'Пион'], tulip: ['Тюльпаны', 'Қызғалдақ'], chrys: ['Хризантемы', 'Хризантема'], gerbera: ['Герберы', 'Гербера'], lily: ['Лилии', 'Лалагүл'], orchid: ['Орхидеи', 'Орхидея'],
+  red: ['красные', 'қызыл'], pink: ['розовые', 'қызғылт'], white: ['белые', 'ақ'], peach: ['персиковые', 'шабдалы түсті'], crimson: ['малиновые', 'таңқурай түсті'], yellow: ['жёлтые', 'сары'], purple: ['фиолетовые', 'күлгін'], lilac: ['сиреневые', 'ақшыл күлгін'], orange: ['оранжевые', 'қызғылт сары'], magenta: ['пурпурные', 'қызылкүрең'], lemon: ['лимонные', 'лимон түсті'],
+  eucalyptus: ['Эвкалипт', 'Эвкалипт'], gypsophila: ['Гипсофила', 'Гипсофила'], fern: ['Папоротник', 'Папоротник'],
+  'w-kraft': ['Крафт', 'Крафт'], 'w-white': ['Белая', 'Ақ'], 'w-lilac': ['Сиреневая', 'Ақшыл күлгін'], 'w-green': ['Зелёная', 'Жасыл'], 'w-black': ['Чёрная', 'Қара'], 'w-none': ['Без упаковки', 'Орамасыз'],
+};
+const COLORS = {
+  rose: { red: '#b8142c', pink: '#ef94b3', white: '#f8f1e2', peach: '#f3ac82' }, peony: { pink: '#ee82a9', white: '#f8eee6', crimson: '#a8164f' },
+  tulip: { yellow: '#f6c42c', red: '#cf2323', purple: '#7a3796', white: '#f5f4ea' }, chrys: { white: '#f4f4e8', yellow: '#f2b91f', lilac: '#cf90d2' },
+  gerbera: { orange: '#f36a1d', pink: '#ee4f8f', yellow: '#fcc419' }, lily: { pink: '#f3a3c0', white: '#fbfaf2' }, orchid: { white: '#fff5fa', magenta: '#cf3f9c', lemon: '#f1ec9c' },
+};
+const GREENS = ['eucalyptus', 'gypsophila', 'fern'];
+const WRAPS = { kraft: '#b98f63', white: '#f4f0ee', lilac: '#c9a6d8', green: '#3f6b54', black: '#2b2430', none: '' };
+const MAX = 999;   // предел заявки
+const SHOWN = 101; // столько цветов рисуем в 3D, больше — пропорционально
 
 const $ = (s) => document.querySelector(s);
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* приватный режим */ } } };
-const json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
-const [{ items, stock }, shop] = await Promise.all([json('data/catalog.json'), json('data/shop.json')]);
-const byId = new Map(items.map((x) => [x.id, x]));
-let lang = new URLSearchParams(location.search).get('lang') || store.get('ork-lang', 'ru'); if (!L[lang]) lang = 'ru';
-const t = (k) => L[lang][k], w = (k) => W[k][lang === 'kz' ? 1 : 0];
-let cart = Object.fromEntries(Object.entries(store.get('ork-cart', {})).filter(([id, n]) => byId.has(id) && Number.isInteger(n) && n > 0 && n < 100));
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* приватный режим */ } } };
+let lang = new URLSearchParams(location.search).get('lang') || store.get('lang') || 'ru';
+if (!UI[lang]) lang = 'ru';
+const name = (k) => N[k][lang === 'kz' ? 1 : 0];
+const t = (k) => UI[lang][k];
 
-const pics = (x) => x.photos;
-const money = (n) => `${n.toLocaleString('ru-RU')} ₸`;
-const price = (x) => el('span', { className: 'price' + (x.price ? '' : ' ask'), textContent: x.price ? money(x.price) : t('ask') });
+const grab = (u, d) => fetch(u).then((r) => r.json()).catch(() => d);
+const [shop, catalog] = await Promise.all([grab('data/shop.json', { demo: true, contacts: { gis: 'https://2gis.kz/taraz/firm/70000001051984600' }, ideas: [] }), grab('data/catalog.json', { items: [] })]);
+const contacts = shop.contacts;
 
-/* ---------- фильтры ---------- */
-const F = { cat: 'all', occasion: '', color: '', sort: '', q: '' };
-const norm = (s) => s.toLowerCase().replaceAll('ё', 'е');
-function found() {
-  const words = norm(F.q).split(/\s+/).filter(Boolean);
-  const r = items.filter((x) => (F.cat === 'all' || x.cats.includes(F.cat)) && (!F.occasion || x.occasions.includes(F.occasion)) && (!F.color || x.color === F.color)
-    && words.every((q) => norm([x.name.ru, x.name.kz, ...x.flowers.flatMap((f) => W[f])].join(' ')).includes(q)));
-  const by = { cheap: (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || 0, dear: (a, b) => (b.price ?? 0) - (a.price ?? 0) }[F.sort];
-  return by ? r.sort(by) : r;
+/* ---------- состояние букета ---------- */
+const state = { count: {}, color: {}, greens: new Set(), wrap: 'kraft' };
+for (const k in COLORS) { state.count[k] = 0; state.color[k] = Object.keys(COLORS[k])[0]; }
+const total = () => Object.values(state.count).reduce((a, b) => a + b, 0);
+const spec = () => ({ flowers: Object.keys(COLORS).filter((k) => state.count[k]).map((k) => ({ type: k, color: state.color[k], count: state.count[k] })), greens: GREENS.filter((g) => state.greens.has(g)), wrap: state.wrap });
+
+/** Принимает только известные виды, цвета и разумные количества — спецификация может прийти из ссылки.
+ *  Если одного вида два цвета (идея с тюльпанами), лишний цвет хранится в extra. */
+let extra = [];
+function load(s) {
+  extra = [];
+  for (const k in COLORS) state.count[k] = 0;
+  const seen = new Set(); let left = MAX;
+  for (const f of s.flowers || []) {
+    if (!Object.hasOwn(COLORS, f.type) || !Object.hasOwn(COLORS[f.type], f.color)) continue;
+    const n = Math.min(left, Math.max(0, Math.floor(+f.count) || 0)); if (!n) continue; left -= n;
+    if (seen.has(f.type)) { extra.push({ type: f.type, color: f.color, count: n }); continue; }
+    seen.add(f.type); state.count[f.type] = n; state.color[f.type] = f.color;
+  }
+  state.greens = new Set((s.greens || []).filter((g) => GREENS.includes(g)));
+  state.wrap = Object.hasOwn(WRAPS, s.wrap) ? s.wrap : 'kraft';
 }
-function controls() {
-  $('#catalog').replaceChildren(...Object.entries(t('cats')).filter(([k]) => k === 'all' || items.some((x) => x.cats.includes(k))).map(([k, v]) => { const b = el('button', { type: 'button', textContent: v, onclick: () => { F.cat = k; controls(); list(); $(`#catalog [data-k="${k}"]`).focus({ preventScroll: true }); } }); b.dataset.k = k; b.setAttribute('aria-pressed', String(F.cat === k)); return b; }));
-  const priced = items.some((x) => x.price);
-  const has = { occasion: (k) => items.some((x) => x.occasions.includes(k)), color: (k) => items.some((x) => x.color === k), sort: () => priced };
-  $('#filters').replaceChildren(...['occasion', 'color', ...(priced ? ['sort'] : [])].map((key) => {
-    const first = key === 'sort' ? t('sortDefault') : t(key)._;
-    const s = el('select', { className: F[key] ? 'on' : '', onchange: (e) => { F[key] = e.target.value; e.target.className = e.target.value ? 'on' : ''; list(); } }, el('option', { value: '', textContent: first }), ...Object.entries(t(key)).filter(([k]) => k !== '_' && has[key](k)).map(([k, v]) => el('option', { value: k, textContent: v, selected: F[key] === k })));
-    s.setAttribute('aria-label', first); return s;
+const fullSpec = () => { const s = spec(); s.flowers.push(...extra.filter((f) => f.count)); return s; };
+const fullTotal = () => total() + extra.reduce((a, f) => a + f.count, 0);
+const encode = () => { const s = fullSpec(); return [s.flowers.map((f) => `${f.type}.${f.color}.${f.count}`).join('~'), s.greens.join('~'), s.wrap].join('!'); };
+const decode = (h) => { const [f = '', g = '', w] = h.split('!'); return { flowers: f.split('~').map((x) => { const [type, color, count] = x.split('.'); return { type, color, count }; }), greens: g.split('~'), wrap: w }; };
+const shareUrl = () => `${location.origin}${location.pathname}${lang === 'kz' ? '?lang=kz' : ''}#b=${encode()}`;
+
+/* ---------- панель ---------- */
+let syncers = []; // обновляют строки на месте, не пересоздавая поле, в котором печатают
+function rows() {
+  extra = extra.filter((f) => f.count);
+  syncers = [];
+  const list = Object.keys(COLORS).flatMap((k) => [{ type: k, main: true }, ...extra.filter((f) => f.type === k).map((f) => ({ type: k, ex: f }))]);
+  $('#flowers').replaceChildren(...list.map(({ type, ex }) => {
+    const color = ex ? ex.color : state.color[type], get = () => (ex ? ex.count : state.count[type]);
+    const setN = (d) => { if (ex) ex.count += d; else state.count[type] += d; };
+    const id = `${type}${ex ? '-' + extra.indexOf(ex) : ''}`;
+    const sw = el('div', { className: 'sw', role: 'group' });
+    sw.setAttribute('aria-label', name(type));
+    for (const [c, hex] of Object.entries(COLORS[type])) {
+      const dot = el('i'); dot.style.setProperty('--c', hex);
+      const b = el('button', { type: 'button', title: name(c), onclick: () => { if (ex) ex.color = c; else state.color[type] = c; if (!get() && fullTotal() < MAX) setN(1); changed(`${id}-${c}`); } }, dot);
+      b.dataset.f = `${id}-${c}`; b.setAttribute('aria-label', `${name(type)}: ${name(c)}`); b.setAttribute('aria-pressed', String(c === color)); sw.append(b);
+    }
+    const btn = (txt, d, label) => { const b = el('button', { type: 'button', textContent: txt, onclick: () => { setN(d); changed(`${id}${d}`); } }); b.dataset.f = `${id}${d}`; b.setAttribute('aria-label', `${name(type)}: ${label}`); return b; };
+    const less = btn('−', -1, t('less')), more = btn('+', 1, t('more'));
+    const field = el('input', { type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: 3, value: get() });
+    field.setAttribute('aria-label', `${name(type)}: ${t('qty')}`);
+    const typed = () => { const want = parseInt(field.value.replace(/\D/g, ''), 10) || 0; setN(Math.min(want, MAX - fullTotal() + get()) - get()); refresh(); };
+    field.addEventListener('focus', () => field.select());
+    field.addEventListener('input', typed);
+    field.addEventListener('blur', () => { field.value = get(); });
+    field.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') field.blur();
+      const d = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (!d) return;
+      e.preventDefault(); if (d > 0 ? fullTotal() < MAX : get() > 0) { setN(d); field.value = get(); refresh(); }
+    });
+    const sync = () => { less.disabled = get() < 1; more.disabled = fullTotal() >= MAX; if (document.activeElement !== field) field.value = get(); };
+    syncers.push(sync); sync();
+    return el('div', { className: 'fl' }, el('b', { textContent: name(type) }), sw, el('div', { className: 'step' }, less, field, more));
   }));
 }
-const plural = (n) => (lang === 'kz' ? `${n} тауар` : `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'товар' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'товара' : 'товаров'}`);
+function chips() {
+  $('#greens').replaceChildren(...GREENS.map((g) => { const b = el('button', { type: 'button', textContent: name(g), onclick: () => { state.greens.has(g) ? state.greens.delete(g) : state.greens.add(g); changed(g); } }); b.dataset.f = g; b.setAttribute('aria-pressed', String(state.greens.has(g))); return b; }));
+  $('#wraps').replaceChildren(...Object.entries(WRAPS).map(([w, hex]) => { const b = el('button', { type: 'button', onclick: () => { state.wrap = w; changed('w-' + w); } }); if (hex) { const i = el('i'); i.style.setProperty('--c', hex); b.append(i); } b.append(name('w-' + w)); b.dataset.f = 'w-' + w; b.setAttribute('aria-pressed', String(state.wrap === w)); return b; }));
+}
+const plural = (n) => { if (lang === 'kz') return `${n} гүл`; const a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? 'цветок' : a > 1 && a < 5 && (b < 12 || b > 14) ? 'цветка' : 'цветков'}`; };
+const lines = () => fullSpec().flowers.map((f) => `${name(f.type)} (${name(f.color)}): ${f.count}`);
+async function copy(text, ok) {
+  const st = $('#status');
+  try { await navigator.clipboard.writeText(text); st.textContent = ok; }
+  catch { st.textContent = t('failed'); const ta = el('textarea', { value: text, rows: 6, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; st.append(ta); ta.select(); }
+}
+const digits = (s) => String(s || '').replace(/\D/g, '');
+function summary() {
+  const n = fullTotal();
+  $('#sum').textContent = n ? `${plural(n)}: ${lines().map((l) => l.toLowerCase()).join('; ')}` : t('empty');
+  $('#even').hidden = !(n && n % 2 === 0);
+  $('#status').textContent = n >= MAX ? t('max') : n > SHOWN ? t('shown') : '';
+  const send = el('button', { className: 'btn', type: 'button', textContent: t('toCart'), onclick: () => addCustom(encode(), view?.snapshot() || '') });
+  send.disabled = !n;
+  const share = el('button', { className: 'btn ghost', type: 'button', textContent: t('link'), disabled: !n, onclick: () => copy(shareUrl(), t('linked')) });
+  $('#acts').replaceChildren(send, share);
+}
+function changed(focus) {
+  rows(); chips(); summary();
+  if (focus) { const b = document.querySelector(`[data-f="${focus}"]`); (b && !b.disabled ? b : b?.parentElement.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); }
+  if (focus !== undefined) history.replaceState(null, '', '#b=' + encode());
+  draw();
+}
+/** После ввода с клавиатуры: всё, кроме пересоздания строк. */
+function refresh() { syncers.forEach((f) => f()); summary(); history.replaceState(null, '', '#b=' + encode()); draw(); }
+function draw() {
+  const s = fullSpec(), n = fullTotal();
+  if (n > SHOWN) s.flowers = s.flowers.map((f) => ({ ...f, count: Math.max(1, Math.round((f.count * SHOWN) / n)) }));
+  view?.update(s);
+}
 
-function list() {
-  const r = found();
-  $('#count').textContent = plural(r.length); $('#none').hidden = r.length > 0;
-  $('#grid').replaceChildren(...r.map((x, i) => {
-    const [a, b] = pics(x), open = () => { location.hash = 'p=' + x.id; };
-    const ph = el('button', { type: 'button', className: 'ph', onclick: open, tabIndex: -1 }, el('img', { src: a, alt: '', width: 900, height: 1080, loading: i < 4 ? 'eager' : 'lazy' }), b && el('img', { src: b, alt: '', width: 900, height: 1080, loading: 'lazy' }));
-    ph.setAttribute('aria-hidden', 'true');
-    const add = el('button', { type: 'button', className: 'add', onclick: () => { cart[x.id] ? openCart() : put(x.id, 1); } }); add.dataset.add = x.id;
-    return el('article', { className: 'card' }, ph, el('h3', {}, el('button', { type: 'button', textContent: x.name[lang], onclick: open })), el('p', { className: 'what', textContent: x.flowers.map((k, i) => (i ? w(k).toLowerCase() : w(k))).join(', ') }),
-      el('div', { className: 'row' }, price(x), x.available ? add : el('span', { textContent: t('off') })));
-  }));
-  marks();
+/* ---------- остальное ---------- */
+function ideas() { $('#ideas').replaceChildren(...shop.ideas.map((x) => el('button', { type: 'button', textContent: x.name[lang], onclick: () => { load(x.spec); changed(null); } }))); }
+/** Блок о компании: факты и фото. В демо-режиме пустые места подписаны, иначе просто не показываются. */
+function about() {
+  const c = contacts, facts = [['address', c.address?.[lang]], ['hours', c.hours?.[lang]], ['phone', c.phone], ['delivery', c.delivery?.[lang]], ['payment', c.payment?.[lang]]].filter((f) => f[1] || shop.demo);
+  $('#about-facts').replaceChildren(...facts.map(([k, v]) => el('div', { className: v ? '' : 'soon' }, el('dt', { textContent: t(k) }), el('dd', { textContent: v || t('soon') }))));
+  if (shop.about?.[lang]) $('#about-text').textContent = shop.about[lang];
+  const media = (shop.photos || []).map((p) => el('figure', {}, el('img', { src: p.src, alt: p.alt?.[lang] || t('photo'), loading: 'lazy' })));
+  if (shop.video?.src) media.push(el('figure', {}, el('video', { src: shop.video.src, poster: shop.video.poster || '', controls: true, muted: true, playsInline: true, preload: 'none' })));
+  if (shop.demo && !media.length) media.push(el('figure', { className: 'wide' }, el('img', { src: 'img/intro.webp', alt: '', loading: 'lazy' })));
+  $('#photos').replaceChildren(...media); $('#photos').hidden = !media.length;
 }
-function marks() {
-  document.querySelectorAll('[data-add]').forEach((b) => { const on = !!cart[b.dataset.add]; b.classList.toggle('in', on); b.textContent = t(on ? 'inCart' : 'add'); });
-  const n = Object.values(cart).reduce((a, b) => a + b, 0); $('#cart-n').hidden = !n; $('#cart-n').textContent = n; $('#cart-open').setAttribute('aria-label', `${lang === 'kz' ? KZ.cart : RU.cart}: ${n}`);
-}
-function put(id, n) { if (n > 0) cart[id] = Math.min(99, n); else delete cart[id]; store.set('ork-cart', cart); marks(); }
-function qty(get, set) {
-  const out = el('output', { textContent: get() }), less = el('button', { type: 'button', textContent: '−' }), more = el('button', { type: 'button', textContent: '+' });
-  less.setAttribute('aria-label', t('less')); more.setAttribute('aria-label', t('more'));
-  const step = (d) => { set(get() + d); out.textContent = get(); less.disabled = get() <= 1; more.disabled = get() >= 99; };
-  less.onclick = () => step(-1); more.onclick = () => step(1); less.disabled = get() <= 1;
-  return el('div', { className: 'qty' }, less, out, more);
-}
-
-/* ---------- карточка товара (адрес #p=id) ---------- */
-function product(x) {
-  const src = pics(x), big = el('img', { src: src[0], alt: x.name[lang], width: 900, height: 1080 });
-  const thumbs = el('div', { className: 'thumbs' }, ...src.map((s, i) => { const b = el('button', { type: 'button', onclick: () => { big.src = s; thumbs.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); } }, el('img', { src: s, alt: '' })); b.setAttribute('aria-label', `${t('view')} ${i + 1}`); b.setAttribute('aria-pressed', String(!i)); return b; }));
-  let n = cart[x.id] || 1;
-  const go = el('button', { type: 'button', className: 'btn', textContent: t('add'), disabled: !x.available, onclick: () => { put(x.id, n); $('#product').close(); openCart(); } });
-  $('#p').replaceChildren(el('div', { className: 'pics' }, big, src.length > 1 ? thumbs : null), el('div', { className: 'pi' }, el('h2', { id: 'p-name', textContent: x.name[lang] }), el('div', {}, price(x)),
-    el('h3', { textContent: t('what') }), el('ul', {}, ...x.flowers.map((k) => el('li', {}, w(k))), W[x.pack] ? el('li', {}, t('wrap'), el('span', { textContent: w(x.pack) })) : null),
-    el('div', { className: 'buy' }, qty(() => n, (v) => { n = v; }), go), !stock ? null : el('p', { className: 'eg', textContent: t('eg') })));
-}
-function route() {
-  const x = location.hash.startsWith('#p=') && byId.get(location.hash.slice(3)), d = $('#product');
-  if (x) { product(x); if (!d.open) d.showModal(); d.scrollTop = 0; } else if (d.open) d.close();
-}
-$('#product').addEventListener('close', () => { if (location.hash.startsWith('#p=')) history.replaceState(null, '', location.pathname + location.search); });
-document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d && (e.clientX || e.clientY)) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } if (e.target.closest('[data-close]')) d.close(); }));
-
-/* ---------- корзина и заявка ---------- */
-const wa = String(shop.contacts.whatsapp || '').replace(/\D/g, '');
-const lines = () => Object.entries(cart).map(([id, n]) => [byId.get(id), n]);
-function total() { const l = lines(); return l.every(([x]) => x.price) ? `${t('total')}: ${money(l.reduce((a, [x, n]) => a + x.price * n, 0))}` : t('totalAsk'); }
-function cartView() {
-  const l = lines(); $('#order').hidden = !l.length; $('#status').textContent = '';
-  $('#cart-list').replaceChildren(...(l.length ? l.map(([x]) => el('div', { className: 'line' }, el('img', { src: pics(x)[0], alt: '' }), el('b', { textContent: x.name[lang] }), qty(() => cart[x.id], (v) => { put(x.id, v); $('#total').textContent = total(); }), el('button', { type: 'button', className: 'link', textContent: t('del'), onclick: () => { put(x.id, 0); cartView(); $('#cart .x').focus(); } }))) : [el('p', { className: 'empty', textContent: t('empty') })]));
-  $('#total').textContent = total(); $('#send').textContent = t(wa ? 'send' : 'copy');
-}
-function openCart() { cartView(); if (!$('#cart').open) $('#cart').showModal(); }
-$('#cart-open').onclick = openCart;
-$('#order').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const d = new FormData(e.target), v = (k) => String(d.get(k) || '').trim();
-  const text = [t('hello'), ...lines().map(([x, n]) => `• ${x.name[lang]} × ${n}${x.price ? `, ${money(x.price * n)}` : ''}\n  ${location.origin}${location.pathname}#p=${x.id}`), total(), ...[['name', v('name')], ['phone', v('phone')], ['when', v('when').replace('T', ' ')], ['note', v('note')]].filter((r) => r[1]).map(([k, s]) => `${t(k)}: ${s}`)].join('\n');
-  if (wa) { window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); return; }
-  try { await navigator.clipboard.writeText(text); $('#status').textContent = t('copied'); }
-  catch { const ta = el('textarea', { value: text, rows: 6, readOnly: true }); $('#status').replaceChildren(t('failed'), ta); ta.select(); }
-});
-
-/* ---------- сведения о магазине и язык ---------- */
-function info() {
-  const c = shop.contacts, rows = (o) => o.filter(([, v]) => v || shop.demo).map(([k, v]) => el('div', { className: v ? '' : 'soon' }, el('dt', { textContent: t(k) }), el('dd', { textContent: v || t('soon') })));
-  $('#info-list').replaceChildren(...rows([['delivery', c.delivery?.[lang]], ['payment', c.payment?.[lang]]]));
-  $('#con-list').replaceChildren(...rows([['address', c.address?.[lang]], ['hours', c.hours?.[lang]], ['phone', c.phone]]));
-  const a = (href, text) => el('a', { className: 'btn ghost', href, textContent: text, target: '_blank', rel: 'noopener' });
-  $('#con-links').replaceChildren(a(c.gis, t('gis')), ...(c.phone ? [a('tel:+' + c.phone.replace(/\D/g, ''), t('call'))] : []), ...(wa ? [a('https://wa.me/' + wa, 'WhatsApp')] : []), ...(c.instagram ? [a('https://instagram.com/' + encodeURIComponent(c.instagram.replace(/^@/, '')), 'Instagram')] : []));
-  $('#demo').hidden = !shop.demo;
+function contactBlock() {
+  const facts = [[t('cityFact'), lang === 'kz' ? KZ.city : RU.city], [t('address'), contacts.address?.[lang]], [t('hours'), contacts.hours?.[lang]], [t('phone'), contacts.phone]].filter((f) => f[1]);
+  $('#facts').replaceChildren(...facts.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
+  const a = (href, text, ghost) => el('a', { className: 'btn' + (ghost ? ' ghost' : ''), href, textContent: text, target: '_blank', rel: 'noopener' });
+  const out = [a(contacts.gis, t('gis'))];
+  if (contacts.phone) out.push(a('tel:+' + digits(contacts.phone), t('call'), true));
+  if (contacts.instagram) out.push(a('https://instagram.com/' + encodeURIComponent(contacts.instagram.replace(/^@/, '')), t('insta'), true));
+  $('#links').replaceChildren(...out);
 }
 function setLang(l) {
-  lang = l; store.set('ork-lang', l); document.documentElement.lang = l === 'kz' ? 'kk' : 'ru'; document.title = t('title');
+  lang = l; store.set('lang', l); document.documentElement.lang = l === 'kz' ? 'kk' : 'ru'; document.title = t('title');
   document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
-  $('#q').placeholder = l === 'kz' ? KZ.search : RU.search;
-  controls(); list(); info();
+  rows(); chips(); summary(); ideas(); contactBlock(); about(); shopLang(l);
 }
-document.querySelectorAll('[data-lang]').forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
-$('#q').addEventListener('input', (e) => { F.q = e.target.value; list(); });
-$('#reset').onclick = () => { Object.assign(F, { cat: 'all', occasion: '', color: '', q: '' }); $('#q').value = ''; controls(); list(); };
-setLang(lang); addEventListener('hashchange', route); route();
+document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+$('#demo').hidden = !shop.demo;
+
+let view = null;
+const start = { flowers: [{ type: 'rose', color: 'pink', count: 5 }, { type: 'peony', color: 'white', count: 3 }, { type: 'orchid', color: 'magenta', count: 1 }], greens: ['eucalyptus'], wrap: 'kraft' };
+const fromHash = () => (location.hash.startsWith('#b=') ? decode(decodeURIComponent(location.hash.slice(3))) : null);
+load(fromHash() || start); if (!fullTotal()) load(start);
+/** Название и ссылка для букета из корзины: временно разбираем код, не трогая текущий букет. */
+function describe(code) {
+  const s = decode(code), good = s.flowers.filter((f) => Object.hasOwn(COLORS, f.type) && Object.hasOwn(COLORS[f.type], f.color) && +f.count > 0);
+  const lines = good.map((f) => `${name(f.type)} (${name(f.color)}): ${Math.floor(+f.count)}`);
+  const gr = s.greens.filter((g) => GREENS.includes(g)); if (gr.length) lines.push(`${t('green')}: ${gr.map(name).join(', ')}`);
+  if (Object.hasOwn(WRAPS, s.wrap)) lines.push(`${t('wrap')}: ${name('w-' + s.wrap)}`);
+  return { lines, url: `${location.origin}${location.pathname}#b=${code}` };
+}
+const toBuilder = (s) => { load(s); changed(null); $('#builder').scrollIntoView(); };
+initShop(catalog, shop, { load: toBuilder, describe });
+setLang(lang);
+if (fromHash()) $('#builder').scrollIntoView();
+addEventListener('hashchange', () => { const s = fromHash(); if (s) { load(s); changed(); } });
+
+try {
+  const { startHero, startBouquet } = await import('./scenes.js?v=4');
+  try { startHero($('#hero'), () => $('.hero').classList.add('live')); } catch (e) { console.warn('Ветка недоступна:', e); }
+  view = startBouquet($('#bouquet'));
+  draw();
+} catch (e) {
+  console.warn('3D недоступно:', e); view = null;
+  $('.nogl').hidden = false; $('.hint').hidden = true;
+}

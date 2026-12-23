@@ -1,6 +1,6 @@
 name: Deploy Orkhideya catalog
 
-# Каталог букетов «Орхидея» → orkhideya.loveslife.biz (тот же FTP-аккаунт InfinityFree). Статика.
+# Каталог + 3D-конструктор «Орхидея» → orkhideya.loveslife.biz (тот же FTP-аккаунт InfinityFree). Статика.
 
 on:
   push:
@@ -11,6 +11,8 @@ on:
     paths:
       - 'sites/orkhideya-catalog/**'
       - 'sites/orkhideya/public/data/shop.json'
+      - 'sites/orkhideya/public/assets/flowers.js'
+      - 'sites/orkhideya/public/assets/scenes.js'
       - '.github/workflows/deploy-orkhideya-catalog.yml'
   workflow_dispatch:
 
@@ -30,7 +32,7 @@ jobs:
       - name: Build
         run: |
           cp -rL sites/orkhideya-catalog/public dist
-          node --check dist/assets/app.js
+          for f in app catalog scenes flowers; do node --check "dist/assets/$f.js"; done
           python3 -c "import json,os; [json.load(open(f'dist/data/{n}.json')) for n in ('catalog','shop')]"
       - name: Upload by FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -60,4 +62,4 @@ jobs:
           cp -rL sites/orkhideya-catalog/public /tmp/dist
           mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright-core --silent
           sed "s#playwright'#playwright-core'#" "$GITHUB_WORKSPACE/sites/orkhideya/tools/smoke.cjs" > smoke.cjs
-          node smoke.cjs http://orkhideya.loveslife.biz/ /tmp/dist .card
+          node smoke.cjs http://orkhideya.loveslife.biz/ /tmp/dist .hero.live

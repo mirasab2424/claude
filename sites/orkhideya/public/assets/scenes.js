@@ -1,5 +1,5 @@
 // Две живые сцены: ветка на первом экране и букет в конструкторе. Рисуем, только когда сцена видна.
-import { makeStage, buildBranch, buildBouquet, frameBouquet } from './flowers.js?v=3';
+import { makeStage, buildBranch, buildBouquet, frameBouquet } from './flowers.js?v=4';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -63,5 +63,13 @@ export function startBouquet(canvas) {
     if (g) { stage.scene.remove(g); g.userData.dispose(); }
     g = buildBouquet(spec); stage.scene.add(g); pop = 0; idle = 0; fit();
   };
-  return { update(spec) { clearTimeout(timer); timer = setTimeout(() => rebuild(spec), g ? 130 : 0); } };
+  /** Маленькая картинка текущего букета (data:URL) для корзины. */
+  const snapshot = () => {
+    if (!g) return '';
+    stage.render();
+    const c = document.createElement('canvas'), w = canvas.width, h = canvas.height, k = Math.min(w, h / 1.2); c.width = 180; c.height = 216;
+    const x = c.getContext('2d'); x.fillStyle = '#f4e3ee'; x.fillRect(0, 0, 180, 216); x.drawImage(canvas, (w - k) / 2, (h - k * 1.2) / 2, k, k * 1.2, 0, 0, 180, 216);
+    return c.toDataURL('image/jpeg', 0.8);
+  };
+  return { snapshot, update(spec) { clearTimeout(timer); timer = setTimeout(() => rebuild(spec), g ? 130 : 0); } };
 }
