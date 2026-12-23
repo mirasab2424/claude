@@ -60,23 +60,27 @@ blade = lambda a, l1, l2, b, r1, r2: Polygon(bez(a, l1, l2, b) + bez(b, r1, r2, 
 C = (448, 905)
 ring = [sweep(arc(*C, 186, 288, -50, 196), lambda t: 58 * ease(min(1, t / 0.4)) * (1 - 0.35 * ease(max(0, (t - 0.6) / 0.4)))),
         sweep(arc(C[0] + 16, C[1] - 20, 200, 318, 190, 322), lambda t: 44 * (1 - ease(max(0, (t - 0.3) / 0.7)))),
-        blade((432, 272), (300, 400), (228, 640), (262, 905), (330, 760), (452, 560))]
+        blade((432, 272), (300, 400), (228, 640), (262, 905), (372, 800), (458, 560))]
 ring[2] = ring[2].union(blade((262, 905), (225, 800), (250, 700), (300, 640), (330, 720), (290, 820)))
-slits = [blade((352, 470), (312, 540), (285, 620), (292, 700), (330, 640), (352, 560)), blade((394, 545), (362, 610), (338, 680), (338, 742), (372, 690), (396, 620))]
+slits = [blade((352, 470), (312, 540), (285, 620), (292, 700), (330, 640), (352, 560)), blade((390, 566), (364, 620), (342, 662), (344, 700), (372, 668), (392, 616)),
+         sweep(arc(C[0], C[1], 174, 274, 172, 104), lambda t: 7 * math.sin(math.pi * t) ** 0.6)]  # две прорези и линия по внутреннему краю
 RING = unary_union(ring).difference(unary_union(slits)).buffer(1.5, 24).buffer(-1.5, 24)
-LEAVES = [blade((236, 672), (196, 760), (206, 850), (266, 905), (306, 830), (296, 740)), blade((482, 668), (372, 690), (316, 770), (322, 858), (418, 838), (470, 760)), blade((316, 866), (268, 910), (258, 980), (290, 1030), (330, 990), (336, 920))]
+# листья как на вывеске: белая кайма, зелёная пластина, белая прожилка от основания
+LEAVES = [blade((235, 684), (190, 760), (210, 850), (265, 904), (302, 830), (286, 750)), blade((470, 690), (365, 700), (325, 790), (326, 856), (400, 845), (440, 765)), blade((309, 876), (270, 930), (270, 1012), (293, 1024), (320, 1012), (326, 930))]
+VEINS = [sweep(lambda t, p=p: bez(*p, n=160)[round(t * 160)], lambda t, w=w: w * (1 - t) + 1) for *p, w in [((265, 906), (258, 850), (245, 782), 16), ((326, 858), (368, 812), (402, 748), 21), ((293, 1026), (288, 985), (299, 925), 13)]]
+EDGES = [l.buffer(8, 24) for l in LEAVES]
 BLOOMS = [(556, 420, 232, 0, 0), (706, 512, 204, 14, 0.5), (786, 634, 148, 30, 0.8)]  # центр, размах, наклон, разворот
 BUDS = [(752, 722, 68, -14), (812, 762, 54, 12), (764, 792, 42, -10), (792, 826, 34, 5)]
 
 polys = lambda g: list(g.geoms) if hasattr(g, 'geoms') else [g]
 if __name__ == '__main__':
     w = word(sys.argv[1], 'рхидея', 1010, 6.5); bx = w.bounds
-    WORD = affinity.translate(w, 640 - bx[0], 1180).simplify(FINE); RING = RING.simplify(FINE); LEAVES = [l.simplify(FINE) for l in LEAVES]
-    x0, y0, x1, y1 = unary_union([WORD, RING, *LEAVES]).bounds
+    WORD = affinity.translate(w, 640 - bx[0], 1180).simplify(FINE); RING = RING.simplify(FINE); LEAVES = [l.simplify(FINE) for l in LEAVES]; EDGES = [l.simplify(FINE) for l in EDGES]
+    x0, y0, x1, y1 = unary_union([WORD, RING, *EDGES]).bounds
     cx, cy, k = (x0 + x1) / 2, (y0 + y1) / 2, 10 / (x1 - x0)
     P = lambda c: [[round((x - cx) * k, 4), round((cy - y) * k, 4)] for x, y in list(c)[:-1]]
     F = lambda g: [[P(p.exterior.coords)] + [P(i.coords) for i in p.interiors if Polygon(i).area > 12] for p in polys(g)]
-    data = {'w': 10, 'h': round((y1 - y0) * k, 3), 'word': F(WORD), 'ring': F(RING), 'leaves': [F(l)[0] for l in LEAVES],
+    data = {'w': 10, 'h': round((y1 - y0) * k, 3), 'word': F(WORD), 'ring': F(RING), 'leaves': [F(l) for l in LEAVES], 'edges': [F(l)[0] for l in EDGES], 'veins': [F(v.simplify(FINE))[0] for v in VEINS],
             'blooms': [[round((x - cx) * k, 3), round((cy - y) * k, 3), round(d * k, 3), a, t] for x, y, d, a, t in BLOOMS],
             'buds': [[round((x - cx) * k, 3), round((cy - y) * k, 3), round(d * k, 3), a] for x, y, d, a in BUDS]}
     (ROOT / 'data/logo.json').write_text(json.dumps(data, separators=(',', ':')))
@@ -89,10 +93,10 @@ if __name__ == '__main__':
         return f'<g transform="translate({x:.1f} {y:.1f}) rotate({a}) scale({sx:.2f} 1)">{body}{lip}</g>'
     fl = ''.join(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{D * .42:.1f}" ry="{D * .54:.1f}" transform="rotate({a} {x:.1f} {y:.1f})" fill="#e58aa6"/>' for x, y, D, a in BUDS) + ''.join(bloom(*b) for b in reversed(BLOOMS))
     pad = 14; vb = f'{x0 - pad:.0f} {y0 - pad:.0f} {x1 - x0 + 2 * pad:.0f} {y1 - y0 + 2 * pad:.0f}'
-    leafs = ''.join(d(l) for l in LEAVES)
-    for name, ink, leaf in (('logo', '#4a0d3a', '#4f9a6c'), ('logo-white', '#fff', '#7dbb94')):
-        (ROOT / f'img/{name}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" role="img" aria-label="Орхидея"><path fill="{ink}" fill-rule="evenodd" d="{d(RING)}"/><path fill="{ink}" fill-rule="evenodd" d="{d(WORD)}"/><path fill="{leaf}" d="{leafs}"/>{fl}</svg>\n')
-    gx0, gy0, gx1, gy1 = unary_union([RING, *LEAVES, *[Point(x, y).buffer(D * .5) for x, y, D, *_ in BLOOMS]]).bounds
+    leafs, edges, veins = (''.join(d(l) for l in g) for g in (LEAVES, EDGES, VEINS))
+    for name, ink, leaf in (('logo', '#4a0d3a', '#5f9c80'), ('logo-white', '#fff', '#7fb39a')):
+        (ROOT / f'img/{name}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" role="img" aria-label="Орхидея"><path fill="{ink}" fill-rule="evenodd" d="{d(RING)}"/><path fill="{ink}" fill-rule="evenodd" d="{d(WORD)}"/><path fill="#fff" d="{edges}"/><path fill="{leaf}" d="{leafs}"/><path fill="#fff" d="{veins}"/>{fl}</svg>\n')
+    gx0, gy0, gx1, gy1 = unary_union([RING, *EDGES, *[Point(x, y).buffer(D * .5) for x, y, D, *_ in BLOOMS]]).bounds
     q = max(gx1 - gx0, gy1 - gy0) * 1.12; mx, my = (gx0 + gx1 - q) / 2, (gy0 + gy1 - q) / 2
-    (ROOT / 'img/mark.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{mx:.0f} {my:.0f} {q:.0f} {q:.0f}"><rect x="{mx:.0f}" y="{my:.0f}" width="{q:.0f}" height="{q:.0f}" rx="{q * .2:.0f}" fill="#4a0d3a"/><path fill="#fff" fill-rule="evenodd" d="{d(RING)}"/><path fill="#7dbb94" d="{leafs}"/>{fl}</svg>\n')
+    (ROOT / 'img/mark.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{mx:.0f} {my:.0f} {q:.0f} {q:.0f}"><rect x="{mx:.0f}" y="{my:.0f}" width="{q:.0f}" height="{q:.0f}" rx="{q * .2:.0f}" fill="#4a0d3a"/><path fill="#fff" fill-rule="evenodd" d="{d(RING)}"/><path fill="#fff" d="{edges}"/><path fill="#7fb39a" d="{leafs}"/><path fill="#fff" d="{veins}"/>{fl}</svg>\n')
     print(vb, 'h', data['h'], {n: (ROOT / n).stat().st_size for n in ('data/logo.json', 'img/logo.svg')})

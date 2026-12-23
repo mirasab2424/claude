@@ -1,5 +1,5 @@
 // Две живые сцены: логотип на первом экране и букет в конструкторе. Рисуем, только когда сцена видна.
-import { makeStage, buildLogo, buildBouquet, frameBouquet } from './flowers.js?v=7';
+import { makeStage, buildLogo, buildBouquet, frameBouquet } from './flowers.js?v=8';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -20,7 +20,7 @@ function loop(canvas, stage, tick) {
 
 /** Первый экран: логотип с вывески в объёме (контуры — data/logo.json, делает tools/logo.py). */
 export async function startHero(canvas, onReady) {
-  const data = await fetch('data/logo.json?v=2').then((r) => r.json());
+  const data = await fetch('data/logo.json?v=3').then((r) => r.json());
   const stage = makeStage(canvas, { fov: 24, shadow: 2048 }), { root, ring, word, blooms } = buildLogo(data);
   stage.scene.add(root);
   const mouse = { x: 0, y: 0 }, cur = { x: 0, y: 0 };

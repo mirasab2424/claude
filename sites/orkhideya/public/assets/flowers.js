@@ -384,9 +384,9 @@ export function buildLogo(data) {
   };
   const solid = (list, depth, bevel, mats, to, z = 0) => { const m = new THREE.Mesh(soften(new THREE.ExtrudeGeometry(shapes(list), { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.7, bevelOffset: -bevel * 0.5, bevelSegments: 4 })), mats); m.position.z = z; m.castShadow = m.receiveShadow = true; to.add(m); };
   const std = (color, roughness = 0.5) => new THREE.MeshStandardMaterial({ color, roughness, envMapIntensity: 0.8 });
-  const letters = [std('#ece4e9', 0.45), std('#d9c6d3', 0.55)], leafs = [std('#6fb389'), std('#3f7d5b')];
+  const letters = [std('#ece4e9', 0.45), std('#d9c6d3', 0.55)], leafs = [std('#64937c', 0.65), std('#4d7864')];
   solid(data.word, 0.5, 0.035, letters, word); solid(data.ring, 0.5, 0.035, letters, ring);
-  data.leaves.forEach((s) => solid([s], 0.06, 0.04, leafs, ring, 0.56));
+  solid(data.edges, 0.1, 0.02, letters, ring, 0.54); data.leaves.forEach((s) => solid(s, 0.03, 0.012, leafs, ring, 0.665)); solid(data.veins, 0.02, 0.008, letters, ring, 0.7);
   const geo = orchid(['#8e1547', '#f08fae', '#8a0f3c']);
   // стебель под цветами, от «О» к бутонам
   const at = [...data.blooms, ...data.buds].map(([x, y], i) => new THREE.Vector3(x, y, i < 3 ? 0.62 : 0.7));
