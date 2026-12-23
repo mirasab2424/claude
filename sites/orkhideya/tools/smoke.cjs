@@ -8,9 +8,9 @@ const { chromium } = require('playwright');
   p.on('requestfailed', (r) => console.log('FAILED', r.url(), r.failure()?.errorText));
   p.on('response', (r) => console.log(r.status(), r.headers()['content-type'], r.url()));
   await p.goto(process.argv[2], { waitUntil: 'load', timeout: 60000 });
-  const ok = await p.waitForSelector('.hero.live', { timeout: 30000 }).then(() => true, () => false);
+  const ok = await p.waitForSelector(process.argv[4] || '.hero.live', { timeout: 30000 }).then(() => true, () => false);
   const nogl = await p.locator('.nogl').isVisible().catch(() => null);
-  console.log('3D:', ok, '| заглушка видна:', nogl, '|', await p.title());
+  console.log('3D: страница ожила:', ok, '| заглушка видна:', nogl, '|', await p.title());
   // побайтная сверка сервера с репозиторием: бесплатный хостинг иногда портит загрузку
   const fs = require('fs'), path = require('path'), root = process.argv[3], bad = [];
   if (root) for (const f of fs.readdirSync(root, { recursive: true })) {

@@ -77,6 +77,10 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 пустые поля не показываются; факты о магазине не выдумывать. Цветы — процедурные 3D-модели (`public/assets/flowers.js`), картинки из них
 делает `tools/render.cjs`. Пока магазин не подтвердил данные: `demo: true` и `noindex`. Деплой `.github/workflows/deploy-orkhideya.yml`.
 
+Второй вариант того же магазина — спокойный каталог `sites/orkhideya-catalog/` → orkhideya.loveslife.biz: товары в `public/data/catalog.json`
+(`price: null` = «Цена по запросу»), контакты общие (symlink на `shop.json` первого сайта), картинки-примеры — `tools/render.cjs`.
+Хостинг иногда сохраняет файл пустым: оба деплоя сверяют размеры (`sites/orkhideya/tools/ftp_verify.py`) и открывают живой сайт (`smoke.cjs`).
+
 ## Команды
 - `php artisan migrate:fresh --seed`: база с демо-данными, админ `admin@example.com` / `password`.
 - `php artisan test`: тесты в `tests/Feature`.

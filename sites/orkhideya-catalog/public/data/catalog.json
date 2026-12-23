@@ -1,0 +1,625 @@
+{
+ "items": [
+  {
+   "id": "rozy-krasnye-25",
+   "name": {
+    "ru": "25 красных роз",
+    "kz": "25 қызыл раушан"
+   },
+   "cats": [
+    "roses",
+    "mono"
+   ],
+   "occasions": [
+    "love",
+    "birthday"
+   ],
+   "color": "red",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "rose",
+      "color": "red",
+      "count": 25
+     }
+    ],
+    "greens": [],
+    "wrap": "kraft"
+   },
+   "rot": 0
+  },
+  {
+   "id": "rozy-piony-nezhnyj",
+   "name": {
+    "ru": "Розовые розы и белые пионы",
+    "kz": "Қызғылт раушан мен ақ пион"
+   },
+   "cats": [
+    "mixed"
+   ],
+   "occasions": [
+    "birthday",
+    "love"
+   ],
+   "color": "pink",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "rose",
+      "color": "pink",
+      "count": 7
+     },
+     {
+      "type": "peony",
+      "color": "white",
+      "count": 4
+     }
+    ],
+    "greens": [
+     "eucalyptus"
+    ],
+    "wrap": "white"
+   },
+   "rot": 0.4
+  },
+  {
+   "id": "tyulpany-zheltye-15",
+   "name": {
+    "ru": "15 жёлтых тюльпанов",
+    "kz": "15 сары қызғалдақ"
+   },
+   "cats": [
+    "tulips",
+    "mono"
+   ],
+   "occasions": [
+    "march8",
+    "birthday"
+   ],
+   "color": "yellow",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "tulip",
+      "color": "yellow",
+      "count": 15
+     }
+    ],
+    "greens": [],
+    "wrap": "kraft"
+   },
+   "rot": 0.2
+  },
+  {
+   "id": "rozy-belye-15",
+   "name": {
+    "ru": "15 белых роз",
+    "kz": "15 ақ раушан"
+   },
+   "cats": [
+    "roses",
+    "mono"
+   ],
+   "occasions": [
+    "wedding",
+    "birthday"
+   ],
+   "color": "white",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "rose",
+      "color": "white",
+      "count": 15
+     }
+    ],
+    "greens": [
+     "eucalyptus"
+    ],
+    "wrap": "kraft"
+   },
+   "rot": 0.6
+  },
+  {
+   "id": "hrizantemy-belye",
+   "name": {
+    "ru": "Белые хризантемы с эвкалиптом",
+    "kz": "Эвкалипт қосылған ақ хризантема"
+   },
+   "cats": [
+    "mono"
+   ],
+   "occasions": [
+    "teacher",
+    "birthday"
+   ],
+   "color": "white",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "chrys",
+      "color": "white",
+      "count": 9
+     }
+    ],
+    "greens": [
+     "eucalyptus"
+    ],
+    "wrap": "green"
+   },
+   "rot": 0
+  },
+  {
+   "id": "rozy-persikovye-11",
+   "name": {
+    "ru": "11 персиковых роз",
+    "kz": "11 шабдалы түсті раушан"
+   },
+   "cats": [
+    "roses",
+    "mono"
+   ],
+   "occasions": [
+    "birthday",
+    "teacher"
+   ],
+   "color": "peach",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "rose",
+      "color": "peach",
+      "count": 11
+     }
+    ],
+    "greens": [
+     "gypsophila"
+    ],
+    "wrap": "white"
+   },
+   "rot": 0.3
+  },
+  {
+   "id": "piony-rozovye-9",
+   "name": {
+    "ru": "9 розовых пионов",
+    "kz": "9 қызғылт пион"
+   },
+   "cats": [
+    "mono"
+   ],
+   "occasions": [
+    "birthday",
+    "love"
+   ],
+   "color": "pink",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "peony",
+      "color": "pink",
+      "count": 9
+     }
+    ],
+    "greens": [],
+    "wrap": "kraft"
+   },
+   "rot": 0.5
+  },
+  {
+   "id": "gerbery-solnce",
+   "name": {
+    "ru": "Оранжевые герберы и хризантемы",
+    "kz": "Қызғылт сары гербера мен хризантема"
+   },
+   "cats": [
+    "mixed"
+   ],
+   "occasions": [
+    "teacher",
+    "birthday"
+   ],
+   "color": "yellow",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "gerbera",
+      "color": "orange",
+      "count": 5
+     },
+     {
+      "type": "chrys",
+      "color": "yellow",
+      "count": 4
+     }
+    ],
+    "greens": [
+     "fern"
+    ],
+    "wrap": "kraft"
+   },
+   "rot": 0
+  },
+  {
+   "id": "lilii-belye-5",
+   "name": {
+    "ru": "5 белых лилий",
+    "kz": "5 ақ лалагүл"
+   },
+   "cats": [
+    "mono"
+   ],
+   "occasions": [
+    "wedding",
+    "birthday"
+   ],
+   "color": "white",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "lily",
+      "color": "white",
+      "count": 5
+     }
+    ],
+    "greens": [
+     "fern"
+    ],
+    "wrap": "white"
+   },
+   "rot": 0.2
+  },
+  {
+   "id": "tyulpany-miks-25",
+   "name": {
+    "ru": "25 тюльпанов, микс",
+    "kz": "25 қызғалдақ, аралас"
+   },
+   "cats": [
+    "tulips"
+   ],
+   "occasions": [
+    "march8"
+   ],
+   "color": "mixed",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "tulip",
+      "color": "white",
+      "count": 9
+     },
+     {
+      "type": "tulip",
+      "color": "purple",
+      "count": 8
+     },
+     {
+      "type": "tulip",
+      "color": "yellow",
+      "count": 8
+     }
+    ],
+    "greens": [],
+    "wrap": "white"
+   },
+   "rot": 0
+  },
+  {
+   "id": "orhidei-rozy",
+   "name": {
+    "ru": "Орхидеи с белыми розами",
+    "kz": "Орхидея мен ақ раушан"
+   },
+   "cats": [
+    "mixed"
+   ],
+   "occasions": [
+    "wedding",
+    "birthday"
+   ],
+   "color": "purple",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "orchid",
+      "color": "magenta",
+      "count": 3
+     },
+     {
+      "type": "rose",
+      "color": "white",
+      "count": 6
+     }
+    ],
+    "greens": [
+     "eucalyptus"
+    ],
+    "wrap": "white"
+   },
+   "rot": 0.0
+  },
+  {
+   "id": "rozy-krasnye-51",
+   "name": {
+    "ru": "51 красная роза",
+    "kz": "51 қызыл раушан"
+   },
+   "cats": [
+    "roses",
+    "mono",
+    "big"
+   ],
+   "occasions": [
+    "love",
+    "birthday"
+   ],
+   "color": "red",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "rose",
+      "color": "red",
+      "count": 51
+     }
+    ],
+    "greens": [],
+    "wrap": "kraft"
+   },
+   "rot": 0.3
+  },
+  {
+   "id": "polevoj",
+   "name": {
+    "ru": "Хризантемы, герберы и гипсофила",
+    "kz": "Хризантема, гербера және гипсофила"
+   },
+   "cats": [
+    "mixed"
+   ],
+   "occasions": [
+    "birthday",
+    "teacher"
+   ],
+   "color": "mixed",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "chrys",
+      "color": "lilac",
+      "count": 5
+     },
+     {
+      "type": "gerbera",
+      "color": "pink",
+      "count": 3
+     },
+     {
+      "type": "chrys",
+      "color": "white",
+      "count": 3
+     }
+    ],
+    "greens": [
+     "gypsophila",
+     "fern"
+    ],
+    "wrap": "kraft"
+   },
+   "rot": 0.7
+  },
+  {
+   "id": "tyulpany-krasnye-11",
+   "name": {
+    "ru": "11 красных тюльпанов",
+    "kz": "11 қызыл қызғалдақ"
+   },
+   "cats": [
+    "tulips",
+    "mono"
+   ],
+   "occasions": [
+    "march8",
+    "love"
+   ],
+   "color": "red",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "tulip",
+      "color": "red",
+      "count": 11
+     }
+    ],
+    "greens": [],
+    "wrap": "white"
+   },
+   "rot": 0.5
+  },
+  {
+   "id": "persik-krem",
+   "name": {
+    "ru": "Персиковые розы и белые пионы",
+    "kz": "Шабдалы түсті раушан мен ақ пион"
+   },
+   "cats": [
+    "mixed"
+   ],
+   "occasions": [
+    "wedding",
+    "birthday"
+   ],
+   "color": "peach",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "rose",
+      "color": "peach",
+      "count": 8
+     },
+     {
+      "type": "peony",
+      "color": "white",
+      "count": 5
+     }
+    ],
+    "greens": [
+     "eucalyptus"
+    ],
+    "wrap": "kraft"
+   },
+   "rot": 0.9
+  },
+  {
+   "id": "rozy-rozovye-101",
+   "name": {
+    "ru": "101 розовая роза",
+    "kz": "101 қызғылт раушан"
+   },
+   "cats": [
+    "roses",
+    "mono",
+    "big"
+   ],
+   "occasions": [
+    "love",
+    "birthday"
+   ],
+   "color": "pink",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "rose",
+      "color": "pink",
+      "count": 101
+     }
+    ],
+    "greens": [],
+    "wrap": "white"
+   },
+   "rot": 0
+  },
+  {
+   "id": "sirenevyj",
+   "name": {
+    "ru": "Сиреневые хризантемы и тюльпаны",
+    "kz": "Ақшыл күлгін хризантема мен қызғалдақ"
+   },
+   "cats": [
+    "mixed"
+   ],
+   "occasions": [
+    "march8",
+    "birthday"
+   ],
+   "color": "purple",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "chrys",
+      "color": "lilac",
+      "count": 6
+     },
+     {
+      "type": "tulip",
+      "color": "purple",
+      "count": 7
+     }
+    ],
+    "greens": [
+     "eucalyptus"
+    ],
+    "wrap": "lilac"
+   },
+   "rot": 0.2
+  },
+  {
+   "id": "malinovye-piony",
+   "name": {
+    "ru": "Малиновые пионы и розы",
+    "kz": "Таңқурай түсті пион мен раушан"
+   },
+   "cats": [
+    "mixed"
+   ],
+   "occasions": [
+    "love",
+    "birthday"
+   ],
+   "color": "red",
+   "price": null,
+   "available": true,
+   "photos": [],
+   "spec": {
+    "flowers": [
+     {
+      "type": "peony",
+      "color": "crimson",
+      "count": 5
+     },
+     {
+      "type": "rose",
+      "color": "pink",
+      "count": 6
+     }
+    ],
+    "greens": [
+     "fern"
+    ],
+    "wrap": "green"
+   },
+   "rot": 0.4
+  }
+ ]
+}
