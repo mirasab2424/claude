@@ -374,7 +374,15 @@ export function buildLogo(data) {
   const root = new THREE.Group(), ring = new THREE.Group(), word = new THREE.Group(), blooms = [], R = rng(9); root.add(ring, word);
   const path = (pts, to) => { pts.forEach(([x, y], i) => (i ? to.lineTo(x, y) : to.moveTo(x, y))); return to; };
   const shapes = (list) => list.map(([outer, ...holes]) => { const s = path(outer, new THREE.Shape()); s.holes = holes.map((h) => path(h, new THREE.Path())); return s; });
-  const solid = (list, depth, bevel, mats, to, z = 0) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shapes(list), { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.7, bevelOffset: -bevel * 0.5, bevelSegments: 3 }), mats); m.position.z = z; m.castShadow = m.receiveShadow = true; to.add(m); };
+  // сглаживаем боковины: ExtrudeGeometry даёт плоские грани, на изгибах букв они заметны
+  const soften = (g) => {
+    const p = g.attributes.position, n = g.attributes.normal, map = new Map(), key = (i) => `${Math.round(p.getX(i) * 2e3)},${Math.round(p.getY(i) * 2e3)},${Math.round(p.getZ(i) * 2e3)}`, keys = [];
+    for (let i = 0; i < p.count; i++) { const k = keys[i] = key(i), a = map.get(k); if (a) a.push(i); else map.set(k, [i]); }
+    const src = n.array.slice(), at = (i) => [src[i * 3], src[i * 3 + 1], src[i * 3 + 2]];
+    for (let i = 0; i < p.count; i++) { const [x, y, z] = at(i); let a = 0, b = 0, c = 0; for (const j of map.get(keys[i])) { const [u, v, w] = at(j); if (x * u + y * v + z * w > 0.75) { a += u; b += v; c += w; } } const l = Math.hypot(a, b, c) || 1; n.setXYZ(i, a / l, b / l, c / l); }
+    return g;
+  };
+  const solid = (list, depth, bevel, mats, to, z = 0) => { const m = new THREE.Mesh(soften(new THREE.ExtrudeGeometry(shapes(list), { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.7, bevelOffset: -bevel * 0.5, bevelSegments: 4 })), mats); m.position.z = z; m.castShadow = m.receiveShadow = true; to.add(m); };
   const std = (color, roughness = 0.5) => new THREE.MeshStandardMaterial({ color, roughness, envMapIntensity: 0.8 });
   const letters = [std('#ece4e9', 0.45), std('#d9c6d3', 0.55)], leafs = [std('#6fb389'), std('#3f7d5b')];
   solid(data.word, 0.5, 0.035, letters, word); solid(data.ring, 0.5, 0.035, letters, ring);

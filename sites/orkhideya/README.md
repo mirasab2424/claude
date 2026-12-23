@@ -25,6 +25,6 @@ python3 -m http.server 8098 -d sites/orkhideya/public
 
 ## Логотип
 
-Обведён с вывески магазина: `tools/logo.py` (координаты линий) → `img/logo.svg`, `logo-white.svg`, `mark.svg` и `data/logo.json`.
+По вывеске магазина: `tools/logo.py`, «рхидея» — шрифт Great Vibes (OFL, самый похожий из открытых; точный шрифт вывески не найден), «О» построена по кривым → `img/logo.svg`, `logo-white.svg`, `mark.svg` и `data/logo.json`.
 Из `logo.json` первый экран строит объёмные буквы, цветы на «О» — 3D-орхидеи (`buildLogo` в `flowers.js`).
 Иконка вкладки и превью ссылок — `node tools/share.cjs`. Если у магазина есть исходник логотипа, лучше заменить им SVG.

@@ -1,5 +1,5 @@
 // Две живые сцены: логотип на первом экране и букет в конструкторе. Рисуем, только когда сцена видна.
-import { makeStage, buildLogo, buildBouquet, frameBouquet } from './flowers.js?v=6';
+import { makeStage, buildLogo, buildBouquet, frameBouquet } from './flowers.js?v=7';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -20,7 +20,7 @@ function loop(canvas, stage, tick) {
 
 /** Первый экран: логотип с вывески в объёме (контуры — data/logo.json, делает tools/logo.py). */
 export async function startHero(canvas, onReady) {
-  const data = await fetch('data/logo.json').then((r) => r.json());
+  const data = await fetch('data/logo.json?v=2').then((r) => r.json());
   const stage = makeStage(canvas, { fov: 24, shadow: 2048 }), { root, ring, word, blooms } = buildLogo(data);
   stage.scene.add(root);
   const mouse = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
@@ -37,7 +37,7 @@ export async function startHero(canvas, onReady) {
     if (!stage.resize()) return;
     const a = stage.camera.aspect, half = Math.tan((stage.camera.fov * Math.PI) / 360), tall = a < 0.9;
     // на телефоне «О» с цветами встаёт крупно над остальными буквами
-    ring.scale.setScalar(tall ? 1.5 : 1); ring.position.set(tall ? 5.2 : 0, tall ? 2.35 : 0, 0); word.position.set(tall ? -1.15 : 0, tall ? -1.5 : 0, 0);
+    ring.scale.setScalar(tall ? 1.5 : 1); ring.position.set(tall ? 5.2 : 0, tall ? 2.35 : 0, 0); word.position.set(tall ? -0.95 : 0, tall ? -1.5 : 0, 0);
     const w = tall ? 9 : 10.9, h = tall ? 11.4 : 7.4;
     stage.camera.position.set(tall ? 0.1 : 0, tall ? -0.5 : -0.35, Math.max(w / a, h) / 2 / half + 0.9); l.invalidate();
   };

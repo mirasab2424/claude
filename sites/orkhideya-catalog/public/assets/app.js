@@ -199,7 +199,7 @@ if (fromHash()) $('#builder').scrollIntoView();
 addEventListener('hashchange', () => { const s = fromHash(); if (s) { load(s); changed(); } });
 
 try {
-  const { startHero, startBouquet } = await import('./scenes.js?v=6');
+  const { startHero, startBouquet } = await import('./scenes.js?v=7');
   startHero($('#hero'), () => $('.hero').classList.add('live')).catch((e) => console.warn('3D-логотип недоступен:', e));
   view = startBouquet($('#bouquet'));
   draw();
