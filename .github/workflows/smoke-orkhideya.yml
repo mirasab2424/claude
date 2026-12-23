@@ -23,5 +23,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.56 --silent && npx playwright install --with-deps chromium >/dev/null
-          cp "$GITHUB_WORKSPACE/sites/orkhideya/tools/smoke.cjs" . && node smoke.cjs http://orkhideya.likesyou.org/
+          mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright-core --silent
+          cp "$GITHUB_WORKSPACE/sites/orkhideya/tools/smoke.cjs" . && sed -i "s#playwright'#playwright-core'#" smoke.cjs && node smoke.cjs http://orkhideya.likesyou.org/

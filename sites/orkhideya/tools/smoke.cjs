@@ -1,7 +1,7 @@
 // Проверка живого сайта настоящим браузером (запускается после деплоя в GitHub Actions).
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = await chromium.launch({ channel: process.env.CI ? 'chrome' : undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 800, height: 600 }, reducedMotion: 'reduce' });
   p.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log('console:', m.text()));
   p.on('pageerror', (e) => console.log('pageerror:', e.message));
