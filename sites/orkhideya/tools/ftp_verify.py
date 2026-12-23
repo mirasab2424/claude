@@ -39,6 +39,10 @@ for attempt in range(6):
             if not fine(p, got):
                 broken.append(p)
                 print(f'попытка {attempt + 1}: {path} — {got} вместо {p.stat().st_size}, перезаливаю', flush=True)
+                try:  # пустой файл хостинг не даёт перезаписать, но даёт удалить
+                    ftp.delete(path)
+                except ftplib.error_perm as e:
+                    print(f'  удаление: {e}', flush=True)
                 try:
                     with p.open('rb') as fh:
                         ftp.storbinary(f'STOR {path}', fh)

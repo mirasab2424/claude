@@ -13,9 +13,9 @@ const KZ = {
 const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
 const UI = {
   ru: { title: document.title, send: 'Отправить в WhatsApp', copy: 'Скопировать заявку', link: 'Скопировать ссылку на букет', gis: 'Открыть в 2ГИС', call: 'Позвонить', insta: 'Instagram', address: 'Адрес', hours: 'Часы работы', phone: 'Телефон', cityFact: 'Город', delivery: 'Доставка', payment: 'Оплата', soon: 'уточняется', slots: ['Фото: витрина или вход', 'Фото: букет крупно', 'Фото: флорист за работой', 'Фото: букет у покупателя', 'Видео: 10–15 секунд'], photo: 'Фото магазина «Орхидея»',
-    copied: 'Заявка скопирована. Вставьте её в сообщение магазину.', linked: 'Ссылка скопирована.', failed: 'Не получилось скопировать. Выделите текст вручную:', empty: 'Добавьте хотя бы один цветок.', hello: 'Здравствуйте! Хочу такой букет:', green: 'Зелень', wrap: 'Упаковка', note: 'Пожелание', see: 'Посмотреть в 3D', less: 'меньше', more: 'больше', max: 'Это максимум для конструктора: 35 цветов.' },
+    copied: 'Заявка скопирована. Вставьте её в сообщение магазину.', linked: 'Ссылка скопирована.', failed: 'Не получилось скопировать. Выделите текст вручную:', empty: 'Добавьте хотя бы один цветок.', hello: 'Здравствуйте! Хочу такой букет:', green: 'Зелень', wrap: 'Упаковка', note: 'Пожелание', see: 'Посмотреть в 3D', less: 'меньше', more: 'больше', max: 'Это максимум для одной заявки: 999 цветов.', shown: 'В 3D показан 101 цветок, в заявке будет всё количество.', qty: 'количество' },
   kz: { title: 'Орхидея — Тараздағы гүл дүкені', send: 'WhatsApp арқылы жіберу', copy: 'Өтінімді көшіру', link: 'Гүлдесте сілтемесін көшіру', gis: '2ГИС-те ашу', call: 'Қоңырау шалу', insta: 'Instagram', address: 'Мекенжай', hours: 'Жұмыс уақыты', phone: 'Телефон', cityFact: 'Қала', delivery: 'Жеткізу', payment: 'Төлем', soon: 'нақтылануда', slots: ['Фото: витрина немесе кіреберіс', 'Фото: гүлдесте жақыннан', 'Фото: флорист жұмыста', 'Фото: сатып алушының гүлдестесі', 'Видео: 10–15 секунд'], photo: '«Орхидея» дүкенінің фотосы',
-    copied: 'Өтінім көшірілді. Оны дүкенге хабарламаға қойыңыз.', linked: 'Сілтеме көшірілді.', failed: 'Көшіру мүмкін болмады. Мәтінді қолмен белгілеңіз:', empty: 'Кемінде бір гүл қосыңыз.', hello: 'Сәлеметсіз бе! Осындай гүлдесте алғым келеді:', green: 'Жасыл желек', wrap: 'Орама', note: 'Тілек', see: '3D түрінде көру', less: 'азайту', more: 'көбейту', max: 'Конструктордағы ең көп сан — 35 гүл.' },
+    copied: 'Өтінім көшірілді. Оны дүкенге хабарламаға қойыңыз.', linked: 'Сілтеме көшірілді.', failed: 'Көшіру мүмкін болмады. Мәтінді қолмен белгілеңіз:', empty: 'Кемінде бір гүл қосыңыз.', hello: 'Сәлеметсіз бе! Осындай гүлдесте алғым келеді:', green: 'Жасыл желек', wrap: 'Орама', note: 'Тілек', see: '3D түрінде көру', less: 'азайту', more: 'көбейту', max: 'Бір өтінімдегі ең көп сан — 999 гүл.', shown: '3D-де 101 гүл көрсетілген, өтінімде толық саны болады.', qty: 'саны' },
 };
 const N = {
   rose: ['Розы', 'Раушан'], peony: ['Пионы', 'Пион'], tulip: ['Тюльпаны', 'Қызғалдақ'], chrys: ['Хризантемы', 'Хризантема'], gerbera: ['Герберы', 'Гербера'], lily: ['Лилии', 'Лалагүл'], orchid: ['Орхидеи', 'Орхидея'],
@@ -30,7 +30,8 @@ const COLORS = {
 };
 const GREENS = ['eucalyptus', 'gypsophila', 'fern'];
 const WRAPS = { kraft: '#b98f63', white: '#f4f0ee', lilac: '#c9a6d8', green: '#3f6b54', black: '#2b2430', none: '' };
-const MAX = 35;
+const MAX = 999;   // предел заявки
+const SHOWN = 101; // столько цветов рисуем в 3D, больше — пропорционально
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -65,28 +66,45 @@ function load(s) {
   state.greens = new Set((s.greens || []).filter((g) => GREENS.includes(g)));
   state.wrap = Object.hasOwn(WRAPS, s.wrap) ? s.wrap : 'kraft';
 }
-const fullSpec = () => { const s = spec(); s.flowers.push(...extra); return s; };
+const fullSpec = () => { const s = spec(); s.flowers.push(...extra.filter((f) => f.count)); return s; };
 const fullTotal = () => total() + extra.reduce((a, f) => a + f.count, 0);
 const encode = () => { const s = fullSpec(); return [s.flowers.map((f) => `${f.type}.${f.color}.${f.count}`).join('~'), s.greens.join('~'), s.wrap].join('!'); };
 const decode = (h) => { const [f = '', g = '', w] = h.split('!'); return { flowers: f.split('~').map((x) => { const [type, color, count] = x.split('.'); return { type, color, count }; }), greens: g.split('~'), wrap: w }; };
 const shareUrl = () => `${location.origin}${location.pathname}${lang === 'kz' ? '?lang=kz' : ''}#b=${encode()}`;
 
 /* ---------- панель ---------- */
+let syncers = []; // обновляют строки на месте, не пересоздавая поле, в котором печатают
 function rows() {
+  extra = extra.filter((f) => f.count);
+  syncers = [];
   const list = Object.keys(COLORS).flatMap((k) => [{ type: k, main: true }, ...extra.filter((f) => f.type === k).map((f) => ({ type: k, ex: f }))]);
   $('#flowers').replaceChildren(...list.map(({ type, ex }) => {
-    const color = ex ? ex.color : state.color[type], n = ex ? ex.count : state.count[type];
-    const setN = (d) => { if (ex) { ex.count += d; if (!ex.count) extra = extra.filter((x) => x !== ex); } else state.count[type] += d; };
+    const color = ex ? ex.color : state.color[type], get = () => (ex ? ex.count : state.count[type]);
+    const setN = (d) => { if (ex) ex.count += d; else state.count[type] += d; };
     const id = `${type}${ex ? '-' + extra.indexOf(ex) : ''}`;
     const sw = el('div', { className: 'sw', role: 'group' });
     sw.setAttribute('aria-label', name(type));
     for (const [c, hex] of Object.entries(COLORS[type])) {
       const dot = el('i'); dot.style.setProperty('--c', hex);
-      const b = el('button', { type: 'button', title: name(c), onclick: () => { if (ex) ex.color = c; else state.color[type] = c; if (!n && fullTotal() < MAX) setN(1); changed(`${id}-${c}`); } }, dot);
+      const b = el('button', { type: 'button', title: name(c), onclick: () => { if (ex) ex.color = c; else state.color[type] = c; if (!get() && fullTotal() < MAX) setN(1); changed(`${id}-${c}`); } }, dot);
       b.dataset.f = `${id}-${c}`; b.setAttribute('aria-label', `${name(type)}: ${name(c)}`); b.setAttribute('aria-pressed', String(c === color)); sw.append(b);
     }
-    const btn = (txt, d, label, off) => { const b = el('button', { type: 'button', textContent: txt, disabled: off, onclick: () => { setN(d); changed(`${id}${d}`); } }); b.dataset.f = `${id}${d}`; b.setAttribute('aria-label', `${name(type)}: ${label}`); return b; };
-    return el('div', { className: 'fl' }, el('b', { textContent: name(type) }), sw, el('div', { className: 'step' }, btn('−', -1, t('less'), n < 1), el('output', { textContent: n }), btn('+', 1, t('more'), fullTotal() >= MAX)));
+    const btn = (txt, d, label) => { const b = el('button', { type: 'button', textContent: txt, onclick: () => { setN(d); changed(`${id}${d}`); } }); b.dataset.f = `${id}${d}`; b.setAttribute('aria-label', `${name(type)}: ${label}`); return b; };
+    const less = btn('−', -1, t('less')), more = btn('+', 1, t('more'));
+    const field = el('input', { type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: 3, value: get() });
+    field.setAttribute('aria-label', `${name(type)}: ${t('qty')}`);
+    const typed = () => { const want = parseInt(field.value.replace(/\D/g, ''), 10) || 0; setN(Math.min(want, MAX - fullTotal() + get()) - get()); refresh(); };
+    field.addEventListener('focus', () => field.select());
+    field.addEventListener('input', typed);
+    field.addEventListener('blur', () => { field.value = get(); });
+    field.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') field.blur();
+      const d = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (!d) return;
+      e.preventDefault(); if (d > 0 ? fullTotal() < MAX : get() > 0) { setN(d); field.value = get(); refresh(); }
+    });
+    const sync = () => { less.disabled = get() < 1; more.disabled = fullTotal() >= MAX; if (document.activeElement !== field) field.value = get(); };
+    syncers.push(sync); sync();
+    return el('div', { className: 'fl' }, el('b', { textContent: name(type) }), sw, el('div', { className: 'step' }, less, field, more));
   }));
 }
 function chips() {
@@ -113,7 +131,7 @@ function summary() {
   const n = fullTotal(), wa = digits(contacts.whatsapp);
   $('#sum').textContent = n ? `${plural(n)}: ${lines().map((l) => l.toLowerCase()).join('; ')}` : t('empty');
   $('#even').hidden = !(n && n % 2 === 0);
-  $('#status').textContent = n >= MAX ? t('max') : '';
+  $('#status').textContent = n >= MAX ? t('max') : n > SHOWN ? t('shown') : '';
   const send = wa ? el('button', { className: 'btn', type: 'button', textContent: t('send'), onclick: () => window.open(`https://wa.me/${wa}?text=${encodeURIComponent(message())}`, '_blank', 'noopener') })
     : el('button', { className: 'btn', type: 'button', textContent: t('copy'), onclick: () => copy(message(), t('copied')) });
   send.disabled = !n;
@@ -124,7 +142,14 @@ function changed(focus) {
   rows(); chips(); summary();
   if (focus) { const b = document.querySelector(`[data-f="${focus}"]`); (b && !b.disabled ? b : b?.parentElement.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); }
   if (focus !== undefined) history.replaceState(null, '', '#b=' + encode());
-  view?.update(fullSpec());
+  draw();
+}
+/** После ввода с клавиатуры: всё, кроме пересоздания строк. */
+function refresh() { syncers.forEach((f) => f()); summary(); history.replaceState(null, '', '#b=' + encode()); draw(); }
+function draw() {
+  const s = fullSpec(), n = fullTotal();
+  if (n > SHOWN) s.flowers = s.flowers.map((f) => ({ ...f, count: Math.max(1, Math.round((f.count * SHOWN) / n)) }));
+  view?.update(s);
 }
 
 /* ---------- остальное ---------- */
@@ -171,10 +196,10 @@ if (fromHash()) $('#builder').scrollIntoView();
 addEventListener('hashchange', () => { const s = fromHash(); if (s) { load(s); changed(); } });
 
 try {
-  const { startHero, startBouquet } = await import('./scenes.js?v=2');
+  const { startHero, startBouquet } = await import('./scenes.js?v=3');
   try { startHero($('#hero'), () => $('.hero').classList.add('live')); } catch (e) { console.warn('Ветка недоступна:', e); }
   view = startBouquet($('#bouquet'));
-  view.update(fullSpec());
+  draw();
 } catch (e) {
   console.warn('3D недоступно:', e); view = null;
   $('.nogl').hidden = false; $('.hint').hidden = true;

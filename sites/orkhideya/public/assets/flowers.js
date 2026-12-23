@@ -249,7 +249,10 @@ const flowerMesh = (g, m) => { const x = new THREE.Mesh(g, m); x.castShadow = x.
 
 /** spec: { flowers:[{type,color,count}], greens:[id], wrap:id|'none' } → Group, userData.size для камеры */
 export function buildBouquet(spec) {
-  const group = new THREE.Group(), R = rng(11), own = [];
+  const root = new THREE.Group(), group = new THREE.Group(), R = rng(11), own = [];
+  root.add(group);
+  const batches = new Map(); // одинаковые цветы рисуем одним InstancedMesh
+  const put = (g, mat) => { const o = new THREE.Object3D(); if (!batches.has(g)) batches.set(g, { mat, list: [] }); batches.get(g).list.push(o); return o; };
   const heads = [];
   for (const f of spec.flowers) for (let i = 0; i < f.count; i++) heads.push(f);
   for (let i = heads.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [heads[i], heads[j]] = [heads[j], heads[i]]; }
@@ -257,9 +260,10 @@ export function buildBouquet(spec) {
   const area = heads.reduce((s, h) => s + FLOWERS[h.type].r ** 2, 0) || 0.4;
   const maxT = mix(0.2, 0.74, smooth(1, 15, N));
   const D = Math.max(2.5, Math.sqrt((area * 0.62) / (2 * (1 - Math.cos(maxT)))));
+  const K = Math.max(1, D / 3.6); // ручка большого букета толще
   const dir = (th, a) => new THREE.Vector3(Math.sin(th) * Math.cos(a), Math.cos(th), Math.sin(th) * Math.sin(a));
   const stems = [];
-  const stem = (d, len, r = 0.03, color = '#4f7d3c') => { const t = d.clone().multiplyScalar(-1).setY(-d.y); stems.push(tube([[t.x * 0.75, -1.45, t.z * 0.75], [0.06 * d.x, 0, 0.06 * d.z], [d.x * len, d.y * len, d.z * len]], r, color, 10, 5)); };
+  const stem = (d, len, r = 0.03, color = '#4f7d3c') => { const t = d.clone().multiplyScalar(-1).setY(-d.y); stems.push(tube([[t.x * 0.75 * K, -1.45 * K, t.z * 0.75 * K], [0.06 * d.x * K, 0, 0.06 * d.z * K], [d.x * len, d.y * len, d.z * len]], r, color, 10, 5)); };
 
   const slots = heads.map((_, i) => dir(N === 1 ? 0.03 : Math.acos(1 - ((i + 0.5) / N) * (1 - Math.cos(maxT))), i * GOLD + 0.4));
   // орхидеи и лилии — на видное место, ближе к зрителю
@@ -270,14 +274,14 @@ export function buildBouquet(spec) {
 
   order.forEach((h, i) => {
     const d = slots[i], len = D + (R() - 0.5) * 0.18 - (h.type === 'tulip' ? 0.2 : 0);
-    const m = flowerMesh(geometry(h.type, h.color), petalMaterial);
+    const m = put(geometry(h.type, h.color), petalMaterial);
     m.position.copy(d).multiplyScalar(len);
     // плоские цветы (орхидея, гербера, лилия) немного поворачиваем к зрителю
     const face = d.clone(); if (['orchid', 'gerbera', 'lily'].includes(h.type)) face.add(new THREE.Vector3(0, 0.05, 0.45)).normalize();
     m.quaternion.setFromUnitVectors(UP, face);
     m.rotateY(h.type === 'orchid' ? (R() - 0.5) * 0.7 : R() * TAU);
     m.scale.setScalar(0.96 + R() * 0.1);
-    group.add(m); stem(d, len + 0.02);
+    stem(d, len + 0.02);
   });
 
   const greens = spec.greens || [];
@@ -287,19 +291,24 @@ export function buildBouquet(spec) {
       const inner = id === 'gypsophila' && i % 2 === 0;
       const th = inner ? maxT * (0.35 + 0.4 * R()) : maxT - 0.02 + R() * 0.1;
       const d = dir(th, (i / per) * TAU + gi * 0.9 + R() * 0.3);
-      const m = flowerMesh(geometry(id), greenMaterial), len = id === 'gypsophila' ? D - 0.15 : D - (id === 'eucalyptus' ? 0.02 : 0.25);
+      const m = put(geometry(id), greenMaterial), len = id === 'gypsophila' ? D - 0.15 : D - (id === 'eucalyptus' ? 0.02 : 0.25);
       m.position.copy(d).multiplyScalar(len); m.quaternion.setFromUnitVectors(UP, d); m.rotateY(R() * TAU); m.scale.setScalar(id === 'gypsophila' ? 0.85 : 1.12);
-      group.add(m); stem(d, len, 0.014);
+      stem(d, len, 0.014);
     }
   });
   // листья под цветами закрывают стебли
-  const bed = 10 + N * 2;
+  const bed = Math.min(110, 10 + N * 2);
   for (let i = 0; i < bed; i++) {
-    const d = dir(maxT * 0.98 * Math.sqrt((i + 0.5) / bed), i * GOLD + 1), m = flowerMesh(bedLeaf(), greenMaterial);
-    m.position.copy(d).multiplyScalar(D - 0.62); m.quaternion.setFromUnitVectors(UP, d); m.rotateY(R() * TAU); m.scale.setScalar(0.85 + R() * 0.3); group.add(m);
+    const d = dir(maxT * 0.98 * Math.sqrt((i + 0.5) / bed), i * GOLD + 1), m = put(bedLeaf(), greenMaterial);
+    m.position.copy(d).multiplyScalar(D - 0.62); m.quaternion.setFromUnitVectors(UP, d); m.rotateY(R() * TAU); m.scale.setScalar((0.85 + R() * 0.3) * Math.sqrt((10 + N * 2) / bed));
+  }
+  for (const [g, { mat, list }] of batches) {
+    const im = new THREE.InstancedMesh(g, mat, list.length); im.castShadow = im.receiveShadow = true; im.frustumCulled = false;
+    list.forEach((o, i) => { o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); own.push(im); group.add(im);
   }
   if (stems.length) { const g = merge(stems); own.push(g); group.add(flowerMesh(g, greenMaterial)); }
 
+  const handle = new THREE.Group(); handle.scale.setScalar(K); group.add(handle);
   const rimR = D * Math.sin(maxT) + 0.62, rimY = D * Math.cos(maxT) + 0.1;
   if (spec.wrap && spec.wrap !== 'none' && N + per > 0) {
     const base = C(WRAPS[spec.wrap]);
@@ -310,7 +319,7 @@ export function buildBouquet(spec) {
         const a = u * Math.PI, back = (1 - Math.sin(a)) / 2; // сзади бумага выше
         const fold = Math.sin(a * 9 + seedA) * 0.5 + Math.sin(a * 17 + seedA * 3) * 0.28;
         const corner = Math.pow(Math.abs(Math.sin(a * 2.5 + seedA)), 3);
-        const r = mix(0.2, rimR + off, 0.35 * v + 0.65 * v * v) + fold * 0.055 * v;
+        const r = mix(0.2 * K, rimR + off, 0.35 * v + 0.65 * v * v) + fold * 0.055 * v;
         const y = -0.06 + v * (rimY + lift - 0.25 + back * 0.55 + corner * 0.3 * v);
         return [Math.cos(a) * r, y, Math.sin(a) * r];
       }, (u, v, o) => o.copy(c0));
@@ -318,21 +327,23 @@ export function buildBouquet(spec) {
     };
     paper(0.02, 0.02, 0.4, 1); paper(0.12, -0.28, 2.1, 1);
     const skirt = sheet(80, 6, (u, v) => { const a = u * Math.PI, r = mix(0.2, 0.5, v) + Math.sin(a * 8) * 0.05 * v; return [Math.cos(a) * r, -0.02 - v * 0.75 + Math.sin(a * 5) * 0.05 * v, Math.sin(a) * r]; }, (u, v, o) => o.set(1, 1, 1));
-    own.push(skirt); const sk = new THREE.Mesh(skirt, mat); sk.castShadow = true; group.add(sk);
+    own.push(skirt); const sk = new THREE.Mesh(skirt, mat); sk.castShadow = true; handle.add(sk);
   }
   // лента
   if (N + per > 0) {
     const mat = new THREE.MeshPhysicalMaterial({ color: spec.wrap === 'lilac' || spec.wrap === 'white' ? '#a3125f' : '#e3a5c9', side: THREE.DoubleSide, roughness: 0.38, sheen: 0.3, sheenColor: new THREE.Color('#ffffff'), envMapIntensity: 0.6 }); own.push(mat);
-    const strip = (pts, w) => { const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); const q = new THREE.Vector3(); const g = sheet(4, 28, (u, v) => { cv.getPoint(v, q); const ww = w * (0.45 + 0.55 * Math.sin(Math.PI * clamp(v * 0.9 + 0.08))); return [q.x, q.y + u * ww, q.z + Math.abs(u) * 0.02]; }, (u, v, o) => o.set(1, 1, 1)); own.push(g); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; group.add(m); };
-    const band = new THREE.CylinderGeometry(0.26, 0.26, 0.2, 40, 1, true); own.push(band); group.add(new THREE.Mesh(band, mat));
+    const strip = (pts, w) => { const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); const q = new THREE.Vector3(); const g = sheet(4, 28, (u, v) => { cv.getPoint(v, q); const ww = w * (0.45 + 0.55 * Math.sin(Math.PI * clamp(v * 0.9 + 0.08))); return [q.x, q.y + u * ww, q.z + Math.abs(u) * 0.02]; }, (u, v, o) => o.set(1, 1, 1)); own.push(g); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; handle.add(m); };
+    const band = new THREE.CylinderGeometry(0.26, 0.26, 0.2, 40, 1, true); own.push(band); handle.add(new THREE.Mesh(band, mat));
     for (const s of [-1, 1]) {
       strip([[0, 0, 0.29], [s * 0.3, 0.17, 0.45], [s * 0.62, 0.16, 0.42], [s * 0.6, -0.04, 0.34], [s * 0.28, -0.05, 0.33], [0, 0, 0.29]], 0.13);
       strip([[0, 0, 0.3], [s * 0.16, -0.3, 0.44], [s * 0.2, -0.7, 0.5], [s * 0.36, -1.12, 0.56]], 0.1);
     }
-    const knot = new THREE.SphereGeometry(0.1, 14, 10); own.push(knot); const k = new THREE.Mesh(knot, mat); k.position.set(0, 0, 0.32); group.add(k);
+    const knot = new THREE.SphereGeometry(0.1, 14, 10); own.push(knot); const k = new THREE.Mesh(knot, mat); k.position.set(0, 0, 0.32); handle.add(k);
   }
-  group.userData = { top: D + 0.7, bottom: -1.45, radius: rimR + 0.2, dispose: () => own.forEach((x) => x.dispose()) };
-  return group;
+  const s = Math.min(1, 4 / D); // большой букет уменьшаем, чтобы он помещался в карту теней
+  group.scale.setScalar(s);
+  root.userData = { top: (D + 0.7) * s, bottom: -1.45 * K * s, radius: (rimR + 0.2) * s, dispose: () => own.forEach((x) => x.dispose()) };
+  return root;
 }
 
 /* ---------- ветка орхидеи для первого экрана ---------- */
@@ -378,7 +389,7 @@ export function makeStage(canvas, { fov = 28, shadow = 1024 } = {}) {
 export function frameBouquet(camera, g, pitch = 0.42) {
   const { top, bottom, radius } = g.userData, h = (top - bottom) / 2 + 0.15, cy = (top + bottom) / 2;
   const half = Math.tan((camera.fov * Math.PI) / 360);
-  const need = Math.max((h * Math.cos(pitch) + radius * Math.sin(pitch) * 0.55) / half, radius / (half * camera.aspect)) + radius * 0.1;
+  const need = Math.max((h * Math.cos(pitch) + radius * Math.sin(pitch) * 0.55) / half, radius / (half * camera.aspect)) + radius * 0.28;
   camera.position.set(0, cy + Math.sin(pitch) * need, Math.cos(pitch) * need); camera.lookAt(0, cy, 0);
   return need;
 }
