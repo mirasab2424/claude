@@ -1,0 +1,27 @@
+name: Smoke Orkhideya
+
+# Открывает живой orkhideya.likesyou.org браузером и проверяет, что 3D запустилось.
+
+on:
+  push:
+    branches:
+      - claude/hopeful-lamport-82altn
+    paths:
+      - '.github/workflows/smoke-orkhideya.yml'
+  workflow_run:
+    workflows: ['Deploy Orkhideya']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.56 --silent && npx playwright install --with-deps chromium >/dev/null
+          cp "$GITHUB_WORKSPACE/sites/orkhideya/tools/smoke.cjs" . && node smoke.cjs http://orkhideya.likesyou.org/
