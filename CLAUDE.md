@@ -72,6 +72,11 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 `zamery.html` (лист замеров → JSON для обновления `measurements.json`). В 3D: прогулка, линейка, «Вечер», примерка пола,
 `?cam=…&layers=…` (ссылка на вид), `?room=id`. Ввод посетителя на сайте не меняет данные — только его браузер.
 
+## Пятый проект: цветочный магазин «Орхидея» (`sites/orkhideya/`)
+Статический сайт → orkhideya.likesyou.org (тот же FTP-аккаунт), языки ru/kz. Контакты и идеи букетов — только в `public/data/shop.json`,
+пустые поля не показываются; факты о магазине не выдумывать. Цветы — процедурные 3D-модели (`public/assets/flowers.js`), картинки из них
+делает `tools/render.cjs`. Пока магазин не подтвердил данные: `demo: true` и `noindex`. Деплой `.github/workflows/deploy-orkhideya.yml`.
+
 ## Команды
 - `php artisan migrate:fresh --seed`: база с демо-данными, админ `admin@example.com` / `password`.
 - `php artisan test`: тесты в `tests/Feature`.

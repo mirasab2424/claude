@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Орхидея — цветочный магазин в Таразе</title>
+<meta name="description" content="Соберите букет в 3D: выберите цветы, зелень и упаковку, а магазин «Орхидея» в Таразе подтвердит наличие и цену.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e7aecf">
+<meta property="og:title" content="Орхидея — цветы в Таразе">
+<meta property="og:description" content="Соберите букет в 3D и отправьте его в магазин.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/img/og.jpg">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=1">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<a class="skip" href="#builder" data-t="skip">Сразу к букету</a>
+
+<header class="top">
+  <a class="brand" href="#top">Орхидея</a>
+  <nav>
+    <a href="#builder" data-t="navBuilder">Собрать букет</a>
+    <a href="#ideas" data-t="navIdeas">Идеи</a>
+    <a href="#care" data-t="navCare">Уход</a>
+    <a href="#contacts" data-t="navContacts">Контакты</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <h1>Орхидея</h1>
+    <img class="hero-still" src="img/branch.webp" alt="" width="1600" height="1000">
+    <canvas id="hero" aria-hidden="true"></canvas>
+    <div class="hero-foot">
+      <p data-t="lead">Цветочный магазин в Таразе. Соберите букет здесь, в 3D, и покажите его флористу.</p>
+      <a class="btn" href="#builder" data-t="cta">Собрать букет</a>
+    </div>
+  </section>
+
+  <section class="builder" id="builder">
+    <div class="stage">
+      <canvas id="bouquet" role="img" aria-label="Букет в 3D"></canvas>
+      <p class="hint" data-t="drag">Покрутите букет пальцем или мышью</p>
+      <p class="nogl" hidden data-t="nogl">Этот браузер не показывает 3D. Выбрать цветы и отправить заявку всё равно можно.</p>
+    </div>
+    <div class="panel">
+      <h2 data-t="bTitle">Ваш букет</h2>
+      <div id="flowers" class="flowers"></div>
+      <fieldset><legend data-t="greens">Зелень</legend><div id="greens" class="chips"></div></fieldset>
+      <fieldset><legend data-t="wrap">Упаковка</legend><div id="wraps" class="chips"></div></fieldset>
+      <label class="note"><span data-t="noteLabel">Текст на открытку или пожелание</span><textarea id="note" rows="2" maxlength="300"></textarea></label>
+      <div class="order">
+        <p class="sum" id="sum" aria-live="polite"></p>
+        <p class="even" id="even" hidden data-t="even">Сейчас чётное число цветов. Для праздника обычно берут нечётное.</p>
+        <div class="acts" id="acts"></div>
+        <p class="small" data-t="priceNote">Наличие и цену подтвердит магазин.</p>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ideas" id="ideas">
+    <h2 data-t="iTitle">С чего начать</h2>
+    <p class="sub" data-t="iSub">Нажмите на букет, и он откроется в конструкторе. Дальше меняйте как хочется.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="care" id="care">
+    <h2 data-t="cTitle">Чтобы цветы стояли дольше</h2>
+    <div class="cols">
+      <div>
+        <h3 data-t="c1">Букет в вазе</h3>
+        <ul>
+          <li data-t="c11">Подрежьте стебли наискосок на 2–3 см острым ножом.</li>
+          <li data-t="c12">Снимите листья, которые окажутся в воде.</li>
+          <li data-t="c13">Меняйте воду каждый день или через день и мойте вазу.</li>
+          <li data-t="c14">Не ставьте букет у батареи, на солнце и рядом с фруктами.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 data-t="c2">Орхидея в горшке</h3>
+        <ul>
+          <li data-t="c21">Поливайте, когда корни из зелёных стали серебристыми, обычно раз в 7–10 дней.</li>
+          <li data-t="c22">Слейте воду из кашпо через 15–20 минут после полива.</li>
+          <li data-t="c23">Поставьте на светлое окно без прямого солнца в полдень.</li>
+          <li data-t="c24">Не обрезайте зелёный цветонос: он может зацвести снова.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="contacts" id="contacts">
+    <h2 data-t="kTitle">Приходите за цветами</h2>
+    <dl id="facts"></dl>
+    <div class="acts" id="links"></div>
+  </section>
+</main>
+
+<footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты на сайте — 3D-модели, не фотографии.</p></footer>
+<script type="module" src="assets/app.js?v=1"></script>
+</body>
+</html>

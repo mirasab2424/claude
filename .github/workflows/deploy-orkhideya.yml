@@ -1,0 +1,42 @@
+name: Deploy Orkhideya
+
+# Цветочный магазин «Орхидея» → orkhideya.likesyou.org (тот же FTP-аккаунт InfinityFree). Статика, без сборки.
+
+on:
+  push:
+    branches:
+      - main
+      - claude/sharp-babbage-t64qnn
+      - claude/hopeful-lamport-82altn
+    paths:
+      - 'sites/orkhideya/**'
+      - '.github/workflows/deploy-orkhideya.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-orkhideya
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check
+        run: |
+          python3 -c "import json; json.load(open('sites/orkhideya/public/data/shop.json'))"
+          for f in app scenes flowers; do node --check "sites/orkhideya/public/assets/$f.js"; done
+      - name: Upload by FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /orkhideya.likesyou.org/htdocs/
+          local-dir: sites/orkhideya/public/
+          protocol: ftp
+          timeout: 600000

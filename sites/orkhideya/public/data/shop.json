@@ -1,0 +1,19 @@
+{
+  "demo": true,
+  "contacts": {
+    "gis": "https://2gis.kz/taraz/firm/70000001051984600",
+    "whatsapp": "",
+    "phone": "",
+    "instagram": "",
+    "address": { "ru": "", "kz": "" },
+    "hours": { "ru": "", "kz": "" }
+  },
+  "ideas": [
+    { "id": "morning", "ground": "#f3cfe2", "name": { "ru": "Нежный, на день рождения", "kz": "Туған күнге нәзік гүлдесте" }, "spec": { "flowers": [{ "type": "rose", "color": "pink", "count": 7 }, { "type": "peony", "color": "white", "count": 4 }], "greens": ["eucalyptus"], "wrap": "lilac" } },
+    { "id": "red", "ground": "#d9a3b4", "name": { "ru": "25 красных роз", "kz": "25 қызыл раушан" }, "spec": { "flowers": [{ "type": "rose", "color": "red", "count": 25 }], "greens": [], "wrap": "black" } },
+    { "id": "spring", "ground": "#f5dd8d", "name": { "ru": "Тюльпаны на 8 Марта", "kz": "8 Наурызға қызғалдақ" }, "spec": { "flowers": [{ "type": "tulip", "color": "yellow", "count": 9 }, { "type": "tulip", "color": "purple", "count": 8 }], "greens": [], "wrap": "white" } },
+    { "id": "sun", "ground": "#f4c39b", "name": { "ru": "Яркий, учителю", "kz": "Ұстазға жарқын гүлдесте" }, "spec": { "flowers": [{ "type": "gerbera", "color": "orange", "count": 5 }, { "type": "chrys", "color": "yellow", "count": 6 }], "greens": ["fern"], "wrap": "kraft" } },
+    { "id": "white", "ground": "#bcd3c2", "name": { "ru": "Белый с эвкалиптом", "kz": "Эвкалипт қосылған ақ гүлдесте" }, "spec": { "flowers": [{ "type": "lily", "color": "white", "count": 3 }, { "type": "rose", "color": "white", "count": 6 }], "greens": ["eucalyptus", "gypsophila"], "wrap": "green" } },
+    { "id": "orchid", "ground": "#d9b7e3", "name": { "ru": "С орхидеями", "kz": "Орхидея қосылған гүлдесте" }, "spec": { "flowers": [{ "type": "orchid", "color": "magenta", "count": 4 }, { "type": "rose", "color": "white", "count": 5 }], "greens": ["fern"], "wrap": "white" } }
+  ]
+}
