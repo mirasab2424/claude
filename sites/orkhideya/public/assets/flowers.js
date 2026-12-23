@@ -273,14 +273,16 @@ export function buildBouquet(spec) {
   for (const i of front) order[i] = stars.length && (order.filter(Boolean).length % 2 === 0 || !rest.length) ? stars.pop() : rest.pop();
 
   order.forEach((h, i) => {
-    const d = slots[i], len = D + (R() - 0.5) * 0.18 - (h.type === 'tulip' ? 0.2 : 0);
+    const d = slots[i].clone();
+    if (h.type === 'orchid' && N > 1) d.add(new THREE.Vector3(0, 0, 0.07)).normalize(); // чуть к зрителю, чтобы не входила в соседей
+    const len = D + (R() - 0.5) * 0.18 + (h.type === 'tulip' ? -0.2 : h.type === 'orchid' && N > 1 ? 0.36 : 0);
     const m = put(geometry(h.type, h.color), petalMaterial);
     m.position.copy(d).multiplyScalar(len);
     // плоские цветы (орхидея, гербера, лилия) немного поворачиваем к зрителю
     const face = d.clone(); if (['orchid', 'gerbera', 'lily'].includes(h.type)) face.add(new THREE.Vector3(0, 0.05, 0.45)).normalize();
     m.quaternion.setFromUnitVectors(UP, face);
     m.rotateY(h.type === 'orchid' ? (R() - 0.5) * 0.7 : R() * TAU);
-    m.scale.setScalar(0.96 + R() * 0.1);
+    m.scale.setScalar((0.96 + R() * 0.1) * (h.type === 'orchid' && N > 1 ? 0.76 : 1));
     stem(d, len + 0.02);
   });
 
@@ -299,7 +301,7 @@ export function buildBouquet(spec) {
   // листья под цветами закрывают стебли
   const bed = Math.min(110, 10 + N * 2);
   for (let i = 0; i < bed; i++) {
-    const d = dir(maxT * 0.98 * Math.sqrt((i + 0.5) / bed), i * GOLD + 1), m = put(bedLeaf(), greenMaterial);
+    const d = dir(maxT * 0.8 * Math.sqrt((i + 0.5) / bed), i * GOLD + 1), m = put(bedLeaf(), greenMaterial);
     m.position.copy(d).multiplyScalar(D - 0.62); m.quaternion.setFromUnitVectors(UP, d); m.rotateY(R() * TAU); m.scale.setScalar((0.85 + R() * 0.3) * Math.sqrt((10 + N * 2) / bed));
   }
   for (const [g, { mat, list }] of batches) {
@@ -386,10 +388,17 @@ export function makeStage(canvas, { fov = 28, shadow = 1024 } = {}) {
 }
 
 /** Камера так, чтобы букет целиком вошёл в кадр. */
-export function frameBouquet(camera, g, pitch = 0.42) {
+export function frameBouquet(camera, g, pitch = 0.42, zoom = 1) {
   const { top, bottom, radius } = g.userData, h = (top - bottom) / 2 + 0.15, cy = (top + bottom) / 2;
   const half = Math.tan((camera.fov * Math.PI) / 360);
-  const need = Math.max((h * Math.cos(pitch) + radius * Math.sin(pitch) * 0.55) / half, radius / (half * camera.aspect)) + radius * 0.28;
+  let need = Math.max((h * Math.cos(pitch) + radius * Math.sin(pitch) * 0.55) / half, radius / (half * camera.aspect)) + radius * 0.28;
+  // для наклонных видов: каждая крайняя точка букета должна попасть в кадр
+  const sn = Math.sin(pitch), cs = Math.cos(pitch);
+  for (const [y, r] of [[top, radius * (pitch < 0 ? 0.95 : 0.5)], [top * 0.8, radius * 1.04], [bottom, radius * 0.4]]) for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r, q = y - cy, near = q * sn + z * cs;
+    need = Math.max(need, Math.abs(q * cs - z * sn) / (half * 0.86) + near, Math.abs(x) / (half * camera.aspect * 0.97) + near);
+  }
+  need /= zoom;
   camera.position.set(0, cy + Math.sin(pitch) * need, Math.cos(pitch) * need); camera.lookAt(0, cy, 0);
   return need;
 }

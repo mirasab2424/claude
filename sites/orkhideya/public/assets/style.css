@@ -44,7 +44,7 @@ button{cursor:pointer}
 
 .builder{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--mist)}
 .stage{position:sticky;top:64px;height:calc(100svh - 64px);min-height:420px}
-.stage canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}.stage canvas:active{cursor:grabbing}
+.stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.stage canvas:active{cursor:grabbing}
 .hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:15px;pointer-events:none}
 .nogl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:40px}
 .panel{background:var(--paper);padding:clamp(36px,6vh,72px) var(--pad)}
@@ -131,3 +131,6 @@ footer{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;ba
 /* четыре фото: последнее закрывает ряд */
 .photos figure:nth-child(4):last-child{grid-column:span 2}
 .photos figure:first-child img{object-position:50% 8%}
+.topview{position:absolute;top:18px;right:18px;height:44px;padding:0 18px;border:1.5px solid var(--plum);border-radius:99px;background:#fffc;color:var(--plum);cursor:pointer}
+.topview:hover{background:#fff}.topview[aria-pressed=true]{background:var(--plum);color:#fff}.nogl:not([hidden])~.topview{display:none}.stage canvas:focus-visible{outline:3px solid var(--plum);outline-offset:-6px}
+@media (max-width:860px){.topview{top:10px;right:10px;padding:0 14px;font-size:14px}}

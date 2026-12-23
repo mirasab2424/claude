@@ -6,7 +6,7 @@ const KZ = {
   catT: 'Гүлдестелер мен гүлдер', cta2: '3D-де жинау', startT: 'Мысалдан бастау',
   skip: 'Каталогқа', navAbout: 'Дүкен туралы', aTitle: '«Орхидея» гүл дүкені', aLead: 'Тараздағы гүл дүкені.', navBuilder: 'Гүлдесте жинау', navIdeas: 'Идеялар', navCare: 'Күтім', navContacts: 'Байланыс',
   lead: 'Тараздағы гүл дүкені. Дайын гүлдестені таңдаңыз немесе өзіңіз жинаңыз.', cta: 'Каталогты көру',
-  drag: 'Гүлдестені саусақпен немесе тінтуірмен айналдырыңыз', nogl: 'Бұл браузер 3D көрсетпейді. Гүлдерді таңдап, өтінім жіберуге бәрібір болады.',
+  drag: 'Гүлдестені кез келген жаққа айналдырыңыз', topView: 'Үстінен қарау', nogl: 'Бұл браузер 3D көрсетпейді. Гүлдерді таңдап, өтінім жіберуге бәрібір болады.',
   bTitle: 'Өз гүлдестеңізді жинаңыз', greens: 'Жасыл желек', wrap: 'Орама', noteLabel: 'Ашықхатқа мәтін немесе тілек',
   even: 'Қазір гүл саны жұп. Мерекеге әдетте тақ сан алады.', priceNote: 'Гүлдердің бар-жоғын және бағасын дүкен растайды.',
   iTitle: 'Неден бастау керек', iSub: 'Гүлдестені басыңыз, ол конструкторда ашылады. Әрі қарай қалағаныңызша өзгертіңіз.',
@@ -199,7 +199,7 @@ if (fromHash()) $('#builder').scrollIntoView();
 addEventListener('hashchange', () => { const s = fromHash(); if (s) { load(s); changed(); } });
 
 try {
-  const { startHero, startBouquet } = await import('./scenes.js?v=4');
+  const { startHero, startBouquet } = await import('./scenes.js?v=5');
   try { startHero($('#hero'), () => $('.hero').classList.add('live')); } catch (e) { console.warn('Ветка недоступна:', e); }
   view = startBouquet($('#bouquet'));
   draw();

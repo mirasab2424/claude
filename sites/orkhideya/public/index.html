@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=5">
+<link rel="stylesheet" href="assets/style.css?v=6">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -54,7 +54,8 @@
   <section class="builder" id="builder">
     <div class="stage">
       <canvas id="bouquet" role="img" aria-label="Букет в 3D"></canvas>
-      <p class="hint" data-t="drag">Покрутите букет пальцем или мышью</p>
+      <p class="hint" data-t="drag">Крутите букет в любую сторону</p>
+      <button type="button" class="topview" aria-pressed="false" data-t="topView">Вид сверху</button>
       <p class="nogl" hidden data-t="nogl">Этот браузер не показывает 3D. Выбрать цветы и отправить заявку всё равно можно.</p>
     </div>
     <div class="panel">
@@ -111,6 +112,6 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=6"></script>
+<script type="module" src="assets/app.js?v=7"></script>
 </body>
 </html>
