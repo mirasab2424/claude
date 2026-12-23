@@ -5,14 +5,14 @@ const L = {
     color: { _: 'Любой цвет', red: 'Красный и коралловый', pink: 'Розовый', white: 'Белый', peach: 'Персиковый', yellow: 'Жёлтый', purple: 'Фиолетовый', mixed: 'Разные цвета' },
     sort: { cheap: 'Сначала дешевле', dear: 'Сначала дороже' }, sortDefault: 'Обычный порядок',
     own: 'Свой букет', similar: 'Собрать похожий в 3D', close: 'Закрыть', cats_: 'Категории', ask: 'Цена по запросу', add: 'В корзину', inCart: 'В корзине', open: 'Открыть', what: 'Состав', wrap: 'Упаковка', more: 'больше', less: 'меньше', del: 'Удалить', empty: 'Пока пусто. Добавьте букет из каталога.', eg: 'Фото для примера. Точный состав и вид букета подтвердит магазин.',
-    send: 'Отправить в WhatsApp', copy: 'Скопировать заявку', copied: 'Заявка скопирована. Вставьте её в сообщение магазину.', failed: 'Не получилось скопировать. Выделите текст вручную:', hello: 'Здравствуйте! Хочу заказать:', total: 'Итого', totalAsk: 'Сумму подтвердит магазин', name: 'Имя', phone: 'Телефон', when: 'Когда', note: 'Пожелание',
+    send: 'Отправить в WhatsApp', copied: 'Заявка скопирована. Вставьте её в сообщение магазину.', failed: 'Не получилось скопировать. Выделите текст вручную:', hello: 'Здравствуйте! Хочу заказать цветы.', pcs: 'шт.', photo: 'Букет на сайте', see3d: 'Посмотреть в 3D', askEnd: 'Подскажите, пожалуйста, наличие и цену.', okEnd: 'Подтвердите, пожалуйста, заказ.', one: 'Заказать в WhatsApp', pick: 'В WhatsApp выберите чат магазина и нажмите «Отправить».', opened: 'Открываем WhatsApp с готовым текстом.', copyText: 'Скопировать текст заявки', greet: 'Здравствуйте! Пишу с сайта «Орхидея».', total: 'Итого', totalAsk: 'Сумму подтвердит магазин', name: 'Имя', phone: 'Телефон', when: 'Когда', note: 'Пожелание',
     address: 'Адрес', hours: 'Часы работы', delivery: 'Доставка', payment: 'Оплата', soon: 'уточняется', gis: 'Открыть в 2ГИС', call: 'Позвонить', view: 'Вид', off: 'Нет в наличии' },
   kz: { cats: { all: 'Барлық гүлдер', mixed: 'Аралас гүлдестелер', roses: 'Раушан', tulips: 'Қызғалдақ', peonies: 'Пион', chrys: 'Хризантема', single: 'Даналап' },
     occasion: { _: 'Кез келген мереке', birthday: 'Туған күн', love: 'Сүйікті адамға', march8: '8 Наурыз', teacher: 'Ұстазға', wedding: 'Үйлену тойы' },
     color: { _: 'Кез келген түс', red: 'Қызыл және маржан түсті', pink: 'Қызғылт', white: 'Ақ', peach: 'Шабдалы түсті', yellow: 'Сары', purple: 'Күлгін', mixed: 'Түрлі түсті' },
     sort: { cheap: 'Алдымен арзаны', dear: 'Алдымен қымбаты' }, sortDefault: 'Қалыпты рет',
     own: 'Өз гүлдестем', similar: 'Ұқсасын 3D-де жинау', close: 'Жабу', cats_: 'Санаттар', ask: 'Бағасы сұраныс бойынша', add: 'Себетке', inCart: 'Себетте', open: 'Ашу', what: 'Құрамы', wrap: 'Орама', more: 'көбейту', less: 'азайту', del: 'Жою', empty: 'Әзірге бос. Каталогтан гүлдесте қосыңыз.', eg: 'Фото мысал ретінде берілген. Гүлдестенің нақты құрамы мен түрін дүкен растайды.',
-    send: 'WhatsApp арқылы жіберу', copy: 'Өтінімді көшіру', copied: 'Өтінім көшірілді. Оны дүкенге хабарламаға қойыңыз.', failed: 'Көшіру мүмкін болмады. Мәтінді қолмен белгілеңіз:', hello: 'Сәлеметсіз бе! Тапсырыс бергім келеді:', total: 'Барлығы', totalAsk: 'Соманы дүкен растайды', name: 'Аты', phone: 'Телефон', when: 'Қашан', note: 'Тілек',
+    send: 'WhatsApp арқылы жіберу', copied: 'Өтінім көшірілді. Оны дүкенге хабарламаға қойыңыз.', failed: 'Көшіру мүмкін болмады. Мәтінді қолмен белгілеңіз:', hello: 'Сәлеметсіз бе! Гүлге тапсырыс бергім келеді.', pcs: 'дана', photo: 'Сайттағы гүлдесте', see3d: '3D түрінде көру', askEnd: 'Бар-жоғын және бағасын айтып жіберіңізші.', okEnd: 'Тапсырысты растаңызшы.', one: 'WhatsApp арқылы тапсырыс', pick: 'WhatsApp-та дүкеннің чатын таңдап, «Жіберу» түймесін басыңыз.', opened: 'WhatsApp дайын мәтінмен ашылуда.', copyText: 'Өтінім мәтінін көшіру', greet: 'Сәлеметсіз бе! «Орхидея» сайтынан жазып отырмын.', total: 'Барлығы', totalAsk: 'Соманы дүкен растайды', name: 'Аты', phone: 'Телефон', when: 'Қашан', note: 'Тілек',
     address: 'Мекенжай', hours: 'Жұмыс уақыты', delivery: 'Жеткізу', payment: 'Төлем', soon: 'нақтылануда', gis: '2ГИС-те ашу', call: 'Қоңырау шалу', view: 'Көрініс', off: 'Қазір жоқ' },
 };
 const W = { rose: ['Розы', 'Раушан'], srose: ['Кустовые розы', 'Бұталы раушан'], peony: ['Пионы', 'Пион'], tulip: ['Тюльпаны', 'Қызғалдақ'], chrys: ['Хризантемы', 'Хризантема'], lily: ['Лилии', 'Лалагүл'], carnation: ['Гвоздики', 'Қалампыр'], eustoma: ['Эустома', 'Эустома'], sunflower: ['Подсолнух', 'Күнбағыс'], anemone: ['Анемоны', 'Анемон'], protea: ['Протея', 'Протея'], daisy: ['Ромашки', 'Түймедақ'], field: ['Полевые цветы', 'Дала гүлдері'], eucalyptus: ['Эвкалипт', 'Эвкалипт'], greens: ['Зелень', 'Жасыл желек'], filler: ['Мелкие цветы и зелень', 'Ұсақ гүлдер мен жасыл желек'], kraft: ['Крафт', 'Крафт'], paper: ['Белая или светлая бумага', 'Ақ немесе ашық қағаз'] };
@@ -84,7 +84,7 @@ function product(x) {
   const go = el('button', { type: 'button', className: 'btn', textContent: t('add'), disabled: !x.available, onclick: () => { put(x.id, n); $('#product').close(); openCart(); } });
   $('#p').replaceChildren(el('div', { className: 'pics' }, big, src.length > 1 ? thumbs : null), el('div', { className: 'pi' }, el('h2', { id: 'p-name', textContent: x.name[lang] }), el('div', {}, price(x)),
     el('h3', { textContent: t('what') }), el('ul', {}, ...x.flowers.map((k) => el('li', {}, w(k))), W[x.pack] ? el('li', {}, t('wrap'), el('span', { textContent: w(x.pack) })) : null),
-    el('div', { className: 'buy' }, qty(() => n, (v) => { n = v; }), go), x.spec && studio ? el('button', { type: 'button', className: 'link', textContent: t('similar'), onclick: () => { $('#product').close(); studio.load(x.spec); } }) : null, !stock ? null : el('p', { className: 'eg', textContent: t('eg') })));
+    el('div', { className: 'buy' }, qty(() => n, (v) => { n = v; }), go, x.available ? el('button', { type: 'button', className: 'btn ghost', textContent: t('one'), onclick: () => openWa(compose([[x, n]], [])) }) : null), x.spec && studio ? el('button', { type: 'button', className: 'link', textContent: t('similar'), onclick: () => { $('#product').close(); studio.load(x.spec); } }) : null, !stock ? null : el('p', { className: 'eg', textContent: t('eg') })));
 }
 function route() {
   const x = location.hash.startsWith('#p=') && byId.get(location.hash.slice(3)), d = $('#product');
@@ -101,24 +101,41 @@ function cartView() {
   const l = lines(), any = l.length || custom.length; $('#order').hidden = !any; $('#cart-status').textContent = '';
   $('#cart-list').replaceChildren(...(any ? [...l.map(([x]) => el('div', { className: 'line' }, el('img', { src: pics(x)[0], alt: '' }), el('b', { textContent: x.name[lang] }), qty(() => cart[x.id], (v) => { put(x.id, v); $('#total').textContent = total(); }), el('button', { type: 'button', className: 'link', textContent: t('del'), onclick: () => { put(x.id, 0); cartView(); $('#cart .x').focus(); } }))),
     ...custom.map((c) => { const d = studio.describe(c.code); return el('div', { className: 'line' }, c.pic ? el('img', { src: c.pic, alt: '' }) : el('span', { className: 'nopic' }), el('b', {}, t('own'), el('small', { textContent: d.lines.join(', ') })), qty(() => c.n, (v) => { c.n = Math.max(1, Math.min(99, v)); saveCustom(); }), el('button', { type: 'button', className: 'link', textContent: t('del'), onclick: () => { custom = custom.filter((o) => o !== c); saveCustom(); cartView(); $('#cart .x').focus(); } })); })] : [el('p', { className: 'empty', textContent: t('empty') })]));
-  $('#total').textContent = total(); $('#send').textContent = t(wa ? 'send' : 'copy');
+  $('#total').textContent = total(); $('#send').textContent = t('send'); $('#copy').textContent = t('copyText');
 }
 function openCart() { cartView(); if (!$('#cart').open) $('#cart').showModal(); }
 $('#cart-open').onclick = openCart;
-$('#order').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const d = new FormData(e.target), v = (k) => String(d.get(k) || '').trim();
-  const text = [t('hello'), ...lines().map(([x, n]) => `• ${x.name[lang]} × ${n}${x.price ? `, ${money(x.price * n)}` : ''}\n  ${location.origin}${location.pathname}#p=${x.id}`), ...custom.map((c) => { const d = studio.describe(c.code); return `• ${t('own')} × ${c.n}\n${d.lines.map((s) => '  ' + s).join('\n')}\n  ${d.url}`; }), total(), ...[['name', v('name')], ['phone', v('phone')], ['when', v('when').replace('T', ' ')], ['note', v('note')]].filter((r) => r[1]).map(([k, s]) => `${t(k)}: ${s}`)].join('\n');
-  if (wa) { window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); return; }
+/** Ссылка WhatsApp. Без номера в shop.json он сам предложит выбрать чат. */
+const waLink = (text) => `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
+function openWa(text) { const a = el('a', { href: waLink(text), target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); }
+/** Текст заявки: goods — [[товар, шт]], own — [{ code, n }], who — [[ключ подписи, значение]]. */
+function compose(goods, own, who = []) {
+  const here = location.origin + location.pathname, out = [t('hello'), '']; let i = 0;
+  for (const [x, n] of goods) out.push(`${++i}. ${x.name[lang]}, ${n} ${t('pcs')}${x.price ? `, ${money(x.price * n)}` : ''}`, `${t('photo')}: ${here}#p=${x.id}`, '');
+  for (const c of own) { const d = studio.describe(c.code); out.push(`${++i}. ${t('own')}, ${c.n} ${t('pcs')}`, ...d.lines, `${t('see3d')}: ${d.url}`, ''); }
+  const info = who.filter((r) => r[1]).map(([k, v]) => `${t(k)}: ${v}`); if (info.length) out.push(...info, '');
+  const priced = !own.length && goods.every(([x]) => x.price);
+  if (priced) out.push(`${t('total')}: ${money(goods.reduce((a, [x, n]) => a + x.price * n, 0))}`);
+  out.push(t(priced ? 'okEnd' : 'askEnd'));
+  return out.join('\n');
+}
+const cartText = () => {
+  const d = new FormData($('#order')), v = (k) => String(d.get(k) || '').trim(), w = v('when').match(/^(\d+)-(\d+)-(\d+)T(\d+:\d+)/);
+  return compose(lines(), custom, [['when', w ? `${w[3]}.${w[2]}.${w[1]}, ${w[4]}` : ''], ['name', v('name')], ['phone', v('phone')], ['note', v('note')]]);
+};
+$('#order').addEventListener('submit', (e) => { e.preventDefault(); openWa(cartText()); $('#cart-status').textContent = t(wa ? 'opened' : 'pick'); });
+$('#copy').onclick = async () => {
+  const text = cartText();
   try { await navigator.clipboard.writeText(text); $('#cart-status').textContent = t('copied'); }
   catch { const ta = el('textarea', { value: text, rows: 6, readOnly: true }); $('#cart-status').replaceChildren(t('failed'), ta); ta.select(); }
-});
-
+};
+export const orderCustom = (code) => openWa(compose([], [{ code, n: 1 }]));
+export const waContact = () => waLink(t('greet'));
 
 /** studio: { load(spec), describe(code) → { lines, url } } — конструктор из app.js */
 export function initShop(data, shopData, studioApi) {
   ({ items, stock } = data); shop = shopData; studio = studioApi;
-  byId = new Map(items.map((x) => [x.id, x])); wa = String(shop.contacts.whatsapp || '').replace(/\D/g, '');
+  byId = new Map(items.map((x) => [x.id, x])); wa = String(shop.contacts.whatsapp || '').replace(/\D/g, '').replace(/^8(?=\d{10}$)/, '7');
   cart = Object.fromEntries(Object.entries(store.get('ork-cart', {})).filter(([id, n]) => byId.has(id) && Number.isInteger(n) && n > 0 && n < 100));
   const saved = store.get('ork-custom', []);
   custom = (Array.isArray(saved) ? saved : []).filter((c) => c && typeof c.code === 'string' && Number.isInteger(c.n) && c.n > 0 && c.n < 100).slice(0, 20).map((c) => ({ code: c.code, n: c.n, pic: /^data:image\/jpeg;base64,/.test(c.pic) ? c.pic : '' }));

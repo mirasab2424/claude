@@ -13,9 +13,9 @@ const KZ = {
 const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
 const UI = {
   ru: { title: document.title, send: 'Отправить в WhatsApp', copy: 'Скопировать заявку', link: 'Скопировать ссылку на букет', gis: 'Открыть в 2ГИС', call: 'Позвонить', insta: 'Instagram', address: 'Адрес', hours: 'Часы работы', phone: 'Телефон', cityFact: 'Город', delivery: 'Доставка', payment: 'Оплата', soon: 'уточняется', slots: ['Фото: витрина или вход', 'Фото: букет крупно', 'Фото: флорист за работой', 'Фото: букет у покупателя', 'Видео: 10–15 секунд'], photo: 'Фото магазина «Орхидея»',
-    copied: 'Заявка скопирована. Вставьте её в сообщение магазину.', linked: 'Ссылка скопирована.', failed: 'Не получилось скопировать. Выделите текст вручную:', empty: 'Добавьте хотя бы один цветок.', hello: 'Здравствуйте! Хочу такой букет:', green: 'Зелень', wrap: 'Упаковка', note: 'Пожелание', see: 'Посмотреть в 3D', less: 'меньше', more: 'больше', max: 'Это максимум для одной заявки: 999 цветов.', shown: 'В 3D показан 101 цветок, в заявке будет всё количество.', qty: 'количество' },
+    copied: 'Заявка скопирована. Вставьте её в сообщение магазину.', linked: 'Ссылка скопирована.', failed: 'Не получилось скопировать. Выделите текст вручную:', empty: 'Добавьте хотя бы один цветок.', pick: 'В WhatsApp выберите чат магазина и нажмите «Отправить».', end: 'Подскажите, пожалуйста, наличие и цену.', hello: 'Здравствуйте! Хочу такой букет:', green: 'Зелень', wrap: 'Упаковка', note: 'Пожелание', see: 'Посмотреть в 3D', less: 'меньше', more: 'больше', max: 'Это максимум для одной заявки: 999 цветов.', shown: 'В 3D показан 101 цветок, в заявке будет всё количество.', qty: 'количество' },
   kz: { title: 'Орхидея — Тараздағы гүл дүкені', send: 'WhatsApp арқылы жіберу', copy: 'Өтінімді көшіру', link: 'Гүлдесте сілтемесін көшіру', gis: '2ГИС-те ашу', call: 'Қоңырау шалу', insta: 'Instagram', address: 'Мекенжай', hours: 'Жұмыс уақыты', phone: 'Телефон', cityFact: 'Қала', delivery: 'Жеткізу', payment: 'Төлем', soon: 'нақтылануда', slots: ['Фото: витрина немесе кіреберіс', 'Фото: гүлдесте жақыннан', 'Фото: флорист жұмыста', 'Фото: сатып алушының гүлдестесі', 'Видео: 10–15 секунд'], photo: '«Орхидея» дүкенінің фотосы',
-    copied: 'Өтінім көшірілді. Оны дүкенге хабарламаға қойыңыз.', linked: 'Сілтеме көшірілді.', failed: 'Көшіру мүмкін болмады. Мәтінді қолмен белгілеңіз:', empty: 'Кемінде бір гүл қосыңыз.', hello: 'Сәлеметсіз бе! Осындай гүлдесте алғым келеді:', green: 'Жасыл желек', wrap: 'Орама', note: 'Тілек', see: '3D түрінде көру', less: 'азайту', more: 'көбейту', max: 'Бір өтінімдегі ең көп сан — 999 гүл.', shown: '3D-де 101 гүл көрсетілген, өтінімде толық саны болады.', qty: 'саны' },
+    copied: 'Өтінім көшірілді. Оны дүкенге хабарламаға қойыңыз.', linked: 'Сілтеме көшірілді.', failed: 'Көшіру мүмкін болмады. Мәтінді қолмен белгілеңіз:', empty: 'Кемінде бір гүл қосыңыз.', pick: 'WhatsApp-та дүкеннің чатын таңдап, «Жіберу» түймесін басыңыз.', end: 'Бар-жоғын және бағасын айтып жіберіңізші.', hello: 'Сәлеметсіз бе! Осындай гүлдесте алғым келеді:', green: 'Жасыл желек', wrap: 'Орама', note: 'Тілек', see: '3D түрінде көру', less: 'азайту', more: 'көбейту', max: 'Бір өтінімдегі ең көп сан — 999 гүл.', shown: '3D-де 101 гүл көрсетілген, өтінімде толық саны болады.', qty: 'саны' },
 };
 const N = {
   rose: ['Розы', 'Раушан'], peony: ['Пионы', 'Пион'], tulip: ['Тюльпаны', 'Қызғалдақ'], chrys: ['Хризантемы', 'Хризантема'], gerbera: ['Герберы', 'Гербера'], lily: ['Лилии', 'Лалагүл'], orchid: ['Орхидеи', 'Орхидея'],
@@ -118,7 +118,7 @@ function message() {
   if (s.greens.length) out.push(`${t('green')}: ${s.greens.map(name).join(', ')}`);
   out.push(`${t('wrap')}: ${name('w-' + s.wrap)}`);
   const note = $('#note').value.trim(); if (note) out.push(`${t('note')}: ${note}`);
-  out.push(`${t('see')}: ${shareUrl()}`);
+  out.push(`${t('see')}: ${shareUrl()}`, '', t('end'));
   return out.join('\n');
 }
 async function copy(text, ok) {
@@ -128,15 +128,15 @@ async function copy(text, ok) {
 }
 const digits = (s) => String(s || '').replace(/\D/g, '');
 function summary() {
-  const n = fullTotal(), wa = digits(contacts.whatsapp);
+  const n = fullTotal(), wa = digits(contacts.whatsapp).replace(/^8(?=\d{10}$)/, '7');
   $('#sum').textContent = n ? `${plural(n)}: ${lines().map((l) => l.toLowerCase()).join('; ')}` : t('empty');
   $('#even').hidden = !(n && n % 2 === 0);
   $('#status').textContent = n >= MAX ? t('max') : n > SHOWN ? t('shown') : '';
-  const send = wa ? el('button', { className: 'btn', type: 'button', textContent: t('send'), onclick: () => window.open(`https://wa.me/${wa}?text=${encodeURIComponent(message())}`, '_blank', 'noopener') })
-    : el('button', { className: 'btn', type: 'button', textContent: t('copy'), onclick: () => copy(message(), t('copied')) });
+  const send = el('button', { className: 'btn', type: 'button', textContent: t('send'), onclick: () => { const a = el('a', { href: `https://wa.me/${wa}?text=${encodeURIComponent(message())}`, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); $('#status').textContent = wa ? '' : t('pick'); } });
+  const plain = el('button', { className: 'btn ghost', type: 'button', textContent: t('copy'), disabled: !n, onclick: () => copy(message(), t('copied')) });
   send.disabled = !n;
   const share = el('button', { className: 'btn ghost', type: 'button', textContent: t('link'), disabled: !n, onclick: () => copy(shareUrl(), t('linked')) });
-  $('#acts').replaceChildren(send, share);
+  $('#acts').replaceChildren(send, plain, share);
 }
 function changed(focus) {
   rows(); chips(); summary();

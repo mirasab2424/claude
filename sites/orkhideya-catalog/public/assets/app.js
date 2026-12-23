@@ -1,5 +1,5 @@
 // «Орхидея»: язык, 3D-конструктор, сведения о магазине. Каталог и корзина — catalog.js. 3D грузится отдельно, без него страница работает.
-import { initShop, addCustom, shopLang } from './catalog.js?v=3';
+import { initShop, addCustom, shopLang, orderCustom, waContact } from './catalog.js?v=4';
 
 const KZ = {
   search: 'Каталогтан іздеу', navCat: 'Каталог', cart: 'Себет', none: 'Бұл шарттар бойынша гүлдесте жоқ.', reset: 'Сүзгілерді тазалау', fName: 'Атыңыз', fPhone: 'Телефон', fWhen: 'Гүлдесте қашан керек', fNote: 'Ашықхат мәтіні, мекенжай немесе тілек', demo: 'Демо-нұсқа. Фотолар мысал ретінде алынған (Unsplash), бұл дүкеннің жұмыстары емес. Ассортиментті, бағаны және байланыс деректерін дүкен әлі растаған жоқ.', 
@@ -16,9 +16,9 @@ const KZ = {
 };
 const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
 const UI = {
-  ru: { title: document.title, toCart: 'В корзину', link: 'Скопировать ссылку на букет', gis: 'Открыть в 2ГИС', call: 'Позвонить', insta: 'Instagram', address: 'Адрес', hours: 'Часы работы', phone: 'Телефон', cityFact: 'Город', delivery: 'Доставка', payment: 'Оплата', soon: 'уточняется', photo: 'Фото магазина «Орхидея»',
+  ru: { title: document.title, toCart: 'В корзину', one: 'Заказать в WhatsApp', write: 'Написать в WhatsApp', link: 'Скопировать ссылку на букет', gis: 'Открыть в 2ГИС', call: 'Позвонить', insta: 'Instagram', address: 'Адрес', hours: 'Часы работы', phone: 'Телефон', cityFact: 'Город', delivery: 'Доставка', payment: 'Оплата', soon: 'уточняется', photo: 'Фото магазина «Орхидея»',
     copied: 'Заявка скопирована. Вставьте её в сообщение магазину.', linked: 'Ссылка скопирована.', failed: 'Не получилось скопировать. Выделите текст вручную:', empty: 'Добавьте хотя бы один цветок.', hello: 'Здравствуйте! Хочу такой букет:', green: 'Зелень', wrap: 'Упаковка', note: 'Пожелание', see: 'Посмотреть в 3D', less: 'меньше', more: 'больше', max: 'Это максимум для одной заявки: 999 цветов.', shown: 'В 3D показан 101 цветок, в заявке будет всё количество.', qty: 'количество' },
-  kz: { title: 'Орхидея — Тараздағы гүл дүкені', toCart: 'Себетке', link: 'Гүлдесте сілтемесін көшіру', gis: '2ГИС-те ашу', call: 'Қоңырау шалу', insta: 'Instagram', address: 'Мекенжай', hours: 'Жұмыс уақыты', phone: 'Телефон', cityFact: 'Қала', delivery: 'Жеткізу', payment: 'Төлем', soon: 'нақтылануда', photo: '«Орхидея» дүкенінің фотосы',
+  kz: { title: 'Орхидея — Тараздағы гүл дүкені', toCart: 'Себетке', one: 'WhatsApp арқылы тапсырыс', write: 'WhatsApp-қа жазу', link: 'Гүлдесте сілтемесін көшіру', gis: '2ГИС-те ашу', call: 'Қоңырау шалу', insta: 'Instagram', address: 'Мекенжай', hours: 'Жұмыс уақыты', phone: 'Телефон', cityFact: 'Қала', delivery: 'Жеткізу', payment: 'Төлем', soon: 'нақтылануда', photo: '«Орхидея» дүкенінің фотосы',
     copied: 'Өтінім көшірілді. Оны дүкенге хабарламаға қойыңыз.', linked: 'Сілтеме көшірілді.', failed: 'Көшіру мүмкін болмады. Мәтінді қолмен белгілеңіз:', empty: 'Кемінде бір гүл қосыңыз.', hello: 'Сәлеметсіз бе! Осындай гүлдесте алғым келеді:', green: 'Жасыл желек', wrap: 'Орама', note: 'Тілек', see: '3D түрінде көру', less: 'азайту', more: 'көбейту', max: 'Бір өтінімдегі ең көп сан — 999 гүл.', shown: '3D-де 101 гүл көрсетілген, өтінімде толық саны болады.', qty: 'саны' },
 };
 const N = {
@@ -131,8 +131,9 @@ function summary() {
   $('#status').textContent = n >= MAX ? t('max') : n > SHOWN ? t('shown') : '';
   const send = el('button', { className: 'btn', type: 'button', textContent: t('toCart'), onclick: () => addCustom(encode(), view?.snapshot() || '') });
   send.disabled = !n;
-  const share = el('button', { className: 'btn ghost', type: 'button', textContent: t('link'), disabled: !n, onclick: () => copy(shareUrl(), t('linked')) });
-  $('#acts').replaceChildren(send, share);
+  const share = el('button', { className: 'link', type: 'button', textContent: t('link'), disabled: !n, onclick: () => copy(shareUrl(), t('linked')) });
+  const now = el('button', { className: 'btn ghost', type: 'button', textContent: t('one'), disabled: !n, onclick: () => orderCustom(encode()) });
+  $('#acts').replaceChildren(send, now, share);
 }
 function changed(focus) {
   rows(); chips(); summary();
@@ -164,7 +165,8 @@ function contactBlock() {
   const facts = [[t('cityFact'), lang === 'kz' ? KZ.city : RU.city], [t('address'), contacts.address?.[lang]], [t('hours'), contacts.hours?.[lang]], [t('phone'), contacts.phone]].filter((f) => f[1]);
   $('#facts').replaceChildren(...facts.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
   const a = (href, text, ghost) => el('a', { className: 'btn' + (ghost ? ' ghost' : ''), href, textContent: text, target: '_blank', rel: 'noopener' });
-  const out = [a(contacts.gis, t('gis'))];
+  const out = [a(contacts.gis, t('gis'), !!contacts.whatsapp)];
+  if (contacts.whatsapp) out.unshift(a(waContact(), t('write')));
   if (contacts.phone) out.push(a('tel:+' + digits(contacts.phone), t('call'), true));
   if (contacts.instagram) out.push(a('https://instagram.com/' + encodeURIComponent(contacts.instagram.replace(/^@/, '')), t('insta'), true));
   $('#links').replaceChildren(...out);
