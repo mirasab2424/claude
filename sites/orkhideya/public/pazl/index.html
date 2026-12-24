@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пазл с посланием — «Орхидея», Тараз</title>
+<meta name="description" content="Пазл из цветов по ссылке: человек собирает картинку, и в середине складываются его имя и ваши слова.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ddd8">
+<meta property="og:title" content="Для вас пазл">
+<meta property="og:description" content="Соберите его, и в середине сложатся слова.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/pazl/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=6">
+<link rel="stylesheet" href="pazl.css?v=1">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'play' : 'make';</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navNebo">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene">
+    <canvas id="c" role="img"></canvas>
+    <div class="bar up"><h2 id="head"></h2></div>
+    <div class="bar down"><output id="count"></output><button type="button" class="btn ghost" id="help" data-t="help">Подсказать</button><button type="button" class="btn" id="g-save" data-t="gSave">Сохранить картинку</button><button type="button" class="link" id="g-own" data-t="own">Сделать свой</button><button type="button" class="link" id="g-back" data-t="back">Вернуться к сборке</button><p class="status" id="g-status" role="status"></p></div>
+    <button type="button" class="sound" id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10Z"/><path class="on" d="M16.500 9a4 4 0 0 1 0 6M18.800 6.500a8 8 0 0 1 0 11"/><path class="off" d="m17 10 4 4m0-4-4 4"/></svg></button>
+    <p id="say" aria-live="polite"></p>
+  </section>
+
+  <section class="panel">
+    <h1 data-t="who">Пазл с посланием</h1>
+    <p class="lead" data-t="lead">Напишите имя и несколько слов. Они разлетятся на детали, и прочитать их можно будет, только собрав картинку.</p>
+    <label class="note"><span data-t="name">Кому</span><input id="name" type="text" maxlength="18" autocomplete="off" autocapitalize="words"></label>
+    <label class="note"><span data-t="text">Ваши слова</span><textarea id="text" rows="3" maxlength="120"></textarea></label>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <fieldset><legend data-t="tone">Цветы</legend><div class="chips" id="tone"></div></fieldset>
+    <fieldset><legend data-t="size">Сколько деталей</legend><div class="chips" id="size"></div></fieldset>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="copy" data-t="copy">Скопировать ссылку</button>
+    </div>
+    <div class="more"><button type="button" class="link" id="try" data-t="try">Попробовать собрать</button><button type="button" class="link" id="save" data-t="save">Сохранить картинку</button></div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h3 data-t="liveT">Живой букет к пазлу</h3>
+      <p data-t="liveS">Подарите и настоящие цветы в том же цвете. Напишите магазину, что вам нужно.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others">
+  <h2 data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
+    <a href="../syurpriz/"><img src="../syurpriz/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mSur">Коробки с сюрпризами</span></a>
+    <a href="../yolka/"><img src="../yolka/img/home-1.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mYol">Ёлка с именами</span></a>
+    <a href="../shar/"><img src="../shar/img/home-2.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mShar">Цветы под стеклом</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Имя и слова хранятся только в самой ссылке. Открыть её сможет любой, кому вы её отправите.</p></footer>
+<script type="module" src="pazl.js?v=1"></script>
+</body>
+</html>
