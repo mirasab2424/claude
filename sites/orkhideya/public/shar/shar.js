@@ -1,4 +1,5 @@
 // «Цветы под стеклом»: собрать шар, отправить ссылкой, встряхнуть. Работает и без 3D.
+import { thanks } from '../assets/spasibo.js?v=1';
 import { INSIDE, GLASS, BASES, AIR, SCENES, TONES, TUNES, LIMIT, encode, decode } from './codec.js?v=4';
 import * as video from '../assets/video.js?v=1';
 import { box } from './music.js?v=5';
@@ -111,7 +112,7 @@ function fillCard() {
   const blow = cake && el('button', { type: 'button', className: 'btn', textContent: T().blow, onclick: async () => {
     if (blow.lit === false) { view?.light(); blow.lit = true; blow.textContent = T().blow; words(st.text.trim(), false); return; }
     blow.disabled = true; music.puff(); await view?.blow(); music.chime(); blow.disabled = false; blow.lit = false; blow.textContent = T().relight; words(T().wish, true); blow.focus({ preventScroll: true }); } });
-  $('#card-acts').replaceChildren(...(base === 'letter' ? [...(blow ? [blow] : []), again, el('button', { type: 'button', className: 'btn ghost', textContent: T().own, onclick: reply }), el('button', { type: 'button', className: 'link', textContent: T().shop, onclick: order })] : [...(blow ? [blow] : []), again, el('button', { type: 'button', className: 'btn ghost', textContent: T().back, onclick: back })]));
+  $('#card-acts').replaceChildren(...(base === 'letter' ? [...(blow ? [blow] : []), again, el('button', { type: 'button', className: 'btn ghost', textContent: T().own, onclick: reply }), thanks(lang), el('button', { type: 'button', className: 'link', textContent: T().shop, onclick: order })] : [...(blow ? [blow] : []), again, el('button', { type: 'button', className: 'btn ghost', textContent: T().back, onclick: back })]));
 }
 function letter() { fillCard(); music.stop(); view?.closed(); mode('closed'); if (base === 'make') $('#open').focus({ preventScroll: true }); }
 const reveal = async () => {

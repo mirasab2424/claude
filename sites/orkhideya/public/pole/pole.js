@@ -1,4 +1,5 @@
 // «Поле с посланием»: рисуем и пишем цветами, отправляем ссылкой, читаем с высоты.
+import { thanks } from '../assets/spasibo.js?v=1';
 import { BRUSHES, FLOWERS, SIZES, brushOf, TIMES, LIMIT, HEART, encode, decode, simplify, along, flower, lines, dress, FONTS, TEXT, TSIZE } from './codec.js?v=6';
 import { DECOR, GROUPS, PSIZES } from './decor.js?v=2';
 import { createLand, TOOLS, RADII } from './land.js?v=1';
@@ -297,7 +298,7 @@ function lowStart() { hush(); fill(); for (const f of all()) f.born = 1e6; chose
 let high = true;
 function acts() {
   const b = (textContent, onclick, ghost) => el('button', { type: 'button', className: ghost ? 'btn ghost' : 'btn', textContent, onclick }), walk = b(high ? T().down : T().upAgain, () => { high = !high; home(readPitch()); view?.travel(high ? 1 : 0, 3.4); acts(); $('#after-acts').querySelector('.walk')?.focus({ preventScroll: true }); }, true); walk.classList.add('walk');
-  $('#after-acts').replaceChildren(...(base === 'letter' ? [b(T().own, reply), walk, b(T().shop, () => go(SHOP), true)] : [b(T().back, back), walk]));
+  $('#after-acts').replaceChildren(...(base === 'letter' ? [b(T().own, reply), thanks(lang, 'btn ghost'), walk, b(T().shop, () => go(SHOP), true)] : [b(T().back, back), walk]));
 }
 $('#up').onclick = async () => {
   wake(); hush(); high = true; $('#cover').hidden = true; html.dataset.mode = 'fly'; const f = all(), t = view?.now || 0, span = Math.min(3.2, 1.2 + f.length * 0.006);

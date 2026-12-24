@@ -1,4 +1,5 @@
 // «Букет из имени»: составить, отправить ссылкой, открыть письмо. Работает и без 3D.
+import { thanks } from '../assets/spasibo.js?v=1';
 import { ABC, flowersOf, encode, decode, alphabet, PALETTES, SCENES, LIMIT } from './letters.js?v=3';
 import * as video from '../assets/video.js?v=1';
 import * as srok from '../assets/srok.js?v=1';
@@ -158,7 +159,7 @@ function fillCard() {
   $('#cover-from').textContent = T().cover(st.from.trim()); $('#card-name').textContent = shown(); $('#card-name').style.setProperty('--len', [...shown()].length); $('#card-text').textContent = st.text.trim(); $('#card-from').textContent = st.from.trim() ? T().by(st.from.trim()) : '';
   const again = el('button', { type: 'button', className: 'link', textContent: T().again, onclick: () => { wake(); clearTags(); series = true; view?.replay(); } });
   $('#card-acts').replaceChildren(...(base === 'letter'
-    ? [el('button', { type: 'button', className: 'btn', textContent: T().own, onclick: reply }), el('button', { type: 'button', className: 'btn ghost', textContent: T().live, onclick: order }), again]
+    ? [el('button', { type: 'button', className: 'btn', textContent: T().own, onclick: reply }), el('button', { type: 'button', className: 'btn ghost', textContent: T().live, onclick: order }), again, thanks(lang)]
     : [el('button', { type: 'button', className: 'btn', textContent: T().back, onclick: back }), again]));
 }
 function letter() { fillCard(); view?.closed(shown()); mode('closed'); if (base === 'make') $('#open').focus({ preventScroll: true }); }

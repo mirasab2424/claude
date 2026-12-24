@@ -1,4 +1,5 @@
 // «Объёмная открытка»: собрать, отправить ссылкой, раскрыть. Работает и без 3D.
+import { thanks } from '../assets/spasibo.js?v=1';
 import { VIEWS, PAPERS, FONTS, LIGHTS, TUNES, LIMIT, encode, decode } from './codec.js?v=2';
 import * as video from '../assets/video.js?v=1';
 import { box } from '../shar/music.js?v=5';
@@ -109,7 +110,7 @@ function mode(m) { html.dataset.mode = m; $('#cover').hidden = m !== 'closed'; $
 function fillCard() {
   $('#cover-from').textContent = T().cover(st.from.trim()); $('#card-name').textContent = shown(); $('#card-name').style.setProperty('--len', [...shown()].length); $('#card-text').textContent = st.text.trim(); $('#card-from').textContent = st.from.trim() ? T().by(st.from.trim()) : '';
   const again = el('button', { type: 'button', className: 'btn', textContent: T().again, onclick: async () => { if (!view) return; again.disabled = true; music.rustle(0.6); await view.open(false); await new Promise((ok) => setTimeout(ok, 350)); music.rustle(); await view.open(); again.disabled = false; again.focus({ preventScroll: true }); } });
-  $('#card-acts').replaceChildren(...(view ? [again] : []), ...(base === 'letter' ? [el('button', { type: 'button', className: 'btn ghost', textContent: T().own, onclick: reply }), el('button', { type: 'button', className: 'link', textContent: T().shop, onclick: order })] : [el('button', { type: 'button', className: 'btn ghost', textContent: T().back, onclick: back })]));
+  $('#card-acts').replaceChildren(...(view ? [again] : []), ...(base === 'letter' ? [el('button', { type: 'button', className: 'btn ghost', textContent: T().own, onclick: reply }), thanks(lang), el('button', { type: 'button', className: 'link', textContent: T().shop, onclick: order })] : [el('button', { type: 'button', className: 'btn ghost', textContent: T().back, onclick: back })]));
 }
 function letter() { fillCard(); music.stop(); view?.jump(0); mode('closed'); if (base === 'make') $('#open').focus({ preventScroll: true }); }
 const reveal = async () => {

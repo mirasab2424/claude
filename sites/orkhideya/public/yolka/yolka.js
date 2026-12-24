@@ -1,4 +1,5 @@
 // «Ёлка с именами»: нарядить, отправить ссылкой, зажечь гирлянду и найти свой шар с пожеланием. Без WebGL2 работает как письмо.
+import { thanks } from '../assets/spasibo.js?v=1';
 import { TREES, COLORS, FLOWERS, LIGHTS, TOPS, FONTS, SCENES, TUNES, LIMIT, LISTS, MAX, encode, decode, days } from './codec.js?v=1';
 import { sounds } from '../tort/sound.js?v=1';
 import * as video from '../assets/video.js?v=1';
@@ -110,7 +111,7 @@ function hunt() {
 function show(name, text, from, ...acts) { const c = $('#card'); $('#card-name').textContent = name; $('#card-text').textContent = text; $('#card-from').textContent = from; $('#card-acts').replaceChildren(...acts.filter(Boolean)); under(c); c.classList.remove('rise'); void c.offsetWidth; c.classList.add('rise'); c.focus({ preventScroll: true }); }
 /** Открыть шар: камера подлетает, под ним пожелание. */
 function pick(i) { const b = shown()[i]; if (!b) return; at = i; seen.add(i); sky.chime(); view?.focus(i); const last = seen.size >= shown().length && st.text.trim(); show(b.name, b.wish, '', last ? btn(T().letter, letterCard, 'btn') : null, shown().length > 1 || !last ? btn(T().others, () => { hunt(); $('#names').children[i]?.focus({ preventScroll: true }); }) : null); }
-function letterCard() { at = -1; view?.focus(-1); view?.sparkle(); show('', st.text.trim(), st.from.trim() ? T().by(st.from.trim()) : '', btn(T().again, hunt, 'btn'), base === 'letter' ? btn(T().own, reply) : btn(T().back, back), base === 'letter' ? btn(T().shop, order, 'link') : null); }
+function letterCard() { at = -1; view?.focus(-1); view?.sparkle(); show('', st.text.trim(), st.from.trim() ? T().by(st.from.trim()) : '', btn(T().again, hunt, 'btn'), base === 'letter' ? btn(T().own, reply) : btn(T().back, back), base === 'letter' ? btn(T().shop, order, 'link') : null, base === 'letter' ? thanks(lang) : null); }
 $('#letter-open').onclick = letterCard;
 function letter() { step++; seen.clear(); fillCover(); music.stop(); if (view) { view.focus(-1); view.all(false); view.room(0.2, true); } mode('closed'); if (base === 'make') $('#open').focus({ preventScroll: true }); }
 async function run() {

@@ -1,4 +1,5 @@
 // «Салют с именем»: собрать, отправить ссылкой, зажечь. Без WebGL2 работает как письмо.
+import { thanks } from '../assets/spasibo.js?v=1';
 import { PLACES, COLORS, SHOTS, FONTS, TUNES, LIMIT, encode, decode } from './codec.js?v=1';
 import { blasts } from './sound.js?v=1';
 import * as video from '../assets/video.js?v=1';
@@ -108,7 +109,7 @@ function mode(m) { html.dataset.mode = m; $('#cover').hidden = m !== 'closed'; $
 function fillCard() {
   $('#cover-from').textContent = T().cover(st.from.trim()); $('#card-name').textContent = shown(); $('#card-text').textContent = st.text.trim(); $('#card-from').textContent = st.from.trim() ? T().by(st.from.trim()) : ''; $('#card-tap').textContent = view && !calm ? T().tap : '';
   const again = el('button', { type: 'button', className: 'btn', textContent: T().again, onclick: run });
-  $('#card-acts').replaceChildren(...(view && !calm ? [again] : []), ...(base === 'letter' ? [el('button', { type: 'button', className: 'btn ghost', textContent: T().own, onclick: reply }), el('button', { type: 'button', className: 'link', textContent: T().shop, onclick: order })] : [el('button', { type: 'button', className: 'btn ghost', textContent: T().back, onclick: back })]));
+  $('#card-acts').replaceChildren(...(view && !calm ? [again] : []), ...(base === 'letter' ? [el('button', { type: 'button', className: 'btn ghost', textContent: T().own, onclick: reply }), thanks(lang), el('button', { type: 'button', className: 'link', textContent: T().shop, onclick: order })] : [el('button', { type: 'button', className: 'btn ghost', textContent: T().back, onclick: back })]));
 }
 function letter() { fillCard(); music.stop(); lit = false; view?.dark(); mode('closed'); if (base === 'make') $('#open').focus({ preventScroll: true }); }
 let turn = 0;

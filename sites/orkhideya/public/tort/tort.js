@@ -1,4 +1,5 @@
 // «Торт со свечами»: собрать, отправить ссылкой, загадать желание и задуть. Без WebGL2 работает как письмо.
+import { thanks } from '../assets/spasibo.js?v=1';
 import { TIERS, FINISH, CREAMS, DECOR, TONES, CANDLES, FONTS, SCENES, TUNES, LIMIT, LISTS, years, encode, decode } from './codec.js?v=1';
 import { sounds, breath, micReady } from './sound.js?v=1';
 import * as video from '../assets/video.js?v=1';
@@ -109,7 +110,7 @@ $('#film').onclick = async () => {
 function mode(m) { html.dataset.mode = m; $('#cover').hidden = m !== 'closed'; $('#card').hidden = $('#wish').hidden = true; scrollTo(0, 0); requestAnimationFrame(fit); }
 function fillCard() {
   $('#cover-from').textContent = T().cover(st.from.trim()); $('#card-name').textContent = shown(); $('#card-text').textContent = st.text.trim(); $('#card-from').textContent = st.from.trim() ? T().by(st.from.trim()) : ''; $('#how').textContent = T().how;
-  $('#card-acts').replaceChildren(...(view ? [el('button', { type: 'button', className: 'btn', textContent: T().again, onclick: run })] : []), ...(base === 'letter' ? [el('button', { type: 'button', className: 'btn ghost', textContent: T().own, onclick: reply }), el('button', { type: 'button', className: 'link', textContent: T().shop, onclick: order })] : [el('button', { type: 'button', className: 'btn ghost', textContent: T().back, onclick: back })]));
+  $('#card-acts').replaceChildren(...(view ? [el('button', { type: 'button', className: 'btn', textContent: T().again, onclick: run })] : []), ...(base === 'letter' ? [el('button', { type: 'button', className: 'btn ghost', textContent: T().own, onclick: reply }), thanks(lang), el('button', { type: 'button', className: 'link', textContent: T().shop, onclick: order })] : [el('button', { type: 'button', className: 'btn ghost', textContent: T().back, onclick: back })]));
 }
 function letter() { turn++; fillCard(); music.stop(); micOff(); view?.all(false); view?.room(0.2, true); mode('closed'); if (base === 'make') $('#open').focus({ preventScroll: true }); }
 function under(e) { e.hidden = false; html.style.setProperty('--card', Math.min(e.offsetHeight - 40, innerHeight * 0.5) + 'px'); fit(); }

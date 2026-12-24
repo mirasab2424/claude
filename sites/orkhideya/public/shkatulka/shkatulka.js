@@ -1,4 +1,5 @@
 // «Музыкальная шкатулка»: собрать, отправить ссылкой, завести ключом. Без WebGL2 работает как письмо.
+import { thanks } from '../assets/spasibo.js?v=1';
 import { BODIES, ORNAMENTS, LININGS, FIGURES, TONES, FONTS, SCENES, TUNES, LIMIT, LISTS, encode, decode } from './codec.js?v=1';
 import { sounds } from './sound.js?v=1';
 import * as video from '../assets/video.js?v=1';
@@ -103,7 +104,7 @@ $('#film').onclick = async () => {
 function mode(m) { html.dataset.mode = m; $('#cover').hidden = m !== 'closed'; $('#card').hidden = true; scrollTo(0, 0); requestAnimationFrame(fit); }
 function fillCard() {
   $('#cover-from').textContent = T().cover(st.from.trim()); $('#card-name').textContent = shown(); $('#card-text').textContent = st.text.trim(); $('#card-from').textContent = st.from.trim() ? T().by(st.from.trim()) : '';
-  $('#card-acts').replaceChildren(...(view ? [el('button', { type: 'button', className: 'btn', textContent: T().more, onclick: more })] : []), ...(base === 'letter' ? [el('button', { type: 'button', className: 'btn ghost', textContent: T().own, onclick: reply }), el('button', { type: 'button', className: 'link', textContent: T().shop, onclick: order })] : [el('button', { type: 'button', className: 'btn ghost', textContent: T().back, onclick: back })]));
+  $('#card-acts').replaceChildren(...(view ? [el('button', { type: 'button', className: 'btn', textContent: T().more, onclick: more })] : []), ...(base === 'letter' ? [el('button', { type: 'button', className: 'btn ghost', textContent: T().own, onclick: reply }), thanks(lang), el('button', { type: 'button', className: 'link', textContent: T().shop, onclick: order })] : [el('button', { type: 'button', className: 'btn ghost', textContent: T().back, onclick: back })]));
 }
 /** «Завести ещё»: мелодия продолжается с того же места. */
 function more() { snd.wake(); view.wind(Math.max(0.6, 3 * (1 - view.energy))); }

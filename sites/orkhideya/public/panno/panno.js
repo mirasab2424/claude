@@ -1,4 +1,5 @@
 // «Панно с именем»: составить, отправить ссылкой, открыть, скачать картинкой.
+import { thanks } from '../assets/spasibo.js?v=1';
 import { encode, decode, STYLES, FONTS, LIMIT, RANGE, TEMPLATES, KINDS, COLOR, INK, FORMAT } from './codec.js?v=3';
 import { clean, FORMATS, RADIUS } from './layout.js?v=3';
 import * as video from '../assets/video.js?v=1';
@@ -219,7 +220,7 @@ function mode(m) { html.dataset.mode = m; $('#cover').hidden = m !== 'closed'; $
 function fill() {
   $('#cover-from').textContent = T().cover(st.from.trim()); $('#after-text').textContent = st.text.trim(); $('#after-from').textContent = st.from.trim() ? T().by(st.from.trim()) : '';
   const b = (textContent, onclick, ghost) => el('button', { type: 'button', className: ghost ? 'btn ghost' : 'btn', textContent, onclick }), again = b(T().again, play, true);
-  $('#after-acts').replaceChildren(...(base === 'letter' ? [b(T().own, reply), again, b(T().shop, () => go(SHOP), true)] : [b(T().back, back), again]));
+  $('#after-acts').replaceChildren(...(base === 'letter' ? [b(T().own, reply), thanks(lang, 'btn ghost'), again, b(T().shop, () => go(SHOP), true)] : [b(T().back, back), again]));
 }
 function closed() { dlg.close(); fill(); view?.hide(); mode('closed'); $('#open').focus({ preventScroll: true }); }
 $('#open').onclick = async () => { mode('read'); $('#after').style.visibility = 'hidden'; fit(); await play(); if (html.dataset.mode !== 'read') return; const a = $('#after'); a.hidden = true; a.style.visibility = ''; void a.offsetWidth; a.hidden = false; a.focus({ preventScroll: true }); };
