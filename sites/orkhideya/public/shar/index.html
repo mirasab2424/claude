@@ -53,6 +53,7 @@
 
   <section class="panel">
     <label class="note"><span data-t="name">Имя на подставке</span><input id="name" type="text" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>
+    <fieldset><legend data-t="ready">Готовые подарки</legend><div class="chips" id="ready"></div></fieldset>
     <fieldset><legend data-t="inside">Что внутри</legend><div class="things" id="inside"></div></fieldset>
     <fieldset><legend data-t="tone">Цвет</legend><div class="chips" id="tone"></div></fieldset>
     <fieldset><legend data-t="air">Что кружится</legend><div class="chips" id="air"></div></fieldset>
@@ -61,7 +62,6 @@
     <fieldset><legend data-t="sceneL">Вокруг</legend><div class="chips" id="scenes"></div></fieldset>
     <fieldset><legend data-t="tune">Мелодия</legend><div class="chips" id="tune"></div></fieldset>
     <label class="note"><span data-t="text">Несколько слов</span><textarea id="text" rows="4" maxlength="240"></textarea></label>
-    <div class="ideas-row" id="hints"></div>
     <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
     <div class="acts">
       <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
@@ -82,6 +82,6 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p data-t="foot">Подарок хранится только в самой ссылке. Открыть его сможет любой, у кого она есть.</p></footer>
-<script type="module" src="shar.js?v=3"></script>
+<script type="module" src="shar.js?v=4"></script>
 </body>
 </html>

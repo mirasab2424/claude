@@ -5,7 +5,7 @@ export const BASES = ['walnut', 'marble', 'gold', 'black'];
 export const AIR = ['snow', 'petals', 'gold'];
 export const SCENES = ['evening', 'morning', 'winter', 'garden'];
 export const TONES = ['red', 'blush', 'white', 'lilac', 'sunny'];
-export const TUNES = ['elise', 'silent', 'jingle', 'birthday', 'none'];
+export const TUNES = ['elise', 'silent', 'jingle', 'birthday', 'none', 'spring', 'canon'];
 export const LIMIT = { name: 24, from: 30, text: 240 };
 const LISTS = [['inside', INSIDE], ['glass', GLASS], ['base', BASES], ['air', AIR], ['scene', SCENES], ['tone', TONES], ['tune', TUNES]];
 const VERSION = 1, cut = (s, n) => [...String(s || '').replace(/\u0000/g, '')].slice(0, n).join('');
