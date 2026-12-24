@@ -1,7 +1,7 @@
 // «Приглашение на той»: конверт с печатью, внутри приглашение с календарём, картой и ответом гостя. Всё содержание едет в ссылке.
 import { STYLES, EVENTS, TUNES, LISTS, LIMIT, READY, MIN, MAX, encode, decode, digits, mapUrl } from './codec.js?v=1';
-import { EVENT, KIND, SAMPLE, TEXT, UI, KZ } from './texts.js?v=1';
-import { COLORS, HORN, lines, draw } from './card.js?v=1';
+import { EVENT, KIND, SAMPLE, TEXT, UI, KZ } from './texts.js?v=2';
+import { COLORS, HORN, lines, draw, film } from './card.js?v=2';
 import { box } from '../shar/music.js?v=5';
 import { fold } from '../assets/daty.js?v=1';
 import * as video from '../assets/video.js?v=1';
@@ -88,6 +88,12 @@ $('#send').onclick = () => { if (named()) go('https://wa.me/?text=' + encodeURIC
 $('#copy').onclick = async () => { if (!named()) return; const u = mine(); try { await navigator.clipboard.writeText(u); say(T().copied); } catch { say(T().manual); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#status').append(ta); ta.select(); } };
 const picture = (id, w, h, name, done, more) => { $(id).onclick = async () => { const b = $(id); if (!named()) return; b.disabled = true; say(T().drawing); await nap(40); try { const c = await draw(w, h, { style: st.style, kind: KIND[lang][st.event], name: shown(), day: `${day()}, ${hour()}`, place: st.place.trim(), text: words(), ...more() }); const f = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.93)); await video.give(f, name, { box: $('#status'), take: T().take, done: T()[done] }); } finally { b.disabled = false; } }; };
 picture('#save', 1080, 1920, 'toi.jpg', 'saved', () => ({})); picture('#print', 1748, 2480, 'toi-a5.jpg', 'printed', () => ({ url: link(), scan: T().scan }));
+/* видео: 14 секунд, 720×1280 */
+$('#film').hidden = !video.mime; $('#film').onclick = async () => {
+  if (!named()) return; const b = $('#film'); b.disabled = $('#save').disabled = true; say(T().filming); const voice = sound && st.tune !== 'none' ? music.track() : null;
+  try { const next = await film(720, 1280, { style: st.style, kind: KIND[lang][st.event], name: shown(), day: `${day()}, ${hour()}`, place: st.place.trim(), text: words(), to: T().to(guest.trim()) }), f = await video.record({ w: 720, h: 1280, seconds: 14, voice, start: () => { if (voice) music.play(st.tune); }, draw: (g, t) => g.drawImage(next(t), 0, 0) }); await video.give(f, `toi.${video.ext}`, { box: $('#status'), take: T().take, done: T().filmed }); } catch (e) { console.warn('видео:', e); say(T().noFilm); }
+  music.stop(); b.disabled = $('#save').disabled = false;
+};
 /** Заявка в магазин: повод, дата и оформление, без имён и адреса. */
 const order = async () => { await shop; const t = T(), u = new URL('./', location.href); u.search = `?style=${st.style}&event=${st.event}`; go(`https://wa.me/${phone}?text=${encodeURIComponent([t.hello, `• ${EVENT[lang][st.event]}`, `• ${t.day}: ${day()}`, `• ${t.like}: ${t.style[st.style]}, ${u.href}`, '', t.ask].join('\n'))}`); }; $('#order').onclick = order;
 
