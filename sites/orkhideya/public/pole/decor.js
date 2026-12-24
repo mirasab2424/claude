@@ -4,6 +4,9 @@ const heap = (n, r, y, size, dome = 0.12) => Array.from({ length: n }, (_, i) =>
 const box = (nx, nz, w, d, y, size) => Array.from({ length: nx * nz }, (_, i) => { const u = i % nx, v = Math.floor(i / nx), j = Math.sin(i * 57.3); return [((u + 0.5) / nx - 0.5) * w + j * 0.03, y + 0.05 * Math.cos(i * 9.1), ((v + 0.5) / nz - 0.5) * d + j * 0.025, size]; });
 const shell = (n, R, H, y, size) => Array.from({ length: n }, (_, i) => { const t = 0.12 + 0.95 * ((i + 0.5) / n), a = i * 2.39996; return [Math.cos(a) * Math.sin(t) * R, y + Math.cos(t) * H, Math.sin(a) * Math.sin(t) * R, size]; });
 const arch = Array.from({ length: 54 }, (_, i) => { const t = i / 53, j = Math.sin(i * 12.9) * 0.1, L = 1.5 / (3 + Math.PI), a = ((t - L) / (1 - 2 * L)) * Math.PI, z = Math.cos(i * 7.7) * 0.2; return t < L ? [-1 + j, (t / L) * 1.5, z, 0.3] : t > 1 - L ? [1 + j, ((1 - t) / L) * 1.5, z, 0.3] : [-Math.cos(a) * (1 + j), 1.5 + Math.sin(a) * (1 + j), z, 0.32]; });
+// цветы вокруг кровли беседки и на перекладине качелей
+const round = Array.from({ length: 42 }, (_, i) => { const a = i * (6.28318 / 42), j = Math.sin(i * 12.9) * 0.05; return [Math.cos(a) * (1.16 + j), 1.78 + 0.07 * Math.sin(a * 6) + j, Math.sin(a) * (1.16 + j), 0.26]; });
+const beam = Array.from({ length: 22 }, (_, i) => { const t = i / 21, j = Math.sin(i * 12.9) * 0.05; return [(t - 0.5) * 1.75, 1.78 + j - 0.1 * Math.abs(Math.sin(t * 9)), 0.02 + Math.cos(i * 7.7) * 0.08, 0.24]; });
 
 export const DECOR = {
   bush: { g: 'plant', r: 0.6 }, bloom: { g: 'plant', r: 0.6, brush: 'rose:3:2', slots: shell(26, 0.6, 0.62, 0.26, 0.24) }, ball: { g: 'plant', r: 0.42 }, cypress: { g: 'plant', r: 0.42 }, tree: { g: 'plant', r: 1.1 }, sakura: { g: 'plant', r: 1.1 }, branch: { g: 'plant', r: 0.3 }, pampas: { g: 'plant', r: 0.45 }, reed: { g: 'plant', r: 0.35 }, lilypad: { g: 'plant', r: 0.55, float: true, brush: 'chrys:2:2', slots: [[0.05, 0.05, 0.02, 0.36], [0.52, 0.05, 0.3, 0.26]] },
@@ -12,5 +15,7 @@ export const DECOR = {
   column: { g: 'decor', r: 0.34 }, arch: { g: 'decor', r: 0.5, brush: 'rose:5:2', slots: arch }, lamp: { g: 'decor', r: 0.22, light: 2.6 }, bench: { g: 'decor', r: 0.7 }, fence: { g: 'decor', r: 0.6 }, fountain: { g: 'decor', r: 0.95 }, stones: { g: 'decor', r: 0.6 }, bridge: { g: 'decor', r: 0.8, span: 1.45 }, gift: { g: 'decor', r: 0.36 }, balloons: { g: 'decor', r: 0.3 }, mill: { g: 'decor', r: 0.55 }, candles: { g: 'decor', r: 0.35, light: 1.7 },
   // fly — летает: [высота, радиус круга, скорость]
   butterflies: { g: 'magic', r: 0.3, fly: [0.75, 0.35, 0.5] }, bird: { g: 'magic', r: 0.25, fly: [1.35, 1.1, 0.55] }, cupid: { g: 'magic', r: 0.35, fly: [1.15, 0.12, 0.6] }, fairy: { g: 'magic', r: 0.3, fly: [0.95, 0.3, 0.5], light: 1.5 }, swan: { g: 'magic', r: 0.5, float: true }, hearts: { g: 'magic', r: 0.35, fly: [0.5, 0, 1] }, rainbow: { g: 'magic', r: 0.6, span: 2 }, airship: { g: 'magic', r: 0.5, fly: [2.3, 0.35, 0.18] },
+  lilac: { g: 'plant', r: 0.75 }, wisteria: { g: 'plant', r: 1.15 }, willow: { g: 'plant', r: 1.25 }, birch: { g: 'plant', r: 0.9 }, topiary: { g: 'plant', r: 0.45 },
+  gazebo: { g: 'decor', r: 1.35, light: 1.6, brush: 'rose:4:2', slots: round }, swing: { g: 'decor', r: 0.95, brush: 'peony:1:2', slots: beam }, bicycle: { g: 'decor', r: 0.75, brush: 'field', slots: heap(9, 0.17, 0.98, 0.2, 0.1).map(([x, y, z, s]) => [x + 0.62, y, z, s]) },
 };
 export const GROUPS = ['plant', 'pot', 'toy', 'decor', 'magic'], PSIZES = [0.6, 0.8, 1, 1.35, 1.8];

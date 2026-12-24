@@ -1,9 +1,9 @@
 // Панно в 3D. Пока его поворачивают, рисуем один кадр с резкими тенями; как только замерло, копим кадры со светом из разных точек, и тени становятся мягкими.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LOOKS, COLORS, shop, tint, parts, glyph } from './craft.js?v=2';
-import { FORMATS, RADIUS, formatOf, letters, compose, clean, areaOf } from './layout.js?v=2';
-import { TEMPLATES, LIMIT, RANGE } from './codec.js?v=2';
+import { LOOKS, COLORS, shop, tint, parts, glyph } from './craft.js?v=3';
+import { FORMATS, RADIUS, formatOf, letters, compose, clean, areaOf } from './layout.js?v=3';
+import { TEMPLATES, LIMIT, RANGE } from './codec.js?v=3';
 
 const PASSES = 40, LIGHT = { paper: { key: [-0.55, 0.75, 0.95], sun: 2.7, sky: 1.25 }, lush: { key: [-0.5, 0.8, 1], sun: 3.3, sky: 1.3 } };
 export { LOOKS, COLORS, tint };
@@ -39,7 +39,7 @@ void main(){ vec3 x=texture2D(t,v).rgb; vec2 d=(v-c)*vec2(asp,1.)/max(asp,1.); x
   /** Предметы панно: свои или из шаблона, у каждого известен цвет. */
   function things() {
     if (st.own) return st.own.items.map((o) => ({ kind: o.k, c: o.c, x: o.x, y: o.y, z: low(o.z), s: o.s, rot: o.r, flip: o.flip, at: Math.hypot(o.x / FORMATS[format][0], o.y / FORMATS[format][1]) }));
-    const T = tpl(); return compose(st.style, st.seed, format, box, T.form, T.mix).map((o) => ({ ...o, c: T.theme === st.theme && T.map?.[o.kind === 'bud' ? 'spike' : o.kind] || tint(st.theme, o.kind, o.n) }));
+    const T = tpl(); return compose(st.style, st.seed, format, box, T.form, T.mix).map((o) => (T.swap?.[o.kind] ? { ...o, kind: T.swap[o.kind], s: o.s * ({ leaf: 0.72, ladybird: 2.6 }[o.kind] || 1) } : o)).map((o) => ({ ...o, c: T.theme === st.theme && T.map?.[o.kind === 'bud' ? 'spike' : o.kind] || tint(st.theme, o.kind, o.n) }));
   }
   /** В «Бумаге» сзади стена: ниже неё предмет не виден. */
   const low = (z) => (st.style === 'paper' ? Math.max(-0.2, z) : z), lean = () => (st.style === 'lush' ? 0.6 : 0.2);
@@ -49,7 +49,7 @@ void main(){ vec3 x=texture2D(t,v).rgb; vec2 d=(v-c)*vec2(asp,1.)/max(asp,1.); x
     const mesh = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; return o; }, lush = st.style === 'lush', ink = mats.ink(st.theme, st.own?.ink), K = Math.round(box.k * 1e6), [FW, FH] = FORMATS[format], tilt = lean();
     if (glyphs.size > 60) { glyphs.forEach((g) => g.dispose()); glyphs.clear(); }
     for (const l of box.items) { const id = st.font + l.c + K; if (!glyphs.has(id)) glyphs.set(id, glyph(fonts[st.font].glyphs[l.c][1], box.k, st.style)); const g = new THREE.Group(); g.add(mesh(glyphs.get(id), ink)); put(g, (l.x / box.w + 0.5) * 0.35, l.x + box.x, l.y + box.y, lush ? 0.42 : 0.14, new THREE.Vector3(1, 1, 1)).own = true; }
-    for (const o of things()) { const g = new THREE.Group(), t = RADIUS[o.kind] ? tilt : 0; for (const p of parts(o.kind)) g.add(mesh(p.geo, mats.slot(p.slot, o.kind, o.c, st.theme))); put(g, 0.3 + o.at * 1.5 + (o.kind === 'butterfly' || o.kind === 'ladybird' ? 0.5 : 0), o.x, o.y, o.z, new THREE.Vector3(o.flip ? -o.s : o.s, o.s, o.s), -o.y / FH * t, o.x / FW * t, o.rot); }
+    for (const o of things()) { const g = new THREE.Group(), t = RADIUS[o.kind] ? tilt : 0; for (const p of parts(o.kind)) g.add(mesh(p.geo, mats.slot(p.slot, o.kind, o.c, st.theme))); put(g, 0.3 + o.at * 1.5 + (['butterfly', 'ladybird', 'dragonfly'].includes(o.kind) ? 0.5 : 0), o.x, o.y, o.z, new THREE.Vector3(o.flip ? -o.s : o.s, o.s, o.s), -o.y / FH * t, o.x / FW * t, o.rot); }
     mats.sweep(false);
     lastPass = 0; const reach = Math.max(...FORMATS[format]) / 2 + 1.2; for (const l of [sun, sky]) { Object.assign(l.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach }); l.shadow.camera.updateProjectionMatrix(); }
     if (hidden || grown() < 1) grow(); redo();
@@ -59,7 +59,7 @@ void main(){ vec3 x=texture2D(t,v).rgb; vec2 d=(v-c)*vec2(asp,1.)/max(asp,1.); x
   function ground2(px, py, z = 0) { aim(W, H, rect); cam.updateMatrixWorld(); const c = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((px - c.left) / W * 2 - 1, 1 - (py - c.top) / H * 2), cam); wall.constant = -z; return ray.ray.intersectPlane(wall, spot) ? { x: spot.x, y: spot.y } : null; }
   function toScreen(x, y, z) { aim(W, H, rect); cam.updateMatrixWorld(); const c = canvas.getBoundingClientRect(); spot.set(x, y, z).project(cam); return { x: c.left + (spot.x + 1) / 2 * W, y: c.top + (1 - spot.y) / 2 * H }; }
   /** Середина и радиус предмета: у листьев и веток точка опоры на краю. */
-  const LONG = { leaf: [0.75, 0.6], blade: [1.1, 0.95], blade2: [1.1, 0.95], sprig: [1.1, 0.95], spike: [0.9, 0.85], bud: [0.95, 0.85], eucalyptus: [1.05, 0.95], berries: [0.95, 0.85] }, SMALL = { butterfly: 0.75, ladybird: 1.4, heart: 0.75, pearls: 0.5 };
+  const LONG = { leaf: [0.75, 0.6], blade: [1.1, 0.95], blade2: [1.1, 0.95], sprig: [1.1, 0.95], spike: [0.9, 0.85], bud: [0.95, 0.85], eucalyptus: [1.05, 0.95], berries: [0.95, 0.85], tulip: [1.1, 1.05], calla: [1.15, 1.1], fern: [1.1, 1.0], olive: [1.1, 1.0], monstera: [1.0, 0.95], ginkgo: [1.1, 1.0] }, SMALL = { dragonfly: 1.0, bow: 1.0, butterfly: 0.75, ladybird: 1.4, heart: 0.75, pearls: 0.5 };
   const middle = (o) => { const l = LONG[o.k]; return l ? { x: o.x - Math.sin(o.r) * l[0] * o.s, y: o.y + Math.cos(o.r) * l[0] * o.s, r: l[1] * o.s } : { x: o.x, y: o.y, r: (RADIUS[o.k] || SMALL[o.k] || 1) * o.s }; };
 
   /** Сборка: сначала буквы, потом цветы от имени к краям. */

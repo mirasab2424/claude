@@ -48,7 +48,7 @@ dialog .acts .btn{flex:1 1 100%}.more{display:flex;flex-wrap:wrap;gap:0 26px;mar
 .tip{font-size:16px;line-height:1.35;padding:0 6px}
 .kinds{display:flex;gap:2px;overflow-x:auto;padding:4px 2px;scrollbar-width:none}.kinds::-webkit-scrollbar,.colors::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
 .kinds button{flex:1 0 86px;border:0;background:none;color:#fff;padding:2px 0;display:grid;justify-items:center;align-content:start;gap:5px;font-size:15px;line-height:1.15}.kinds [aria-pressed=true]{font-weight:600}
-.kinds i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#2a3140 url(img/kinds.webp?v=1) 0 0/600% 400%}.kinds button:hover i{filter:brightness(1.2)}.kinds [aria-pressed=true] i{box-shadow:0 0 0 2px #171c26,0 0 0 5px #fff}
+.kinds i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#2a3140 url(img/kinds.webp?v=2) 0 0/600% 600%}.kinds button:hover i{filter:brightness(1.2)}.kinds [aria-pressed=true] i{box-shadow:0 0 0 2px #171c26,0 0 0 5px #fff}
 .acts2 i{background:#ffffff24}.acts2 svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tune{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding:0 4px}.tune.idle{opacity:.4;pointer-events:none}.colors{flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none;position:relative;padding:0 2px}.colors button,#inks button{flex:none;width:44px}
 .size{flex:1 1 40%;display:flex;align-items:center;gap:12px;height:44px;font-size:16px;min-width:0}.size input{flex:1;width:0;min-width:60px;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;--track:linear-gradient(to bottom right,#0000 49.5%,#ffffff8c 50%)}

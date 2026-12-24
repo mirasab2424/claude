@@ -1,6 +1,6 @@
 // «Поле с посланием»: что растёт на поле и как это помещается в ссылку. Без DOM, проверяется в node (tools/check_pole.mjs).
 // Порядок BRUSHES, TIMES, FLOWERS и цветов внутри FLOWERS менять нельзя: в старых ссылках лежат номера. Новое — в конец.
-import { DECOR, PSIZES } from './decor.js?v=1';
+import { DECOR, PSIZES } from './decor.js?v=2';
 import { TOOLS, RADII } from './land.js?v=1';
 import { PLACE } from './places.js?v=1';
 export const BRUSHES = {
@@ -26,6 +26,14 @@ export const FLOWERS = {
   corn: { scale: 1, room: 1, colors: [['blue', '#4f7fe0'], ['sky', '#8fbdf2'], ['violet', '#7a4fc4'], ['pink', '#ee8fb8'], ['white', '#f8f8ff'], ['dark', '#4a1838']] },
   sunflower: { scale: 1.45, room: 1.45, colors: [['yellow', '#ffc31a'], ['lemon', '#ffe45a'], ['orange', '#f58a14'], ['bronze', '#a63d18']] },
   lavender: { scale: 1.2, room: 0.95, colors: [['violet', '#8a68d2'], ['blue', '#6470d2'], ['pink', '#dd9cc4'], ['white', '#f4f0fa']] },
+  hydrangea: { scale: 1.4, room: 1.35, colors: [['blue', '#7d9ee0'], ['pink', '#ec93b6'], ['white', '#fbfaf0'], ['lilac', '#a98ad2'], ['green', '#c3d880'], ['hot', '#d6407f']] },
+  iris: { scale: 1.2, room: 1, colors: [['blue', '#4c56c4'], ['violet', '#7a3fae'], ['lilac', '#b9a2e4'], ['white', '#faf8ff'], ['yellow', '#ffd23a'], ['dark', '#3a1748']] },
+  anemone: { scale: 1, room: 1, colors: [['white', '#fffdfb'], ['blue', '#5257c8'], ['red', '#d8182a'], ['pink', '#f07fa8'], ['wine', '#7d1540'], ['lilac', '#b48fd8']] },
+  delphinium: { scale: 1.35, room: 0.95, colors: [['blue', '#3f57cc'], ['sky', '#86aef0'], ['violet', '#7245bd'], ['pink', '#f0a0c2'], ['white', '#f8f8ff']] },
+  allium: { scale: 1.2, room: 1.1, colors: [['violet', '#9a5cc6'], ['pink', '#d98ac8'], ['white', '#f6f4fb'], ['dark', '#5c2470']] },
+  cosmos: { scale: 1, room: 1, colors: [['pink', '#f08cb8'], ['white', '#fffafc'], ['hot', '#cf2a74'], ['wine', '#741538'], ['yellow', '#ffc531']] },
+  narcissus: { scale: 1, room: 1, colors: [['yellow', '#ffdc45'], ['white', '#fffdf2'], ['cream', '#fff0b0']] },
+  echinacea: { scale: 1.1, room: 1.05, colors: [['pink', '#e07ab4'], ['hot', '#c63a86'], ['white', '#faf8ee'], ['orange', '#f4813a'], ['yellow', '#fbc63a']] },
 };
 export const SIZES = [0.55, 0.78, 1, 1.45, 2.1];
 // Шрифты слова: порядок не менять, в ссылке лежит номер. px — кегль, gap — разрядка, fat — утолщение, чтобы тонкие штрихи не терялись, fine — цветы мельче, чтобы буквы не слипались

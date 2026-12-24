@@ -1,11 +1,11 @@
 // «Панно с именем»: стили, цвета, шаблоны и ссылка. Порядок в списках не менять, новое — в конец: на номерах держатся старые ссылки.
 export const STYLES = { paper: ['night', 'emerald', 'powder', 'sage', 'mist', 'wine'], lush: ['poppy', 'berry', 'sunny', 'dusk', 'snow', 'frost'] }, STYLE = Object.keys(STYLES);
 export const FONTS = ['italic', 'script', 'serif'];
-export const KINDS = ['blossom', 'blossom5', 'rose', 'dahlia', 'poppy', 'daisy', 'cosmos', 'corn', 'orchid', 'lily', 'sunflower', 'hydrangea', 'leaf', 'blade', 'blade2', 'sprig', 'spike', 'bud', 'eucalyptus', 'berries', 'butterfly', 'ladybird', 'heart', 'pearls'];
+export const KINDS = ['blossom', 'blossom5', 'rose', 'dahlia', 'poppy', 'daisy', 'cosmos', 'corn', 'orchid', 'lily', 'sunflower', 'hydrangea', 'leaf', 'blade', 'blade2', 'sprig', 'spike', 'bud', 'eucalyptus', 'berries', 'butterfly', 'ladybird', 'heart', 'pearls', 'garden', 'ranunculus', 'iris', 'plumeria', 'tulip', 'calla', 'fern', 'olive', 'monstera', 'ginkgo', 'dragonfly', 'bow'];
 /** Номера цветов в ссылке; сами цвета — COLORS в craft.js, порядок одинаковый. */
 export const COLOR = ['cream', 'white', 'blush', 'pink', 'fuchsia', 'red', 'wine', 'coral', 'peach', 'orange', 'yellow', 'gold', 'sky', 'blue', 'violet', 'lilac', 'green', 'leaf', 'pine', 'emerald', 'jade', 'sage', 'moss', 'amber', 'honey', 'clay', 'rust', 'steel'];
 export const INK = ['auto', 'white', 'cream', 'gold', 'red', 'wine', 'blue', 'green', 'black'], FORMAT = ['tall', 'square', 'wide'];
-/** Готовые шаблоны: стиль, палитра, форма композиции, из каких цветов, шрифт. Нулевой — раскладка первой версии. */
+/** Готовые шаблоны: стиль, палитра, форма композиции, из каких цветов, шрифт; swap — чем заменить обычную зелень. Нулевой — раскладка первой версии. */
 export const TEMPLATES = [
   { id: 'garland', style: 'paper', theme: 'night', form: 'auto', font: 'italic' },
   { id: 'wreath', style: 'lush', theme: 'poppy', form: 'auto', font: 'italic' },
@@ -23,6 +23,10 @@ export const TEMPLATES = [
   { id: 'sunset', style: 'lush', theme: 'berry', form: 'bouquet', mix: ['poppy', 'rose', 'dahlia', 'cosmos'], font: 'script' },
   { id: 'golden', style: 'paper', theme: 'night', form: 'ring', mix: ['dahlia', 'blossom', 'sunflower', 'blossom5'], font: 'serif' },
   { id: 'forest', style: 'paper', theme: 'emerald', form: 'garden', mix: ['lily', 'blossom', 'rose', 'blossom5'], font: 'italic' },
+  { id: 'roses', style: 'lush', theme: 'snow', form: 'arch', mix: ['garden', 'ranunculus', 'garden', 'blossom5'], map: { garden: 'blush', ranunculus: 'cream', spike: 'sage', blossom5: 'white' }, swap: { blade: 'fern', blade2: 'olive', ladybird: 'dragonfly' }, font: 'italic' },
+  { id: 'tropic', style: 'lush', theme: 'sunny', form: 'corner', mix: ['plumeria', 'orchid', 'plumeria', 'plumeria'], map: { plumeria: 'white', orchid: 'fuchsia', monstera: 'leaf', spike: 'fuchsia' }, swap: { blade: 'monstera', blade2: 'fern' }, font: 'script' },
+  { id: 'iris', style: 'lush', theme: 'frost', form: 'garden', mix: ['iris', 'ranunculus', 'iris', 'blossom'], map: { iris: 'violet', ranunculus: 'yellow', blossom: 'white' }, swap: { ladybird: 'dragonfly' }, font: 'italic' },
+  { id: 'olive', style: 'paper', theme: 'sage', form: 'ring', mix: ['garden', 'ranunculus', 'blossom', 'garden'], map: { garden: 'cream', ranunculus: 'blush', ginkgo: 'gold', olive: 'jade' }, swap: { leaf: 'olive', sprig: 'ginkgo' }, font: 'serif' },
 ];
 export const LIMIT = { name: 24, from: 30, text: 160, items: 120 }, RANGE = { x: 6, s: [0.15, 2.4], z: [-1.2, 1.8], size: [40, 200] };
 const cut = (s, n) => [...String(s || '').replace(/[\u0000-\u001f]/g, ' ')].slice(0, n).join('');

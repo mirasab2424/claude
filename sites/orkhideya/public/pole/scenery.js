@@ -1,7 +1,7 @@
 // Декорации мест: хребты, лес, парк с ротондой, ночной город. Всё дальше 15 м от середины, на самом поле пусто.
 // Каждая сетка рисуется дважды: сама и перевёрнутая под землёй — это отражение, его видно сквозь лёд, воду и мокрый камень.
 import * as THREE from 'three';
-import { kit } from './props.js?v=2';
+import { kit } from './props.js?v=3';
 const TAU = Math.PI * 2, rnd = (k, n = 1) => { const s = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return s - Math.floor(s); }, mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => rnd(a * 1.37 + b * 57.31, 3); return mix(mix(h(i, j), h(i + 1, j), u), mix(h(i, j + 1), h(i + 1, j + 1), u), v); };
 const ridge = (x, y) => { let s = 0, a = 0.5, w = 1; for (let i = 0; i < 6; i++) { const r = (1 - Math.abs(vn(x, y) * 2 - 1)) ** 2 * w; s += r * a; w = Math.min(1, r * 1.35); [x, y] = [1.62 * x + 1.18 * y + 3.1, 1.62 * y - 1.18 * x + 7.7]; a *= 0.46; } return s; };

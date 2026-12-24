@@ -18,7 +18,7 @@ assert.deepEqual(lines('С днём рождения мама'), ['С днём',
 assert.deepEqual(Object.keys(BRUSHES), ['field', 'pink', 'red', 'white', 'sun', 'orchid']); assert.deepEqual(TIMES, ['dawn', 'day', 'night']);
 // продвинутый режим
 for (const [k, v] of Object.entries(FLOWERS)) v.colors.forEach((c, i) => SIZES.forEach((_, z) => { const b = `${k}:${i}:${z}`, x = { ...s, brush: b, strokes: [{ brush: b, points: heart }, { brush: 'sun', points: heart }] }; assert.deepEqual(decode(encode(x)), x); assert.ok(along(heart, b, 1).every((f) => f.type === k && f.color === c[1])); }));
-assert.deepEqual(Object.keys(FLOWERS), ['rose', 'tulip', 'peony', 'lily', 'gerbera', 'chrys', 'orchid', 'daisy', 'poppy', 'corn', 'sunflower', 'lavender']);
+assert.deepEqual(Object.keys(FLOWERS), ['rose', 'tulip', 'peony', 'lily', 'gerbera', 'chrys', 'orchid', 'daisy', 'poppy', 'corn', 'sunflower', 'lavender', 'hydrangea', 'iris', 'anemone', 'delphinium', 'allium', 'cosmos', 'narcissus', 'echinacea']);
 // ссылка, отправленная до продвинутого режима, открывается так же
 assert.deepEqual(decode('AQAO0J7RgNGF0LjQtNC10Y8K0JzQuNGA0LDRgQ'), { word: 'Орхидея', from: 'Мирас', brush: 'field', time: 'day', strokes: [] });
 // декор и ландшафт: порядок номеров менять нельзя, иначе старые ссылки покажут другое

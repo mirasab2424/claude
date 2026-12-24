@@ -25,7 +25,7 @@ export function letters(font, text, [W, H], area) {
 
 const NEED = { paper: { r: 0.84, text: 0.95, air: 0 }, lush: { r: 0.68, text: 0.97, air: 0 } };
 /** Радиус вида при масштабе 1. */
-export const RADIUS = { blossom: 1.2, blossom5: 1.2, rose: 1.12, dahlia: 1.05, poppy: 1.45, daisy: 1.4, cosmos: 1.4, corn: 0.95, orchid: 1.2, lily: 1.25, sunflower: 1.36, hydrangea: 1.0 };
+export const RADIUS = { blossom: 1.2, blossom5: 1.2, rose: 1.12, dahlia: 1.05, poppy: 1.45, daisy: 1.4, cosmos: 1.4, corn: 0.95, orchid: 1.2, lily: 1.25, sunflower: 1.36, hydrangea: 1.0, garden: 1.12, ranunculus: 0.92, iris: 1.3, plumeria: 1.25 };
 const SETS = {
   paper: [['blossom', 1.24, -1, 1], ['blossom', 1.18, 1, -1], ['rose', 1.0, 1, -1], ['rose', 0.94, -1, 1], ['blossom', 0.86, 1, -1], ['dahlia', 0.8, -1, 1], ['dahlia', 0.72, 1, -1], ['blossom', 0.66, -1, 1], ['blossom', 0.52, 1, -1], ['blossom', 0.48, -1, 1]],
   lush: [['poppy', 1.2, 1, 1], ['daisy', 1.1, -1, -1], ['corn', 1.1, -1, 1], ['dahlia', 1.05, 1, -1], ['cosmos', 0.98, -1, 1], ['poppy', 0.84, -1, -1], ['corn', 1.0, 1, -1], ['corn', 0.78, 1, 1], ['daisy', 0.6, 1, -1], ['cosmos', 0.66, 1, 0], ['corn', 0.7, -1, 0], ['poppy', 0.6, 0, 1], ['daisy', 0.55, 0, 1], ['cosmos', 0.56, 0, -1], ['corn', 0.62, 0, -1]],
@@ -72,7 +72,7 @@ export function compose(style, seed, format, box, form = 'auto', mix = null) {
   else {
     // вдоль кривой: сначала крупные на своих местах, потом заполняем полосу, пока есть где встать
     const S = shapeOf(form, [W, H]), P = S.pts, n = P.length - 1; let turn = 0;
-    const put = (kind, s, x, y) => { const r = RADIUS[kind] * s; blooms.push({ kind, x, y, r }); out.push({ kind, x, y, z: (paper ? 0.12 : -0.1) + s * (paper ? 0.26 : 0.42) + R(0, 0.06), s, rot: ['orchid', 'lily'].includes(kind) ? R(-0.35, 0.35) : R(0, TAU), flip: R() > 0.5 }); };
+    const put = (kind, s, x, y) => { const r = RADIUS[kind] * s; blooms.push({ kind, x, y, r }); out.push({ kind, x, y, z: (paper ? 0.12 : -0.1) + s * (paper ? 0.26 : 0.42) + R(0, 0.06), s, rot: ['orchid', 'lily', 'iris'].includes(kind) ? R(-0.35, 0.35) : R(0, TAU), flip: R() > 0.5 }); };
     const spot = (kind, s, tries, at) => {
       const r = RADIUS[kind] * s; let top = null; for (let i = 0; i < tries; i++) {
         const t = at === undefined ? R() : Math.min(1, Math.max(0, at + R(-0.05, 0.05))), j = Math.min(n - 1, Math.floor(t * n)), [ax, ay] = P[j], [bx, by] = P[j + 1], l = Math.hypot(bx - ax, by - ay) || 1, o = R(-1, 1) * S.w, x = ax + (bx - ax) * (t * n - j) - (by - ay) / l * o, y = ay + (by - ay) * (t * n - j) + (bx - ax) / l * o;
