@@ -1,6 +1,7 @@
 // «Букет из имени»: составить, отправить ссылкой, открыть письмо. Работает и без 3D.
 import { ABC, flowersOf, encode, decode, alphabet, PALETTES, SCENES, LIMIT } from './letters.js?v=3';
 import * as video from '../assets/video.js?v=1';
+import * as srok from '../assets/srok.js?v=1';
 
 const UI = {
   ru: { title: document.title, orkh: 'Орхидея', pal: { soft: 'Нежный', berry: 'Ягодный', sunny: 'Солнечный', white: 'Белый', sky: 'Небесный', coral: 'Коралловый', wine: 'Винный' }, sc: { evening: 'Вечер', morning: 'Утро', winter: 'Снег', garden: 'Сад' },
@@ -52,7 +53,7 @@ const soundUi = () => { soundBtn.setAttribute('aria-pressed', String(sound)); so
 soundBtn.onclick = () => { sound = !sound; store.set('imya-sound', sound ? '1' : '0'); if (sound) { wake(); ring(7); } else ac?.suspend?.(); soundUi(); };
 
 /* ---------- составление ---------- */
-const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, name: shown() })}${lang === 'kz' ? '&lang=kz' : ''}`; return u.href; };
+const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, name: shown() })}${lang === 'kz' ? '&lang=kz' : ''}${srok.param()}`; return u.href; };
 const count = () => { const n = new Map(); for (const f of flowers()) n.set(f.type, (n.get(f.type) || 0) + 1); return [...n].map(([t, c]) => `${T().fl[t].toLowerCase()} ×${c}`); };
 /** Расшифровка «буква → цветок»: под букетом и в открытом письме. Картинки — цветы этого же букета. */
 function drawLetters() {
@@ -99,7 +100,7 @@ $('#from').addEventListener('input', (e) => { st.from = e.target.value; store.se
 const say = (text, box = '#status') => { $(box).textContent = text; };
 const ready = () => { if (flowersOf(st.name).length) return true; say(T().need); $('#name').focus(); return false; };
 const go = (url) => { const a = el('a', { href: url, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
-$('#send').onclick = () => { if (ready()) { say(''); go('https://wa.me/?text=' + encodeURIComponent(T().wa(shown(), link()))); } };
+$('#send').onclick = () => { if (ready()) { say(''); go('https://wa.me/?text=' + encodeURIComponent(T().wa(shown(), link()) + srok.note())); } };
 $('#copy').onclick = async () => {
   if (!ready()) return; const u = link();
   try { await navigator.clipboard.writeText(u); say(T().copied); } catch { say(T().manual); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#status').append(ta); ta.select(); }
@@ -177,11 +178,12 @@ function setLang(l) {
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); $('#name').placeholder = T().orkh;
   $('#abc-list').replaceChildren(...Object.entries(alphabet(l === 'kz')).map(([t, cs]) => el('li', {}, el('img', { src: `img/${t}.webp?v=3`, alt: '', loading: 'lazy', width: 104, height: 114 }), el('div', {}, el('h3', { textContent: T().fl[t] }), el('p', { textContent: cs.join(' ') })))));
   soundUi(); update(); fillCard();
+  if (!given) srok.mount($('#from').closest('label'), l);
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 
 if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);
-setLang(lang); if (given) letter(); else mode('make');
+setLang(lang); if (given) letter(); else mode('make'); if (given) srok.gate({ lang, name: shown(), from: st.from });
 try {
   const { createScene } = await import('./scene.js?v=9');
   view = await createScene($('#c'), { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });

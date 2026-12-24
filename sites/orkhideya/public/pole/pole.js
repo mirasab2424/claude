@@ -5,6 +5,7 @@ import { createLand, TOOLS, RADII } from './land.js?v=1';
 import { PLACES, PLACE } from './places.js?v=1';
 import * as video from '../assets/video.js?v=1';
 import { EXAMPLES } from './examples.js?v=5';
+import * as srok from '../assets/srok.js?v=1';
 
 const UI = {
   ru: { title: document.title, word: 'Напишите слово', heart: 'Сердце', undo: 'Отменить', clear: 'Очистить поле', fold: 'Скрыть панель', unfold: 'Показать панель', close: 'Закрыть', brushes: 'Цветы', timesL: 'Время суток', br: { field: 'Полевые', pink: 'Розовые', red: 'Красные', white: 'Белые', sun: 'Жёлтые', orchid: 'Орхидеи' }, tm: { dawn: 'Рассвет', day: 'День', night: 'Ночь' },
@@ -250,11 +251,11 @@ function drawTools() {
 }
 
 /* ---------- отправка ---------- */
-const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, brush: st.wordBrush })}${lang === 'kz' ? '&lang=kz' : ''}`; return u.href; }, dlg = $('#dlg');
+const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, brush: st.wordBrush })}${lang === 'kz' ? '&lang=kz' : ''}${srok.param()}`; return u.href; }, dlg = $('#dlg');
 const go = (url) => { const a = el('a', { href: url, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
 $('#next').onclick = () => { if (!st.word.trim() && !st.strokes.length && !rich()) { say(T().empty); return; } say(''); say('', '#dlg-status'); dlg.showModal(); };
 $('#from').value = st.from; $('#from').addEventListener('input', (e) => { st.from = e.target.value; store.set('imya-from', st.from); });
-$('#send').onclick = () => go('https://wa.me/?text=' + encodeURIComponent(T().wa(link())));
+$('#send').onclick = () => go('https://wa.me/?text=' + encodeURIComponent(T().wa(link()) + srok.note()));
 $('#copy').onclick = async () => { const u = link(); try { await navigator.clipboard.writeText(u); say(T().copied, '#dlg-status'); } catch { say(T().manual, '#dlg-status'); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#dlg-status').append(ta); ta.select(); } };
 const give = (b, name, done) => video.give(b, name, { box: $('#dlg-status'), take: T().take, done }), SPOT = { x: 60, y: 330, w: 960, h: 1180 };
 /** Затемнение сверху и снизу и логотип — поверх поля 1080×1920. */
@@ -312,10 +313,11 @@ function setLang(l) {
   lang = l; $('#place-name').textContent = T().pl[st.place]; $('#place').title = T().placeB; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; }); document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   $('#word').placeholder = T().word; for (const [id, k] of [['heart', 'heart'], ['undo', 'undo'], ['clear', 'clear'], ['dlg-x', 'close'], ['ex-x', 'close'], ['pl-x', 'close']]) { $('#' + id).title = T()[k]; $('#' + id).setAttribute('aria-label', T()[k]); } $('#brushes').setAttribute('aria-label', T().brushes); $('#times').setAttribute('aria-label', T().timesL); $('#modes').setAttribute('aria-label', T().modes); $('#tabs').setAttribute('aria-label', T().tabs); angleUi(); $('#kinds').setAttribute('aria-label', T().kinds); $('#shades').setAttribute('aria-label', T().kinds);
   soundUi(); fold($('#tools').classList.contains('folded')); drawTools(); fill(); if (!$('#after').hidden) acts();
+  if (!given) srok.mount($('#from').closest('label'), l);
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 
-if (!given) setBrush(); setLang(lang); if (!given && query.get('k')) say(T().broken); mode(given ? 'low' : 'make');
+if (!given) setBrush(); setLang(lang); if (!given && query.get('k')) say(T().broken); mode(given ? 'low' : 'make'); if (given) srok.gate({ lang, name: '', from: st.from });
 try {
   const { createScene } = await import('./scene.js?v=10'); view = createScene(canvas, { calm, light: matchMedia('(pointer:coarse)').matches || innerWidth < 700 });
   view.setTime(st.time); usePlace(); home(top(), true); view.setLand(land); wordBeds = await plantWord(); frameNow(); if (given) lowStart(); else { view.setBox(bounds(true)); show(); }

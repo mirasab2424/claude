@@ -3,6 +3,7 @@ import { encode, decode, STYLES, FONTS, LIMIT, RANGE, TEMPLATES, KINDS, COLOR, I
 import { clean, FORMATS, RADIUS } from './layout.js?v=3';
 import * as video from '../assets/video.js?v=1';
 import { box as musicBox } from '../shar/music.js?v=5';
+import * as srok from '../assets/srok.js?v=1';
 
 const UI = {
   ru: { title: document.title, sample: 'Орхидея', st: { paper: 'Бумага', lush: 'Краски' }, th: { night: 'Ночь', emerald: 'Изумруд', powder: 'Пудра', poppy: 'Маки', berry: 'Ягоды', sunny: 'Солнце', sage: 'Шалфей', mist: 'Туман', wine: 'Вино', dusk: 'Сумерки', snow: 'Белый сад', frost: 'Иней' }, fn: { italic: 'Изящный', script: 'Рукописный', serif: 'Строгий' }, styles: 'Стиль', themes: 'Цвета', fonts: 'Шрифт',
@@ -162,11 +163,11 @@ addEventListener('keydown', (e) => {
 });
 
 /* ---------- отправка ---------- */
-const dlg = $('#dlg'), link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, name: st.name.trim() })}${lang === 'kz' ? '&lang=kz' : ''}`; return u.href; };
+const dlg = $('#dlg'), link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, name: st.name.trim() })}${lang === 'kz' ? '&lang=kz' : ''}${srok.param()}`; return u.href; };
 const go = (url) => { const a = el('a', { href: url, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
 $('#next').onclick = () => { if (!has()) { say(st.name.trim() ? T().letters : T().need); $('#name').focus(); return; } say(''); say('', '#dlg-status'); dlg.showModal(); };
 dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-$('#send').onclick = () => go('https://wa.me/?text=' + encodeURIComponent(T().wa(st.name.trim(), link())));
+$('#send').onclick = () => go('https://wa.me/?text=' + encodeURIComponent(T().wa(st.name.trim(), link()) + srok.note()));
 $('#copy').onclick = async () => { const u = link(); try { await navigator.clipboard.writeText(u); say(T().copied, '#dlg-status'); } catch { say(T().manual, '#dlg-status'); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#dlg-status').append(ta); ta.select(); } };
 /** Картинка: панно, слова и логотип магазина. */
 async function picture(W, H, area, f) {
@@ -230,9 +231,10 @@ function setLang(l) {
   lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); $('#name').placeholder = T().sample; for (const [id, t] of [['#dlg-x', T().close], ['#tpl-x', T().close], ['#undo', T().undo], ['#clear', T().clear]]) { $(id).title = t; $(id).setAttribute('aria-label', t); }
   soundUi(); say(''); proUi(); fold($('#tools').classList.contains('folded')); panel(); fill();
+  if (!given) srok.mount($('#from').closest('label'), l);
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
-setLang(lang); if (!given && query.get('k')) say(T().broken); mode(given ? 'closed' : 'make'); update();
+setLang(lang); if (!given && query.get('k')) say(T().broken); mode(given ? 'closed' : 'make'); update(); if (given) srok.gate({ lang, name: st.name.trim(), from: st.from });
 try {
   const [{ createScene, COLORS, tint }, data] = await Promise.all([import('./scene.js?v=6'), fetch('fonts.json?v=2').then((r) => r.json())]);
   palette = COLORS; tints = tint; fonts = data; view = await createScene(canvas, fonts, { calm: matchMedia('(prefers-reduced-motion: reduce)').matches }); window.panno = view;
