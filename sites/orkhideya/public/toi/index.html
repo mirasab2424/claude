@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Приглашение на той — «Орхидея», Тараз</title>
+<meta name="description" content="Онлайн-приглашение на свадьбу, қыз ұзату, тұсаукесер или юбилей: конверт с печатью, цветы, календарь, карта и ответ гостя в WhatsApp.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ddd8">
+<meta property="og:title" content="Вас приглашают на той">
+<meta property="og:description" content="Откройте конверт.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/toi/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=6">
+<link rel="stylesheet" href="toi.css?v=1">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navNebo">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene" data-style="powder">
+    <div class="sheet" id="sheet" tabindex="-1"></div>
+    <button type="button" class="sound" id="sound" aria-pressed="true"></button>
+    <button type="button" class="btn exit" id="exit" hidden data-t="exit">Вернуться</button>
+    <div class="cover" id="cover">
+      <p id="cover-to"></p>
+      <button type="button" class="env" id="env"></button>
+      <button type="button" class="btn" id="open" data-t="open">Открыть приглашение</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="t" data-t="title">Приглашение на той</h2>
+    <fieldset><legend data-t="event">Что празднуете</legend><div class="chips" id="event"></div></fieldset>
+    <label class="note"><span data-t="name">Кто виновник праздника</span><input id="name" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>
+    <div class="when2"><label class="note"><span data-t="date">Дата</span><input id="date" type="date" min="2020-01-01" max="2060-12-31"></label><label class="note"><span data-t="time">Время</span><input id="time" type="time"></label></div>
+    <label class="note"><span data-t="place">Место и адрес</span><input id="place" type="text" maxlength="90" autocomplete="off"></label>
+    <label class="note"><span data-t="map">Ссылка на карту</span><input id="map" type="url" maxlength="400" autocomplete="off" inputmode="url"></label>
+    <p class="tip" id="map-hint" role="status"></p>
+    <fieldset><legend data-t="style">Цветы и цвет</legend><div class="chips" id="style"></div></fieldset>
+    <label class="note"><span data-t="text">Слова приглашения</span><textarea id="text" rows="5" maxlength="420"></textarea></label>
+    <label class="note"><span data-t="phone">WhatsApp для ответов гостей</span><input id="phone" type="tel" maxlength="20" autocomplete="tel"></label>
+    <p class="tip" data-t="phoneS">Гость нажмёт «Приду», и ответ придёт вам сообщением. Номер увидит каждый, у кого есть ссылка.</p>
+    <details>
+      <summary data-t="more">Программа, дресс-код, подпись, мелодия</summary>
+      <label class="note"><span data-t="plan">Программа, каждое событие с новой строки</span><textarea id="plan" rows="4" maxlength="320"></textarea></label>
+      <label class="note"><span data-t="note">Дресс-код и пожелания</span><textarea id="note" rows="2" maxlength="160"></textarea></label>
+      <label class="note"><span data-t="hosts">Кто приглашает</span><input id="hosts" type="text" maxlength="60" autocomplete="off"></label>
+      <fieldset><legend data-t="tune">Мелодия</legend><div class="chips" id="tune"></div></fieldset>
+    </details>
+    <div class="guest">
+      <label class="note"><span data-t="guest">Имя гостя</span><input id="guest" type="text" maxlength="40" autocomplete="off" autocapitalize="words"></label>
+      <p class="tip" data-t="guestS">Имя появится на конверте. Для следующего гостя впишите другое и отправьте ещё раз. Без имени ссылка подойдёт всем.</p>
+    </div>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="preview" data-t="preview">Посмотреть, как увидят</button>
+    </div>
+    <div class="more">
+      <button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button>
+      <button type="button" class="link" id="save" data-t="save">Картинка для сторис</button>
+      <button type="button" class="link" id="print" data-t="print">Открытка для печати с QR-кодом, А5</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h3 data-t="liveT">Цветы на праздник</h3>
+      <p data-t="liveS">Покажите магазину выбранное оформление и спросите, какие букеты и композиции можно собрать к вашей дате.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others">
+  <h2 data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
+    <a href="../syurpriz/"><img src="../syurpriz/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mSur">Коробки с сюрпризами</span></a>
+    <a href="../rostok/"><img src="../rostok/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mRos">Цветок, который растёт</span></a>
+    <a href="../shar/"><img src="../shar/img/home-2.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mShar">Цветы под стеклом</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Всё приглашение хранится в самой ссылке. Если дата или место изменятся, отправьте гостям новую.</p></footer>
+<script type="module" src="toi.js?v=1"></script>
+</body>
+</html>
