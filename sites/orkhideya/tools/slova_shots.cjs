@@ -1,0 +1,15 @@
+// Картинки «Слов к букету»: node tools/slova_shots.cjs → slova/img/home-1.webp и share.jpg. Нужны playwright и python3 с Pillow.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process'), pub = path.join(__dirname, '../public'), TYPE = { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+// файл, ширина, высота, ширина открытки, места [x, y, поворот]
+const S = [['slova/img/home-1.webp', 1400, 1050, 450, [[248, 580, -0.1], [1152, 570, 0.09], [700, 470, -0.02]]], ['slova/img/share.jpg', 1200, 630, 370, [[212, 350, -0.1], [988, 345, 0.09], [600, 318, -0.02]]]];
+const CARDS = [{ style: 'ivory', name: 'Асель и Тимур', text: 'Берегите друг друга в большом и в мелочах. С днём свадьбы!', from: 'Семья Ахметовых' }, { style: 'wine', name: 'Дана', text: 'С тобой обычный вторник становится хорошим днём.', from: 'Тимур' }, { style: 'powder', name: 'Мама', text: 'Спасибо за терпение, за тёплый дом и за то, что всегда ждёшь.', from: 'Аружан' }];
+(async () => {
+  const srv = http.createServer((q, s) => { const u = q.url.split('?')[0]; if (u === '/lab') { s.writeHead(200, { 'content-type': 'text/html' }); return s.end('<link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/slova/slova.css">'); } fs.readFile(path.join(pub, path.normalize(u)), (e, b) => { s.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(u)] || 'application/octet-stream' }); s.end(b); }); }); await new Promise((ok) => srv.listen(0, ok));
+  const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', (e) => console.error(e.message)); await p.goto(`http://localhost:${srv.address().port}/lab`);
+  for (const [file, W, H, w, at] of S) {
+    const u = await p.evaluate(async ([W, H, w, at, cards]) => { const { leaf } = await import('/slova/leaf.js'), k = 2, c = Object.assign(document.createElement('canvas'), { width: W * k, height: H * k }), g = c.getContext('2d'), G = g.createLinearGradient(0, 0, W, H); g.scale(k, k); G.addColorStop(0, '#ecd8d8'); G.addColorStop(1, '#d3aeb2'); g.fillStyle = G; g.fillRect(0, 0, W, H);
+      for (const [i, [x, y, a]] of at.entries()) { const im = await leaf(w * k, cards[i]), h = w * im.height / im.width; g.save(); g.translate(x, y); g.rotate(a); g.shadowColor = '#4a122a55'; g.shadowBlur = 60; g.shadowOffsetY = 26; g.fillStyle = '#fff'; g.fillRect(-w / 2, -h / 2, w, h); g.shadowColor = '#0000'; g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); } return c.toDataURL('image/png'); }, [W, H, w, at, CARDS]);
+    const t = path.join(os.tmpdir(), 'slova.png'); fs.writeFileSync(t, Buffer.from(u.split(',')[1], 'base64')); execFileSync('python3', ['-c', "from PIL import Image;import sys;Image.open(sys.argv[1]).convert('RGB').resize((int(sys.argv[3]),int(sys.argv[4])),1).save(sys.argv[2],quality=86)", t, path.join(pub, file), W, H]); console.log(file);
+  }
+  await b.close(); srv.close();
+})().catch((e) => { console.error(e.message); process.exit(1); });

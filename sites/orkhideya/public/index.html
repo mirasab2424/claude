@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=40">
+<link rel="stylesheet" href="assets/style.css?v=41">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -58,7 +58,7 @@
     <div class="chips" id="why" role="group" aria-label="Повод / Мереке"></div>
     <div class="cards4 six" id="gifts-for"></div>
     <h3 data-t="allTitle">Все подарки с именем</h3>
-    <nav class="every" aria-label="Все подарки / Барлық сыйлық"><a href="yolka/" data-t="e_yol">Ёлка с именами</a><a href="pazl/" data-t="e_pz">Пазл с посланием</a><a href="kalendar/" data-t="e_cal">Календарь с датами</a><a href="portret/" data-t="e_por">Портрет из цветов</a><a href="kolco/" data-t="e_kol">Кольцо в розах</a><a href="toi/" data-t="e_toi">Приглашение на той</a><a href="nebo/" data-t="e_neb">Небо этого дня</a><a href="rostok/" data-t="e_ros">Цветок, который растёт</a><a href="syurpriz/" data-t="e_sur">Коробки с сюрпризами</a><a href="shkatulka/" data-t="e_box">Музыкальная шкатулка</a><a href="tort/" data-t="e_tort">Торт со свечами</a><a href="salut/" data-t="e_salut">Салют с именем</a><a href="otkrytka/" data-t="e_otk">Объёмная открытка</a><a href="shar/" data-t="e_shar">Цветы под стеклом</a><a href="imya/" data-t="e_imya">Букет из имени</a><a href="panno/" data-t="e_panno">Панно с именем</a><a href="pole/" data-t="e_pole">Поле с посланием</a></nav>
+    <nav class="every" aria-label="Все подарки / Барлық сыйлық"><a href="yolka/" data-t="e_yol">Ёлка с именами</a><a href="slova/" data-t="e_wrd">Слова к букету</a><a href="pazl/" data-t="e_pz">Пазл с посланием</a><a href="kalendar/" data-t="e_cal">Календарь с датами</a><a href="portret/" data-t="e_por">Портрет из цветов</a><a href="kolco/" data-t="e_kol">Кольцо в розах</a><a href="toi/" data-t="e_toi">Приглашение на той</a><a href="nebo/" data-t="e_neb">Небо этого дня</a><a href="rostok/" data-t="e_ros">Цветок, который растёт</a><a href="syurpriz/" data-t="e_sur">Коробки с сюрпризами</a><a href="shkatulka/" data-t="e_box">Музыкальная шкатулка</a><a href="tort/" data-t="e_tort">Торт со свечами</a><a href="salut/" data-t="e_salut">Салют с именем</a><a href="otkrytka/" data-t="e_otk">Объёмная открытка</a><a href="shar/" data-t="e_shar">Цветы под стеклом</a><a href="imya/" data-t="e_imya">Букет из имени</a><a href="panno/" data-t="e_panno">Панно с именем</a><a href="pole/" data-t="e_pole">Поле с посланием</a></nav>
   </section>
 
   <section class="mine" id="mine" hidden>
@@ -319,6 +319,7 @@
       <fieldset><legend data-t="wrap">Упаковка</legend><div id="wraps" class="chips"></div></fieldset>
       <fieldset><legend data-t="gifts">К букету</legend><div id="gifts" class="chips"></div></fieldset>
       <label class="note"><span data-t="noteLabel">Текст на открытку или пожелание</span><textarea id="note" rows="2" maxlength="300"></textarea></label>
+      <a class="words" href="slova/" data-t="wrdPick">Подобрать слова</a>
       <div class="order">
         <p class="sum" id="sum" aria-live="polite"></p>
         <p class="even" id="even" hidden data-t="even">Сейчас чётное число цветов. Для праздника обычно берут нечётное.</p>
@@ -335,6 +336,15 @@
     <p class="sub" data-t="iSub">Нажмите на букет, и он откроется в конструкторе. Дальше меняйте как хочется.</p>
     <div class="grid" id="grid"></div>
     <button type="button" class="btn ghost" id="more-ideas" aria-controls="grid" hidden></button>
+  </section>
+
+  <section class="gift slova">
+    <div>
+      <h2 data-t="wrdTitle">Слова к букету</h2>
+      <p class="sub" data-t="wrdText">Когда цветы выбраны, а написать нечего. Готовые тексты для мамы, любимого человека, учителя, на свадьбу и без повода. Поправьте под себя и вложите открыткой.</p>
+      <a class="btn" href="slova/" data-t="wrdBtn">Подобрать слова</a>
+    </div>
+    <a class="cals" href="slova/"><img src="slova/img/home-1.webp?v=1" alt="Три открытки с цветами и словами: для мамы, для любимого человека и на свадьбу" width="1400" height="1050" loading="lazy"></a>
   </section>
 
   <section class="care" id="care">
@@ -385,7 +395,7 @@
 </nav>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=49"></script>
+<script type="module" src="assets/app.js?v=50"></script>
 <script type="module" src="assets/podbor.js?v=14"></script>
 <script type="module" src="assets/vopros.js?v=2"></script>
 </body>

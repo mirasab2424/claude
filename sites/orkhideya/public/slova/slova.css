@@ -1,0 +1,10 @@
+/* «Слова к букету». Основа страницы — imya/imya.css */
+@font-face{font-family:Corm;src:url(../vendor/cormorant-infant-cyrillic-500-italic.woff2) format("woff2");font-style:italic;font-weight:500;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Corm;src:url(../vendor/cormorant-infant-cyrillic-ext-500-italic.woff2) format("woff2");font-style:italic;font-weight:500;font-display:swap;unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F}
+@font-face{font-family:Corm;src:url(../vendor/cormorant-infant-latin-500-italic.woff2) format("woff2");font-style:italic;font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+.scene{--ink:var(--plum);--veil:#eadfe4;--sky:linear-gradient(#efe4e8,#dccbd3);pointer-events:auto}[data-style=emerald] .scene{--sky:linear-gradient(#dfe7e0,#c3d1c7)}[data-style=ivory] .scene{--sky:linear-gradient(#e9e2d4,#d8cdb8)}[data-style=sky] .scene{--sky:linear-gradient(#d3dfed,#b9cadf)}
+.leaf{position:absolute;inset:26px;display:grid;place-items:center;min-height:0}.scene canvas#c{position:static;display:block;width:auto;height:auto;max-width:100%;max-height:100%;min-height:0;border-radius:4px;box-shadow:0 18px 50px #3a0d2c38;touch-action:auto;cursor:default}
+.panel h1{font:400 clamp(28px,3vw,40px)/1.12 Yeseva,Georgia,serif;margin:0 0 10px}.panel .lead{margin:0 0 20px;font-size:17px;line-height:1.5}
+.says{display:grid;gap:8px}.says button{min-height:48px;padding:12px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:inherit;font:inherit;font-size:16px;line-height:1.42;text-align:left;cursor:pointer}.says button:hover{border-color:var(--plum)}.says [aria-pressed=true]{border-color:var(--plum);box-shadow:inset 0 0 0 1px var(--plum);background:#fbf1f5}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 14px}
+@media (max-width:860px){.scene{height:min(calc(100svh - 64px),540px)}.leaf{inset:16px}}

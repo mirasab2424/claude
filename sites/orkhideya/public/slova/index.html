@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru" data-mode="make">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слова к букету — «Орхидея», Тараз</title>
+<meta name="description" content="Готовые слова к цветам на день рождения, свадьбу, для мамы и без повода. Открытка А6 с цветами и вашей подписью.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ddd8">
+<meta property="og:title" content="Слова к букету">
+<meta property="og:description" content="Готовые тексты и открытка с цветами.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/slova/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=6">
+<link rel="stylesheet" href="slova.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navNebo">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene"><div class="leaf"><canvas id="c" role="img" width="1050" height="1480"></canvas></div></section>
+
+  <section class="panel">
+    <h1 data-t="who">Слова к букету</h1>
+    <p class="lead" data-t="lead">Выберите повод и возьмите текст, который ближе. Его можно поправить, напечатать открыткой или отправить вместе с цветами.</p>
+    <fieldset><legend data-t="why">Повод</legend><div class="chips" id="why"></div></fieldset>
+    <fieldset><legend data-t="pick">Готовые слова</legend><div class="says" id="pick"></div></fieldset>
+    <label class="note"><span data-t="text">Текст открытки</span><textarea id="text" rows="4"></textarea></label>
+    <div class="pair">
+      <label class="note"><span data-t="name">Кому</span><input id="name" type="text" maxlength="24" autocomplete="off" autocapitalize="words"></label>
+      <label class="note"><span data-t="from">Подпись</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    </div>
+    <fieldset><legend data-t="style">Цветы</legend><div class="chips" id="style"></div></fieldset>
+    <div class="acts">
+      <button type="button" class="btn" id="order" data-t="order">Заказать букет с открыткой</button>
+      <button type="button" class="btn ghost" id="save" data-t="save">Сохранить картинку</button>
+    </div>
+    <div class="more">
+      <button type="button" class="link" id="build" data-t="build">Собрать букет самому</button>
+      <button type="button" class="link" id="print" data-t="print">Напечатать открытку А6</button>
+      <button type="button" class="link" id="copy" data-t="copy">Скопировать текст</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </section>
+</main>
+
+<section class="others" id="others">
+  <h2 data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../#builder"><img src="../pics/idea-blush.webp?v=5" alt="" width="640" height="800" loading="lazy"><span data-t="mBuild">Собрать букет в 3D</span></a>
+    <a href="../imya/"><img src="../imya/img/pismo.webp" alt="" width="900" height="1120" loading="lazy"><span data-t="mImya">Букет из имени</span></a>
+    <a href="../pazl/"><img src="../pics/povod/paz-wine.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mPaz">Пазл с посланием</span></a>
+    <a href="../kalendar/"><img src="../pics/povod/cal-emerald.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mCal">Календарь с датами</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Текст попадёт в магазин, только если вы сами отправите заказ.</p></footer>
+<script type="module" src="slova.js?v=1"></script>
+</body>
+</html>

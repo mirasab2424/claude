@@ -1,6 +1,7 @@
 // «Орхидея»: язык, конструктор букета, заявка. 3D грузится отдельно, без него страница работает.
 const KZ = {
   dBuild: 'Гүлдесте', dGifts: 'Сыйлықтар', dMap: 'Мекенжай', dWrite: 'Жазу',
+  e_wrd: 'Гүлдестеге арналған сөз', wrdPick: 'Сөз таңдау', wrdTitle: 'Гүлдестеге арналған сөз', wrdText: 'Гүл таңдалды, ал не жазарыңызды білмейсіз. Анаға, сүйікті жанға, ұстазға, үйлену тойына және себепсіз дайын мәтіндер бар. Өзгертіп, ашықхат етіп салыңыз.', wrdBtn: 'Сөз таңдау',
   e_pz: 'Сөзі бар пазл', pzTitle: 'Сөзі бар пазл', pzText: 'Есім мен сөзіңіз бөлшектерге бөлінеді. Оқу үшін суретті телефонда саусақпен құрастыру керек. 12, 20 немесе 30 бөлшек таңдауға болады.', pzBtn: 'Пазл жасау',
   atlTitle: 'Гүлдер атласы', atlText: '22 гүлді бұрып, жақыннан қараңыз. Әрқайсысы вазада қанша тұратынын, қанша су керек екенін, қашан гүлдейтінін және мысығы бар үйге жарай ма, көресіз.', atlBtn: 'Атласты ашу',
   e_cal: 'Маңызды күндер күнтізбесі', calTitle: 'Маңызды күндер күнтізбесі', calText: 'Отбасыңыздың атын, туған күндер мен мерейтойларды жазыңыз. Басып шығаратын жылдық парақ және әр айға телефон экраны дайын болады. Күндерді телефон алдын ала еске салады.', calBtn: 'Күнтізбе жинау',
@@ -280,3 +281,5 @@ try {
 /* одна сцена в пяти местах: полоса под курсором раскрывается, остальные сжимаются */
 { const list = [...document.querySelectorAll('#strips a')], cut = (on) => { let x = 0; list.forEach((a, i) => { const w = on < 0 ? 20 : i === on ? 60 : 10, l = i ? x + 0.25 : -9, r = i === list.length - 1 ? 109 : x + w - 0.25, s = 3.5; a.style.clipPath = `polygon(${l + s}% 0, ${r + s}% 0, ${r - s}% 100%, ${l - s}% 100%)`; a.style.setProperty('--at', `${x + w / 2}%`); a.classList.toggle('on', i === on); x += w; }); };
   cut(-1); list.forEach((a, i) => { a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') cut(i); }); a.addEventListener('focus', () => { if (a.matches(':focus-visible')) cut(i); }); a.addEventListener('blur', () => cut(-1)); }); document.querySelector('#strips')?.addEventListener('pointerleave', () => cut(-1)); }
+// текст, выбранный на странице «Слова к букету»
+try { const w = localStorage.getItem('orkh-note'); if (w) { $('#note').value = w.slice(0, 300); localStorage.removeItem('orkh-note'); } } catch { /* приватный режим */ }
