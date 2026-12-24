@@ -78,7 +78,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 делает `tools/render.cjs`. Пока магазин не подтвердил данные: `demo: true` и `noindex`. Деплой `.github/workflows/deploy-orkhideya.yml`.
 
 «Букет из имени» — `sites/orkhideya/public/imya/` (только на первом сайте; буква = цветок, письмо ссылкой `?k=…`, порядок в `letters.js` не менять, иначе сломаются старые ссылки).
-«Поле с посланием» — там же, `public/pole/` (рисунок и слово цветами на лугу, `?k=…`, порядок в `codec.js` тоже не менять).
+«Поле с посланием» — там же, `public/pole/` (рисунок и слово цветами на лугу, `?k=…`, порядок в `codec.js`, `decor.js`, `land.js` тоже не менять;
+декор — `props.js`, рельеф и вода — `land.js`, готовые поля — `examples.js`).
 
 Объединённый сайт `sites/orkhideya-catalog/` → orkhideya.loveslife.biz: каталог с живыми фото + 3D-конструктор + общая корзина. Товары —
 `public/data/catalog.json` (`price: null` = «Цена по запросу»; `spec` — похожий букет для 3D), фото пока стоковые (`img/CREDITS.txt`), в карточках только

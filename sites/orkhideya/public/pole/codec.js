@@ -1,5 +1,7 @@
 // «Поле с посланием»: что растёт на поле и как это помещается в ссылку. Без DOM, проверяется в node (tools/check_pole.mjs).
 // Порядок BRUSHES, TIMES, FLOWERS и цветов внутри FLOWERS менять нельзя: в старых ссылках лежат номера. Новое — в конец.
+import { DECOR, PSIZES } from './decor.js?v=1';
+import { TOOLS, RADII } from './land.js?v=1';
 export const BRUSHES = {
   field: { dot: '#4f7fe0', mix: [['daisy', '#ffffff'], ['poppy', '#e8372c'], ['corn', '#4f7fe0'], ['daisy', '#ffffff']] },
   pink: { dot: '#f58db4', mix: [['rose', '#f58db4'], ['daisy', '#ffc4d8'], ['rose', '#ffb0cb'], ['poppy', '#f0689a']] },
@@ -26,8 +28,8 @@ export const FLOWERS = {
 };
 export const SIZES = [0.55, 0.78, 1, 1.45, 2.1];
 export const TIMES = ['dawn', 'day', 'night'];
-export const LIMIT = { word: 24, from: 30, points: 420, flowers: 1300 };
-const B = Object.keys(BRUSHES), F = Object.keys(FLOWERS), Q = 10; // координаты: 0,1 м в байте, поле ±12,7 м
+export const LIMIT = { word: 24, from: 30, points: 420, flowers: 1300, props: 70, dabs: 760 };
+const B = Object.keys(BRUSHES), F = Object.keys(FLOWERS), D = Object.keys(DECOR), Q = 10; // координаты: 0,1 м в байте, поле ±12,7 м
 const cut = (s, n) => [...String(s || '').replace(/[\u0000-\u001f]/g, ' ')].slice(0, n).join('');
 const b64 = (a) => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -39,11 +41,14 @@ const wr = (b) => { if (B.includes(b)) return [B.indexOf(b)]; const [k, c, z] = 
 const rd = (next) => { const n = next(); if (n < 128) return B[n]; const k = F[n - 128], q = next(); return k && FLOWERS[k].colors[q & 15] && SIZES[q >> 4] ? `${k}:${q & 15}:${q >> 4}` : null; };
 
 /** strokes: [{ brush, points: [[x, z], …] }] */
-export function encode({ word, from, brush, time, strokes }) {
+export function encode({ word, from, brush, time, strokes, props = [], land = [] }) {
   const text = (s) => { const u = new TextEncoder().encode(s); return [u.length, ...u]; };
   const out = [Math.max(0, TIMES.indexOf(time)), ...wr(brush), ...text(cut(word, LIMIT.word)), ...text(cut(from, LIMIT.from))];
   let left = LIMIT.points;
   for (const s of strokes) { const p = s.points.slice(0, Math.min(255, left)); if (!p.length) continue; left -= p.length; out.push(...wr(s.brush), p.length, ...p.flatMap(([x, z]) => [byte(x), byte(z)])); }
+  // 64 — предметы, 65 — рельеф; номеров кистей таких нет, поэтому старые ссылки читаются как раньше
+  const ps = props.slice(0, LIMIT.props); if (ps.length) { out.push(64, ps.length); for (const o of ps) out.push(D.indexOf(o.kind), byte(o.x), byte(o.z), Math.round(((((o.rot / 6.28318531) % 1) + 1) % 1) * 256) % 256, o.size | (o.brush ? 8 : 0), ...(o.brush ? wr(o.brush) : [])); }
+  let dabs = LIMIT.dabs; for (const s of land) for (let i = 0; i < s.points.length && dabs > 0; i += 255) { const p = s.points.slice(i, i + Math.min(255, dabs)); dabs -= p.length; out.push(65, TOOLS.indexOf(s.tool) | (s.size << 4), p.length, ...p.flatMap(([x, z]) => [byte(x), byte(z)])); }
   return b64(out);
 }
 export function decode(k) {
@@ -51,9 +56,12 @@ export function decode(k) {
     const a = unb64(k); let i = 0; const next = () => { if (i >= a.length) throw 0; return a[i++]; };
     const time = TIMES[next()], brush = rd(next); if (!time || !brush) return null;
     const text = () => { const n = next(); if (i + n > a.length) throw 0; i += n; return new TextDecoder('utf-8', { fatal: true }).decode(a.slice(i - n, i)); };
-    const word = cut(text(), LIMIT.word), from = cut(text(), LIMIT.from), strokes = []; let left = LIMIT.points;
-    while (i < a.length) { const b = rd(next), n = next(); if (!b || !n || n > left) return null; left -= n; strokes.push({ brush: b, points: Array.from({ length: n }, () => [coord(next()), coord(next())]) }); }
-    return word.trim() || strokes.length ? { word, from, brush, time, strokes } : null;
+    const word = cut(text(), LIMIT.word), from = cut(text(), LIMIT.from), strokes = [], props = [], land = []; let left = LIMIT.points, dabs = LIMIT.dabs;
+    while (i < a.length) {
+      if (a[i] === 64) { i++; const n = next(); if (props.length + n > LIMIT.props) return null; for (let j = 0; j < n; j++) { const kind = D[next()], x = coord(next()), z = coord(next()), rot = (next() / 256) * 6.28318531, f = next(), size = f & 7; if (!kind || !PSIZES[size]) return null; const o = { kind, x, z, rot, size }; if (f & 8) { o.brush = rd(next); if (!o.brush) return null; } props.push(o); } continue; }
+      if (a[i] === 65) { i++; const t = next(), tool = TOOLS[t & 15], size = t >> 4, n = next(); dabs -= n; if (!tool || !(size < RADII.length) || !n || dabs < 0) return null; land.push({ tool, size, points: Array.from({ length: n }, () => [coord(next()), coord(next())]) }); continue; }
+      const b = rd(next), n = next(); if (!b || !n || n > left) return null; left -= n; strokes.push({ brush: b, points: Array.from({ length: n }, () => [coord(next()), coord(next())]) }); }
+    return word.trim() || strokes.length || props.length || land.length ? { word, from, brush, time, strokes, ...(props.length && { props }), ...(land.length && { land }) } : null;
   } catch { return null; }
 }
 
@@ -76,6 +84,11 @@ export function along(points, brush, seed) {
   if (points.length) put(...points[0]);
   for (let k = 1; k < points.length; k++) { const [ax, az] = points[k - 1], [bx, bz] = points[k], L = Math.hypot(bx - ax, bz - az); let d = step - left; for (; d <= L; d += step) put(ax + ((bx - ax) * d) / L, az + ((bz - az) * d) / L); left = L - (d - step); }
   return out;
+}
+/** Живые цветы, вставленные в предмет: корзину, горшок, арку, куст. */
+export function dress(o, born) {
+  const d = DECOR[o.kind]; if (!d.slots) return []; const b = o.brush || d.brush, { scale, room } = brushOf(b), s = PSIZES[o.size], c = Math.cos(o.rot), q = Math.sin(o.rot);
+  return d.slots.map(([x, y, z, size], i) => ({ ...flower(b, Math.round(o.x * 10) * 31 + Math.round(o.z * 10) + 500, i, o.x + (x * c + z * q) * s, o.z + (z * c - x * q) * s, (size * s * Math.min(1.3, scale)) / Math.min(1.15, room)), host: o, lift: (y - 0.06) * s, tall: 0.02, born }));
 }
 /** Перенос по словам, чтобы послание читалось и на телефоне. */
 export function lines(word) {

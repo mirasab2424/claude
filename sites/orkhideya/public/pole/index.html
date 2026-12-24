@@ -13,12 +13,13 @@
 <link rel="icon" href="../img/favicon.png?v=3">
 <link rel="preload" href="../vendor/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css?v=12">
-<link rel="stylesheet" href="pole.css?v=3">
+<link rel="stylesheet" href="pole.css?v=4">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
 <script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'low' : 'make';</script>
 <link rel="modulepreload" href="../vendor/three/three.module.min.js">
-<link rel="modulepreload" href="scene.js?v=3">
-<link rel="modulepreload" href="codec.js?v=2">
+<link rel="modulepreload" href="scene.js?v=4">
+<link rel="modulepreload" href="codec.js?v=3">
+<link rel="modulepreload" href="props.js?v=1">
 </head>
 <body>
 <main id="app">
@@ -26,6 +27,7 @@
   <div class="frame" id="frame"></div>
   <header class="bar">
     <a href="../" class="logo"><img src="../img/logo-white.svg?v=3" alt="Орхидея" width="98" height="50"></a>
+    <button type="button" class="round" id="angle"></button>
     <button type="button" class="round" id="sound" aria-pressed="true"></button>
     <div class="lang" role="group" aria-label="Язык / Тіл"><button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button></div>
   </header>
@@ -35,20 +37,25 @@
 
   <section class="tools" id="tools">
     <button type="button" class="fold" id="fold" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
-    <div class="modes" id="modes" role="group"><button type="button" data-pro="" data-t="simple">Простой</button><button type="button" data-pro="1" data-t="pro">Продвинутый</button></div>
-    <div class="row write"><label for="word" class="sr" data-t="wordL">Слово на поле</label><input id="word" type="text" maxlength="24" autocomplete="off" placeholder="Напишите слово" enterkeyhint="done">
+    <div class="modes"><div class="seg" id="modes" role="group"><button type="button" data-pro="" data-t="simple">Простой</button><button type="button" data-pro="1" data-t="pro">Продвинутый</button></div><button type="button" class="ex" id="examples" data-t="examples">Примеры</button></div>
+    <div class="seg tabs" id="tabs" role="group"><button type="button" data-tab="flowers" data-t="tabF">Цветы</button><button type="button" data-tab="decor" data-t="tabD">Декор</button><button type="button" data-tab="land" data-t="tabL">Ландшафт</button></div>
+    <div class="row write"><label for="word" class="sr" data-t="wordL">Слово на поле</label><input id="word" type="text" maxlength="24" autocomplete="off" placeholder="Напишите слово" enterkeyhint="done"><p class="tip" id="hint"></p>
       <button type="button" class="round" id="heart"></button><button type="button" class="round" id="undo"></button><button type="button" class="round" id="clear"></button></div>
     <div class="pro" id="pro">
-      <div class="kinds" id="kinds" role="group"></div>
+      <div class="pane" data-pane="flowers"><div class="kinds" id="kinds" role="group"></div>
       <div class="tune"><div class="shade"><p id="shade-name"></p><div class="shades" id="shades" role="group"></div></div>
-        <label class="size"><span data-t="size">Размер</span><input type="range" id="size" min="0" max="4" step="1" value="2"></label></div>
+        <label class="size"><span data-t="size">Размер</span><input type="range" id="size" min="0" max="4" step="1" value="2"></label></div></div>
+      <div class="pane" data-pane="decor"><div class="seg groups" id="groups" role="group"></div><div class="kinds" id="things" role="group"></div>
+      <div class="tune"><label class="size"><span data-t="size">Размер</span><input type="range" id="psize" min="0" max="4" step="1" value="2"></label><label class="size turn"><span data-t="turn">Поворот</span><input type="range" id="prot" min="0" max="350" step="10" value="0"></label><div class="acts2"><button type="button" class="pill" id="refill" data-t="refill">Сменить цветы</button><button type="button" class="pill" id="remove" data-t="remove">Убрать</button></div></div></div>
+      <div class="pane" data-pane="land"><div class="kinds" id="earth" role="group"></div>
+      <div class="tune"><label class="size"><span data-t="brushS">Размер кисти</span><input type="range" id="lsize" min="0" max="4" step="1" value="2"></label></div></div>
     </div>
     <div class="row foot"><div class="dots" id="brushes" role="group"></div><div class="times" id="times" role="group"></div><button type="button" class="btn" id="next" data-t="next">Отправить</button></div>
     <p class="status" id="status" role="status"></p>
   </section>
 
   <section class="cover" id="cover" hidden><p id="cover-from"></p><button type="button" class="btn" id="up" data-t="up">Подняться над полем</button></section>
-  <section class="after" id="after" hidden tabindex="-1"><p id="after-from"></p><div class="acts" id="after-acts"></div></section>
+  <section class="after" id="after" hidden tabindex="-1"><p id="after-from"></p><div class="acts" id="after-acts"></div><p class="spin" data-t="spin">Поле можно поворачивать: потяните его.</p></section>
 
   <dialog id="dlg" aria-labelledby="dlg-t">
     <form method="dialog"><button class="round x" id="dlg-x"></button></form>
@@ -60,7 +67,13 @@
     <p class="status" id="dlg-status" role="status"></p>
     <p class="fine" data-t="fine">Послание хранится только в самой ссылке. Прочитать его сможет любой, у кого она есть.</p>
   </dialog>
+  <dialog id="ex-dlg" class="wide" aria-labelledby="ex-t">
+    <form method="dialog"><button class="round x" id="ex-x"></button></form>
+    <h2 id="ex-t" data-t="examples">Примеры</h2>
+    <p data-t="exS">Выберите поле, оно вырастет целиком, и его можно менять как своё. То, что было на поле, вернёт кнопка «Отменить».</p>
+    <div class="cards" id="cards"></div>
+  </dialog>
 </main>
-<script type="module" src="pole.js?v=4"></script>
+<script type="module" src="pole.js?v=5"></script>
 </body>
 </html>

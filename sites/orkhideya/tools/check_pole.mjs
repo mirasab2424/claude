@@ -1,6 +1,9 @@
 // Проверка поля и ссылок: node tools/check_pole.mjs
 import assert from 'node:assert/strict';
-import { encode, decode, simplify, along, lines, HEART, LIMIT, BRUSHES, TIMES, FLOWERS, SIZES } from '../public/pole/codec.js';
+import { encode, decode, simplify, along, lines, HEART, LIMIT, BRUSHES, TIMES, FLOWERS, SIZES, dress } from '../public/pole/codec.js';
+import { createLand, TOOLS, RADII, LEVEL } from '../public/pole/land.js';
+import { DECOR, GROUPS, PSIZES } from '../public/pole/decor.js';
+import { EXAMPLES } from '../public/pole/examples.js';
 const heart = simplify(HEART.map(([x, z]) => [Math.round(x * 20) / 10 || 0, Math.round(z * 20) / 10 || 0]));
 const s = { word: 'Люблю тебя', from: 'Мирас', brush: 'pink', time: 'night', strokes: [{ brush: 'red', points: heart }] };
 assert.deepEqual(decode(encode(s)), s); assert.match(encode(s), /^[\w-]+$/);
@@ -17,4 +20,15 @@ for (const [k, v] of Object.entries(FLOWERS)) v.colors.forEach((c, i) => SIZES.f
 assert.deepEqual(Object.keys(FLOWERS), ['rose', 'tulip', 'peony', 'lily', 'gerbera', 'chrys', 'orchid', 'daisy', 'poppy', 'corn', 'sunflower', 'lavender']);
 // ссылка, отправленная до продвинутого режима, открывается так же
 assert.deepEqual(decode('AQAO0J7RgNGF0LjQtNC10Y8K0JzQuNGA0LDRgQ'), { word: 'Орхидея', from: 'Мирас', brush: 'field', time: 'day', strokes: [] });
+// декор и ландшафт: порядок номеров менять нельзя, иначе старые ссылки покажут другое
+assert.deepEqual(TOOLS, ['up', 'down', 'smooth', 'water', 'grass', 'earth', 'sand', 'stone', 'snow']); assert.deepEqual(RADII, [0.7, 1.1, 1.7, 2.5, 3.6]); assert.equal(PSIZES.length, 5);
+assert.equal(Object.keys(DECOR).slice(0, 40).join(), 'bush,bloom,ball,cypress,tree,sakura,branch,pampas,reed,lilypad,pot,urn,basket,crate,barrow,can,bear,bunny,elephant,duck,column,arch,lamp,bench,fence,fountain,stones,bridge,gift,balloons,mill,candles,butterflies,bird,cupid,fairy,swan,hearts,rainbow,airship');
+for (const [k, d] of Object.entries(DECOR)) { assert.ok(GROUPS.includes(d.g), k); const o = { kind: k, x: 1.5, z: -2, rot: 0, size: 3, ...(d.slots && { brush: 'rose:1:2' }) }, r = decode(encode({ ...s, word: '', strokes: [], props: [o] })); assert.deepEqual(r.props, [o], k); assert.equal(dress(o).length, d.slots?.length || 0); }
+for (const [k, x] of Object.entries(EXAMPLES)) {
+  const code = encode({ ...x, from: 'Имя' }), d = decode(code); assert.ok(d && code.length < 1500, k + ' ' + code.length); assert.equal(d.props.length, x.props.length); x.props.forEach((o, i) => { assert.ok(DECOR[o.kind]); assert.deepEqual([d.props[i].kind, d.props[i].x, d.props[i].z, d.props[i].size, d.props[i].brush], [o.kind, o.x, o.z, o.size, o.brush]); assert.ok(Math.abs(Math.sin((d.props[i].rot - o.rot) / 2)) < 0.02); }); assert.deepEqual(d.land, x.land); assert.deepEqual(d.strokes, x.strokes);
+  assert.ok(x.props.flatMap((o) => dress(o)).length + x.strokes.reduce((a, q) => a + along(q.points, q.brush, 1).length, 0) < 1100, k + ': много цветов');
+  const l = createLand().replay(x.land); for (const o of x.props) if (['swan', 'duck', 'lilypad'].includes(o.kind) && k !== 'party') assert.ok(l.isWet(o.x, o.z), `${k}: ${o.kind} не в воде`); else if (['bench', 'bear', 'lamp', 'fountain', 'pot', 'basket'].includes(o.kind)) assert.ok(!l.isWet(o.x, o.z), `${k}: ${o.kind} в воде`);
+}
+{ const l = createLand().replay([{ tool: 'up', size: 2, points: Array(12).fill([-5, 0]) }, { tool: 'water', size: 2, points: Array(6).fill([5, 0]) }]); assert.ok(l.at(-5, 0) > 0.8 && l.at(5, 0) < LEVEL && l.isWet(5, 0) && !l.isWet(-5, 0) && l.at(0, 9) === 0); const dry = createLand().replay([{ tool: 'down', size: 2, points: Array(12).fill([5, 0]) }]); assert.ok(dry.at(5, 0) < LEVEL && !dry.isWet(5, 0), 'яма сама не заполняется'); }
+{ const many = Array.from({ length: 1000 }, (_, i) => [Math.round(Math.sin(i) * 100) / 10, 0]); assert.equal(decode(encode({ ...s, land: [{ tool: 'up', size: 1, points: many }] })).land.reduce((a, x) => a + x.points.length, 0), LIMIT.dabs); }
 console.log('ok');
