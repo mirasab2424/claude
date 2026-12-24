@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=18">
+<link rel="stylesheet" href="assets/style.css?v=19">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -30,11 +30,10 @@
   <nav>
     <a href="#about" data-t="navAbout">О магазине</a>
     <a href="imya/" data-t="navName">Букет из имени</a>
+    <a href="otkrytka/" data-t="navCard">Открытка</a>
     <a href="shar/" data-t="navShar">Шар с цветами</a>
     <a href="panno/" data-t="navPanno">Панно с именем</a>
     <a href="#builder" data-t="navBuilder">Собрать букет</a>
-    <a href="#ideas" data-t="navIdeas">Идеи</a>
-    <a href="#care" data-t="navCare">Уход</a>
     <a href="#contacts" data-t="navContacts">Контакты</a>
   </nav>
   <div class="lang" role="group" aria-label="Язык / Тіл">
@@ -52,6 +51,18 @@
         <label for="n" data-t="nLead">Напишите имя, и каждая буква станет цветком</label>
         <div><input id="n" name="n" type="text" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Имя"><button class="btn" data-t="nBtn">Вырастить букет</button></div>
       </form>
+    </div>
+  </section>
+
+  <section class="gift otk">
+    <div class="pair">
+      <a href="otkrytka/?view=garden"><img src="otkrytka/img/home-1.webp?v=1" alt="Объёмная открытка с аркой из бумажных цветов и именем Аяулым" width="900" height="1120" loading="lazy"></a>
+      <a href="otkrytka/?view=winter&amp;light=evening"><img src="otkrytka/img/home-2.webp?v=1" alt="Зимняя открытка со светом внутри и именем Мария" width="900" height="1120" loading="lazy"></a>
+    </div>
+    <div>
+      <h2 data-t="oTitle">Открытка, которая раскрывается</h2>
+      <p class="sub" data-t="oText">Внутри поднимаются бумажные горы, лебеди, домик в снегу или арка из роз, а на обложке золотом стоит имя. Получатель потянет за край, и открытка раскроется под музыку. Выберите «Вечер», и внутри загорится свет.</p>
+      <a class="btn" href="otkrytka/" data-t="oBtn">Собрать открытку</a>
     </div>
   </section>
 
@@ -175,6 +186,6 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=27"></script>
+<script type="module" src="assets/app.js?v=28"></script>
 </body>
 </html>

@@ -64,9 +64,9 @@ html:not([data-mode=make]) .scene{position:fixed;inset:0;height:100svh;min-heigh
 .abc li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;align-items:center}
 .abc img{width:104px;height:114px;object-fit:contain}.abc li p{font:400 23px/1.35 Yeseva,Georgia,serif;letter-spacing:.06em}
 footer p:last-child{max-width:62ch}
-.others{padding:clamp(48px,7vh,88px) var(--pad)}.others div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,28px);margin-top:26px}
+.others{padding:clamp(48px,7vh,88px) var(--pad)}.others div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,28px);margin-top:26px}
 .others a{display:grid;gap:12px;color:inherit;text-decoration:none;font-size:18px;font-weight:600;align-content:start}.others img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:18px;transition:opacity .2s}.others a:hover img{opacity:.88}.others a:hover span{text-decoration:underline;text-underline-offset:4px}
-@media (max-width:860px){.others a{font-size:15px;line-height:1.3}.others img{aspect-ratio:1;border-radius:14px}}
+@media (max-width:860px){.others div{grid-template-columns:repeat(2,minmax(0,1fr))}.others a{font-size:15px;line-height:1.3}.others img{aspect-ratio:1;border-radius:14px}}
 
 @media (max-width:860px){
   .maker{grid-template-columns:minmax(0,1fr)}

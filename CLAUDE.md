@@ -86,6 +86,9 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 «Цветы под стеклом» — там же, `public/shar/` (стеклянный шар или колба, имя на табличке, иней, мелодия; `?k=…`; порядок списков в `codec.js` не менять, новое — в конец;
 композиции — `inside.js`, стекло и снег — `scene.js`, картинки — `tools/shar_shots.cjs`, проверка — `tools/check_shar.mjs`; стили берёт из `imya/imya.css`).
 
+«Объёмная открытка» — там же, `public/otkrytka/` (бумажная pop-up открытка: слои держатся параллельно задней странице и честно складываются; `?k=…`; порядок списков в `codec.js` не менять, новое — в конец;
+сюжеты — `views.js`, свет и сгиб — `scene.js`, цветы и буквы берёт из `panno/craft.js`, картинки — `tools/otkrytka_shots.cjs`, проверка — `tools/check_otkrytka.mjs`).
+
 Объединённый сайт `sites/orkhideya-catalog/` → orkhideya.loveslife.biz: каталог с живыми фото + 3D-конструктор + общая корзина. Товары —
 `public/data/catalog.json` (`price: null` = «Цена по запросу»; `spec` — похожий букет для 3D), фото пока стоковые (`img/CREDITS.txt`), в карточках только
 фото, не 3D. `flowers.js`, `scenes.js`, three, `shop.json` — symlink на первый сайт: правка там меняет оба, поднимайте `?v=` в обоих.

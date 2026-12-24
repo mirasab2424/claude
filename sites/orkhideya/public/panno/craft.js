@@ -106,8 +106,10 @@ class Kit {
     });
   }
 }
+let fine = 1; // подробность сетки: 1 — панно, меньше — там, где цветов много
 /** Лепесток вдоль +Y, вверх по Z. shape(v) — ширина, bend(v) — подъём, z(u, v) — складки. */
 function petal({ L = 1, W = 0.5, shape, bend = () => 0.3, cup = 0, z = () => 0, side = 0, tip = () => 0, nu = 20, nv = 20 }) {
+  if (fine < 1) { nu = Math.max(4, Math.round(nu * fine)); nv = Math.max(6, Math.round(nv * fine)); }
   const g = new THREE.PlaneGeometry(1, 1, nu, nv), p = g.attributes.position, uv = g.attributes.uv, ys = [0], zs = [0];
   for (let i = 1; i <= nv; i++) { const e = bend((i - 0.5) / nv); ys.push(ys[i - 1] + Math.cos(e) * L / nv); zs.push(zs[i - 1] + Math.sin(e) * L / nv); }
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const k = (nv - j) * (nu + 1) + i, v = j / nv, u = i / nu * 2 - 1, w = W * shape(v); p.setXYZ(k, u * w + side * v * v * L, ys[j] + tip(u, v) * L * v ** 4, zs[j] + cup * (u * w) ** 2 / W + z(u, v)); uv.setXY(k, i / nu, v); }
@@ -224,8 +226,8 @@ function bow(k) {
 }
 const MAKE = { blossom, blossom5: (k) => blossom(k, 5), rose, dahlia, poppy, daisy: (k) => daisy(k, 'main', 8, 0.33), cosmos: (k) => daisy(k, 'main', 6, 0.33), corn, orchid, lily, sunflower, hydrangea, leaf, blade: (k) => blade(k, 'main', 0), blade2: (k) => blade(k, 'main', 1), sprig, spike, bud, eucalyptus, berries, butterfly, ladybird, heart, pearls, garden, ranunculus, iris, plumeria, tulip, calla, fern, olive, monstera, ginkgo, dragonfly, bow };
 const made = new Map();
-/** Сетки вида: [{ slot, geo }], строятся при первом обращении. */
-export function parts(kind) { const id = kind; if (!made.has(id)) { seed = 11 + id.length * 97 + id.charCodeAt(0) * 31; const k = new Kit(); MAKE[kind](k); made.set(id, k.done()); } return made.get(id); }
+/** Сетки вида: [{ slot, geo }], строятся при первом обращении. q < 1 — облегчённая сетка. */
+export function parts(kind, q = 1) { const id = kind + (q < 1 ? q : ''); if (!made.has(id)) { seed = 11 + kind.length * 97 + kind.charCodeAt(0) * 31; fine = q; const k = new Kit(); try { MAKE[kind](k); } finally { fine = 1; } made.set(id, k.done()); } return made.get(id); }
 
 /** Буквы с фаской из контуров fonts.json. */
 export function glyph(d, k, style) {

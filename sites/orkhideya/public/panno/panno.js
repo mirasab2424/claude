@@ -2,7 +2,7 @@
 import { encode, decode, STYLES, FONTS, LIMIT, RANGE, TEMPLATES, KINDS, COLOR, INK, FORMAT } from './codec.js?v=3';
 import { clean, FORMATS, RADIUS } from './layout.js?v=3';
 import * as video from '../assets/video.js?v=1';
-import { box as musicBox } from '../shar/music.js?v=4';
+import { box as musicBox } from '../shar/music.js?v=5';
 
 const UI = {
   ru: { title: document.title, sample: 'Орхидея', st: { paper: 'Бумага', lush: 'Краски' }, th: { night: 'Ночь', emerald: 'Изумруд', powder: 'Пудра', poppy: 'Маки', berry: 'Ягоды', sunny: 'Солнце', sage: 'Шалфей', mist: 'Туман', wine: 'Вино', dusk: 'Сумерки', snow: 'Белый сад', frost: 'Иней' }, fn: { italic: 'Изящный', script: 'Рукописный', serif: 'Строгий' }, styles: 'Стиль', themes: 'Цвета', fonts: 'Шрифт',
@@ -232,7 +232,7 @@ function setLang(l) {
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 setLang(lang); if (!given && query.get('k')) say(T().broken); mode(given ? 'closed' : 'make'); update();
 try {
-  const [{ createScene, COLORS, tint }, data] = await Promise.all([import('./scene.js?v=5'), fetch('fonts.json?v=2').then((r) => r.json())]);
+  const [{ createScene, COLORS, tint }, data] = await Promise.all([import('./scene.js?v=6'), fetch('fonts.json?v=2').then((r) => r.json())]);
   palette = COLORS; tints = tint; fonts = data; view = await createScene(canvas, fonts, { calm: matchMedia('(prefers-reduced-motion: reduce)').matches }); window.panno = view;
   if (html.dataset.mode === 'closed') view.hide(); fit(); view.set({ ...st, name: shown() }); if (html.dataset.mode === 'make') view.play(); proUi(); addEventListener('resize', () => { proUi(); fold($('#tools').classList.contains('folded')); }); new ResizeObserver(fit).observe($('#frame')); html.classList.add('live3d'); $('#film').hidden = !video.mime;
 } catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = $('#plain').hidden = false; $('#story').hidden = $('#card').hidden = true; html.classList.add('no3d'); if (!given) st.own = null; pro = false; proUi(); }
