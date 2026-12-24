@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -61,10 +61,16 @@
   </section>
 
   <section class="gift turn">
-    <a href="pole/"><img src="pole/img/pole.webp?v=3" alt="" width="1200" height="900" loading="lazy"></a>
+    <div class="strips" id="strips">
+      <a href="pole/?place=meadow"><img src="pole/img/home-meadow.webp?v=1" alt="" width="1000" height="750" loading="lazy"><span data-t="p_meadow">Летний луг</span></a>
+      <a href="pole/?place=park"><img src="pole/img/home-park.webp?v=1" alt="" width="1000" height="750" loading="lazy"><span data-t="p_park">Старый парк</span></a>
+      <a href="pole/?place=mountain"><img src="pole/img/home-mountain.webp?v=1" alt="" width="1000" height="750" loading="lazy"><span data-t="p_mountain">Горное озеро</span></a>
+      <a href="pole/?place=north"><img src="pole/img/home-north.webp?v=1" alt="" width="1000" height="750" loading="lazy"><span data-t="p_north">Северное сияние</span></a>
+      <a href="pole/?place=city"><img src="pole/img/home-city.webp?v=1" alt="" width="1000" height="750" loading="lazy"><span data-t="p_city">Яркий город</span></a>
+    </div>
     <div>
-      <h2 data-t="pTitle">Напишите цветами на лугу</h2>
-      <p class="sub" data-t="pText">Проведите пальцем по траве, и там вырастут цветы. Поставьте арку, фонари или плюшевого мишку, поднимите горы, налейте озеро. Или начните с одного из пяти готовых примеров. По вашей ссылке человек окажется в поле, поднимется выше и увидит всё целиком.</p>
+      <h2 data-t="pTitle">Напишите цветами где угодно</h2>
+      <p class="sub" data-t="pText">Проведите пальцем, и там вырастут цветы. На лугу, в старом парке, у горного озера, под северным сиянием или среди огней города. Украшения меняются вместе с местом: плюшевый мишка в парке станет стриженым кустом, а на Севере ледяным. По вашей ссылке человек окажется прямо там и прочитает послание.</p>
       <a class="btn" href="pole/" data-t="pBtn">Вырастить поле</a>
     </div>
   </section>
@@ -138,6 +144,6 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=15"></script>
+<script type="module" src="assets/app.js?v=16"></script>
 </body>
 </html>

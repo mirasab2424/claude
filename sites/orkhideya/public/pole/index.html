@@ -12,14 +12,16 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/pole/img/share.jpg">
 <link rel="icon" href="../img/favicon.png?v=3">
 <link rel="preload" href="../vendor/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/style.css?v=12">
-<link rel="stylesheet" href="pole.css?v=5">
+<link rel="stylesheet" href="../assets/style.css?v=13">
+<link rel="stylesheet" href="pole.css?v=6">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
 <script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'low' : 'make';</script>
 <link rel="modulepreload" href="../vendor/three/three.module.min.js">
-<link rel="modulepreload" href="scene.js?v=5">
-<link rel="modulepreload" href="codec.js?v=4">
-<link rel="modulepreload" href="props.js?v=1">
+<link rel="modulepreload" href="scene.js?v=6">
+<link rel="modulepreload" href="codec.js?v=5">
+<link rel="modulepreload" href="props.js?v=2">
+<link rel="modulepreload" href="scenery.js?v=1">
+<link rel="modulepreload" href="places.js?v=1">
 </head>
 <body>
 <main id="app">
@@ -31,6 +33,7 @@
     <button type="button" class="round" id="sound" aria-pressed="true"></button>
     <div class="lang" role="group" aria-label="Язык / Тіл"><button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button></div>
   </header>
+  <button type="button" class="place" id="place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 19 6.5-11 4 6.5 2-3L21 19zM17 6.5a1.5 1.5 0 1 0 .01 0"/></svg><span id="place-name"></span></button>
   <p class="nogl3" id="nogl" hidden data-t="nogl">Этот браузер не показывает 3D, поэтому поле не открылось. Попробуйте другой браузер.</p>
 
   <section class="intro" id="intro"><h1 data-t="title">Поле с посланием</h1><p data-t="lead">Рисуйте прямо по траве или напишите слово. Там вырастут цветы.</p></section>
@@ -69,6 +72,12 @@
     <p class="status" id="dlg-status" role="status"></p>
     <p class="fine" data-t="fine">Послание хранится только в самой ссылке. Прочитать его сможет любой, у кого она есть.</p>
   </dialog>
+  <dialog id="pl-dlg" class="wide" aria-labelledby="pl-t">
+    <form method="dialog"><button class="round x" id="pl-x"></button></form>
+    <h2 id="pl-t" data-t="placeT">Где вырастут цветы</h2>
+    <p data-t="placeS">Свет, земля и украшения подстроятся под место. Ваше послание останется.</p>
+    <div class="cards" id="places"></div>
+  </dialog>
   <dialog id="ex-dlg" class="wide" aria-labelledby="ex-t">
     <form method="dialog"><button class="round x" id="ex-x"></button></form>
     <h2 id="ex-t" data-t="examples">Примеры</h2>
@@ -76,6 +85,6 @@
     <div class="cards" id="cards"></div>
   </dialog>
 </main>
-<script type="module" src="pole.js?v=6"></script>
+<script type="module" src="pole.js?v=7"></script>
 </body>
 </html>

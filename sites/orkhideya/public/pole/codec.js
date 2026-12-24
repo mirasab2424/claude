@@ -2,6 +2,7 @@
 // Порядок BRUSHES, TIMES, FLOWERS и цветов внутри FLOWERS менять нельзя: в старых ссылках лежат номера. Новое — в конец.
 import { DECOR, PSIZES } from './decor.js?v=1';
 import { TOOLS, RADII } from './land.js?v=1';
+import { PLACE } from './places.js?v=1';
 export const BRUSHES = {
   field: { dot: '#4f7fe0', mix: [['daisy', '#ffffff'], ['poppy', '#e8372c'], ['corn', '#4f7fe0'], ['daisy', '#ffffff']] },
   pink: { dot: '#f58db4', mix: [['rose', '#f58db4'], ['daisy', '#ffc4d8'], ['rose', '#ffb0cb'], ['poppy', '#f0689a']] },
@@ -48,7 +49,7 @@ const wr = (b) => { if (B.includes(b)) return [B.indexOf(b)]; const [k, c, z] = 
 const rd = (next) => { const n = next(); if (n < 128) return B[n]; const k = F[n - 128], q = next(); return k && FLOWERS[k].colors[q & 15] && SIZES[q >> 4] ? `${k}:${q & 15}:${q >> 4}` : null; };
 
 /** strokes: [{ brush, points: [[x, z], …] }] */
-export function encode({ word, from, brush, time, strokes, props = [], land = [], text: tx = TEXT }) {
+export function encode({ word, from, brush, time, strokes, props = [], land = [], text: tx = TEXT, place = PLACE[0] }) {
   const text = (s) => { const u = new TextEncoder().encode(s); return [u.length, ...u]; };
   const out = [Math.max(0, TIMES.indexOf(time)), ...wr(brush), ...text(cut(word, LIMIT.word)), ...text(cut(from, LIMIT.from))];
   let left = LIMIT.points;
@@ -58,6 +59,7 @@ export function encode({ word, from, brush, time, strokes, props = [], land = []
   let dabs = LIMIT.dabs; for (const s of land) for (let i = 0; i < s.points.length && dabs > 0; i += 255) { const p = s.points.slice(i, i + Math.min(255, dabs)); dabs -= p.length; out.push(65, TOOLS.indexOf(s.tool) | (s.size << 4), p.length, ...p.flatMap(([x, z]) => [byte(x), byte(z)])); }
   // 66 — шрифт, размер, поворот и место слова
   if (word.trim() && Object.keys(TEXT).some((k) => tx[k] !== TEXT[k])) out.push(66, Object.keys(FONTS).indexOf(tx.font) | (tx.left ? 128 : 0), Math.round(tx.size / 5), Math.round(((((tx.rot / 360) % 1) + 1) % 1) * 72) % 72, byte(tx.x), byte(tx.z));
+  if (PLACE.indexOf(place) > 0) out.push(67, PLACE.indexOf(place)); // 67 — место
   return b64(out);
 }
 export function decode(k) {
@@ -65,13 +67,14 @@ export function decode(k) {
     const a = unb64(k); let i = 0; const next = () => { if (i >= a.length) throw 0; return a[i++]; };
     const time = TIMES[next()], brush = rd(next); if (!time || !brush) return null;
     const text = () => { const n = next(); if (i + n > a.length) throw 0; i += n; return new TextDecoder('utf-8', { fatal: true }).decode(a.slice(i - n, i)); };
-    const word = cut(text(), LIMIT.word), from = cut(text(), LIMIT.from), strokes = [], props = [], land = []; let left = LIMIT.points, dabs = LIMIT.dabs, placed = null;
+    const word = cut(text(), LIMIT.word), from = cut(text(), LIMIT.from), strokes = [], props = [], land = []; let left = LIMIT.points, dabs = LIMIT.dabs, placed = null, place = null;
     while (i < a.length) {
       if (a[i] === 64) { i++; const n = next(); if (props.length + n > LIMIT.props) return null; for (let j = 0; j < n; j++) { const kind = D[next()], x = coord(next()), z = coord(next()), rot = (next() / 256) * 6.28318531, f = next(), size = f & 7; if (!kind || !PSIZES[size]) return null; const o = { kind, x, z, rot, size }; if (f & 8) { o.brush = rd(next); if (!o.brush) return null; } props.push(o); } continue; }
       if (a[i] === 65) { i++; const t = next(), tool = TOOLS[t & 15], size = t >> 4, n = next(); dabs -= n; if (!tool || !(size < RADII.length) || !n || dabs < 0) return null; land.push({ tool, size, points: Array.from({ length: n }, () => [coord(next()), coord(next())]) }); continue; }
       if (a[i] === 66) { i++; const f = next(), font = Object.keys(FONTS)[f & 127], size = next() * 5, rot = next() * 5, x = coord(next()), z = coord(next()); if (!font || size < TSIZE[0] || size > TSIZE[1] || rot >= 360) return null; placed = { font, size, rot, x, z, left: f > 127 }; continue; }
+      if (a[i] === 67) { i++; place = PLACE[next()]; if (!place) return null; continue; }
       const b = rd(next), n = next(); if (!b || !n || n > left) return null; left -= n; strokes.push({ brush: b, points: Array.from({ length: n }, () => [coord(next()), coord(next())]) }); }
-    return word.trim() || strokes.length || props.length || land.length ? { word, from, brush, time, strokes, ...(props.length && { props }), ...(land.length && { land }), ...(placed && { text: placed }) } : null;
+    return word.trim() || strokes.length || props.length || land.length ? { word, from, brush, time, strokes, ...(props.length && { props }), ...(land.length && { land }), ...(placed && { text: placed }), ...(place && { place }) } : null;
   } catch { return null; }
 }
 

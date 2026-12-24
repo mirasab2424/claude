@@ -1,9 +1,10 @@
 // 3D-модели декора: всё собирается кодом из простых форм в одну сетку на предмет.
 import * as THREE from 'three';
+import { spruce } from './scenery.js?v=1';
 const TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = (k, n = 1) => { const s = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return s - Math.floor(s); }, mix = (a, b, t) => a + (b - a) * t;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), blend = (a, b, t) => a.map((x, i) => mix(x, b[i], t));
 // материалы: 0 матовый, 1 плюш, 2 глянец, 3 листва на ветру, 4 огонёк, 5 лепестки, 6 вода, 7 крутится (крылья мельницы)
-function kit() {
+export function kit() {
   const pos = [], nor = [], col = [], mat = [], hin = [], idx = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), n3 = new THREE.Matrix3(), v = V(0, 0, 0);
   /** c — цвет или пара цветов снизу вверх; f(v) — подправить точку до поворота. */
   const add = (g, c, { m = 0, hinge = 0, p = [0, 0, 0], r = [0, 0, 0], s = 1, f, noise = 0 } = {}) => {
@@ -37,6 +38,7 @@ const heartShape = (k, p, s, c, r = [0, 0, 0]) => k.add(new THREE.SphereGeometry
 const trunk = (k, ends, h, r) => { k.pipe([[0, -0.1, 0], [0.04, h * 0.5, 0.02], [0, h, 0]], r, BARK, { taper: 0.62, k: 14, noise: 0.2 }); for (const [x, y, z] of ends) k.pipe([[0, h * 0.8, 0], [x * 0.45, mix(h, y, 0.55), z * 0.45], [x * 0.9, y, z * 0.9]], r * 0.5, BARK, { taper: 0.4, k: 10, n: 6, noise: 0.2 }); };
 
 const MAKE = {
+  spruce(k) { spruce(k, { h: 3.4, r: 0.95, tiers: 11, n: 24 }); }, // вместо лиственного дерева на Севере и в горах
   bush(k) { k.leaves([0, 0.34, 0], [0.56, 0.46, 0.54], 620, 0.15, '#2f6a2c', '#8cc152', { core: '#234d22', low: -0.8 }).leaves([0.26, 0.28, 0.2], [0.34, 0.3, 0.32], 200, 0.14, '#3a7a33', '#9acb5c', { seed: 1, low: -0.6 }); },
   bloom(k) { k.leaves([0, 0.32, 0], [0.56, 0.5, 0.56], 520, 0.16, '#2c5f2f', '#74a94a', { core: '#234a26', low: -0.8, thin: 0.5 }); },
   ball(k) { k.turn([[0, 0], [0.17, 0], [0.2, 0.04], [0.25, 0.3], [0.28, 0.32], [0.28, 0.38], [0.23, 0.38], [0.22, 0.34], [0, 0.34]], ['#c9b49a', '#efe4d3'], { raw: true }).rod([0, 0.3, 0], [0, 1.3, 0], 0.035, 0.03, BARK).leaves([0, 0.82, 0], [0.33, 0.33, 0.33], 520, 0.075, '#2c6430', '#79b549', { core: '#1f4a24', low: -1 }).leaves([0, 1.38, 0], [0.24, 0.24, 0.24], 320, 0.07, '#2c6430', '#86c152', { core: '#1f4a24', low: -1, seed: 2 }); },
@@ -89,18 +91,27 @@ const MAKE = {
 const cache = {};
 export const propGeometry = (id) => (cache[id] ||= (() => { const k = kit(); MAKE[id](k); return k.done(); })());
 /** Общий материал: свет тот же, что у цветов. uniforms — из scene.js. */
-export const propMaterial = (U, fog) => new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, vertexShader: `uniform float uTime,uWind; attribute vec3 color; attribute float mat,hinge; uniform sampler2D uMask; varying float vWarm; varying vec3 vC,vN,vE,vP; varying float vM,vDist;
+// sculpt: 1 — игрушки, 2 — фигуры. На каждом месте они из своего материала: лёд, стриженый куст или мрамор, золото, дерево
+export const propMaterial = (U, fog, sculpt = 0) => new THREE.ShaderMaterial({ uniforms: U, defines: { SCULPT: sculpt }, side: THREE.DoubleSide, vertexShader: `uniform float uTime,uWind; attribute vec3 color; attribute float mat,hinge; uniform sampler2D uMask; varying float vWarm; varying vec3 vC,vN,vE,vP; varying float vM,vDist;
 void main(){ vec3 p=position,n=normal; vM=mat; vC=color; vP=position; if(mat>7.5){ float fast=mat>8.5?1.:0.,q=abs(p.x-hinge),a=sin(uTime*mix(7.,15.,fast)*(.4+.6*uWind)+hinge*9.)*mix(.55,.8,fast)+.2; p.y+=q*sin(a); p.x=hinge+(p.x-hinge)*cos(a); } else if(mat>6.5){ float a=uTime*.5*uWind,c=cos(a),s=sin(a); p.y-=1.5; p.xy=mat2(c,s,-s,c)*p.xy; p.y+=1.5; n.xy=mat2(c,s,-s,c)*n.xy; }
  vec4 w=modelMatrix*vec4(p,1.); if(abs(mat-3.)<.1||abs(mat-5.)<.1){ float k=clamp(p.y,0.,2.6)*.028*uWind; w.x+=(sin(uTime*1.3+w.x*.8+w.z*.6)+.4*sin(uTime*3.7+p.x*9.+p.y*7.))*k; w.z+=cos(uTime*1.1+w.z*.9)*k*.6; }
  vN=normalize(mat3(modelMatrix)*n); vE=cameraPosition-w.xyz; vWarm=max(abs(w.x),abs(w.z))<12.8?texture2D(uMask,w.xz/26.+.5).b:0.; vec4 m=viewMatrix*w; vDist=-m.z; gl_Position=projectionMatrix*m; }`,
-  fragmentShader: `${fog} uniform vec3 uSun,uDir; uniform float uAmb,uGlow,uTime,uNight; varying float vWarm; varying vec3 vC,vN,vE,vP; varying float vM;
+  fragmentShader: `${fog} uniform vec3 uSun,uDir; uniform vec3 uTop,uLow; uniform int uPlace; uniform float uAmb,uGlow,uTime,uNight; varying float vWarm; varying vec3 vC,vN,vE,vP; varying float vM;
 float h3(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); } float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
-void main(){ vec3 n=normalize(vN),e=normalize(vE),c=vC; if(dot(n,e)<0.&&vM<2.5) n=-n; int m=int(vM+.5); float rough=.12,sh=20.,thin=0.,rim=pow(1.-abs(dot(n,e)),2.6),fz=0.;
+void main(){ vec3 n=normalize(vN),e=normalize(vE),c=vC; if(dot(n,e)<0.&&vM<2.5) n=-n; int m=int(vM+.5); float rough=.12,sh=20.,thin=0.,rim=pow(1.-abs(dot(n,e)),2.6),fz=0.; float lum=dot(c,vec3(.3,.59,.11)); vec3 raw=n;
+ if(uPlace>0&&SCULPT==0&&m!=4&&m!=6){ bool leaf=m==3&&c.g>c.r*.98&&c.g>c.b*1.1; if(leaf) c=uPlace==1?mix(c,vec3(.55,.66,.68)*(.4+lum),.62):uPlace==2?c*vec3(.78,.86,.72):uPlace==3?c*vec3(.6,.74,.68):c*vec3(.8,.84,.62); else { float k=uPlace==1?.42:.34; vec3 t=uPlace==1?vec3(.92,1.,1.1):uPlace==2?vec3(1.05,1.,.9):uPlace==3?vec3(1.,.95,1.02):vec3(1.05,.98,.86); c=mix(c,vec3(lum),k)*t; } }
  if(m==1){ float a=n3(vP*95.),b=n3(vP*38.); c*=.8+.28*a+.14*b; n=normalize(n+(vec3(n3(vP*70.),n3(vP*70.+9.),n3(vP*70.+21.))-.5)*.75); fz=.34; rough=0.; }
  else if(m==2){ rough=.75; sh=60.; } else if(m==3){ thin=.45; rough=.1; } else if(m==5){ thin=.5; rough=.08; }
  else if(m==6){ n=normalize(n+vec3(sin(vP.x*34.+uTime*5.),0.,cos(vP.z*31.-uTime*4.))*.05); rough=1.1; sh=70.; }
+ if(uPlace==1&&SCULPT==0&&(m<4||m==5)){ float s=smoothstep(.3,.62,raw.y+.4*(n3(vP*9.)-.5)); c=mix(c,vec3(.93,.97,1.),s*.92); }
  float d=dot(n,uDir),lit=max(d,0.)+.0,wrap=m==1||m==3||m==5?max((d+.35)/1.35,0.):lit,sky=n.y*.5+.5;
  vec3 amb=mix(vec3(.6,.66,.52),vec3(.98,1.,1.1),sky)*(uAmb+.06); vec3 col=c*(amb*mix(.72,1.,smoothstep(-.05,.3,vP.y))+uSun*(wrap*.52+max(-d,0.)*thin*.45));
  col+=uSun*pow(max(dot(n,normalize(uDir+e)),0.),sh)*rough+rough*.22*rim*vec3(.8,.9,1.)*uAmb; col+=fz*rim*mix(c,vec3(1.),.5)*uAmb;
+ if(SCULPT>0&&uPlace>0&&m!=4){ vec3 rf=reflect(-e,raw),env=mix(uLow,uTop,clamp(rf.y*1.4+.2,0.,1.)); float hot=pow(max(dot(rf,uDir),0.),60.),dk=mix(.5,1.,smoothstep(.02,.4,lum)); m=4+20;
+  if(uPlace==1){ float v=n3(vP*7.)*.6+n3(vP*19.)*.4; vec3 ice=mix(vec3(.42,.68,.84),vec3(.90,.98,1.),.3+.5*v*raw.y+.55*rim); col=ice*(uAmb*.85+.12+uSun*(max(d,0.)*.35+max(-d,0.)*.25))*mix(.8,1.,dk)+env*(.18+.6*rim)+uSun*hot*.9; col=mix(col,vec3(.95,.98,1.)*(uAmb+uSun*.35*max(d,0.)),smoothstep(.62,.9,raw.y+.3*(v-.5))*.85); }
+  else if(uPlace==2&&SCULPT==1){ float a=n3(vP*46.),b=n3(vP*17.); vec3 q=normalize(raw+(vec3(a,n3(vP*46.+9.),n3(vP*46.+21.))-.5)*1.3); vec3 g=mix(vec3(.07,.17,.06),vec3(.42,.58,.2),a*.6+b*.3)*mix(.45,1.,dk); col=g*(uAmb*(.7+.4*q.y)+uSun*max(dot(q,uDir)+.2,0.)*.75); }
+  else if(uPlace==2){ float v=smoothstep(.46,.5,n3(vP*5.+n3(vP*11.)*1.6))*smoothstep(.56,.5,n3(vP*5.+n3(vP*11.)*1.6)); vec3 g=mix(vec3(.93,.91,.87),vec3(.66,.66,.68),v*.5)*mix(.8,1.,dk); col=g*(mix(vec3(.72,.7,.66),vec3(1.,1.,1.06),sky)*uAmb*.92+uSun*max(d,0.)*.45)+rim*.12*uAmb; }
+  else if(uPlace==3){ vec3 au=vec3(1.,.77,.38); float ev=dot(env,vec3(.3,.5,.2)); float band=.5+.5*sin(rf.x*9.+rf.y*14.); vec3 v=vec3(ev*1.3+.1)+env*.25+vec3(1.,.86,.66)*uNight*(.16+.75*smoothstep(.55,.95,band)*smoothstep(-.2,.25,rf.y)*smoothstep(.75,.3,rf.y))+uAmb*.42*(raw.y*.5+.5)+hot*1.4*uSun+uSun*max(d,0.)*.3; col=au*v*mix(.62,1.05,dk)+rim*.25*vec3(1.,.85,.6); }
+  else { float a=n3(vec3(vP.x*3.,vP.y*3.,vP.z*3.)),w=sin((length(vP.xz)*46.+vP.y*9.)+a*9.)*.5+.5; vec3 g=mix(vec3(.27,.17,.10),vec3(.62,.46,.31),w*.45+a*.4)*mix(.5,1.,dk); col=g*(uAmb*(.72+.3*sky)+uSun*max(d,0.)*.62)+uSun*hot*.12; } }
  if(m==4) col=mix(col,vC*1.12,.55+.45*step(.1,uGlow)); else { col*=mix(vec3(1.),vec3(.68,.72,.92),uNight); col+=c*vec3(1.,.66,.32)*vWarm*uNight*.75; } col=mix(col,vec3(1.)-exp(-col*1.35)*1.04,smoothstep(.7,1.2,max(col.r,max(col.g,col.b)))*.8);
  gl_FragColor=vec4(mix(col,uFog,smoothstep(uRange.x,uRange.y,vDist)*.85),1.); }` });

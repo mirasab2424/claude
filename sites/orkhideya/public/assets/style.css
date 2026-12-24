@@ -159,6 +159,6 @@ footer{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;ba
 .gift .btn{background:#fff;border-color:#fff;color:var(--plum)}.gift .btn:hover{background:var(--pink);border-color:var(--pink)}
 @media (max-width:860px){.gift{grid-template-columns:minmax(0,1fr)}.hero-foot .name-form{width:100%}}
 @media (max-width:480px){.name-form input{font-size:22px;padding-left:16px}.hero-foot .name-form .btn{padding:10px 16px}}
-.gift>a{align-self:stretch}
+.gift>a,.gift>.strips{align-self:stretch}.gift>.strips{position:relative;padding:0;min-height:0;aspect-ratio:4/3;overflow:hidden;background:#fff}.strips a{position:absolute;inset:0;transition:clip-path .7s cubic-bezier(.3,.8,.25,1);color:#fff}.strips span{position:absolute;left:var(--at,50%);bottom:22px;transform:translateX(-50%);padding:9px 20px;border-radius:99px;background:#0d1a14c9;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .25s}.strips .on span{opacity:1;transition-delay:.3s}@media (min-width:861px){.gift>.strips{aspect-ratio:auto;min-height:600px}}
 .gift.turn{background:#17402c}.gift.turn .btn{color:#17402c}.gift.turn .btn:hover{color:var(--plum)}
-@media (min-width:861px){.gift.turn{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.gift.turn>a{order:2}}
+@media (min-width:861px){.gift.turn{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.gift.turn>a,.gift.turn>.strips{order:2}}
