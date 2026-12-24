@@ -1,6 +1,6 @@
 // Стеклянный шар или колба на подставке: стекло, иней, снег/лепестки/золото внутри, гравировка с именем.
 import { THREE, makeStage, rng } from '../assets/blooms.js?v=4';
-import { build } from './inside.js?v=1';
+import { build } from './inside.js?v=2';
 const TAU = Math.PI * 2, { sin, cos, sqrt, hypot, PI, min, max, abs, exp } = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 export const LOOK = {

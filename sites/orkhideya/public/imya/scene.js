@@ -187,7 +187,7 @@ export async function createScene(canvas, { calm = false } = {}) {
   const shots = new Map(), spot = new THREE.Vector3();
   /** Портреты цветов этого букета, того же вида и цвета: снимаем сами головки в той же сцене, новых шейдеров не нужно. */
   function portraits(px = 120) {
-    const need = list.filter((x, i) => !shots.has(x.type + x.color) && list.findIndex((y) => y.type === x.type && y.color === x.color) === i);
+    const need = list.filter((x, i) => !shots.has(x.type + x.color + px) && list.findIndex((y) => y.type === x.type && y.color === x.color) === i);
     if (need.length) {
       const seen = [root, air, env, holder].map((o) => [o, o.visible]), ks = list.map((x) => x.k), h = { y: holder.rotation.y, s: holder.scale.x, p: holder.position.clone() }, ratio = renderer.getPixelRatio();
       root.visible = air.visible = env.visible = false; holder.visible = true; holder.rotation.y = 0; holder.scale.setScalar(1); renderer.setPixelRatio(1); renderer.setSize(px, px, false); camera.clearViewOffset(); camera.aspect = 1; camera.updateProjectionMatrix();
@@ -195,11 +195,11 @@ export async function createScene(canvas, { calm = false } = {}) {
         for (const y of list) y.mesh.visible = y === x; x.k = 1; const b = x.bump; x.bump = 0; apply(x); x.bump = b; x.mesh.updateWorldMatrix(true, false); x.mesh.geometry.boundingSphere || x.mesh.geometry.computeBoundingSphere();
         const q = x.mesh.geometry.boundingSphere, at = q.center.clone().applyMatrix4(x.mesh.matrixWorld), face = new THREE.Vector3(0, 1, 0).applyQuaternion(x.mesh.quaternion), tall = ['tulip', 'calla', 'iris', 'sprayrose', 'alstroemeria', 'camomile'].includes(x.type);
         camera.position.copy(at).addScaledVector(face.multiplyScalar(tall ? 0.5 : 1).add(new THREE.Vector3(0, 0, tall ? 0.8 : 0.35)).normalize(), (q.radius * x.mesh.scale.x * 1.12) / Math.tan((camera.fov * Math.PI) / 360)); camera.lookAt(at); stage.render();
-        const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(canvas, 0, 0); shots.set(x.type + x.color, c.toDataURL('image/png'));
+        const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(canvas, 0, 0); shots.set(x.type + x.color + px, c.toDataURL('image/png'));
       }
       list.forEach((x, i) => { x.mesh.visible = true; x.k = ks[i]; apply(x); }); for (const [o, v] of seen) o.visible = v; holder.rotation.y = h.y; holder.scale.setScalar(h.s); holder.position.copy(h.p); renderer.setPixelRatio(ratio); stage.resize(); aim(); dirty = true; stage.render();
     }
-    return list.map((x) => shots.get(x.type + x.color));
+    return list.map((x) => shots.get(x.type + x.color + px));
   }
 
   return {

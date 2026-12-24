@@ -111,13 +111,16 @@ $('#save').onclick = async () => { const c = await poster(); const b = await new
 
 /** Картинка 1080×1920: небо сцены, имя, букет, логотип. */
 async function poster() {
-  const { LOOK } = await import('./scene.js?v=6'), look = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W, height: H }), g = c.getContext('2d');
+  const { LOOK } = await import('./scene.js?v=7'), look = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W, height: H }), g = c.getContext('2d');
   const sky = g.createRadialGradient(W / 2, H * 0.47, 0, W / 2, H * 0.47, H * 0.72); look.sky.forEach((x, i) => sky.addColorStop([0, 0.58, 1][i], x)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  if (view) g.drawImage(view.snapshot(W, H, { x: 60, y: 560, w: 960, h: 960 }), 0, 0);
+  if (view) g.drawImage(view.snapshot(W, H, { x: 80, y: 540, w: 920, h: 880 }), 0, 0);
   await Promise.all([document.fonts.load('90px Yeseva', shown()), document.fonts.load('40px Golos', shown())]);
   g.fillStyle = look.ink; g.textAlign = 'center'; g.font = '500 40px Golos'; g.fillText(T().poster, W / 2, 330);
   let px = 190; do { g.font = `${px}px Yeseva`; px -= 6; } while (g.measureText(shown()).width > 940 && px > 40); g.fillText(shown(), W / 2, 500);
-  const im = new Image(); im.src = st.scene === 'morning' ? '../img/logo.svg?v=3' : '../img/logo-white.svg?v=3'; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, W / 2 - 150, 1590, 300, 154);
+  // расшифровка: цветок и его буква, длинное имя — в два ряда
+  const fs = flowers(), pics = view ? view.portraits(200) : [], per = fs.length > 9 ? Math.ceil(fs.length / 2) : fs.length, cell = Math.min(128, 960 / per), rows = Math.ceil(fs.length / per);
+  for (const [i, f] of fs.entries()) { const r = Math.floor(i / per), n = Math.min(per, fs.length - r * per), x = W / 2 + ((i % per) - (n - 1) / 2) * cell, y = 1560 + (r - (rows - 1) / 2) * (cell + 62); const p = new Image(); p.src = pics[i] || ''; await p.decode().catch(() => {}); if (p.naturalWidth) g.drawImage(p, x - cell * 0.46, y - cell * 0.92, cell * 0.92, cell * 0.92); g.font = `${Math.min(46, cell * 0.42)}px Yeseva`; g.fillText(f.gift ? '+' : f.letter, x, y + 44); }
+  const im = new Image(); im.src = st.scene === 'morning' ? '../img/logo.svg?v=3' : '../img/logo-white.svg?v=3'; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, W / 2 - 150, 1710, 300, 154);
   return c;
 }
 
@@ -156,7 +159,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('clic
 if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);
 setLang(lang); if (given) letter(); else mode('make');
 try {
-  const { createScene } = await import('./scene.js?v=6');
+  const { createScene } = await import('./scene.js?v=7');
   view = await createScene($('#c'), { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
   view.onNote = (f, i) => { ring(f.note); mark(f, i); }; view.onPick = (i) => { wake(); view.pulse(i); }; last = ''; update();
   if (html.dataset.mode === 'closed') view.closed(shown());
