@@ -173,7 +173,9 @@ export async function createScene(canvas, { calm = false } = {}) {
     const need = move || dirty || drag || Math.abs(vel) > 0.01; dirty = false; return need;
   }
   let on = false, raf = 0, last = 0, clock = 0;
-  let filming = false; const run = (now) => { raf = 0; if (filming || !on || document.hidden) return; const dt = Math.min(0.06, Math.max(0, (now - last) / 1000)); last = now; clock += dt; if (tick(clock, dt)) stage.render(); raf = requestAnimationFrame(run); };
+  /* медленный телефон: если кадры идут дольше 30 мс, понижаем чёткость, но не ниже обычной */
+  let frames = 0, spent = 0; const ease = (ms) => { const q = renderer.getPixelRatio(); if (q <= 1 || ms > 400) return; spent += ms; if (++frames < 40) return; if (spent / frames > 30) { renderer.setPixelRatio(Math.max(1, q - 0.4)); stage.resize(); aim(); dirty = true; } frames = spent = 0; };
+  let filming = false; const run = (now) => { raf = 0; if (filming || !on || document.hidden) return; ease(now - last); const dt = Math.min(0.06, Math.max(0, (now - last) / 1000)); last = now; clock += dt; if (tick(clock, dt)) stage.render(); raf = requestAnimationFrame(run); };
   const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(run); } };
   new IntersectionObserver((list) => { on = list.at(-1).isIntersecting; if (on) kick(); }).observe(canvas); document.addEventListener('visibilitychange', kick);
 

@@ -1,6 +1,6 @@
 // Стеклянный шар или колба на подставке: стекло, иней, снег/лепестки/золото внутри, гравировка с именем.
 import { THREE, makeStage, rng } from '../assets/blooms.js?v=4';
-import { build } from './inside.js?v=2';
+import { build } from './inside.js?v=3';
 const TAU = Math.PI * 2, { sin, cos, sqrt, hypot, PI, min, max, abs, exp } = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 export const LOOK = {
@@ -151,7 +151,9 @@ void main(){ vec3 e=normalize(cameraPosition-vP),n=normalize(vN); if(!gl_FrontFa
     const need = !calm || dirty || drag || abs(vel) > 0.01 || energy > 0.02 || abs(tiltV) > 0.01 || frost !== frostGoal || grow !== growGoal; dirty = false; return need;
   }
   let on = false, raf = 0, last = 0, clock = 0;
-  let filming = null; const run = (now) => { raf = 0; if (filming) return; if (!on || document.hidden) return; const dt = min(0.05, max(0, (now - last) / 1000)); last = now; clock += dt; if (tick(clock, dt)) stage.render(); raf = requestAnimationFrame(run); };
+  /* медленный телефон: если кадры идут дольше 30 мс, понижаем чёткость, но не ниже обычной */
+  let frames = 0, spent = 0; const ease = (ms) => { const q = renderer.getPixelRatio(); if (q <= 1 || ms > 400) return; spent += ms; if (++frames < 40) return; if (spent / frames > 30) { renderer.setPixelRatio(Math.max(1, q - 0.4)); stage.resize(); aim(); dirty = true; } frames = spent = 0; };
+  let filming = null; const run = (now) => { raf = 0; if (filming) return; if (!on || document.hidden) return; ease(now - last); const dt = min(0.05, max(0, (now - last) / 1000)); last = now; clock += dt; if (tick(clock, dt)) stage.render(); raf = requestAnimationFrame(run); };
   const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(run); } };
   new IntersectionObserver((l) => { on = l.at(-1).isIntersecting; if (on) kick(); }).observe(canvas); document.addEventListener('visibilitychange', kick);
 

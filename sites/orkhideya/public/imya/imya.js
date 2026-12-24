@@ -113,7 +113,7 @@ $('#save').onclick = async () => { const c = await poster(); give(await new Prom
 const SPOT = { x: 80, y: 540, w: 920, h: 880 };
 /** Слои картинки и видео 1080×1920: небо; имя с логотипом; портреты цветов с буквами. k — множитель размера. */
 async function layers(k = 1) {
-  const { LOOK } = await import('./scene.js?v=8'), look = LOOK[st.scene], W = 1080, H = 1920, sheet = () => { const c = el('canvas', { width: W * k, height: H * k }), g = c.getContext('2d'); g.scale(k, k); g.fillStyle = look.ink; g.textAlign = 'center'; return [c, g]; };
+  const { LOOK } = await import('./scene.js?v=9'), look = LOOK[st.scene], W = 1080, H = 1920, sheet = () => { const c = el('canvas', { width: W * k, height: H * k }), g = c.getContext('2d'); g.scale(k, k); g.fillStyle = look.ink; g.textAlign = 'center'; return [c, g]; };
   const [back, b] = sheet(), [top, g] = sheet(), sky = b.createRadialGradient(W / 2, H * 0.47, 0, W / 2, H * 0.47, H * 0.72); look.sky.forEach((x, i) => sky.addColorStop([0, 0.58, 1][i], x)); b.fillStyle = sky; b.fillRect(0, 0, W, H);
   await Promise.all([document.fonts.load('90px Yeseva', shown()), document.fonts.load('40px Golos', shown())]);
   g.font = '500 40px Golos'; g.fillText(T().poster, W / 2, 330);
@@ -180,7 +180,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('clic
 if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);
 setLang(lang); if (given) letter(); else mode('make');
 try {
-  const { createScene } = await import('./scene.js?v=8');
+  const { createScene } = await import('./scene.js?v=9');
   view = await createScene($('#c'), { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
   view.onNote = (f, i) => { ring(f.note); mark(f, i); }; view.onPick = (i) => { wake(); view.pulse(i); }; last = ''; update();
   if (html.dataset.mode === 'closed') view.closed(shown());

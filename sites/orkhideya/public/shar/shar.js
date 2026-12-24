@@ -73,7 +73,7 @@ $('#save').onclick = async () => { say(T().drawing); await new Promise((ok) => s
 const give = (b, name, done) => video.give(b, name, { box: $('#status'), take: T().take, done });
 /** Общее для картинки и видео 1080×1920: небо, текст, логотип. scale — множитель размера. */
 async function layers(scale = 1) {
-  const { LOOK } = await import('./scene.js?v=3'), k = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W * scale, height: H * scale }), g = c.getContext('2d'), sky = g.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H * 0.42, H * 0.72), back = c;
+  const { LOOK } = await import('./scene.js?v=4'), k = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W * scale, height: H * scale }), g = c.getContext('2d'), sky = g.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H * 0.42, H * 0.72), back = c;
   g.scale(scale, scale); k.sky.forEach((x, i) => sky.addColorStop([0, 0.58, 1][i], x)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
   const top = el('canvas', { width: W * scale, height: H * scale }), t = top.getContext('2d'); t.scale(scale, scale); await document.fonts.load('44px Golos', 'Аә'); return words(t, k, W).then(() => ({ back, top }));
 }
@@ -121,7 +121,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('clic
 if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);
 setLang(lang); if (given) letter(); else mode('make');
 try {
-  const { createScene } = await import('./scene.js?v=3'); view = await createScene($('#c'), { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
+  const { createScene } = await import('./scene.js?v=4'); view = await createScene($('#c'), { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
   view.set(look()); view.onShake = () => { if (html.dataset.mode === 'closed') reveal(); else music.chime(); }; if (html.dataset.mode === 'closed') view.closed(); else if (html.dataset.mode === 'make') setTimeout(() => view.shake(0.45), 500);
   new ResizeObserver(fit).observe($('#scene')); fit(); html.classList.add('live3d'); $('#film').hidden = !video.mime;
 } catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = html.dataset.mode !== 'make'; $('#save').hidden = $('#film').hidden = $('#shake').hidden = true; }
