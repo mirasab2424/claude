@@ -95,7 +95,7 @@ $('#save').onclick = async () => { const c = await poster(); const b = await new
 
 /** Картинка 1080×1920: небо сцены, имя, букет, логотип. */
 async function poster() {
-  const { LOOK } = await import('./scene.js?v=4'), look = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W, height: H }), g = c.getContext('2d');
+  const { LOOK } = await import('./scene.js?v=5'), look = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W, height: H }), g = c.getContext('2d');
   const sky = g.createRadialGradient(W / 2, H * 0.47, 0, W / 2, H * 0.47, H * 0.72); look.sky.forEach((x, i) => sky.addColorStop([0, 0.58, 1][i], x)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
   if (view) g.drawImage(view.snapshot(W, H, { x: 60, y: 560, w: 960, h: 960 }), 0, 0);
   await Promise.all([document.fonts.load('90px Yeseva', shown()), document.fonts.load('40px Golos', shown())]);
@@ -140,7 +140,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('clic
 if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);
 setLang(lang); if (given) letter(); else mode('make');
 try {
-  const { createScene } = await import('./scene.js?v=4');
+  const { createScene } = await import('./scene.js?v=5');
   view = await createScene($('#c'), { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
   view.onNote = (f) => ring(f.note); last = ''; update();
   if (html.dataset.mode === 'closed') view.closed(shown());

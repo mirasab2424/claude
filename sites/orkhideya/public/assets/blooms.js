@@ -332,6 +332,27 @@ const TO_YOU = ['orchid', 'gerbera', 'lily', 'sunflower', 'anemone', 'iris', 'ca
 /** На сколько поднять или утопить головку: высокие цветы глубже, маленькие выше. */
 const RISE = { tulip: -0.26, calla: -0.3, orchid: 0.34, iris: -0.1, sprayrose: -0.12, camomile: -0.05, alstroemeria: -0.08, hydrangea: -0.12, carnation: 0.05, ranunculus: 0.08, sunflower: 0.12, gerbera: 0.12, anemone: 0.12, dahlia: 0.05, delphinium: -0.12, protea: -0.08, cotton: -0.1 };
 
+/* ---------- к букету: плюшевый мишка и гелевые шары ---------- */
+function teddy(own, ribbon) {
+  const g = new THREE.Group(), hair = new THREE.ConeGeometry(0.0095, 0.036, 3, 1, true).translate(0, 0.012, 0), hm = new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.6 }), F = '#b98458', L = '#ecd2ae', tufts = [], R = rng(3), ball = new THREE.SphereGeometry(1, 28, 20); own.push(hair, hm, ball);
+  const mats = new Map(), mat = (c, o = {}) => { if (!mats.has(c)) { const m = new THREE.MeshStandardMaterial({ color: c, roughness: 1, envMapIntensity: 0.6, ...o }); mats.set(c, m); own.push(m); } return mats.get(c); };
+  const lump = (p, k, c, rot = [0, 0, 0], fur = 1, o) => { const m = mesh(ball, mat(c, o)); m.position.set(...p); m.scale.set(...k); m.rotation.set(...rot); g.add(m); m.updateMatrix(); if (!fur) return;
+    const n = Math.round(520 * (k[0] * k[1] + k[1] * k[2] + k[0] * k[2]) * 21), q = new THREE.Vector3(), d = new THREE.Vector3(), c1 = new THREE.Color(c); for (let i = 0; i < n; i++) { const y = 1 - (2 * (i + 0.5)) / n, s = sqrt(1 - y * y), a = i * GOLD; q.set(cos(a) * s, y, sin(a) * s); d.set(q.x / k[0], q.y / k[1] - 1.9, q.z / k[2]).applyEuler(m.rotation).normalize(); d.x += (R() - 0.5) * 0.6; d.y += (R() - 0.5) * 0.6; d.z += (R() - 0.5) * 0.7; tufts.push([q.applyMatrix4(m.matrix).clone(), d.normalize().clone(), c1.clone().multiplyScalar(0.92 + R() * 0.2), 0.75 + R() * 0.5]); } };
+  lump([0, 0.33, 0], [0.29, 0.33, 0.26], F); lump([0, 0.31, 0.075], [0.21, 0.25, 0.205], L); lump([0, 0.8, 0.02], [0.265, 0.24, 0.235], F); lump([0, 0.735, 0.2], [0.125, 0.095, 0.095], L);
+  for (const d of [-1, 1]) { lump([d * 0.2, 0.99, 0], [0.095, 0.095, 0.055], F); lump([d * 0.2, 0.985, 0.03], [0.06, 0.06, 0.036], L); lump([d * 0.3, 0.39, 0.1], [0.095, 0.2, 0.1], F, [-0.55, 0, d * 0.5]); lump([d * 0.2, 0.11, 0.26], [0.115, 0.115, 0.2], F, [0, d * 0.28, 0]); lump([d * 0.25, 0.115, 0.43], [0.082, 0.084, 0.03], L, [0, d * 0.28, 0]);
+    lump([d * 0.092, 0.835, 0.237], [0.026, 0.03, 0.02], '#1d1412', [0, 0, 0], 0, { roughness: 0.12, envMapIntensity: 1.4 }); }
+  lump([0, 0.785, 0.288], [0.042, 0.03, 0.026], '#33211b', [0, 0, 0], 0, { roughness: 0.35 });
+  const smile = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.05, 0.712, 0.29], [-0.022, 0.697, 0.3], [0, 0.712, 0.303], [0.022, 0.697, 0.3], [0.05, 0.712, 0.29]].map((p) => new THREE.Vector3(...p))), 20, 0.005, 5); own.push(smile); g.add(new THREE.Mesh(smile, mat('#33211b')));
+  const im = new THREE.InstancedMesh(hair, hm, tufts.length), o = new THREE.Object3D(); im.receiveShadow = true; im.frustumCulled = false; tufts.forEach(([p, d, c, k], i) => { o.position.copy(p); o.quaternion.setFromUnitVectors(UP, d); o.scale.set(1, k, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c); }); own.push(im); g.add(im);
+  for (const d of [-1, 1]) { const m = mesh(ball, ribbon); m.position.set(d * 0.085, 0.575, 0.245); m.scale.set(0.085, 0.05, 0.03); m.rotation.z = d * 0.35; g.add(m); } { const m = mesh(ball, ribbon); m.position.set(0, 0.57, 0.262); m.scale.set(0.028, 0.034, 0.03); g.add(m); }
+  return g;
+}
+function balloon(own, color, heart) {
+  const b = new Bag(1), id = [1, 1, 1]; b.grid(48, 36, (u, v) => { const a = u * PI, t = v * PI, x = cos(a) * sin(t), y = -cos(t), z = -sin(a) * sin(t); if (heart) return [x * 0.98, y * 0.82 + 0.5 * sqrt(abs(x) + 0.012) * (1 - 0.25 * abs(x)) - 0.1, z * 0.56, id]; const k = y < 0 ? 1 - 0.13 * y * y : 1; return [x * 0.86 * k, y * (y < 0 ? 1.12 : 0.95), z * 0.86 * k, id]; });
+  const g = b.done(), m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.85, transparent: true, opacity: 0.95, side: THREE.DoubleSide }), knot = new THREE.ConeGeometry(0.07, 0.12, 14).translate(0, heart ? -0.95 : -1.13, 0); own.push(g, m, knot); const q = new THREE.Group(); q.add(mesh(g, m), mesh(knot, m)); q.children.forEach((x) => { x.castShadow = false; }); return q;
+}
+export const GIFTS = ['bear', 'balloons'];
+
 /** spec: { flowers:[{type,color,count}], greens:[id], wrap:id|'none' }. apart — головки не рисовать, а отдать списком (userData.heads). clear — зелень только по краям сзади. */
 export function buildBouquet(spec, { apart = false, clear = false } = {}) {
   const root = new THREE.Group(), group = new THREE.Group(), R = rng(11), own = [], batches = new Map(), heads = []; root.add(group);
@@ -401,6 +422,11 @@ export function buildBouquet(spec, { apart = false, clear = false } = {}) {
     }
     const b = new Bag(1); b.grid(16, 10, (u, v) => { const a = u * PI, t = v * PI, s = sin(t); return [cos(a) * s * 0.1, cos(t) * 0.095 + 0.008 * sin(a * 5), 0.33 - sin(a) * s * 0.075, [1, 1, 1]]; }); const g = b.done(); own.push(g); handle.add(mesh(g, silk));
   }
+  const gifts = any ? (spec.gifts || []).filter((x) => GIFTS.includes(x)) : [];
+  if (gifts.includes('bear')) { const k = 1.32 * K, x = (inBox ? rimR * 0.98 + 0.18 : spec.wrap === 'vase' ? 0.72 * K + 0.42 * k : 0.62 * K + 0.3 * k), b = teddy(own, silk); b.scale.setScalar(k); b.position.set(x - (inBox ? 0.12 * rimR : 0), bottom, inBox ? rimR * 0.62 : 0.45 * K); b.rotation.y = -0.22; group.add(b); rimR = max(rimR, x + 0.42 * k); }
+  if (gifts.includes('balloons')) { const line = cloth('#e9dfe4', { roughness: 0.5 }); // нитки сходятся там же, где лента
+    [['#b3173c', 0, 0.15, 1.55, 0.74, 1], [rib, -1.05, 0.62, 0.95, 0.6, 0], ['#f6eee8', 1.1, 0.7, 1.05, 0.6, 0]].forEach(([c, x, z, up, r, heart], i) => { const y = D + up * K, q = balloon(own, c, heart), X = x * K, Z = -(0.75 + z) * K; q.scale.setScalar(r * K); q.position.set(X, y, Z); q.rotation.set(0.06, [0.1, 0.4, -0.4][i], [0.05, 0.14, -0.13][i]); group.add(q);
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(X, y - r * K, Z), new THREE.Vector3(X * 0.75, D * 0.7, Z * 0.95), new THREE.Vector3(X * 0.2, 0.2, inBox ? -rimR * 0.4 : -0.3 * K)]), 24, 0.008 * K, 5); own.push(g); group.add(mesh(g, line)); }); root.userData.tall = max(root.userData.tall || 0, D + 2.35 * K); rimR = max(rimR, 1.85 * K); }
   const s = min(1, 4 / D); group.scale.setScalar(s); // большой букет уменьшаем, чтобы он помещался в карту теней
   root.userData = { top: max(D + 0.7, root.userData.tall || 0) * s, bottom: bottom * s, radius: (rimR + 0.2) * s, scale: s, heads, dispose: () => own.forEach((x) => x.dispose()) };
   return root;
