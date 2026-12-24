@@ -1,7 +1,7 @@
 // «Приглашение на той»: конверт с печатью, внутри приглашение с календарём, картой и ответом гостя. Всё содержание едет в ссылке.
 import { STYLES, EVENTS, TUNES, LISTS, LIMIT, READY, MIN, MAX, encode, decode, digits, mapUrl } from './codec.js?v=1';
-import { EVENT, KIND, SAMPLE, TEXT, UI, KZ } from './texts.js?v=3';
-import { COLORS, HORN, lines, draw, film } from './card.js?v=2';
+import { EVENT, KIND, SAMPLE, TEXT, UI, KZ } from './texts.js?v=4';
+import { COLORS, HORN, lines, draw, film, place } from './card.js?v=3';
 import { box } from '../shar/music.js?v=5';
 import { fold } from '../assets/daty.js?v=1';
 import * as video from '../assets/video.js?v=1';
@@ -87,13 +87,27 @@ const say = (x) => { $('#status').textContent = x; }; function named() { const t
 $('#send').onclick = () => { if (named()) go('https://wa.me/?text=' + encodeURIComponent(T().wa(guest.trim(), mine()))); };
 $('#copy').onclick = async () => { if (!named()) return; const u = mine(); try { await navigator.clipboard.writeText(u); say(T().copied); } catch { say(T().manual); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#status').append(ta); ta.select(); } };
 /* список гостей: у каждого своя ссылка и отметка об отправке; хранится только в браузере */
-let crowd = { text: '', sent: [] }; try { const x = JSON.parse(store.get('toi-guests') || 'null'); if (x && typeof x.text === 'string' && Array.isArray(x.sent)) crowd = x; } catch { /* испорченный список */ }
+let crowd = { text: '', sent: [], ans: {} }; try { const x = JSON.parse(store.get('toi-guests') || 'null'); if (x && typeof x.text === 'string' && Array.isArray(x.sent)) crowd = { ans: {}, ...x }; if (!crowd.ans || typeof crowd.ans !== 'object') crowd.ans = {}; } catch { /* испорченный список */ }
 const people = () => [...new Set(crowd.text.split('\n').map((x) => [...x.trim()].slice(0, LIMIT.guest).join('').trim()).filter(Boolean))].slice(0, 300);
+const reply = (n) => (Object.hasOwn(crowd.ans, n) ? Math.min(20, Math.max(0, Math.floor(+crowd.ans[n]) || 0)) : -1);
+function crowdSum() { const P = people(), said = P.map(reply).filter((x) => x >= 0); $('#guests-n').textContent = T().sent(P.filter((n) => crowd.sent.includes(n)).length, P.length, said.length, said.reduce((a, b) => a + b, 0)); $('#cards').hidden = !P.length; store.set('toi-guests', JSON.stringify(crowd)); }
+/** Что ответил гость: отмечает хозяин праздника. */
+function answer(n) { const t = T(), now = reply(n), s = el('select', { onchange: () => { if (s.value === '-1') delete crowd.ans[n]; else crowd.ans[n] = +s.value; crowdSum(); } }, ...[-1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0].concat(now > 10 ? [now] : []).map((v) => el('option', { value: v, textContent: v < 0 ? t.wait : v ? t.will(v) : t.wont, selected: v === now }))); s.setAttribute('aria-label', t.answer(n)); return s; }
 function crowdUi() {
-  const t = T(), P = people(), done = P.filter((n) => crowd.sent.includes(n)).length; $('#guests-n').textContent = t.sent(done, P.length); if (document.activeElement !== $('#guests')) $('#guests').value = crowd.text; $('#guests').placeholder = lang === 'kz' ? 'Айгүл Серікқызы\nМарат ағай\nДана' : 'Айгуль Сериковна\nМарат агай\nДана'; store.set('toi-guests', JSON.stringify(crowd));
-  $('#guests-list').replaceChildren(...P.map((n) => { const was = crowd.sent.includes(n), mark = () => { if (!crowd.sent.includes(n)) crowd.sent.push(n); }, a = button(was ? 'link' : 'btn ghost', was ? t.again : t.give, () => { if (!named()) return; keep('toi', shown(), link()); go('https://wa.me/?text=' + encodeURIComponent(t.wa(n, link(n)))); mark(); crowdUi(); [...document.querySelectorAll('#guests-list .btn')][0]?.focus({ preventScroll: true }); }), b = button('link', t.copyOne, async () => { if (!named()) return; keep('toi', shown(), link()); try { await navigator.clipboard.writeText(t.wa(n, link(n))); b.textContent = t.copiedOne; mark(); setTimeout(crowdUi, 1200); } catch { prompt(t.copyOne, link(n)); } }); for (const [e, x] of [[a, a.textContent], [b, b.textContent]]) e.setAttribute('aria-label', `${x}. ${t.forWho(n)}`); return el('li', { className: was ? 'ok' : '' }, el('span', { textContent: n }), b, a); }));
+  const t = T(), P = people(); crowdSum(); if (document.activeElement !== $('#guests')) $('#guests').value = crowd.text; $('#guests').placeholder = lang === 'kz' ? 'Айгүл Серікқызы\nМарат ағай\nДана' : 'Айгуль Сериковна\nМарат агай\nДана';
+  $('#guests-list').replaceChildren(...P.map((n) => { const was = crowd.sent.includes(n), mark = () => { if (!crowd.sent.includes(n)) crowd.sent.push(n); }, a = button(was ? 'link' : 'btn ghost', was ? t.again : t.give, () => { if (!named()) return; keep('toi', shown(), link()); go('https://wa.me/?text=' + encodeURIComponent(t.wa(n, link(n)))); mark(); crowdUi(); [...document.querySelectorAll('#guests-list .btn')][0]?.focus({ preventScroll: true }); }), b = button('link', t.copyOne, async () => { if (!named()) return; keep('toi', shown(), link()); try { await navigator.clipboard.writeText(t.wa(n, link(n))); b.textContent = t.copiedOne; mark(); setTimeout(crowdUi, 1200); } catch { prompt(t.copyOne, link(n)); } }); for (const [e, x] of [[a, a.textContent], [b, b.textContent]]) e.setAttribute('aria-label', `${x}. ${t.forWho(n)}`); return el('li', { className: was ? 'ok' : '' }, el('span', { textContent: n }), ...(was || reply(n) >= 0 ? [answer(n)] : []), b, a); }));
 }
 $('#guests').addEventListener('input', (e) => { crowd.text = e.target.value; crowdUi(); });
+/* карточки на стол: складываются домиком 90×45 мм, имя с обеих сторон */
+$('#names').onclick = async () => {
+  const P = people().filter((n) => reply(n) !== 0), b = $('#names'); if (!P.length) return; b.disabled = true; try {
+    const c = await place(1240, st.style), src = c.toDataURL('image/jpeg', 0.92), g = document.createElement('canvas').getContext('2d'); await document.fonts.load('italic 500 40px Corm', P.join('')); g.font = 'italic 500 100px Corm';
+    /* имя в одну или две строки: выбираем ту разбивку, где буквы крупнее */
+    const fit = (n) => { const W = n.split(/\s+/), opt = [[n]]; for (let i = 1; i < W.length; i++) opt.push([W.slice(0, i).join(' '), W.slice(i).join(' ')]); return opt.map((r) => [Math.min(r.length > 1 ? 11.5 : 14, 52 / Math.max(...r.map((x) => g.measureText(x).width)) * 100), r]).sort((a, z) => z[0] - a[0])[0]; };
+    const side = (n, cls) => { const [mm, rows] = fit(n); const d = el('div', { className: cls }, el('img', { src, alt: '' }), el('p', {}, ...rows.map((x) => el('span', { textContent: x })))); d.style.color = COLORS[st.style][2]; d.lastChild.style.fontSize = `${mm.toFixed(2)}mm`; return d; }, pages = []; for (let i = 0; i < P.length; i += 6) pages.push(el('section', {}, ...P.slice(i, i + 6).map((n) => el('div', { className: 'tent' }, side(n, 'turned'), side(n, '')))));
+    document.querySelector('.tents')?.remove(); const box = el('div', { className: 'tents' }, ...pages); document.body.append(box); await Promise.all([...box.querySelectorAll('img')].slice(0, 1).map((i) => i.decode())); document.body.classList.add('tents-on'); print();
+  } finally { b.disabled = false; }
+}; addEventListener('afterprint', () => { document.body.classList.remove('tents-on'); document.querySelector('.tents')?.remove(); });
 const picture = (id, w, h, name, done, more) => { $(id).onclick = async () => { const b = $(id); if (!named()) return; b.disabled = true; say(T().drawing); await nap(40); try { const c = await draw(w, h, { style: st.style, kind: KIND[lang][st.event], name: shown(), day: `${day()}, ${hour()}`, place: st.place.trim(), text: words(), ...more() }); const f = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.93)); await video.give(f, name, { box: $('#status'), take: T().take, done: T()[done] }); } finally { b.disabled = false; } }; };
 picture('#save', 1080, 1920, 'toi.jpg', 'saved', () => ({})); picture('#print', 1748, 2480, 'toi-a5.jpg', 'printed', () => ({ url: link(), scan: T().scan }));
 /* видео: 14 секунд, 720×1280 */

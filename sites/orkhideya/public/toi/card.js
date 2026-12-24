@@ -22,6 +22,12 @@ async function compose(W, H, o) {
   g.globalAlpha = 1; if (code) { y += 34 * u; const x0 = Math.round((W - box) / 2), top = Math.round(y); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x0, top, box, box, 14 * u); g.fill(); g.fillStyle = '#1c0716'; for (let j = 0; j < code.size; j++) for (let i = 0; i < code.size; i++) if (code.dark(i, j)) g.fillRect(x0 + (i + quiet) * unit, top + (j + quiet) * unit, unit, unit); g.fillStyle = ink; g.font = `400 ${28 * u}px Golos`; g.fillText(o.scan, W / 2, top + box + 44 * u); }
   g.globalAlpha = 1; };
 }
+/** Фон карточки на стол: цветы в двух углах, W×W/2. Имя печатается поверх обычным текстом. */
+export async function place(W, style) {
+  const [top, bot] = await Promise.all([pic(`t-${style}`), pic(`b-${style}`)]), c = sheet(W, W / 2), g = c.getContext('2d'), [paper, , gold] = COLORS[style], a = W * 0.27, b = W * 0.25, th = a * top.height / (top.width / 2), bh = b * bot.height / (bot.width / 2);
+  g.fillStyle = paper; g.fillRect(0, 0, W, W / 2); g.strokeStyle = gold; g.globalAlpha = 0.55; g.lineWidth = W / 500; g.strokeRect(W * 0.03, W * 0.03, W * 0.94, W * 0.44); g.globalAlpha = 1;
+  g.drawImage(top, 0, 0, top.width / 2, top.height, 0, 0, a, th); g.drawImage(bot, bot.width / 2, 0, bot.width / 2, bot.height, W - b, W / 2 - bh, b, bh); return c;
+}
 const sheet = (W, H) => Object.assign(document.createElement('canvas'), { width: W, height: H });
 export async function draw(W, H, o) { const c = sheet(W, H); (await compose(W, H, o))(c.getContext('2d')); return c; }
 
