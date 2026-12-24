@@ -1,5 +1,5 @@
 // Главная: «Подарок по поводу» и «Мои подарки».
-import { GIFTS, today, picture } from './povod.js?v=2';
+import { GIFTS, today, picture } from './povod.js?v=3';
 import { all, drop } from './moi.js?v=1';
 import { DAYS, next, ics, google } from './daty.js?v=1';
 const T = {
