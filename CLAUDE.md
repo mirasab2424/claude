@@ -97,6 +97,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 корпус — `case.js`, узор — `ornament.js`, фигурки — `dancer.js` и `shar/inside.js`, картинки — `tools/shkatulka_shots.cjs`, проверка — `tools/check_shkatulka.mjs`).
 «Коробки с сюрпризами» — там же, `public/syurpriz/` (1–5 коробок одной ссылкой, у каждой свой час; внутри готовые подарки `GIFTS` или свои из «Моих подарков», открываются в iframe;
 `?k=…`; порядок списков в `codec.js` не менять, новое — в конец; коробки — `boxes.js`, картинки — `tools/syurpriz_shots.cjs`, проверка — `tools/check_syurpriz.mjs`).
+«Цветок, который растёт» — там же, `public/rostok/` (горшок с именем на подоконнике; получатель поливает каждый день, читает записку дня, в назначенный день цветок распускается; `?k=…`; порядок списков в `codec.js` не менять, новое — в конец;
+растения — `plant.js`, горшок и лейка — `pot.js`, сцена — `scene.js`, картинки — `tools/rostok_shots.cjs`, проверка — `tools/check_rostok.mjs`).
 Общее для всех разделов: `assets/kartochka.js` + `assets/qr.js` (карточка А6 с QR в живой букет) и `assets/srok.js` (подарок открывается в назначенный час, `?o=…`).
 На главной: `assets/povod.js` (повод → готовые варианты, картинки `tools/povod_shots.cjs`, проверка `tools/check_povod.mjs`) и `assets/moi.js` («Мои подарки», только в браузере человека), `assets/daty.js` (дата в календарь телефона, проверка `tools/check_daty.mjs`).
 
