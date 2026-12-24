@@ -140,7 +140,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('clic
 
 setLang(lang); if (!given && query.get('k')) say(T().broken); mode(given ? 'low' : 'make');
 try {
-  const { createScene } = await import('./scene.js?v=1'); view = createScene(canvas, { calm, light: matchMedia('(pointer:coarse)').matches || innerWidth < 700 });
+  const { createScene } = await import('./scene.js?v=2'); view = createScene(canvas, { calm, light: matchMedia('(pointer:coarse)').matches || innerWidth < 700 });
   view.setTime(st.time); wordBeds = await plantWord(); frameNow(); if (given) lowStart(); else { view.setBox(bounds(true)); show(); }
   new ResizeObserver(() => { frameNow(); if (html.dataset.mode === 'make') fitMake(); }).observe($('#frame')); html.classList.add('live3d');
 } catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = false; $('#tools').hidden = $('#cover').hidden = $('#intro').hidden = true; }
