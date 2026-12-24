@@ -2,12 +2,12 @@
 import { BRUSHES, FLOWERS, SIZES, brushOf, TIMES, LIMIT, HEART, encode, decode, simplify, along, flower, lines } from './codec.js?v=2';
 
 const UI = {
-  ru: { title: document.title, word: 'Напишите слово', heart: 'Сердце', undo: 'Отменить', clear: 'Очистить поле', close: 'Закрыть', brushes: 'Цветы', timesL: 'Время суток', br: { field: 'Полевые', pink: 'Розовые', red: 'Красные', white: 'Белые', sun: 'Жёлтые', orchid: 'Орхидеи' }, tm: { dawn: 'Рассвет', day: 'День', night: 'Ночь' },
+  ru: { title: document.title, word: 'Напишите слово', heart: 'Сердце', undo: 'Отменить', clear: 'Очистить поле', fold: 'Скрыть панель', unfold: 'Показать панель', close: 'Закрыть', brushes: 'Цветы', timesL: 'Время суток', br: { field: 'Полевые', pink: 'Розовые', red: 'Красные', white: 'Белые', sun: 'Жёлтые', orchid: 'Орхидеи' }, tm: { dawn: 'Рассвет', day: 'День', night: 'Ночь' },
     modes: 'Режим', kinds: 'Вид цветка', shade: (c) => `Оттенок: ${c}`, fl: { rose: 'Роза', tulip: 'Тюльпан', peony: 'Пион', lily: 'Лилия', gerbera: 'Гербера', chrys: 'Хризантема', orchid: 'Орхидея', daisy: 'Ромашка', poppy: 'Мак', corn: 'Василёк', sunflower: 'Подсолнух', lavender: 'Лаванда' }, sizes: ['Крошечный', 'Маленький', 'Обычный', 'Крупный', 'Огромный'],
     col: { red: 'красный', wine: 'бордовый', hot: 'малиновый', pink: 'розовый', blush: 'нежно-розовый', white: 'белый', cream: 'кремовый', yellow: 'жёлтый', lemon: 'лимонный', orange: 'оранжевый', coral: 'коралловый', lilac: 'сиреневый', violet: 'фиолетовый', blue: 'синий', sky: 'голубой', green: 'зеленоватый', bronze: 'бронзовый', dark: 'почти чёрный' },
     cover: (n) => (n ? `Вам послание в поле. От кого: ${n}` : 'Вам послание в поле'), by: (n) => `От кого: ${n}`, down: 'Спуститься к цветам', upAgain: 'Подняться над полем', own: 'Вырастить поле в ответ', shop: 'Живые цветы', back: 'Вернуться к полю',
     wa: (u) => `Вам послание в поле. Откройте и поднимитесь повыше: ${u}`, copied: 'Ссылка скопирована. Вставьте её в любое сообщение.', manual: 'Скопируйте ссылку вручную:', empty: 'Поле пустое. Напишите слово или нарисуйте что-нибудь.', full: 'Поле заполнено. Можно отменить последнюю линию или очистить.', saved: 'Картинка сохранена.', broken: 'Ссылка повреждена, поэтому послание не открылось. Можно вырастить своё поле.', soundOn: 'Выключить звук', soundOff: 'Включить звук' },
-  kz: { title: 'Даладағы хат — «Орхидея», Тараз', word: 'Сөз жазыңыз', heart: 'Жүрек', undo: 'Болдырмау', clear: 'Даланы тазалау', close: 'Жабу', brushes: 'Гүлдер', timesL: 'Тәулік мезгілі', br: { field: 'Дала гүлдері', pink: 'Қызғылт', red: 'Қызыл', white: 'Ақ', sun: 'Сары', orchid: 'Орхидеялар' }, tm: { dawn: 'Таң', day: 'Күндіз', night: 'Түн' },
+  kz: { title: 'Даладағы хат — «Орхидея», Тараз', word: 'Сөз жазыңыз', heart: 'Жүрек', undo: 'Болдырмау', clear: 'Даланы тазалау', fold: 'Панельді жасыру', unfold: 'Панельді көрсету', close: 'Жабу', brushes: 'Гүлдер', timesL: 'Тәулік мезгілі', br: { field: 'Дала гүлдері', pink: 'Қызғылт', red: 'Қызыл', white: 'Ақ', sun: 'Сары', orchid: 'Орхидеялар' }, tm: { dawn: 'Таң', day: 'Күндіз', night: 'Түн' },
     modes: 'Режим', kinds: 'Гүл түрі', shade: (c) => `Реңі: ${c}`, fl: { rose: 'Раушан', tulip: 'Қызғалдақ', peony: 'Пион', lily: 'Лалагүл', gerbera: 'Гербера', chrys: 'Хризантема', orchid: 'Орхидея', daisy: 'Түймедақ', poppy: 'Көкнәр', corn: 'Гүлкекіре', sunflower: 'Күнбағыс', lavender: 'Лаванда' }, sizes: ['Өте кішкентай', 'Кішкентай', 'Қалыпты', 'Үлкен', 'Өте үлкен'],
     col: { red: 'қызыл', wine: 'қою қызыл', hot: 'таңқурай түсті', pink: 'қызғылт', blush: 'ақшыл қызғылт', white: 'ақ', cream: 'кілегей түсті', yellow: 'сары', lemon: 'лимон түсті', orange: 'қызғылт сары', coral: 'маржан түсті', lilac: 'ақшыл күлгін', violet: 'күлгін', blue: 'көк', sky: 'көгілдір', green: 'жасылдау', bronze: 'қола түсті', dark: 'қара дерлік' },
     cover: (n) => (n ? `Сізге далада хат бар. Кімнен: ${n}` : 'Сізге далада хат бар'), by: (n) => `Кімнен: ${n}`, down: 'Гүлдерге түсу', upAgain: 'Даланың үстіне көтерілу', own: 'Жауап ретінде дала өсіру', shop: 'Тірі гүлдер', back: 'Далаға оралу',
@@ -61,12 +61,15 @@ function bounds(make) {
   for (const q of make ? wordBeds : f) { b.x0 = Math.min(b.x0, q.x - 0.4); b.x1 = Math.max(b.x1, q.x + 0.4); b.z0 = Math.min(b.z0, q.z - 0.5); b.z1 = Math.max(b.z1, q.z + 0.4); }
   const pad = Math.max(0, 5 - (b.x1 - b.x0)) / 2; b.x0 -= pad; b.x1 += pad; return b;
 }
-function show() { view?.setFlowers(all()); const n = !!(st.word.trim() || st.strokes.length); $('#undo').disabled = !history.length; $('#clear').disabled = !n; $('#intro').classList.toggle('gone', n); }
+function show() { view?.setFlowers(all()); const n = !!(st.word.trim() || st.strokes.length); $('#undo').disabled = !history.length; $('#clear').disabled = !n; $('#intro').classList.toggle('gone', n || !!pen); }
 let turn = 0;
 async function setWord(stagger = 0.9) { const me = ++turn, next = await plantWord(); if (me !== turn) return; const t = view?.now || 0; wordBeds = next.map((f, i) => ({ ...f, born: t + (calm ? -9 : (i / next.length) * stagger) })); if (html.dataset.mode === 'make') view?.setBox(bounds(true)); show(); }
 
 /* ---------- рисование ---------- */
-const points = () => st.strokes.reduce((a, s) => a + s.points.length, 0), say = (t, b = '#status') => { $(b).textContent = t; };
+const points = () => st.strokes.reduce((a, s) => a + s.points.length, 0), say = (t, b = '#status') => { $(b).textContent = t; if (t && b === '#status') fold(false); };
+/** Панель уезжает вниз, остаётся язычок со стрелкой. Кадр не меняется, поэтому поле не прыгает. */
+function fold(on) { const b = $('#fold'); $('#tools').classList.toggle('folded', on); b.setAttribute('aria-expanded', String(!on)); b.title = on ? T().unfold : T().fold; b.setAttribute('aria-label', b.title); }
+$('#fold').onclick = () => fold(!$('#tools').classList.contains('folded'));
 let pen = null;
 const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 function addPoint(e) {
@@ -74,9 +77,9 @@ function addPoint(e) {
   if (all().length >= LIMIT.flowers || points() + pen.points.length >= LIMIT.points) { say(T().full); return; }
   pen.points.push(q); const bed = strokeBeds[pen.i], next = along(pen.points, st.brush, pen.i + 1), t = view.now; for (let i = bed.length; i < next.length; i++) { bed.push({ ...next[i], born: calm ? t - 9 : t }); ring(next[i].x); } show();
 }
-canvas.addEventListener('pointerdown', (e) => { if (e.button || !view) return; wake(); view.wind(...local(e)); if (html.dataset.mode !== 'make' || pen) return; $('#word').blur(); say(''); canvas.setPointerCapture(e.pointerId); pen = { id: e.pointerId, points: [], i: st.strokes.length }; strokeBeds[pen.i] = []; addPoint(e); });
+canvas.addEventListener('pointerdown', (e) => { if (e.button || !view) return; wake(); view.wind(...local(e)); if (html.dataset.mode !== 'make' || pen) return; $('#word').blur(); say(''); canvas.setPointerCapture(e.pointerId); pen = { id: e.pointerId, points: [], i: st.strokes.length }; strokeBeds[pen.i] = []; $('#tools').classList.add('drawing'); addPoint(e); });
 canvas.addEventListener('pointermove', (e) => { if (!view) return; view.wind(...local(e)); if (pen?.id === e.pointerId) for (const x of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) addPoint(x); });
-const lift = (e) => { if (pen?.id !== e.pointerId) return; if (pen.points.length) { st.strokes.push({ brush: st.brush, points: simplify(pen.points) }); last = 'stroke'; history.push('stroke'); } else strokeBeds.length = pen.i; pen = null; show(); };
+const lift = (e) => { if (pen?.id !== e.pointerId) return; $('#tools').classList.remove('drawing'); if (pen.points.length) { st.strokes.push({ brush: st.brush, points: simplify(pen.points) }); last = 'stroke'; history.push('stroke'); } else strokeBeds.length = pen.i; pen = null; show(); };
 canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
 $('#heart').onclick = () => {
   wake(); say(''); if (points() + 41 > LIMIT.points) { say(T().full); return; }
@@ -146,13 +149,13 @@ $('#up').onclick = async () => {
 };
 function grown() { const t = (view?.now || 0) - 9; for (const f of all()) f.born = t; }
 function back() { hush(); $('#after').style.visibility = ''; mode('make'); view?.jump(1); grown(); show(); fitMake(); $('#next').focus(); }
-function reply() { hush(); base = 'make'; Object.assign(st, { word: '', strokes: [], wordBrush: 'field', from: store.get('imya-from') || '' }); $('#word').value = ''; $('#from').value = st.from; strokeBeds = []; wordBeds = []; history = []; window.history.replaceState(null, '', location.pathname); mode('make'); view?.jump(1); last = 'word'; setBrush(); show(); fitMake(); }
+function reply() { hush(); fold(false); base = 'make'; Object.assign(st, { word: '', strokes: [], wordBrush: 'field', from: store.get('imya-from') || '' }); $('#word').value = ''; $('#from').value = st.from; strokeBeds = []; wordBeds = []; history = []; window.history.replaceState(null, '', location.pathname); mode('make'); view?.jump(1); last = 'word'; setBrush(); show(); fitMake(); }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && base === 'make' && html.dataset.mode !== 'make') back(); });
 
 function setLang(l) {
   lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; }); document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   $('#word').placeholder = T().word; for (const [id, k] of [['heart', 'heart'], ['undo', 'undo'], ['clear', 'clear'], ['dlg-x', 'close']]) { $('#' + id).title = T()[k]; $('#' + id).setAttribute('aria-label', T()[k]); } $('#brushes').setAttribute('aria-label', T().brushes); $('#times').setAttribute('aria-label', T().timesL); $('#modes').setAttribute('aria-label', T().modes); $('#kinds').setAttribute('aria-label', T().kinds); $('#shades').setAttribute('aria-label', T().kinds);
-  soundUi(); drawTools(); fill(); if (!$('#after').hidden) acts();
+  soundUi(); fold($('#tools').classList.contains('folded')); drawTools(); fill(); if (!$('#after').hidden) acts();
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 
