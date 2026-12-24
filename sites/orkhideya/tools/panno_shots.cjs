@@ -1,13 +1,20 @@
-// Картинки «Панно с именем»: node tools/panno_shots.cjs → panno/img/home-paper.webp, home-lush.webp (главная), share.jpg (превью ссылки). Нужны playwright и python3 с Pillow.
+// Картинки «Панно с именем»: node tools/panno_shots.cjs [начало имени файла] → panno/img: home-paper, home-lush (главная), share.jpg (превью ссылки), kinds.webp (кнопки цветов), t-*.webp (карточки шаблонов). Нужны playwright и python3 с Pillow.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), pub = path.join(__dirname, '../public'), TYPE = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const SHOTS = [['home-paper.webp', 900, 1120, 'paper', 'night', 'Аружан', 2, 'italic', 'tall'], ['home-lush.webp', 900, 1120, 'lush', 'poppy', 'Мария', 3, 'italic', 'tall'], ['share.jpg', 1200, 630, 'paper', 'night', 'Для вас', 1, 'italic', 'wide']];
+const NAMES = ['Аружан', 'Мария', 'Әсел', 'Камила', 'Динара', 'Алина', 'Айгерім', 'Анна'];
 (async () => {
+  const { TEMPLATES, KINDS } = await import('../public/panno/codec.js'), LONG = ['leaf', 'blade', 'blade2', 'sprig', 'spike', 'bud', 'eucalyptus', 'berries'], OWN = { leaf: 'jade', blade: 'leaf', blade2: 'green', eucalyptus: 'sage', orchid: 'white', lily: 'pink', sunflower: 'yellow', hydrangea: 'blue', berries: 'red', heart: 'gold', pearls: 'cream', corn: 'blue', spike: 'violet', bud: 'violet', butterfly: 'honey', blossom: 'cream', blossom5: 'blush', rose: 'coral', dahlia: 'gold', cosmos: 'yellow', poppy: 'red', daisy: 'pink', sprig: 'cream', ladybird: 'red' };
+  const size = (k) => ({ poppy: 0.33, ladybird: 0.26, heart: 0.6, pearls: 0.85, butterfly: 0.6, leaf: 0.66, blade: 0.43, blade2: 0.43, sunflower: 0.36, corn: 0.5 }[k] || (LONG.includes(k) ? 0.45 : 0.41)), half = { leaf: 0.75, spike: 0.9, bud: 0.95, berries: 0.95 };
+  SHOTS.push(...TEMPLATES.map((t, i) => [`t-${t.id}.webp`, 400, 500, t.style, t.theme, NAMES[i % 8], 1, t.font, 'tall', i]));
+  // кнопки цветов: сетка 6 × 4 на нейтральном фоне
+  SHOTS.push(['kinds.webp', 960, 640, 'lush', 'poppy', 'А', 1, 'italic', 'square', 0, { format: 'square', tx: 0, ty: -30, size: 40, ink: 'auto', items: KINDS.map((k, i) => ({ k, c: OWN[k], x: (i % 6 - 2.5) * 1.1, y: (1.5 - Math.floor(i / 6)) * 1.1 - (LONG.includes(k) ? (half[k] || 1.1) * size(k) : 0), s: size(k), r: 0, z: 0, flip: false })) }]);
   const srv = http.createServer((q, s) => { let f = path.join(pub, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0);
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  await Promise.all(SHOTS.filter((x) => !process.argv[2] || x[0].startsWith(process.argv[2])).map(async ([file, w, h, style, theme, name, seed, font, f]) => {
+  const list = SHOTS.filter((x) => !process.argv[2] || x[0].startsWith(process.argv[2])); await Promise.all([0, 1, 2, 3].map(async () => { for (let x; (x = list.shift());) await shot(x); }));
+  async function shot([file, w, h, style, theme, name, seed, font, f, tpl = 0, own = null]) {
     const p = await b.newPage({ viewport: { width: 320, height: 480 }, reducedMotion: 'reduce' }); p.setDefaultTimeout(110000); await p.goto(`http://localhost:${srv.address().port}/panno/`); await p.waitForSelector('html.live3d', { state: 'attached' });
-    const u = await p.evaluate(async ([w, h, style, theme, name, seed, font, f]) => { panno.set({ style, theme, name, seed, font }); return (await panno.snapshot(w, h, { x: w * 0.03, y: h * 0.03, w: w * 0.94, h: h * 0.94 }, f, 32)).toDataURL('image/png'); }, [w, h, style, theme, name, seed, font, f]);
-    const t = `/tmp/panno-${file}.png`; fs.writeFileSync(t, Buffer.from(u.split(',')[1], 'base64')); execFileSync('python3', ['-c', "from PIL import Image;import sys;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2],quality=82)", t, `${pub}/panno/img/${file}`]); console.log(file);
-  }));
+    const u = await p.evaluate(async ([w, h, style, theme, name, seed, font, f, tpl, own]) => { let a = { x: w * 0.03, y: h * 0.03, w: w * 0.94, h: h * 0.94 }; if (own) { (await import('./scene.js?v=2')).LOOKS.poppy.bg = '#262d3a'; const q = 160 / 1.1 * 9.2; a = { x: (w - q) / 2, y: (h - q) / 2, w: q, h: q }; } panno.set({ style, theme, name, seed, font, tpl, own }); return (await panno.snapshot(w, h, a, f, 32)).toDataURL('image/png'); }, [w, h, style, theme, name, seed, font, f, tpl, own]);
+    const t = `/tmp/panno-${file}.png`; fs.writeFileSync(t, Buffer.from(u.split(',')[1], 'base64')); execFileSync('python3', ['-c', "from PIL import Image;import sys;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2],quality=82)", t, `${pub}/panno/img/${file}`]); console.log(file); await p.close();
+  }
   await b.close(); srv.close();
 })().catch((e) => { console.error(e.message); process.exit(1); });

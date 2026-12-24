@@ -79,3 +79,4 @@ jobs:
           node smoke.cjs "http://orkhideya.likesyou.org/imya/?k=CFiDfI2FlgBnio-CfX6ZAGoCZoh7lYYCfIh9iIYD" "" "html[data-mode=closed].live3d #open"
           node smoke.cjs "http://orkhideya.likesyou.org/pole/?k=AQAO0J7RgNGF0LjQtNC10Y8K0JzQuNGA0LDRgQ" "" "html[data-mode=low].live3d #up"
           node smoke.cjs "http://orkhideya.likesyou.org/panno/?k=AAABAArQnNCw0YDQuNGPAAAAAA" "" "html[data-mode=closed].live3d #open"
+          node smoke.cjs "http://orkhideya.likesyou.org/panno/?t=heart" "" "html[data-mode=make].live3d #tplb"
