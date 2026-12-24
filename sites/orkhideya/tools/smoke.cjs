@@ -16,7 +16,8 @@ const { chromium } = require('playwright');
   if (root) for (const f of fs.readdirSync(root, { recursive: true })) {
     const full = path.join(root, f); if (!fs.statSync(full).isFile() || path.basename(f).startsWith('.') || /\.php$/.test(f)) continue;
     const want = fs.readFileSync(full).toString('base64');
-    const got = await p.evaluate(async (u) => { try { const r = await fetch(u, { cache: 'no-store' }); const a = new Uint8Array(await r.arrayBuffer()); let x = ''; for (let i = 0; i < a.length; i += 8192) x += String.fromCharCode(...a.subarray(i, i + 8192)); return { status: r.status, body: btoa(x), size: a.length }; } catch (e) { return { status: String(e), body: '', size: 0 }; } }, '/' + f);
+    const ask = () => p.evaluate(async (u) => { try { const r = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(20000) }); const a = new Uint8Array(await r.arrayBuffer()); let x = ''; for (let i = 0; i < a.length; i += 8192) x += String.fromCharCode(...a.subarray(i, i + 8192)); return { status: r.status, body: btoa(x), size: a.length }; } catch (e) { return { status: String(e), body: '', size: 0 }; } }, '/' + f);
+    let got = await ask(); if (got.status !== 200) { await new Promise((ok) => setTimeout(ok, 2000)); got = await ask(); } // хостинг иногда замолкает: ждём не дольше 20 секунд и пробуем ещё раз
     // картинки хостинг может пережать, поэтому для них проверяем только ответ и размер
     const okImage = /\.(webp|png|jpg)$/.test(f) && got.status === 200 && got.size > fs.statSync(full).size * 0.5;
     if (got.body !== want && !okImage) { bad.push(f); console.log('Error: файл отличается', f, 'статус', got.status, 'байт', got.size, 'вместо', fs.statSync(full).size, '|', Buffer.from(got.body, 'base64').toString('latin1').slice(0, 80).replace(/[^ -~]+/g, ' ')); }
