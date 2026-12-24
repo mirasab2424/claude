@@ -94,7 +94,7 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 «Торт со свечами» — там же, `public/tort/` (3D-торт с именем и возрастом, свечи задувают микрофоном, пальцем или кнопкой; `?k=…`; порядок списков в `codec.js` не менять, новое — в конец;
 модель — `cake.js`, сцена — `scene.js`, картинки — `tools/tort_shots.cjs`, проверка — `tools/check_tort.mjs`).
 Общее для всех разделов: `assets/kartochka.js` + `assets/qr.js` (карточка А6 с QR в живой букет) и `assets/srok.js` (подарок открывается в назначенный час, `?o=…`).
-На главной: `assets/povod.js` (повод → готовые варианты, картинки `tools/povod_shots.cjs`, проверка `tools/check_povod.mjs`) и `assets/moi.js` («Мои подарки», только в браузере человека).
+На главной: `assets/povod.js` (повод → готовые варианты, картинки `tools/povod_shots.cjs`, проверка `tools/check_povod.mjs`) и `assets/moi.js` («Мои подарки», только в браузере человека), `assets/daty.js` (дата в календарь телефона, проверка `tools/check_daty.mjs`).
 
 Объединённый сайт `sites/orkhideya-catalog/` → orkhideya.loveslife.biz: каталог с живыми фото + 3D-конструктор + общая корзина. Товары —
 `public/data/catalog.json` (`price: null` = «Цена по запросу»; `spec` — похожий букет для 3D), фото пока стоковые (`img/CREDITS.txt`), в карточках только

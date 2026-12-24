@@ -24,5 +24,5 @@ html:not([data-mode=make]) .shake{display:none}
 @media (max-width:860px){#card-text{font-size:21px}#wish p{font-size:16px}}
 .age input{max-width:130px;font:400 24px/1 Yeseva,Georgia,serif}.panel .age{margin-top:16px}
 [data-mode=closed] .frame{margin:4vh 14px 150px}
-[data-scene=morning][data-mode=make] .scene{--ink:var(--plum)}[data-scene=morning] .who h1{text-shadow:none}
+[data-scene=morning] .scene{--ink:var(--plum);--veil:#fff}[data-scene=morning] .scene .btn.ghost{border-color:var(--plum)}[data-scene=morning] .who h1{text-shadow:none}
 [data-scene=morning] .cover,[data-scene=morning] .note-card,html[data-scene=morning][data-mode=open] .note-card{color:var(--plum);background:linear-gradient(#f6e4e200,#f6e4e2c9 46%,#f6e4e2f2)}[data-scene=morning] .cover p{text-shadow:none}

@@ -87,7 +87,8 @@ python3 -m http.server 8098 -d sites/orkhideya/public
 
 - `assets/povod.js` — повод → четыре варианта `[раздел, параметры ссылки, картинка]`; первым открывается повод по дате. Картинки — `node tools/povod_shots.cjs`, проверка — `node tools/check_povod.mjs`.
 - `assets/moi.js` — ссылки, которые человек отправил, скопировал или напечатал на карточке; лежат только в его браузере (localStorage), до 40 штук. Разделы вызывают `keep(раздел, имя, ссылка)`.
-- `assets/podbor.js` — рисует оба блока.
+- `assets/daty.js` — «Не забыть дату»: событие в календарь телефона (.ics) или Google, раз в год, с напоминанием. Проверка — `node tools/check_daty.mjs`.
+- `assets/podbor.js` — рисует все три блока.
 
 ## Карточка в букет (`assets/kartochka.js`, `assets/qr.js`)
 

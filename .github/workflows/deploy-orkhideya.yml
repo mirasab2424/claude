@@ -29,7 +29,7 @@ jobs:
       - name: Check
         run: |
           python3 -c "import json; json.load(open('sites/orkhideya/public/data/shop.json'))"
-          for f in app scenes flowers video kartochka srok moi povod podbor; do node --check "sites/orkhideya/public/assets/$f.js"; done
+          for f in app scenes flowers video kartochka srok moi povod podbor daty; do node --check "sites/orkhideya/public/assets/$f.js"; done
           node sites/orkhideya/tools/check_letters.mjs
           node sites/orkhideya/tools/check_pole.mjs
           node sites/orkhideya/tools/check_panno.mjs
@@ -39,6 +39,7 @@ jobs:
           node sites/orkhideya/tools/check_salut.mjs
           node sites/orkhideya/tools/check_tort.mjs
           node sites/orkhideya/tools/check_povod.mjs
+          node sites/orkhideya/tools/check_daty.mjs
       - name: Upload by FTP
         id: ftp
         continue-on-error: true
@@ -80,6 +81,8 @@ jobs:
         run: |
           mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright-core --silent
           sed "s#playwright'#playwright-core'#" "$GITHUB_WORKSPACE/sites/orkhideya/tools/smoke.cjs" > smoke.cjs
+          # только для сведения: микрофону в «Торте» нужен https
+          curl -sS -m 20 -o /dev/null -w "https: %{http_code}, сертификат: %{ssl_verify_result}\n" https://orkhideya.likesyou.org/ || true
           node smoke.cjs http://orkhideya.likesyou.org/ "$GITHUB_WORKSPACE/sites/orkhideya/public"
           # «Букет из имени»: письмо в ссылке должно пережить перезагрузку, которую хостинг делает при первом заходе
           node smoke.cjs "http://orkhideya.likesyou.org/imya/?k=CFiDfI2FlgBnio-CfX6ZAGoCZoh7lYYCfIh9iIYD" "" "html[data-mode=closed].live3d #open"
