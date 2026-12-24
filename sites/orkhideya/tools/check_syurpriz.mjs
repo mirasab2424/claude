@@ -1,0 +1,14 @@
+// Проверка «Коробок с сюрпризами»: ссылка туда и обратно, старая ссылка, подарки внутри читаются своими разделами, картинки, переводы, бумага.
+import assert from 'node:assert'; import fs from 'node:fs'; import * as c from '../public/syurpriz/codec.js'; import * as tort from '../public/tort/codec.js'; import * as salut from '../public/salut/codec.js'; import * as shk from '../public/shkatulka/codec.js'; import * as shar from '../public/shar/codec.js'; import * as otk from '../public/otkrytka/codec.js'; import * as imya from '../public/imya/letters.js';
+const READ = { tort, salut, shkatulka: shk, shar, otkrytka: otk, imya }, pub = new URL('../public/', import.meta.url), read = (f) => fs.readFileSync(new URL(`syurpriz/${f}`, pub), 'utf8'); let n = 0;
+for (const paper of c.PAPERS) for (const scene of c.SCENES) { const st = { name: 'Әсел 🎂', from: 'Мирас', paper, scene, boxes: [{ gift: 'cake', text: 'Для вас.\nСізге!', at: 29712345 }, { own: { s: 'pole', k: 'AQ-_x9' }, at: 0 }, { gift: 'steppe', text: c.READY, at: 4000000000 }] }; assert.deepEqual(c.decode(c.encode(st)), st); n++; }
+// старая ссылка: порядок списков не менялся
+const OLD = 'AQEAAgIBxWppAwAAAADQkNGPAADQnNC40YAA'; assert.deepEqual(c.decode(OLD), { name: 'Ая', from: '', paper: 'emerald', scene: 'evening', boxes: [{ gift: 'dancer', text: 'Мир', at: 29715049 }, { gift: 'rose', text: '', at: 0 }] });
+for (const bad of ['', 'x', 'AQ', OLD.slice(0, 12), 'Ag' + OLD.slice(2), '%%%']) assert.equal(c.decode(bad), null, bad);
+for (const g of c.GIFTS) { const it = c.inside({ gift: g[0], text: 'Привет' }, { name: 'Аружан', from: 'Мирас' }), st = READ[it.s].decode(it.k); assert.equal(it.s, g[1]); assert.equal(st.name, 'Аружан'); assert.equal(st.text, 'Привет'); for (const [k, v] of Object.entries(g[2])) assert.equal(st[k], v, `${g[0]}: ${k}`); assert(fs.existsSync(new URL(g[3].split('?')[0], pub)), g[3]); n++; }
+assert.deepEqual(c.ownOf({ s: 'pole', u: 'http://a/pole/?k=AQ_-' }), { s: 'pole', k: 'AQ_-' }); assert.equal(c.ownOf({ s: 'syurpriz', u: 'http://a/syurpriz/?k=AQ' }), null); assert.equal(c.ownOf({ s: 'pole', u: `http://a/?k=${'A'.repeat(701)}` }), null);
+const src = read('syurpriz.js'), block = (k) => [...src.matchAll(new RegExp(`\\b${k}: \\{([^}]*)\\}`, 'g'))].map((x) => x[1]).slice(0, 2), ids = c.GIFTS.map((g) => g[0]); assert.equal(new Set(ids).size, ids.length);
+for (const [k, l] of [['gift', ids], ['wish', ids], ['paper', c.PAPERS], ['scene', c.SCENES], ['kind', c.SECTIONS]]) assert(block(k).length === 2 && block(k).every((b) => l.every((v) => b.includes(`${v}: '`))), k);
+for (const v of c.PAPERS) assert(read('boxes.js').includes(`\n  ${v}: [['#`), v); for (const v of c.SCENES) assert(read('scene.js').includes(`\n  ${v}: { sky:`), v);
+const kz = src.match(/const KZ = \{(.*)\};/)[1]; for (const [, k] of read('index.html').matchAll(/data-t="(\w+)"/g)) assert(new RegExp(`\\b${k}: '`).test(kz), `нет перевода ${k}`);
+console.log('ok', n);
