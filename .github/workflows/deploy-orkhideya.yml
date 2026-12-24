@@ -45,6 +45,7 @@ jobs:
           node sites/orkhideya/tools/check_toi.mjs
           node sites/orkhideya/tools/check_kolco.mjs
           node sites/orkhideya/tools/check_portret.mjs
+          node sites/orkhideya/tools/check_primerka.mjs
           node sites/orkhideya/tools/check_vopros.mjs
           node sites/orkhideya/tools/check_povod.mjs
           node sites/orkhideya/tools/check_daty.mjs

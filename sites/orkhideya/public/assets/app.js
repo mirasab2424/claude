@@ -1,9 +1,10 @@
 // «Орхидея»: язык, конструктор букета, заявка. 3D грузится отдельно, без него страница работает.
 const KZ = {
+  tryIt: 'Өз фотоңызда көріп шығу',
   e_por: 'Гүлден жасалған портрет', porTitle: 'Гүлден жасалған портрет', porText: 'Фото таңдаңыз, ол мыңдаған раушаннан, пионнан және гортензиядан құралады. Портретті сілтемемен жіберуге, А4 форматында басып шығаруға немесе сториске салуға болады.', porBtn: 'Фото таңдау',
   q_kol: 'Сақина', e_kol: 'Раушандағы сақина', kolTitle: 'Раушандағы сақина', kolText: 'Сілтеме арқылы ұсыныс: қорапша ашылады, қақпағында есім, ішінде сақина немесе сырға және сіздің сұрағыңыз. «Иә» деген жауап WhatsApp арқылы келеді.', kolBtn: 'Қорапша жинау',
   askTitle: 'Үш сұрақта гүлдесте', askText: 'Жауап беріңіз, біз екі лайықты гүлдесте көрсетеміз. Кез келгенін ашып, өзіңізше өзгертуге болады.',
-  m8Title: 'Тағы сегіз сыйлық', m8Btn: 'Әрқайсысы туралы айту',
+  m8Title: 'Тағы он сыйлық', m8Btn: 'Әрқайсысы туралы айту',
   q_toi: 'Тойға шақыру', e_toi: 'Тойға шақыру', toiTitle: 'Тойға шақыру', toiText: 'Қонақ мөр басылған конвертті ашып, күнін, картасын және бағдарламасын бірден көреді. «Келемін» деген жауап сізге WhatsApp арқылы келеді.', toiBtn: 'Шақыру жасау',
   q_neb: 'Сол күнгі аспан', e_neb: 'Сол күнгі аспан', nebTitle: 'Сол күнгі аспан', nebText: 'Туған күні, үйлену тойында немесе алғаш кездескен күні қалаңыздың үстінде жұлдыздар қалай тұрды. Күні мен сағатын айтсаңыз, басып шығаруға постер және сілтемемен ашылатын тірі аспан дайын болады.', nebBtn: 'Өз аспанымды көру',
   q_ros: 'Өскін', e_ros: 'Өсетін гүл', rosTitle: 'Өсетін гүл', rosText: 'Өскін отырғызып, әр күнге хат жазыңыз. Алушы оны суарады, хатын оқиды, келесі таңды күтеді. Ал сіз таңдаған күні гүл ашылады.', rosBtn: 'Гүл отырғызу',
@@ -208,7 +209,7 @@ function draw() {
 /* ---------- остальное ---------- */
 function ideas() {
   $('#grid').replaceChildren(...[...shop.ideas, ...IDEAS].map((x) => {
-    const pic = el('span', { className: 'pic' }, el('img', { src: `pics/idea-${x.id}.webp?v=4`, alt: '', width: 720, height: 720, loading: 'lazy' })); pic.style.setProperty('--g', x.ground);
+    const pic = el('span', { className: 'pic' }, el('img', { src: `pics/idea-${x.id}.webp?v=5`, alt: '', width: 720, height: 720, loading: 'lazy' })); pic.style.setProperty('--g', x.ground);
     return el('button', { type: 'button', className: 'idea', onclick: () => { load(x.spec); changed(null); $('#builder').scrollIntoView(); } }, pic, el('b', { textContent: x.name[lang] }));
   }));
 }
@@ -251,10 +252,10 @@ if (fromHash()) $('#builder').scrollIntoView();
 addEventListener('hashchange', () => { const s = fromHash(); if (s) { load(s); changed(); } });
 
 try {
-  const [{ startHero }, { startBouquet }] = await Promise.all([import('./scenes.js?v=10'), import('./bouquet.js?v=4')]);
+  const [{ startHero }, { startBouquet }] = await Promise.all([import('./scenes.js?v=10'), import('./bouquet.js?v=5')]);
   startHero($('#hero'), () => $('.hero').classList.add('live')).catch((e) => { console.warn('3D-логотип недоступен:', e); $('.hero').classList.add('flat'); });
   view = startBouquet($('#bouquet'));
-  draw();
+  draw(); $('#try').hidden = false; $('#try').onclick = async () => { const { open } = await import('./primerka.js?v=1'); open({ cut: view.cutout, lang }); };
 } catch (e) {
   console.warn('3D недоступно:', e); view = null;
   $('.hero').classList.add('flat'); $('.nogl').hidden = false; $('.hint').hidden = true;

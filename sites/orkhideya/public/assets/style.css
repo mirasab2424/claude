@@ -199,3 +199,5 @@ footer{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;ba
 @media (max-width:860px){.ask-in{grid-template-columns:minmax(0,1fr)}}
 .gift.kolco{background:#3a0c1f}.gift.kolco>.pair{order:0}.gift.kolco .btn{background:#e6c08a;border-color:#e6c08a;color:#3a0c1f}.gift.kolco .btn:hover{background:#fff;border-color:#fff}@media (min-width:861px){.gift.kolco{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
 .gift.portret{background:#e9eef6;color:var(--plum)}.gift.portret .btn{background:var(--plum);border-color:var(--plum);color:#fff}.gift.portret .btn:hover{background:var(--pink);border-color:var(--pink);color:var(--plum)}@media (min-width:861px){.gift.portret{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}
+@media (min-width:861px){.more8 .cards4{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.order .try{margin-top:12px}@media (max-width:860px){.order .try{width:100%}}

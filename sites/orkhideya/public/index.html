@@ -12,14 +12,14 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=34">
+<link rel="stylesheet" href="assets/style.css?v=35">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
 <link rel="modulepreload" href="assets/scenes.js?v=10">
 <link rel="modulepreload" href="assets/flowers.js?v=8">
 <link rel="modulepreload" href="assets/bouquet.js?v=4">
-<link rel="modulepreload" href="assets/blooms.js?v=4">
+<link rel="modulepreload" href="assets/blooms.js?v=5">
 <link rel="preload" href="data/logo.json?v=3" as="fetch" crossorigin>
 <noscript><style>#later{display:block!important}#tell{display:none}</style></noscript>
 </head>
@@ -119,6 +119,24 @@
     </div>
   </section>
 
+  <section class="povod more8">
+    <h2 data-t="m8Title">Ещё десять подарков</h2>
+    <div class="cards4">
+      <a href="rostok/"><img src="pics/povod/ros-orchid.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_ros">Цветок, который растёт</span></a>
+      <a href="syurpriz/"><img src="pics/povod/sur-emerald.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_sur">Коробки с сюрпризами</span></a>
+      <a href="shkatulka/"><img src="shkatulka/img/home-1.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_box">Музыкальная шкатулка</span></a>
+      <a href="tort/"><img src="tort/img/home-1.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_tort">Торт со свечами</span></a>
+      <a href="salut/"><img src="pics/povod/salut-city.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_salut">Салют с именем</span></a>
+      <a href="otkrytka/"><img src="otkrytka/img/home-1.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_otk">Объёмная открытка</span></a>
+      <a href="shar/"><img src="shar/img/home-2.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_shar">Цветы под стеклом</span></a>
+      <a href="imya/"><img src="imya/img/pismo.webp?v=4" alt="" width="400" height="500" loading="lazy"><span data-t="e_imya">Букет из имени</span></a>
+      <a href="panno/"><img src="panno/img/t-bouquet.webp?v=2" alt="" width="400" height="500" loading="lazy"><span data-t="e_panno">Панно с именем</span></a>
+      <a href="pole/"><img src="pole/img/home-park.webp?v=2" alt="" width="400" height="500" loading="lazy"><span data-t="e_pole">Поле с посланием</span></a>
+    </div>
+    <button type="button" class="btn ghost" id="tell" aria-expanded="false" aria-controls="later" data-t="m8Btn">Рассказать о каждом</button>
+  </section>
+
+  <div id="later">
   <section class="gift rostok">
     <a class="days3" href="rostok/"><img src="rostok/img/home-1.webp?v=1" alt="Горшок с именем Аяулым, в нём первые листья орхидеи" width="600" height="1140" loading="lazy"><img src="rostok/img/home-2.webp?v=1" alt="Через несколько дней: стебель с бутонами" width="600" height="1140" loading="lazy"><img src="rostok/img/home-3.webp?v=1" alt="В назначенный день: орхидея распустилась" width="600" height="1140" loading="lazy"></a>
     <div>
@@ -137,22 +155,6 @@
     </div>
   </section>
 
-  <section class="povod more8">
-    <h2 data-t="m8Title">Ещё восемь подарков</h2>
-    <div class="cards4">
-      <a href="shkatulka/"><img src="shkatulka/img/home-1.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_box">Музыкальная шкатулка</span></a>
-      <a href="tort/"><img src="tort/img/home-1.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_tort">Торт со свечами</span></a>
-      <a href="salut/"><img src="pics/povod/salut-city.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_salut">Салют с именем</span></a>
-      <a href="otkrytka/"><img src="otkrytka/img/home-1.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_otk">Объёмная открытка</span></a>
-      <a href="shar/"><img src="shar/img/home-2.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_shar">Цветы под стеклом</span></a>
-      <a href="imya/"><img src="imya/img/pismo.webp?v=4" alt="" width="400" height="500" loading="lazy"><span data-t="e_imya">Букет из имени</span></a>
-      <a href="panno/"><img src="panno/img/t-bouquet.webp?v=2" alt="" width="400" height="500" loading="lazy"><span data-t="e_panno">Панно с именем</span></a>
-      <a href="pole/"><img src="pole/img/home-park.webp?v=2" alt="" width="400" height="500" loading="lazy"><span data-t="e_pole">Поле с посланием</span></a>
-    </div>
-    <button type="button" class="btn ghost" id="tell" aria-expanded="false" aria-controls="later" data-t="m8Btn">Рассказать о каждом</button>
-  </section>
-
-  <div id="later">
   <section class="gift shkatulka">
     <div class="pair">
       <a href="shkatulka/?figure=dancer&amp;tone=blush"><img src="shkatulka/img/home-1.webp?v=1" alt="Шкатулка из ореха с балериной, внутри крышки имя Аяулым" width="900" height="1120" loading="lazy"></a>
@@ -294,6 +296,7 @@
         <p class="sum" id="sum" aria-live="polite"></p>
         <p class="even" id="even" hidden data-t="even">Сейчас чётное число цветов. Для праздника обычно берут нечётное.</p>
         <div class="acts" id="acts"></div>
+        <button type="button" class="btn ghost try" id="try" hidden data-t="tryIt">Примерить на своём фото</button>
         <p class="small" data-t="priceNote">Наличие и цену подтвердит магазин.</p>
         <p class="status" id="status" role="status"></p>
       </div>
@@ -338,8 +341,8 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=43"></script>
+<script type="module" src="assets/app.js?v=44"></script>
 <script type="module" src="assets/podbor.js?v=11"></script>
-<script type="module" src="assets/vopros.js?v=1"></script>
+<script type="module" src="assets/vopros.js?v=2"></script>
 </body>
 </html>

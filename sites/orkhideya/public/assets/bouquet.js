@@ -1,5 +1,5 @@
 // Букет в конструкторе второго сайта: те же жесты, что в scenes.js, но цветы из blooms.js. Рисуем, только когда сцена видна.
-import { makeStage, buildBouquet, frameBouquet } from './blooms.js?v=4';
+import { makeStage, buildBouquet, frameBouquet } from './blooms.js?v=5';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -78,5 +78,12 @@ export function startBouquet(canvas) {
     aim(); l.invalidate();
     return c.toDataURL('image/jpeg', 0.8);
   };
-  return { snapshot, update(spec) { clearTimeout(timer); timer = setTimeout(() => rebuild(spec), g ? 130 : 0); } };
+  /** Букет на прозрачном фоне, обрезанный по краям, для примерки на фото. turn — поворот вокруг оси. */
+  const cutout = ({ turn = 0 } = {}) => {
+    if (!g) return document.createElement('canvas');
+    const r = stage.renderer, was = r.getPixelRatio(), W = 1000, H = 1250, r0 = g.rotation.y, sc = g.scale.x; g.rotation.y = turn; g.scale.setScalar(1); r.setPixelRatio(1); r.setSize(W, H, false); stage.camera.aspect = W / H; stage.camera.updateProjectionMatrix(); frameBouquet(stage.camera, g, 0.2); r.setClearColor(0, 0); stage.render();
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(canvas, 0, 0); const d = x.getImageData(0, 0, W, H).data; let L = W, t = H, R = 0, b = 0; for (let y = 0; y < H; y += 2) for (let i = 0; i < W; i += 2) if (d[(y * W + i) * 4 + 3] > 40) { L = Math.min(L, i); R = Math.max(R, i); t = Math.min(t, y); b = Math.max(b, y); }
+    r.setPixelRatio(was); stage.resize(); g.rotation.y = r0; g.scale.setScalar(sc); aim(); l.invalidate(); if (R <= L) return c; const o = document.createElement('canvas'); o.width = R - L + 4; o.height = b - t + 4; o.getContext('2d').drawImage(c, -L + 2, -t + 2); return o;
+  };
+  return { snapshot, cutout, update(spec) { clearTimeout(timer); timer = setTimeout(() => rebuild(spec), g ? 130 : 0); } };
 }

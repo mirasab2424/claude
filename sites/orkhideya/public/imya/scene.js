@@ -1,5 +1,5 @@
 // Сцена «Букет из имени»: букет, где у каждой буквы свой цветок, конверт с печатью, раскрытие бутонов, воздух (светлячки, лепестки, снег).
-import { THREE, makeStage, buildBouquet, frameBouquet, petalMaterial, living } from '../assets/blooms.js?v=4';
+import { THREE, makeStage, buildBouquet, frameBouquet, petalMaterial, living } from '../assets/blooms.js?v=5';
 import { specOf } from './letters.js?v=3';
 
 const PITCH = 0.86, TAU = Math.PI * 2;
