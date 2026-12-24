@@ -1,6 +1,6 @@
 // Сцена «Букет из имени»: букет, где у каждой буквы свой цветок, конверт с печатью, раскрытие бутонов, воздух (светлячки, лепестки, снег).
-import { THREE, makeStage, buildBouquet, frameBouquet, geometry, petalMaterial } from '../assets/flowers.js?v=8';
-import { specOf } from './letters.js?v=1';
+import { THREE, makeStage, buildBouquet, frameBouquet, petalMaterial, living } from '../assets/blooms.js?v=1';
+import { specOf } from './letters.js?v=2';
 
 const PITCH = 0.86, TAU = Math.PI * 2;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
@@ -21,13 +21,13 @@ vec3 foldN(vec3 p, vec3 n){ float l,a,b,f,k; foldAngles(p,l,a,b,f,k); float g=f+
 `;
 function blooming(base) {
   const m = base.clone(), open = { value: 1 };
-  m.onBeforeCompile = (s) => {
+  m.onBeforeCompile = (s) => { if (base === petalMaterial) living(s);
     s.uniforms.uOpen = open;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + FOLD)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = foldN(position, objectNormal);')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = foldP(position);');
   };
-  m.customProgramCacheKey = () => 'bloom';
+  m.customProgramCacheKey = () => (base === petalMaterial ? 'bloom' : 'bloom-depth');
   return [m, open];
 }
 const depthBase = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
@@ -38,8 +38,7 @@ function dotTexture() {
 }
 
 export async function createScene(canvas, { calm = false } = {}) {
-  const stage = makeStage(canvas, { fov: 26, shadow: 1024 }), { scene, camera, renderer } = stage;
-  scene.children.find((c) => c.isDirectionalLight && c.castShadow).intensity = 1.2; // камера смотрит сверху, поэтому белым цветам нужен свет мягче
+  const stage = makeStage(canvas, { fov: 26, shadow: 2048, key: 1.75 }), { scene, camera, renderer } = stage;
   const logo = await fetch('../data/logo.json?v=3').then((r) => r.json()).catch(() => null);
   const holder = new THREE.Group(), bq = new THREE.Group(), heads = new THREE.Group(); scene.add(holder); holder.add(bq); bq.add(heads);
   let root = null, list = [], look = LOOK.evening, frame = null, size = [1, 1];
@@ -48,28 +47,23 @@ export async function createScene(canvas, { calm = false } = {}) {
 
   /* ---------- букет ---------- */
   function setFlowers(flowers, palette) {
-    const spec = specOf(flowers, palette), next = buildBouquet(spec), group = next.children[0], s = group.scale.x, slots = new Map();
-    for (const f of spec.flowers) {
-      const g = geometry(f.type, f.color), im = group.children.find((c) => c.isInstancedMesh && c.geometry === g), q = [];
-      for (let i = 0; i < im.count; i++) { const m = new THREE.Matrix4(); im.getMatrixAt(i, m); q.push(m); }
-      group.remove(im); im.dispose(); slots.set(f.type, q);
-    }
-    // каждая буква должна быть видна: зелень остаётся по краю сзади и по бокам, цветы крупнее и чуть выше неё
-    for (const id of spec.greens) { const im = group.children.find((c) => c.isInstancedMesh && c.geometry === geometry(id)); if (!im) continue; const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m); v.setFromMatrixPosition(m); if (v.z > 0.35 || Math.hypot(v.x, v.z) < 0.6) { m.makeScale(0, 0, 0); im.setMatrixAt(i, m); } } im.instanceMatrix.needsUpdate = true; }
+    // каждая буква должна быть видна: зелень только по краю сзади и по бокам, цветы крупнее и чуть выше неё
+    const spec = specOf(flowers, palette), next = buildBouquet(spec, { apart: true, clear: true }), s = next.userData.scale, slots = new Map();
+    for (const h of next.userData.heads) { if (!slots.has(h.type)) slots.set(h.type, []); slots.get(h.type).push(h); }
     const lift = flowers.length > 1 ? 0.2 : 0, big = flowers.length > 1 && flowers.length < 10 ? 1.1 : 1.04;
     if (root) { bq.remove(root); root.userData.dispose(); }
     root = next; bq.add(root);
     const old = list; list = flowers.map((f, i) => {
-      const m = slots.get(f.type).shift(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3(); m.decompose(pos, quat, scl);
-      const to = { pos: pos.addScaledVector(pos.clone().normalize(), lift).multiplyScalar(s), quat, size: scl.x * s * big * (f.type === 'lily' && flowers.length > 1 ? 0.8 : 1) }, same = old.find((x) => !x.used && !!x.gift === !!f.gift && x.type === f.type && x.color === f.color && (f.gift || x.i === i));
+      const { matrix: m, geometry } = slots.get(f.type).shift(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3(); m.decompose(pos, quat, scl);
+      const to = { pos: pos.addScaledVector(pos.clone().normalize(), lift).multiplyScalar(s), quat, size: scl.x * s * big * (f.type === 'lily' && flowers.length > 1 ? 0.8 : 1) }, same = old.find((x) => !x.used && !!x.gift === !!f.gift && x.type === f.type && x.color === f.color && x.mesh.geometry === geometry && (f.gift || x.i === i));
       if (same) { same.used = true; return Object.assign(same, f, { i, to, goal: 1 }); }
-      const [mat, open] = blooming(petalMaterial), [dep, dopen] = blooming(depthBase), mesh = new THREE.Mesh(geometry(f.type, f.color), mat);
+      const [mat, open] = blooming(petalMaterial), [dep, dopen] = blooming(depthBase), mesh = new THREE.Mesh(geometry, mat);
       mesh.customDepthMaterial = dep; mesh.castShadow = mesh.receiveShadow = true; mesh.position.copy(to.pos); mesh.quaternion.copy(quat); heads.add(mesh);
       return { ...f, i, to, mesh, open, dopen, k: calm ? 1 : 0, goal: 1, bump: 0 };
     });
     for (const x of old) if (!x.used) { heads.remove(x.mesh); x.mesh.material.dispose(); x.mesh.customDepthMaterial.dispose(); }
     for (const x of list) x.used = false;
-    const u = next.userData; goal.top = u.top; goal.bottom = u.bottom * 0.62; goal.radius = u.radius; dirty = true;
+    const u = next.userData; goal.top = u.top + 0.1; goal.bottom = u.bottom * 0.62; goal.radius = u.radius; dirty = true;
   }
   const apply = (x) => { x.open.value = x.dopen.value = io(clamp(x.k)); x.mesh.scale.setScalar(x.to.size * (mix(0.72, 1, out3(clamp(x.k))) + Math.sin(x.bump * Math.PI) * 0.16)); };
 

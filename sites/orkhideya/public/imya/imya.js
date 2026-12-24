@@ -1,16 +1,16 @@
 // «Букет из имени»: составить, отправить ссылкой, открыть письмо. Работает и без 3D.
-import { flowersOf, encode, decode, alphabet, PALETTES, SCENES, LIMIT } from './letters.js?v=1';
+import { ABC, flowersOf, encode, decode, alphabet, PALETTES, SCENES, LIMIT } from './letters.js?v=2';
 
 const UI = {
   ru: { title: document.title, orkh: 'Орхидея', pal: { soft: 'Нежный', berry: 'Ягодный', sunny: 'Солнечный', white: 'Белый' }, sc: { evening: 'Вечер', morning: 'Утро', winter: 'Снег' },
-    fl: { rose: 'Роза', orchid: 'Орхидея', tulip: 'Тюльпан', peony: 'Пион', gerbera: 'Гербера', chrys: 'Хризантема', lily: 'Лилия' }, gift: 'от нас', letter: (c, f) => `${c}: ${f}`,
+    fl: { rose: 'Роза', orchid: 'Орхидея', tulip: 'Тюльпан', peony: 'Пион', gerbera: 'Гербера', chrys: 'Хризантема', lily: 'Лилия', sprayrose: 'Кустовая роза', eustoma: 'Эустома', ranunculus: 'Ранункулюс', hydrangea: 'Гортензия', carnation: 'Гвоздика', alstroemeria: 'Альстромерия', anemone: 'Анемон', calla: 'Калла', sunflower: 'Подсолнух', iris: 'Ирис', camomile: 'Ромашка' }, gift: 'от нас', letter: (c, f) => `${c}: ${f}`,
     hints: [['День рождения', 'С днём рождения! Пусть этот год будет таким же ярким, как эти цветы.'], ['Новый год', 'С Новым годом! Пусть всё, что вы задумали, расцветёт.'], ['Спасибо', 'Спасибо вам! За помощь, за доброту и за то, что вы рядом.'], ['Люблю', 'Просто хочу, чтобы ты улыбнулась. Люблю тебя.']],
     cover: (n) => (n ? `Вам письмо. От кого: ${n}` : 'Вам письмо с цветами'), def: 'Каждый цветок здесь — буква вашего имени.', by: (n) => `От кого: ${n}`,
     wa: (n, u) => `${n}, это вам букет из вашего имени. Откройте конверт: ${u}`, copied: 'Ссылка скопирована. Вставьте её в любое сообщение.', manual: 'Скопируйте ссылку вручную:', need: 'Напишите имя, хотя бы одну букву.', saved: 'Картинка сохранена.',
     back: 'Вернуться к письму', own: 'Собрать букет в ответ', again: 'Ещё раз', live: 'Хочу такой живой', soundOn: 'Выключить звук', soundOff: 'Включить звук',
     hello: (n) => `Здравствуйте! Хочу букет из имени «${n}»:`, see: 'Посмотреть', ask: 'Подскажите, пожалуйста, наличие и цену.', poster: 'Букет из имени', broken: 'Ссылка повреждена, поэтому письмо не открылось. Можно составить новое.' },
   kz: { title: 'Есімнен гүлдесте — «Орхидея», Тараз', orkh: 'Орхидея', pal: { soft: 'Нәзік', berry: 'Жидек түсті', sunny: 'Шуақты', white: 'Ақ' }, sc: { evening: 'Кеш', morning: 'Таң', winter: 'Қар' },
-    fl: { rose: 'Раушан', orchid: 'Орхидея', tulip: 'Қызғалдақ', peony: 'Пион', gerbera: 'Гербера', chrys: 'Хризантема', lily: 'Лалагүл' }, gift: 'бізден', letter: (c, f) => `${c}: ${f}`,
+    fl: { rose: 'Раушан', orchid: 'Орхидея', tulip: 'Қызғалдақ', peony: 'Пион', gerbera: 'Гербера', chrys: 'Хризантема', lily: 'Лалагүл', sprayrose: 'Бұта раушан', eustoma: 'Эустома', ranunculus: 'Ранункулюс', hydrangea: 'Гортензия', carnation: 'Қалампыргүл', alstroemeria: 'Альстромерия', anemone: 'Анемон', calla: 'Калла', sunflower: 'Күнбағыс', iris: 'Құртқашаш', camomile: 'Түймедақ' }, gift: 'бізден', letter: (c, f) => `${c}: ${f}`,
     hints: [['Туған күн', 'Туған күніңізбен! Бұл жыл осы гүлдердей жарқын болсын.'], ['Жаңа жыл', 'Жаңа жылыңызбен! Барлық арманыңыз орындалсын.'], ['Рақмет', 'Сізге көп рақмет! Көмегіңіз бен мейіріміңіз үшін.'], ['Сүйемін', 'Сенің күлімдегеніңді қалаймын. Сені сүйемін.']],
     cover: (n) => (n ? `Сізге хат келді. Кімнен: ${n}` : 'Сізге гүлдері бар хат келді'), def: 'Мұндағы әр гүл — есіміңіздің бір әрпі.', by: (n) => `Кімнен: ${n}`,
     wa: (n, u) => `${n}, бұл сізге есіміңізден жасалған гүлдесте. Конвертті ашыңыз: ${u}`, copied: 'Сілтеме көшірілді. Оны кез келген хабарламаға қойыңыз.', manual: 'Сілтемені қолмен көшіріңіз:', need: 'Есімді жазыңыз, кемінде бір әріп.', saved: 'Сурет сақталды.',
@@ -27,8 +27,8 @@ const query = new URLSearchParams(location.search), given = query.get('k') ? dec
 let lang = query.get('lang') || store.get('lang') || 'ru'; if (!UI[lang]) lang = 'ru';
 const T = () => UI[lang];
 const month = new Date().getMonth();
-const st = { name: (query.get('n') || '').slice(0, LIMIT.name), from: store.get('imya-from') || '', text: '', palette: Object.hasOwn(PALETTES, query.get('p') || '') ? query.get('p') : 'soft', scene: month === 11 || month === 0 ? 'winter' : 'evening', ...(given || {}) };
-const shown = () => (flowersOf(st.name).length ? st.name.trim() : T().orkh), flowers = () => flowersOf(shown(), st.palette);
+const st = { name: (query.get('n') || '').slice(0, LIMIT.name), from: store.get('imya-from') || '', text: '', palette: Object.hasOwn(PALETTES, query.get('p') || '') ? query.get('p') : 'soft', scene: month === 11 || month === 0 ? 'winter' : 'evening', ...(given || {}), abc: given ? given.abc : query.get('a') === '1' ? 1 : ABC };
+const shown = () => (flowersOf(st.name).length ? st.name.trim() : T().orkh), flowers = () => flowersOf(shown(), st.palette, st.abc);
 const wa = fetch('../data/shop.json').then((r) => r.json()).then((s) => String(s.contacts.whatsapp || '').replace(/\D/g, '')).catch(() => ''); let phone = ''; wa.then((x) => { phone = x; });
 let view = null, base = 'make';
 
@@ -54,7 +54,7 @@ soundBtn.onclick = () => { sound = !sound; store.set('imya-sound', sound ? '1' :
 const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, name: shown() })}${lang === 'kz' ? '&lang=kz' : ''}`; return u.href; };
 const count = () => { const n = new Map(); for (const f of flowers()) n.set(f.type, (n.get(f.type) || 0) + 1); return [...n].map(([t, c]) => `${T().fl[t].toLowerCase()} ×${c}`); };
 function drawLetters() {
-  $('#letters').replaceChildren(...flowers().map((f, i) => el('li', {}, (() => { const b = el('button', { type: 'button', onclick: () => { wake(); if (view) view.pulse(i); else ring(f.note); } }, f.gift ? el('img', { src: 'img/orchid.webp', alt: '' }) : el('b', { textContent: f.letter }), T().fl[f.type]); if (f.gift) b.title = T().gift; return b; })())));
+  $('#letters').replaceChildren(...flowers().map((f, i) => el('li', {}, (() => { const b = el('button', { type: 'button', onclick: () => { wake(); if (view) view.pulse(i); else ring(f.note); } }, f.gift ? el('img', { src: 'img/orchid.webp?v=2', alt: '' }) : el('b', { textContent: f.letter }), T().fl[f.type]); if (f.gift) b.title = T().gift; return b; })())));
 }
 function drawPanel() {
   const chip = (text, on, dot, pick) => { const b = el('button', { type: 'button', onclick: pick }); if (dot) { const i = el('i'); i.style.setProperty('--c', dot); b.append(i); } b.append(text); b.setAttribute('aria-pressed', String(on)); return b; };
@@ -68,7 +68,7 @@ function drawPanel() {
 let last = '';
 function update() {
   html.dataset.scene = st.scene; drawLetters(); drawPanel();
-  const key = shown() + st.palette; if (view && key !== last) { last = key; view.setFlowers(flowers(), st.palette); }
+  const key = shown() + st.palette + st.abc; if (view && key !== last) { last = key; view.setFlowers(flowers(), st.palette); }
   $('#name').style.width = `${Math.max(5, [...($('#name').value || T().orkh)].length * 0.74 + 1)}em`; view?.setScene(st.scene); requestAnimationFrame(fit);
 }
 function fit() { view?.setFrame($('#frame').getBoundingClientRect()); }
@@ -87,7 +87,7 @@ $('#copy').onclick = async () => {
   try { await navigator.clipboard.writeText(u); say(T().copied); } catch { say(T().manual); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#status').append(ta); ta.select(); }
 };
 /** Заявка в магазин: состав и ссылка на письмо без личного текста. */
-const order = () => { const u = new URL('./', location.href); u.search = `?n=${encodeURIComponent(shown())}&p=${st.palette}`; go(`https://wa.me/${phone}?text=${encodeURIComponent([T().hello(shown()), ...count().map((x) => '• ' + x), `${T().pal[st.palette]}`, `${T().see}: ${u.href}`, '', T().ask].join('\n'))}`); };
+const order = () => { const u = new URL('./', location.href); u.search = `?n=${encodeURIComponent(shown())}&p=${st.palette}${st.abc === 1 ? '&a=1' : ''}`; go(`https://wa.me/${phone}?text=${encodeURIComponent([T().hello(shown()), ...count().map((x) => '• ' + x), `${T().pal[st.palette]}`, `${T().see}: ${u.href}`, '', T().ask].join('\n'))}`); };
 $('#order').onclick = order;
 $('#save').onclick = async () => { const c = await poster(); const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92)); const f = new File([b], 'buket.jpg', { type: 'image/jpeg' });
   if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [f] }); } catch { /* отменили */ } return; }
@@ -95,7 +95,7 @@ $('#save').onclick = async () => { const c = await poster(); const b = await new
 
 /** Картинка 1080×1920: небо сцены, имя, букет, логотип. */
 async function poster() {
-  const { LOOK } = await import('./scene.js?v=1'), look = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W, height: H }), g = c.getContext('2d');
+  const { LOOK } = await import('./scene.js?v=2'), look = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W, height: H }), g = c.getContext('2d');
   const sky = g.createRadialGradient(W / 2, H * 0.47, 0, W / 2, H * 0.47, H * 0.72); look.sky.forEach((x, i) => sky.addColorStop([0, 0.58, 1][i], x)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
   if (view) g.drawImage(view.snapshot(W, H, { x: 60, y: 560, w: 960, h: 960 }), 0, 0);
   await Promise.all([document.fonts.load('90px Yeseva', shown()), document.fonts.load('40px Golos', shown())]);
@@ -124,7 +124,7 @@ $('#open').onclick = async () => {
 };
 $('#preview').onclick = () => { if (ready()) { say(''); wake(); letter(); } };
 function back() { view?.rest(); $('#card').style.visibility = ''; mode('make'); $('#preview').focus(); }
-function reply() { const to = st.from.trim(); Object.assign(st, { name: flowersOf(to).length ? to.slice(0, LIMIT.name) : '', text: '', from: store.get('imya-from') || '' }); $('#name').value = st.name; $('#text').value = ''; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); view?.rest(); mode('make'); update(); if (!st.name) $('#name').focus(); }
+function reply() { const to = st.from.trim(); Object.assign(st, { abc: ABC, name: flowersOf(to).length ? to.slice(0, LIMIT.name) : '', text: '', from: store.get('imya-from') || '' }); $('#name').value = st.name; $('#text').value = ''; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); view?.rest(); mode('make'); update(); if (!st.name) $('#name').focus(); }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && base === 'make' && html.dataset.mode !== 'make') back(); });
 
 /* ---------- язык ---------- */
@@ -132,7 +132,7 @@ function setLang(l) {
   lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title;
   document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); $('#name').placeholder = T().orkh;
-  $('#abc-list').replaceChildren(...Object.entries(alphabet(l === 'kz')).map(([t, cs]) => el('li', {}, el('img', { src: `img/${t}.webp`, alt: '', loading: 'lazy', width: 104, height: 114 }), el('div', {}, el('h3', { textContent: T().fl[t] }), el('p', { textContent: cs.join(' ') })))));
+  $('#abc-list').replaceChildren(...Object.entries(alphabet(l === 'kz')).map(([t, cs]) => el('li', {}, el('img', { src: `img/${t}.webp?v=2`, alt: '', loading: 'lazy', width: 104, height: 114 }), el('div', {}, el('h3', { textContent: T().fl[t] }), el('p', { textContent: cs.join(' ') })))));
   soundUi(); update(); fillCard();
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
@@ -140,7 +140,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('clic
 if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);
 setLang(lang); if (given) letter(); else mode('make');
 try {
-  const { createScene } = await import('./scene.js?v=1');
+  const { createScene } = await import('./scene.js?v=2');
   view = await createScene($('#c'), { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
   view.onNote = (f) => ring(f.note); last = ''; update();
   if (html.dataset.mode === 'closed') view.closed(shown());

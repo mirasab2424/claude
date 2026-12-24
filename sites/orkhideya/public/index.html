@@ -12,12 +12,14 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=15">
+<link rel="stylesheet" href="assets/style.css?v=16">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
 <link rel="modulepreload" href="assets/scenes.js?v=10">
 <link rel="modulepreload" href="assets/flowers.js?v=8">
+<link rel="modulepreload" href="assets/bouquet.js?v=1">
+<link rel="modulepreload" href="assets/blooms.js?v=1">
 <link rel="preload" href="data/logo.json?v=3" as="fetch" crossorigin>
 </head>
 <body>
@@ -53,7 +55,7 @@
   </section>
 
   <section class="gift">
-    <a href="imya/"><img src="imya/img/pismo.webp" alt="" width="1200" height="900" loading="lazy"></a>
+    <a href="imya/"><img src="imya/img/pismo.webp?v=2" alt="" width="1200" height="900" loading="lazy"></a>
     <div>
       <h2 data-t="gTitle">Букет, который приходит ссылкой</h2>
       <p class="sub" data-t="gText">Напишите имя и пару слов. Получатель откроет конверт с печатью, и цветы распустятся у него на экране, по одному на каждую букву. Понравится, такой же живой соберут в магазине.</p>
@@ -106,6 +108,7 @@
     <div class="panel">
       <h2 data-t="bTitle">Ваш букет</h2>
       <div id="flowers" class="flowers"></div>
+      <button type="button" class="btn ghost more" id="more" hidden></button>
       <fieldset><legend data-t="greens">Зелень</legend><div id="greens" class="chips"></div></fieldset>
       <fieldset><legend data-t="wrap">Упаковка</legend><div id="wraps" class="chips"></div></fieldset>
       <label class="note"><span data-t="noteLabel">Текст на открытку или пожелание</span><textarea id="note" rows="2" maxlength="300"></textarea></label>
@@ -157,6 +160,6 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=18"></script>
+<script type="module" src="assets/app.js?v=19"></script>
 </body>
 </html>

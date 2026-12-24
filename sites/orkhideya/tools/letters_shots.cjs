@@ -6,7 +6,7 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
   await Promise.all([['pismo', 1200, 900, 'webp'], ['share', 1200, 630, 'jpg']].map(async ([name, w, h, ext]) => {
     const p = await b.newPage({ viewport: { width: w, height: h } }); await p.goto(`http://localhost:${srv.address().port}/imya/`);
     const png = await p.evaluate(async ([w, h, name]) => {
-      const { createScene, LOOK } = await import('./scene.js?v=1'), { flowersOf } = await import('./letters.js?v=1');
+      const { createScene, LOOK } = await import('./scene.js?v=2'), { flowersOf } = await import('./letters.js?v=2');
       const c = document.createElement('canvas'); c.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:99`; document.body.append(c);
       const v = await createScene(c), o = document.createElement('canvas'), g = o.getContext('2d'); o.width = w; o.height = h; v.setScene('evening');
       const sky = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.65); LOOK.evening.sky.forEach((x, i) => sky.addColorStop([0, 0.6, 1][i], x)); g.fillStyle = name === 'share' ? sky : '#4a0d3a'; g.fillRect(0, 0, w, h);
