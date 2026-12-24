@@ -57,3 +57,5 @@ html:not([data-mode=closed]) .cover:not(.gone){display:none}
 @media (max-width:860px){.scene{height:min(calc(100svh - 64px),600px)}[data-mode=make] .sheet{overflow:hidden}[data-mode=make] .sheet>:not(.face){display:none}}
 @media (max-height:480px){.cover p{margin-bottom:46px;font-size:20px}.cover .btn{margin-top:18px}.sheet .face{padding-top:70px}}
 @media (prefers-reduced-motion:reduce){.env,.env *,.cover,.cover *,.fresh *{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}}
+/* список гостей */
+.guest details{margin:16px 0 -6px;border-bottom:0}.guest summary{padding:14px 0 10px}#guests-list{list-style:none;margin:8px 0 0;padding:0;max-height:420px;overflow:auto}#guests-list li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:8px 0;border-top:1px solid var(--line)}#guests-list span{flex:1 1 190px;overflow-wrap:anywhere}#guests-list .btn{min-height:42px;padding:6px 16px;font-size:16px}#guests-list .link{padding:8px 0}#guests-list .ok span::after{content:" ✓";color:#2f7a4d;font-weight:700}

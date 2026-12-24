@@ -15,7 +15,7 @@
 <link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css?v=18">
 <link rel="stylesheet" href="../imya/imya.css?v=6">
-<link rel="stylesheet" href="toi.css?v=1">
+<link rel="stylesheet" href="toi.css?v=2">
 <script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
 </head>
 <body>
@@ -61,6 +61,12 @@
     <div class="guest">
       <label class="note"><span data-t="guest">Имя гостя</span><input id="guest" type="text" maxlength="40" autocomplete="off" autocapitalize="words"></label>
       <p class="tip" data-t="guestS">Имя появится на конверте. Для следующего гостя впишите другое и отправьте ещё раз. Без имени ссылка подойдёт всем.</p>
+      <details id="many">
+        <summary data-t="list">Гостей много: отправить по списку</summary>
+        <label class="note"><span data-t="listS">Имена, каждое с новой строки</span><textarea id="guests" rows="4" maxlength="6000"></textarea></label>
+        <p class="tip" id="guests-n" role="status"></p>
+        <ul id="guests-list"></ul>
+      </details>
     </div>
     <div class="acts">
       <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
@@ -92,6 +98,6 @@
 </section>
 
 <footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Всё приглашение хранится в самой ссылке. Если дата или место изменятся, отправьте гостям новую.</p></footer>
-<script type="module" src="toi.js?v=2"></script>
+<script type="module" src="toi.js?v=3"></script>
 </body>
 </html>
