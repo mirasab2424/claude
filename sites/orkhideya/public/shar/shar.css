@@ -13,3 +13,4 @@ html:not([data-mode=make]) .shake{display:none}
 @media (max-width:860px){.who h1{padding:0 44px}.scene{height:min(calc(100svh - 64px),620px);min-height:480px}.who{padding-top:14px}.who h1{font-size:25px}}
 @media (max-width:480px){.things button{font-size:13px}}
 #card-text.wish{font-family:Yeseva,Georgia,serif}
+@media (max-width:360px){.things button{font-size:12px}}
