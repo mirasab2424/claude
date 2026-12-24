@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Торт со свечами — «Орхидея», Тараз</title>
+<meta name="description" content="Соберите 3D-торт с цветами и именем. Получатель загадает желание и задует свечи прямо на экране.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a0f24">
+<meta property="og:title" content="Для вас торт">
+<meta property="og:description" content="Загадайте желание и задуйте свечи.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/tort/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=6">
+<link rel="stylesheet" href="tort.css?v=1">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<link rel="modulepreload" href="scene.js?v=1">
+<link rel="modulepreload" href="cake.js?v=1">
+<link rel="modulepreload" href="../vendor/three/three.module.min.js">
+<link rel="preload" href="../panno/fonts.json?v=2" as="fetch" crossorigin>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../salut/" data-t="navSalut">Салют с именем</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene">
+    <canvas id="c" role="img" aria-label="Торт с цветами и горящими свечами в 3D"></canvas>
+    <div class="who"><h1 data-t="who">Торт со свечами</h1></div>
+    <div class="frame" id="frame"></div>
+    <p class="nogl3" id="nogl" hidden data-t="nogl">Этот браузер не показывает торт в 3D. Собрать и отправить его всё равно можно.</p>
+    <button type="button" class="sound" id="sound" aria-pressed="true"></button>
+    <button type="button" class="btn shake" id="fold"></button>
+    <div class="cover" id="cover" hidden>
+      <p id="cover-from"></p>
+      <button type="button" class="btn" id="open" data-t="open">Зажечь свечи</button>
+    </div>
+    <div class="cover" id="wish" hidden>
+      <h2 data-t="wishNow">Загадайте желание</h2>
+      <p id="how" role="status"></p>
+      <div class="acts"><button type="button" class="btn" id="blow" data-t="blow">Подуть</button><button type="button" class="btn ghost" id="mic" data-t="mic">Дуть в микрофон</button></div>
+    </div>
+    <div class="note-card" id="card" hidden tabindex="-1">
+      <h2 id="card-name"></h2>
+      <p id="card-text"></p>
+      <p id="card-from"></p>
+      <div class="acts" id="card-acts"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <label class="note"><span data-t="name">Имя на торте</span><input id="name" type="text" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>
+    <fieldset><legend data-t="finish">Отделка</legend><div class="things" id="finish"></div></fieldset>
+    <fieldset><legend data-t="cream">Крем</legend><div class="chips" id="cream"></div></fieldset>
+    <fieldset><legend data-t="tiers">Ярусы</legend><div class="chips" id="tiers"></div></fieldset>
+    <fieldset><legend data-t="decor">Чем украсить</legend><div class="chips" id="decor"></div></fieldset>
+    <fieldset><legend data-t="tone">Цвет цветов</legend><div class="chips" id="tone"></div></fieldset>
+    <fieldset><legend data-t="candles">Свечи</legend><div class="chips" id="candles"></div></fieldset>
+    <label class="note age"><span data-t="age">Сколько лет (можно не писать)</span><input id="age" type="number" inputmode="numeric" min="0" max="120" step="1" autocomplete="off"></label>
+    <fieldset><legend data-t="font">Буквы</legend><div class="chips" id="font"></div></fieldset>
+    <fieldset><legend data-t="scene">Где стоит</legend><div class="chips" id="where"></div></fieldset>
+    <fieldset><legend data-t="tune">Мелодия</legend><div class="chips" id="tune"></div></fieldset>
+    <label class="note"><span data-t="text">Несколько слов</span><textarea id="text" rows="4" maxlength="240"></textarea></label>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="preview" data-t="preview">Посмотреть, как увидят</button>
+    </div>
+    <div class="more">
+      <button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button>
+      <button type="button" class="link" id="save" data-t="save">Картинка для сторис</button>
+      <button type="button" class="link" id="film" hidden data-t="film">Видео для сторис</button>
+      <button type="button" class="link" id="qr" data-t="qr">Карточка в букет</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h3 data-t="liveT">Подарить живые цветы</h3>
+      <p data-t="liveS">Покажите торт магазину и спросите букет в таких же цветах. Торты магазин не печёт.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others">
+  <h2 data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../salut/"><img src="../salut/img/home-1.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mSalut">Салют с именем</span></a>
+    <a href="../otkrytka/"><img src="../otkrytka/img/home-1.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mCard">Объёмная открытка</span></a>
+    <a href="../imya/"><img src="../imya/img/pismo.webp?v=4" alt="" width="1200" height="900" loading="lazy"><span data-t="mName">Букет из имени</span></a>
+    <a href="../shar/"><img src="../shar/img/home-2.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mShar">Цветы под стеклом</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="city">Тараз</span></p><p data-t="foot">Торт хранится только в самой ссылке. Открыть его сможет любой, у кого она есть.</p></footer>
+<script type="module" src="tort.js?v=1"></script>
+</body>
+</html>

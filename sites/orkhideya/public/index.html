@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=21">
+<link rel="stylesheet" href="assets/style.css?v=22">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -30,6 +30,7 @@
   <nav>
     <a href="#about" data-t="navAbout">О магазине</a>
     <a href="imya/" data-t="navName">Букет из имени</a>
+    <a href="tort/" data-t="navTort">Торт</a>
     <a href="salut/" data-t="navSalut">Салют</a>
     <a href="otkrytka/" data-t="navCard">Открытка</a>
     <a href="shar/" data-t="navShar">Шар с цветами</a>
@@ -52,6 +53,18 @@
         <label for="n" data-t="nLead">Напишите имя, и каждая буква станет цветком</label>
         <div><input id="n" name="n" type="text" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Имя"><button class="btn" data-t="nBtn">Вырастить букет</button></div>
       </form>
+    </div>
+  </section>
+
+  <section class="gift tort">
+    <div class="pair">
+      <a href="tort/?finish=drip&amp;cream=blush"><img src="tort/img/home-1.webp?v=1" alt="Клубничный торт с глазурью, розами и свечами, на нём имя Аружан и цифра 25" width="900" height="1120" loading="lazy"></a>
+      <a href="tort/?tiers=three&amp;finish=naked&amp;cream=ivory&amp;decor=berries&amp;tone=red&amp;scene=garden"><img src="tort/img/home-2.webp?v=1" alt="Открытый торт в три яруса с ягодами, на нём имя Мария" width="900" height="1120" loading="lazy"></a>
+    </div>
+    <div>
+      <h2 data-t="cakeTitle">Торт со свечами</h2>
+      <p class="sub" data-t="cakeText">Соберите торт с цветами, именем и возрастом. Получатель зажжёт свечи, загадает желание и задует их: дунет в телефон или проведёт пальцем. Потом увидит ваши слова.</p>
+      <a class="btn" href="tort/" data-t="cakeBtn">Собрать торт</a>
     </div>
   </section>
 
@@ -134,7 +147,7 @@
       <h2 data-t="qTitle">Карточка в живой букет</h2>
       <p class="sub" data-t="qText">Соберите любой подарок и нажмите «Карточка в букет». Получится карточка А6 с именем и QR-кодом: распечатайте её и вложите в цветы. Получатель наведёт камеру телефона, и подарок откроется на экране.</p>
       <p class="sub how" data-t="qWhat">Что будет внутри?</p>
-      <nav class="why" aria-label="Подарок для карточки"><a href="otkrytka/" data-t="q_otk">Открытка</a><a href="salut/" data-t="q_salut">Салют</a><a href="shar/" data-t="q_shar">Шар с цветами</a><a href="imya/" data-t="q_imya">Букет из имени</a><a href="panno/" data-t="q_panno">Панно</a><a href="pole/" data-t="q_pole">Поле</a></nav>
+      <nav class="why" aria-label="Подарок для карточки"><a href="otkrytka/" data-t="q_otk">Открытка</a><a href="salut/" data-t="q_salut">Салют</a><a href="tort/" data-t="q_tort">Торт</a><a href="shar/" data-t="q_shar">Шар с цветами</a><a href="imya/" data-t="q_imya">Букет из имени</a><a href="panno/" data-t="q_panno">Панно</a><a href="pole/" data-t="q_pole">Поле</a></nav>
     </div>
   </section>
 
@@ -209,6 +222,6 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=31"></script>
+<script type="module" src="assets/app.js?v=32"></script>
 </body>
 </html>

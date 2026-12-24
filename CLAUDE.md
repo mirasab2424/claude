@@ -91,6 +91,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 
 «Салют с именем» — там же, `public/salut/` (чистый WebGL2 без Three.js, искры — функции времени в шейдере; `?k=…`; порядок списков в `codec.js` не менять, новое — в конец;
 места — `places.js`, звук — `sound.js`, картинки — `tools/salut_shots.cjs`, проверка — `tools/check_salut.mjs`).
+«Торт со свечами» — там же, `public/tort/` (3D-торт с именем и возрастом, свечи задувают микрофоном, пальцем или кнопкой; `?k=…`; порядок списков в `codec.js` не менять, новое — в конец;
+модель — `cake.js`, сцена — `scene.js`, картинки — `tools/tort_shots.cjs`, проверка — `tools/check_tort.mjs`).
 Общее для всех разделов: `assets/kartochka.js` + `assets/qr.js` (карточка А6 с QR в живой букет) и `assets/srok.js` (подарок открывается в назначенный час, `?o=…`).
 
 Объединённый сайт `sites/orkhideya-catalog/` → orkhideya.loveslife.biz: каталог с живыми фото + 3D-конструктор + общая корзина. Товары —
