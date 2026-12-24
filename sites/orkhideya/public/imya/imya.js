@@ -17,7 +17,7 @@ const UI = {
     back: 'Хатқа оралу', own: 'Жауап гүлдесте жинау', again: 'Қайтадан', live: 'Тірі гүлдесте алғым келеді', soundOn: 'Дыбысты өшіру', soundOff: 'Дыбысты қосу',
     hello: (n) => `Сәлеметсіз бе! «${n}» есімінен гүлдесте алғым келеді:`, see: 'Қарау', ask: 'Бар-жоғын және бағасын айтып жіберіңізші.', poster: 'Есімнен гүлдесте', broken: 'Сілтеме бүлінген, сондықтан хат ашылмады. Жаңасын жазуға болады.' },
 };
-const KZ = { navAbc: 'Гүлдер әліппесі', navBuilder: 'Гүлдесте жинау', navContacts: 'Байланыс', who: 'Есімнен гүлдесте', nogl: 'Бұл браузер 3D көрсетпейді. Хатты бәрібір жазып, жіберуге болады.', open: 'Ашу', palette: 'Гүлдестенің көңіл күйі', sceneL: 'Айналасы', text: 'Бірнеше сөз', from: 'Кімнен', send: 'WhatsApp арқылы жіберу', preview: 'Қалай ашылатынын көру', copy: 'Сілтемені көшіру', save: 'Сториске сурет', liveT: 'Тірі гүл сыйлау', order: 'Дүкеннен бағасын сұрау', abcT: 'Гүлдер әліппесі', abcS: 'Әр әріптің өз гүлі және өз нотасы бар, сондықтан әр есімнің өз гүлдестесі және өз әуені болады. Әріп саны жұп болса, біз орхидея қосамыз.', city: 'Тараз', foot: 'Хат тек сілтеменің өзінде сақталады. Сілтемесі бар кез келген адам оны оқи алады.' };
+const KZ = { navShar: 'Гүлді шар', others: 'Тағы сыйлықтар', mShar: 'Шыны астындағы гүлдер', mPanno: 'Есіммен панно', mPole: 'Хат жазылған дала', navAbc: 'Гүлдер әліппесі', navBuilder: 'Гүлдесте жинау', navContacts: 'Байланыс', who: 'Есімнен гүлдесте', nogl: 'Бұл браузер 3D көрсетпейді. Хатты бәрібір жазып, жіберуге болады.', open: 'Ашу', palette: 'Гүлдестенің көңіл күйі', sceneL: 'Айналасы', text: 'Бірнеше сөз', from: 'Кімнен', send: 'WhatsApp арқылы жіберу', preview: 'Қалай ашылатынын көру', copy: 'Сілтемені көшіру', save: 'Сториске сурет', liveT: 'Тірі гүл сыйлау', order: 'Дүкеннен бағасын сұрау', abcT: 'Гүлдер әліппесі', abcS: 'Әр әріптің өз гүлі және өз нотасы бар, сондықтан әр есімнің өз гүлдестесі және өз әуені болады. Әріп саны жұп болса, біз орхидея қосамыз.', city: 'Тараз', foot: 'Хат тек сілтеменің өзінде сақталады. Сілтемесі бар кез келген адам оны оқи алады.' };
 const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
 
 const $ = (s) => document.querySelector(s), html = document.documentElement;
@@ -89,6 +89,7 @@ function update() {
 }
 function fit() { view?.setFrame($('#frame').getBoundingClientRect()); }
 $('#name').value = st.name; $('#from').value = st.from; $('#text').value = st.text;
+$('#others').onclick = (e) => { const a = e.target.closest('a'); if (a) { const u = new URL(a.getAttribute('href'), location.href); u.search = st.name.trim() ? `?n=${encodeURIComponent(st.name.trim())}` : ''; a.href = u.href; } }; // имя переходит вместе с человеком
 $('#name').addEventListener('input', (e) => { st.name = e.target.value; update(); });
 $('#name').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 $('#text').addEventListener('input', (e) => { st.text = e.target.value; });
@@ -106,7 +107,7 @@ $('#copy').onclick = async () => {
 const order = () => { const u = new URL('./', location.href); u.search = `?n=${encodeURIComponent(shown())}&p=${st.palette}${st.abc === 1 ? '&a=1' : ''}`; go(`https://wa.me/${phone}?text=${encodeURIComponent([T().hello(shown()), ...count().map((x) => '• ' + x), `${T().pal[st.palette]}`, `${T().see}: ${u.href}`, '', T().ask].join('\n'))}`); };
 $('#order').onclick = order;
 $('#save').onclick = async () => { const c = await poster(); const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92)); const f = new File([b], 'buket.jpg', { type: 'image/jpeg' });
-  if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [f] }); } catch { /* отменили */ } return; }
+  if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; /* телефон отказал — просто скачиваем */ } }
   const a = el('a', { href: URL.createObjectURL(b), download: 'buket.jpg' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say(T().saved); };
 
 /** Картинка 1080×1920: небо сцены, имя, букет, логотип. */

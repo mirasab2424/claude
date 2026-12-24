@@ -260,7 +260,7 @@ $('#save').onclick = async () => {
   for (const [y0, y1, a, b] of [[0, 380, '#0009', '#0000'], [1500, H, '#0000', '#000a']]) { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, y0, W, y1 - y0); }
   const im = new Image(); im.src = '../img/logo-white.svg?v=3'; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, W / 2 - 150, 1600, 300, 154);
   const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92)), f = new File([b], 'pole.jpg', { type: 'image/jpeg' });
-  if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [f] }); } catch { /* отменили */ } return; }
+  if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; /* телефон отказал — просто скачиваем */ } }
   const a = el('a', { href: URL.createObjectURL(b), download: 'pole.jpg' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say(T().saved, '#dlg-status');
 };
 $('#preview').onclick = () => { dlg.close(); wake(); lowStart(); };
