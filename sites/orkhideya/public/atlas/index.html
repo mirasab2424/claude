@@ -43,9 +43,9 @@
     <h1 data-t="who">Атлас цветов</h1>
     <p class="lead" data-t="lead">22 цветка можно повернуть и рассмотреть вблизи. Вода в вазе показана так, как любит каждый.</p>
     <div class="chips" id="filter"></div>
-    <ul id="list"></ul>
+    <div id="list"></div>
     <div class="card">
-      <h3 data-t="daysT">Сколько стоит в вазе</h3>
+      <h3 data-t="daysT" role="heading" aria-level="2">Сколько стоит в вазе</h3>
       <p class="span" id="span"></p>
       <input type="range" id="day" min="1" step="1" value="1">
       <p class="soft" id="state" aria-live="polite"></p>
@@ -76,8 +76,8 @@
 </section>
 </main>
 
-<section class="others" id="others">
-  <h2 data-t="others">Ещё подарки</h2>
+<section class="others" id="others" aria-labelledby="others-h">
+  <h2 id="others-h" data-t="others">Ещё подарки</h2>
   <div>
     <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
     <a href="../syurpriz/"><img src="../syurpriz/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mSur">Коробки с сюрпризами</span></a>

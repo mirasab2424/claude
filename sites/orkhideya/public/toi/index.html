@@ -40,7 +40,7 @@
   </section>
 
   <section class="panel">
-    <h2 class="t" data-t="title">Приглашение на той</h2>
+    <h2 class="t" data-t="title" role="heading" aria-level="1">Приглашение на той</h2>
     <fieldset><legend data-t="event">Что празднуете</legend><div class="chips" id="event"></div></fieldset>
     <label class="note"><span data-t="name">Кто виновник праздника</span><input id="name" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>
     <div class="when2"><label class="note"><span data-t="date">Дата</span><input id="date" type="date" min="2020-01-01" max="2060-12-31"></label><label class="note"><span data-t="time">Время</span><input id="time" type="time"></label></div>
@@ -84,15 +84,15 @@
     </div>
     <p class="status" id="status" role="status"></p>
     <div class="live">
-      <h3 data-t="liveT">Цветы на праздник</h3>
+      <h3 data-t="liveT" role="heading" aria-level="2">Цветы на праздник</h3>
       <p data-t="liveS">Покажите магазину выбранное оформление и спросите, какие букеты и композиции можно собрать к вашей дате.</p>
       <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
     </div>
   </section>
 </main>
 
-<section class="others" id="others">
-  <h2 data-t="others">Ещё подарки</h2>
+<section class="others" id="others" aria-labelledby="others-h">
+  <h2 id="others-h" data-t="others">Ещё подарки</h2>
   <div>
     <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
     <a href="../syurpriz/"><img src="../syurpriz/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mSur">Коробки с сюрпризами</span></a>
