@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=16">
+<link rel="stylesheet" href="assets/style.css?v=17">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -30,6 +30,7 @@
   <nav>
     <a href="#about" data-t="navAbout">О магазине</a>
     <a href="imya/" data-t="navName">Букет из имени</a>
+    <a href="shar/" data-t="navShar">Шар с цветами</a>
     <a href="panno/" data-t="navPanno">Панно с именем</a>
     <a href="#builder" data-t="navBuilder">Собрать букет</a>
     <a href="#ideas" data-t="navIdeas">Идеи</a>
@@ -51,6 +52,18 @@
         <label for="n" data-t="nLead">Напишите имя, и каждая буква станет цветком</label>
         <div><input id="n" name="n" type="text" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Имя"><button class="btn" data-t="nBtn">Вырастить букет</button></div>
       </form>
+    </div>
+  </section>
+
+  <section class="gift shar">
+    <div class="pair">
+      <a href="shar/?in=spruce"><img src="shar/img/home-1.webp?v=1" alt="Снежный шар с ёлкой и именем Аяулым на подставке" width="900" height="1120" loading="lazy"></a>
+      <a href="shar/?in=rose&amp;g=dome&amp;b=black"><img src="shar/img/home-2.webp?v=1" alt="Роза под стеклянной колбой с именем Мария" width="900" height="1120" loading="lazy"></a>
+    </div>
+    <div>
+      <h2 data-t="sTitle">Цветы под стеклом</h2>
+      <p class="sub" data-t="sText">Выберите, что стоит внутри: роза, орхидея, мишка с букетом, ёлка или домик в снегу. Имя появится на латунной табличке, а подставка сыграет мелодию. Получатель встряхнёт шар, иней растает, и он увидит подарок.</p>
+      <a class="btn" href="shar/" data-t="sBtn">Собрать шар</a>
     </div>
   </section>
 
@@ -161,6 +174,6 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=23"></script>
+<script type="module" src="assets/app.js?v=24"></script>
 </body>
 </html>
