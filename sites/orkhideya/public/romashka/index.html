@@ -15,7 +15,7 @@
 <link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css?v=18">
 <link rel="stylesheet" href="../imya/imya.css?v=6">
-<link rel="stylesheet" href="romashka.css?v=1">
+<link rel="stylesheet" href="romashka.css?v=2">
 <script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'play' : 'make';</script>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="scene.js?v=2"><link rel="modulepreload" href="../assets/blooms.js?v=5">
@@ -37,7 +37,7 @@
     <button type="button" class="sound" id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10Z"/><path class="on" d="M16.500 9a4 4 0 0 1 0 6M18.800 6.500a8 8 0 0 1 0 11"/><path class="off" d="m17 10 4 4m0-4-4 4"/></svg></button>
     <div class="talk" id="talk" tabindex="-1">
       <div class="words-now" aria-live="polite"><p id="num"></p><h2 id="line"></h2><p id="end"></p><p id="by"></p></div>
-      <div class="bar"><button type="button" class="btn" id="pull" data-t="pull">Снять лепесток</button><button type="button" class="btn" id="again" data-t="again">Ещё раз</button><button type="button" class="link" id="own" data-t="own">Сделать свою</button><button type="button" class="link" id="back" data-t="back">Вернуться к сборке</button></div>
+      <div class="bar"><button type="button" class="btn" id="pull" data-t="pull">Снять лепесток</button><button type="button" class="btn" id="thanks" data-t="thanks">Сказать спасибо</button><button type="button" class="link" id="again" data-t="again">Ещё раз</button><button type="button" class="link" id="own" data-t="own">Сделать свою</button><button type="button" class="link" id="back" data-t="back">Вернуться к сборке</button></div>
     </div>
   </section>
 
@@ -77,6 +77,6 @@
 </section>
 
 <footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Имя и слова хранятся только в самой ссылке. Открыть её сможет любой, кому вы её отправите.</p></footer>
-<script type="module" src="romashka.js?v=2"></script>
+<script type="module" src="romashka.js?v=3"></script>
 </body>
 </html>
