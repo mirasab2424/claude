@@ -14,7 +14,12 @@
 .letters{position:relative;display:flex;justify-content:safe center;gap:2px;list-style:none;padding:0 20px clamp(14px,3vh,30px);overflow-x:auto;scrollbar-width:none}
 .letters button{display:grid;justify-items:center;gap:2px;min-width:72px;padding:6px 4px;border:0;border-radius:14px;background:none;color:inherit;font-size:14px;line-height:1.25}
 .letters button:hover{background:color-mix(in srgb,var(--ink) 14%,transparent)}
-.letters b{font:400 30px/1.1 Yeseva,Georgia,serif}.letters img{width:30px;height:33px;object-fit:contain}
+.letters b{font:400 30px/1.1 Yeseva,Georgia,serif}.letters img{width:54px;height:54px;object-fit:contain}
+.letters .on button{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+/* буква на самом цветке */
+.tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}.tag{position:absolute;left:0;top:0;transition:opacity .35s}.tag.gone{opacity:0}
+.tag>span{display:flex;align-items:center;gap:8px;min-width:46px;justify-content:center;width:max-content;padding:5px 13px;border-radius:23px;background:var(--ink);color:var(--veil);font-weight:500;transform:translate(-50%,-50%);animation:pop .45s cubic-bezier(.2,.7,.2,1)}
+.tag b{font:400 28px/36px Yeseva,Georgia,serif}@keyframes pop{from{opacity:0;transform:translate(-50%,-10%) scale(.6)}}
 .scene :focus-visible{outline-color:var(--ink)}
 .sound{position:absolute;right:16px;top:16px;width:46px;height:46px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 14%,transparent);color:inherit;display:grid;place-items:center}
 .sound svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -33,13 +38,17 @@
 .cover p{font-size:20px;margin-bottom:20px;text-wrap:balance}
 .scene .btn{background:var(--ink);border-color:var(--ink);color:var(--veil)}.scene .btn:hover{background:var(--pink);border-color:var(--pink);color:var(--plum)}
 .scene .btn.ghost{background:none;color:var(--ink)}.scene .btn.ghost:hover{background:var(--ink);color:var(--veil)}
-.note-card{animation:rise .9s cubic-bezier(.2,.7,.2,1);outline:0}@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+.note-card{outline:0}
+/* пока цветы раскрываются, видны имя и буквы, остальное письмо — после последнего цветка */
+.note-card.part>:not(h2,#card-how,#card-letters){visibility:hidden}.part li:not(.lit){visibility:hidden}.part li.lit,.full>:is(p:not(#card-how),.acts){animation:rise .8s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
 .note-card h2{font-size:clamp(38px,5vw,72px);overflow-wrap:anywhere}
 #card-text{max-width:32em;margin:14px auto 0;font-size:clamp(18px,1.5vw,22px);line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+#card-how{margin-top:8px}#card-letters{padding:8px 0 0}#card-letters button{width:min-content;min-width:68px;font-size:13px;padding-inline:5px}#card-letters li{flex:none}#card-gift{font-size:15px;margin-top:4px}#card-gift:empty,#card-text:empty{display:none}
 #card-from{margin-top:12px;overflow-wrap:anywhere}#card-from:empty{display:none}
 .note-card .acts{justify-content:center;margin-top:24px}.note-card .status{color:inherit}.scene .link{color:inherit;padding:14px 10px}
 html:not([data-mode=make]){overflow:hidden}
-html:not([data-mode=make]) :is(.top,.panel,.abc,footer,.who,.letters){display:none}
+html:not([data-mode=make]) :is(.top,.panel,.abc,footer,.who,#letters){display:none}
 html:not([data-mode=make]) .maker{display:block}
 html:not([data-mode=make]) .scene{position:fixed;inset:0;height:100svh;min-height:0;z-index:30}
 [data-mode=closed] .frame{margin:6vh 0 190px}
@@ -47,7 +56,7 @@ html:not([data-mode=make]) .scene{position:fixed;inset:0;height:100svh;min-heigh
 @media (min-width:900px) and (min-aspect-ratio:1){
   [data-mode=open] .frame{margin:4vh 44% 4vh 0}
   .note-card{left:54%;right:0;top:0;bottom:0;padding:40px clamp(32px,6vw,110px) 40px 0;text-align:left;display:flex;flex-direction:column;justify-content:safe center;overflow:auto}
-  #card-text{margin-left:0}.note-card .acts{justify-content:flex-start}
+  #card-text{margin-left:0;margin-top:22px}#card-letters{flex-wrap:wrap;justify-content:flex-start;gap:4px 0;overflow:visible}.note-card .acts{justify-content:flex-start}
 }
 
 .abc{padding:clamp(64px,10vh,120px) var(--pad)}
@@ -61,8 +70,9 @@ footer p:last-child{max-width:62ch}
   .scene{position:relative;top:0;height:min(calc(100svh - 64px),700px);min-height:520px}
   .who h1{font-size:16px}.who input{font-size:clamp(38px,12vw,64px)}
   .letters{padding-inline:12px}.letters button{min-width:62px;font-size:13px}
-  .note-card h2{font-size:38px}#card-text{font-size:18px;line-height:1.4;margin-top:8px}
+  .note-card h2{font-size:min(34px,138vw / var(--len,8))}#card-how{margin-top:0;font-size:16px}#card-letters{padding-top:4px}#card-letters button{min-width:52px;font-size:12px;padding:3px}#card-letters img{width:38px;height:38px}#card-letters b{font-size:22px}#card-gift{display:none}
+  .tag>span{min-width:36px;padding:2px 9px;font-size:14px}.tag b{font-size:22px;line-height:32px}#card-text{font-size:18px;line-height:1.4;margin-top:8px}
   .note-card{padding-bottom:22px}.note-card .acts{gap:6px 10px;margin-top:16px}.note-card .acts .btn{width:auto;min-height:50px;padding:10px 22px}
   .abc ul{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:26px 16px}.abc li{grid-template-columns:minmax(0,1fr);gap:6px}
 }
-@media (prefers-reduced-motion:reduce){.note-card{animation:none}}
+@media (prefers-reduced-motion:reduce){.note-card *,.tag>span{animation:none}}

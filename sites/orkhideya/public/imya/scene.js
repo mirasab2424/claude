@@ -143,7 +143,7 @@ export async function createScene(canvas, { calm = false } = {}) {
   setScene('evening');
 
   /* ---------- ход времени ---------- */
-  const ends = () => 2.4 + list.length * 0.3;
+  const step = () => clamp(3.6 / Math.max(1, list.length), 0.28, 0.55), ends = () => 2.1 + list.length * step(); // цветы раскрываются по одному, чтобы буквы успели прочитать
   function timeline(dt) {
     if (tl < 0) return;
     const was = tl; tl += dt; const t = tl;
@@ -152,7 +152,7 @@ export async function createScene(canvas, { calm = false } = {}) {
     env.position.y = view.c - in2(part(t, 1.35, 2.3)) * (view.h / 2 + span.y * 1.6); if (t > 2.3) env.visible = false;
     holder.visible = t > 0.6; const up = out3(part(t, 0.7, 1.55)), grow = io(part(t, 1.35, 2.6));
     holder.scale.setScalar(mix(mix(0.08, 0.3, up), 1, grow)); holder.position.set(0, view.c, 0).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), up * (1 - grow) * view.h * 0.3);
-    list.forEach((x, i) => { const at = 2.1 + i * 0.3; if (was < at && t >= at) { x.goal = 1; onNote(x, i); } });
+    list.forEach((x, i) => { const at = 2.1 + i * step(); if (was < at && t >= at) { x.goal = 1; onNote(x, i); } });
     if (t >= ends() + 0.6) { tl = -1; plan = null; settle(); onText?.(); onText = null; }
   }
   function settle() { env.visible = false; holder.visible = true; holder.scale.setScalar(1); holder.position.set(0, view.c, 0); }
@@ -163,7 +163,7 @@ export async function createScene(canvas, { calm = false } = {}) {
     if (plan === 'closed') { env.position.set(0, view.c + Math.sin(t * 1.1) * 0.03 * view.h * (calm ? 0 : 1), 0); env.quaternion.copy(camera.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(t * 0.8) * 0.05 * (calm ? 0 : 1), Math.sin(t * 0.6) * 0.12 * (calm ? 0 : 1), 0))); }
     else if (tl >= 0) env.quaternion.slerp(camera.quaternion, 1 - Math.exp(-dt * 8));
     timeline(dt);
-    if (replay) { replay.t += dt; list.forEach((x, i) => { const at = 0.7 + i * 0.3; if (replay && !replay.done.has(i) && replay.t >= at) { replay.done.add(i); x.goal = 1; onNote(x, i); } }); if (replay.done.size === list.length) replay = null; }
+    if (replay) { replay.t += dt; list.forEach((x, i) => { const at = 0.7 + i * step(); if (replay && !replay.done.has(i) && replay.t >= at) { replay.done.add(i); x.goal = 1; onNote(x, i); } }); if (replay.done.size === list.length) replay = null; }
     for (const x of list) {
       x.k += clamp(x.goal - x.k, -dt * 2.6, dt * 0.85); if (calm) x.k = x.goal; x.bump = Math.max(0, x.bump - dt * 1.6);
       const k = calm ? 1 : 1 - Math.exp(-dt * 7); x.mesh.position.lerp(x.to.pos, k); x.mesh.quaternion.slerp(x.to.quat, k); apply(x);
@@ -177,12 +177,37 @@ export async function createScene(canvas, { calm = false } = {}) {
   const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(run); } };
   new IntersectionObserver((list) => { on = list.at(-1).isIntersecting; if (on) kick(); }).observe(canvas); document.addEventListener('visibilitychange', kick);
 
-  canvas.addEventListener('pointerdown', (e) => { if (e.button) return; drag = { x: e.clientX, t: performance.now() }; vel = 0; canvas.setPointerCapture(e.pointerId); });
+  let press = null, onPick = null; const ray = new THREE.Raycaster();
+  canvas.addEventListener('pointerdown', (e) => { if (e.button) return; press = [e.clientX, e.clientY]; drag = { x: e.clientX, t: performance.now() }; vel = 0; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => { if (!drag) return; const now = performance.now(), d = (e.clientX - drag.x) * 0.009; yaw += d; vel = d / Math.max(0.008, (now - drag.t) / 1000); drag = { x: e.clientX, t: now }; idle = 0; });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { drag = null; idle = 0; });
 
+  // короткое нажатие на цветок — показать его букву
+  canvas.addEventListener('pointerup', (e) => { const p = press; press = null; if (!p || !onPick || !holder.visible || env.visible || Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 7) return; const c = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX - c.left) / c.width) * 2 - 1, 1 - ((e.clientY - c.top) / c.height) * 2), camera); const hit = ray.intersectObjects(list.map((x) => x.mesh), false)[0], x = hit && list.find((y) => y.mesh === hit.object); if (x) onPick(x.i); });
+  const shots = new Map(), spot = new THREE.Vector3();
+  /** Портреты цветов этого букета, того же вида и цвета: снимаем сами головки в той же сцене, новых шейдеров не нужно. */
+  function portraits(px = 120) {
+    const need = list.filter((x, i) => !shots.has(x.type + x.color) && list.findIndex((y) => y.type === x.type && y.color === x.color) === i);
+    if (need.length) {
+      const seen = [root, air, env, holder].map((o) => [o, o.visible]), ks = list.map((x) => x.k), h = { y: holder.rotation.y, s: holder.scale.x, p: holder.position.clone() }, ratio = renderer.getPixelRatio();
+      root.visible = air.visible = env.visible = false; holder.visible = true; holder.rotation.y = 0; holder.scale.setScalar(1); renderer.setPixelRatio(1); renderer.setSize(px, px, false); camera.clearViewOffset(); camera.aspect = 1; camera.updateProjectionMatrix();
+      for (const x of need) {
+        for (const y of list) y.mesh.visible = y === x; x.k = 1; const b = x.bump; x.bump = 0; apply(x); x.bump = b; x.mesh.updateWorldMatrix(true, false); x.mesh.geometry.boundingSphere || x.mesh.geometry.computeBoundingSphere();
+        const q = x.mesh.geometry.boundingSphere, at = q.center.clone().applyMatrix4(x.mesh.matrixWorld), face = new THREE.Vector3(0, 1, 0).applyQuaternion(x.mesh.quaternion), tall = ['tulip', 'calla', 'iris', 'sprayrose', 'alstroemeria', 'camomile'].includes(x.type);
+        camera.position.copy(at).addScaledVector(face.multiplyScalar(tall ? 0.5 : 1).add(new THREE.Vector3(0, 0, tall ? 0.8 : 0.35)).normalize(), (q.radius * x.mesh.scale.x * 1.12) / Math.tan((camera.fov * Math.PI) / 360)); camera.lookAt(at); stage.render();
+        const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(canvas, 0, 0); shots.set(x.type + x.color, c.toDataURL('image/png'));
+      }
+      list.forEach((x, i) => { x.mesh.visible = true; x.k = ks[i]; apply(x); }); for (const [o, v] of seen) o.visible = v; holder.rotation.y = h.y; holder.scale.setScalar(h.s); holder.position.copy(h.p); renderer.setPixelRatio(ratio); stage.resize(); aim(); dirty = true; stage.render();
+    }
+    return list.map((x) => shots.get(x.type + x.color));
+  }
+
   return {
-    setFlowers, setScene, setFrame,
+    setFlowers, portraits,
+    set onPick(f) { onPick = f; },
+    /** Где на холсте сейчас цветок i, в пикселях. */
+    at(i) { const x = list[i]; if (!x) return null; x.mesh.getWorldPosition(spot).project(camera); return [((spot.x + 1) / 2) * size[0], ((1 - spot.y) / 2) * size[1]]; },
+    setScene, setFrame,
     turn: (d) => { vel += d; idle = 0; },
     pulse(i) { const x = list[i]; if (!x) return; if (!calm) { x.k = 0.35; x.bump = 1; } dirty = true; onNote(x, i); },
     /** Закрытый конверт ждёт нажатия. */
@@ -190,7 +215,7 @@ export async function createScene(canvas, { calm = false } = {}) {
     open: () => new Promise((ok) => { onText = ok; if (calm) { for (const x of list) { x.goal = 1; } plan = null; settle(); dirty = true; onText = null; ok(); return; } plan = 'open'; tl = 0; }),
     /** Обратно к составлению букета. */
     rest() { plan = null; tl = -1; onText = null; replay = null; for (const x of list) x.goal = 1; settle(); dirty = true; },
-    replay() { if (calm) { list.forEach((x, i) => setTimeout(() => onNote(x, i), i * 300)); return; } for (const x of list) x.goal = 0; replay = { t: 0, done: new Set() }; },
+    replay() { if (calm) { list.forEach((x, i) => setTimeout(() => onNote(x, i), i * step() * 1000)); return; } for (const x of list) x.goal = 0; replay = { t: 0, done: new Set() }; },
     set onNote(f) { onNote = f; },
     /** Кадр w×h с букетом в прямоугольнике r — для картинки в сторис. */
     snapshot(w, h, r) {
