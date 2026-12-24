@@ -104,7 +104,7 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 «Приглашение на той» — там же, `public/toi/` (конверт с печатью → лист с датой, картой, программой и ответом гостя в WhatsApp; `?k=…`, имя гостя `?g=…`; порядок списков и `WORDS` в `codec.js` не менять, новое — в конец; карты только из списка `mapUrl`;
 тексты — `texts.js`, картинка, открытка А5 и видео — `card.js`, цветы и печати — `tools/toi_flowers.cjs`, картинки — `tools/toi_shots.cjs`, проверка — `tools/check_toi.mjs`).
 Общее для всех разделов: `assets/kartochka.js` + `assets/qr.js` (карточка А6 с QR в живой букет) и `assets/srok.js` (подарок открывается в назначенный час, `?o=…`).
-На главной: `assets/povod.js` (повод → готовые варианты, картинки `tools/povod_shots.cjs`, проверка `tools/check_povod.mjs`) и `assets/moi.js` («Мои подарки», только в браузере человека), `assets/daty.js` (дата в календарь телефона, проверка `tools/check_daty.mjs`).
+На главной: `assets/povod.js` (повод → готовые варианты, картинки `tools/povod_shots.cjs`, проверка `tools/check_povod.mjs`) и `assets/moi.js` («Мои подарки», только в браузере человека), `assets/daty.js` (дата в календарь телефона, проверка `tools/check_daty.mjs`), `assets/vopros.js` («Букет за три вопроса» → конструктор, картинки `tools/vopros_shots.cjs`, проверка `tools/check_vopros.mjs`).
 
 Объединённый сайт `sites/orkhideya-catalog/` → orkhideya.loveslife.biz: каталог с живыми фото + 3D-конструктор + общая корзина. Товары —
 `public/data/catalog.json` (`price: null` = «Цена по запросу»; `spec` — похожий букет для 3D), фото пока стоковые (`img/CREDITS.txt`), в карточках только

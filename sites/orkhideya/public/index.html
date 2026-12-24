@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=31">
+<link rel="stylesheet" href="assets/style.css?v=32">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -251,6 +251,12 @@
     <div class="photos" id="photos"></div>
   </section>
 
+  <section class="ask" id="ask">
+    <h2 data-t="askTitle">Букет за три вопроса</h2>
+    <p class="sub" data-t="askText">Ответьте, и покажем два подходящих букета. Любой можно открыть и поменять под себя.</p>
+    <div class="ask-in"><div class="asks"></div><div class="two" aria-live="polite"></div></div>
+  </section>
+
   <section class="builder" id="builder">
     <div class="stage">
       <canvas id="bouquet" role="img" aria-label="Букет в 3D"></canvas>
@@ -314,7 +320,8 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=40"></script>
+<script type="module" src="assets/app.js?v=41"></script>
 <script type="module" src="assets/podbor.js?v=9"></script>
+<script type="module" src="assets/vopros.js?v=1"></script>
 </body>
 </html>

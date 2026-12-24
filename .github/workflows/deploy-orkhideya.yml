@@ -43,6 +43,7 @@ jobs:
           node sites/orkhideya/tools/check_rostok.mjs
           node sites/orkhideya/tools/check_nebo.mjs
           node sites/orkhideya/tools/check_toi.mjs
+          node sites/orkhideya/tools/check_vopros.mjs
           node sites/orkhideya/tools/check_povod.mjs
           node sites/orkhideya/tools/check_daty.mjs
       - name: Upload by FTP
