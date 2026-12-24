@@ -13,12 +13,12 @@
 <link rel="icon" href="../img/favicon.png?v=3">
 <link rel="preload" href="../vendor/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css?v=12">
-<link rel="stylesheet" href="pole.css?v=4">
+<link rel="stylesheet" href="pole.css?v=5">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
 <script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'low' : 'make';</script>
 <link rel="modulepreload" href="../vendor/three/three.module.min.js">
-<link rel="modulepreload" href="scene.js?v=4">
-<link rel="modulepreload" href="codec.js?v=3">
+<link rel="modulepreload" href="scene.js?v=5">
+<link rel="modulepreload" href="codec.js?v=4">
 <link rel="modulepreload" href="props.js?v=1">
 </head>
 <body>
@@ -38,9 +38,11 @@
   <section class="tools" id="tools">
     <button type="button" class="fold" id="fold" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
     <div class="modes"><div class="seg" id="modes" role="group"><button type="button" data-pro="" data-t="simple">Простой</button><button type="button" data-pro="1" data-t="pro">Продвинутый</button></div><button type="button" class="ex" id="examples" data-t="examples">Примеры</button></div>
-    <div class="seg tabs" id="tabs" role="group"><button type="button" data-tab="flowers" data-t="tabF">Цветы</button><button type="button" data-tab="decor" data-t="tabD">Декор</button><button type="button" data-tab="land" data-t="tabL">Ландшафт</button></div>
+    <div class="seg tabs" id="tabs" role="group"><button type="button" data-tab="flowers" data-t="tabF">Цветы</button><button type="button" data-tab="text" data-t="tabT">Текст</button><button type="button" data-tab="decor" data-t="tabD">Декор</button><button type="button" data-tab="land" data-t="tabL">Ландшафт</button></div>
     <div class="row write"><label for="word" class="sr" data-t="wordL">Слово на поле</label><input id="word" type="text" maxlength="24" autocomplete="off" placeholder="Напишите слово" enterkeyhint="done"><p class="tip" id="hint"></p>
-      <button type="button" class="round" id="heart"></button><button type="button" class="round" id="undo"></button><button type="button" class="round" id="clear"></button></div>
+      <button type="button" class="round" id="heart"></button><button type="button" class="round" id="center"></button><button type="button" class="round" id="undo"></button><button type="button" class="round" id="clear"></button><button type="button" class="pill" id="textb"></button></div>
+    <div class="pane" data-pane="text"><p class="tip2" id="text-hint"></p><div class="fonts" id="fonts" role="group"></div>
+      <div class="tune"><label class="size"><span data-t="size">Размер</span><input type="range" id="tsize" min="30" max="220" step="5" value="100"></label><label class="size turn"><span data-t="turn">Поворот</span><input type="range" class="mid" id="trot" min="-180" max="180" step="5" value="0"></label></div></div>
     <div class="pro" id="pro">
       <div class="pane" data-pane="flowers"><div class="kinds" id="kinds" role="group"></div>
       <div class="tune"><div class="shade"><p id="shade-name"></p><div class="shades" id="shades" role="group"></div></div>
@@ -74,6 +76,6 @@
     <div class="cards" id="cards"></div>
   </dialog>
 </main>
-<script type="module" src="pole.js?v=5"></script>
+<script type="module" src="pole.js?v=6"></script>
 </body>
 </html>

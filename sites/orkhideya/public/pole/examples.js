@@ -1,5 +1,5 @@
 // Готовые поля для кнопки «Примеры». Слово всегда в центре (z ≈ 0), горы сзади, живые цветы спереди.
-import { HEART } from './codec.js?v=3';
+import { HEART } from './codec.js?v=4';
 const TAU = Math.PI * 2, r1 = (v) => Math.round(v * 10) / 10 || 0, line = (n, f) => Array.from({ length: n }, (_, i) => f(n > 1 ? i / (n - 1) : 0).map(r1)), way = (a, b, n, bend = 0) => line(n, (t) => [a[0] + (b[0] - a[0]) * t + Math.sin(t * Math.PI) * bend, a[1] + (b[1] - a[1]) * t]);
 const land = (tool, size, points) => ({ tool, size, points }), put = (kind, x, z, size = 2, rot = 0, brush) => ({ kind, x, z, size, rot: ((rot % TAU) + TAU) % TAU, ...(brush && { brush }) }), row = (brush, points) => ({ brush, points }), heart = (x, z, k) => HEART.filter((_, i) => k > 1 || i % 2 === 0).map(([a, b]) => [r1(x + a * k), r1(z + b * k)]);
 const oval = (x, z, a, b, n, from = 0, to = TAU) => line(n, (t) => [x + Math.cos(from + (to - from) * t) * a, z + Math.sin(from + (to - from) * t) * b]), peak = (x, z, n) => [land('up', 4, way([x - 0.8, z], [x + 0.8, z], n)), land('up', 3, way([x - 0.3, z], [x + 0.3, z], Math.round(n * 0.7)))];

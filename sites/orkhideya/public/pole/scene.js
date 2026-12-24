@@ -171,6 +171,8 @@ void main(){ vec2 at=iA.xy; bool in_=onLand(at); vec3 mk=in_?texture2D(uMask,lan
   // кольцо под кистью и вокруг выбранного предмета
   const loop = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(72 * 3), 3)), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthTest: false })); loop.renderOrder = 9; loop.visible = false; loop.frustumCulled = false; scene.add(loop);
   function setRing(x, z, r) { loop.visible = r > 0; if (r > 0) { const p = loop.geometry.attributes.position; for (let i = 0; i < 72; i++) { const a = (i / 72) * TAU, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; p.setXYZ(i, X, Math.max(at(X, Z), wetAt(X, Z) ? LEVEL : -9) + 0.12, Z); } p.needsUpdate = true; } dirty = true; }
+  /** Рамка по углам — вокруг надписи. */
+  function setFrameOn(c) { loop.visible = !!c; if (c) { const p = loop.geometry.attributes.position; for (let i = 0; i < 72; i++) { const a = c[Math.floor(i / 18)], b = c[(Math.floor(i / 18) + 1) % 4], t = (i % 18) / 18, X = mix(a[0], b[0], t), Z = mix(a[1], b[1], t); p.setXYZ(i, X, Math.max(at(X, Z), wetAt(X, Z) ? LEVEL : -9) + 0.12, Z); } p.needsUpdate = true; } dirty = true; }
 
   /* ---------- светлячки, пыльца, бабочки ---------- */
   const F = 70, fp = new THREE.BufferGeometry(); fp.setAttribute('position', new THREE.BufferAttribute(new Float32Array(F * 3).map((_, i) => [((i * 0.377) % 1 - 0.5) * 22, 0.3 + ((i * 0.731) % 1) * 1.6, ((i * 0.571) % 1 - 0.5) * 22][i % 3]), 3));
@@ -226,7 +228,7 @@ void main(){ vec2 at=iA.xy; bool in_=onLand(at); vec3 mk=in_?texture2D(uMask,lan
   U.uWind.value = calm ? 0.35 : 1; setTime('dawn'); flutter(1);
 
   return {
-    setFlowers, setTime, setFrame, pick, wind, setProps, setLand, setRing, pickProp, project(x, z) { aim(); camera.updateMatrixWorld(); const v = new THREE.Vector3(x, at(x, z), z).project(camera); return [((v.x + 1) / 2) * size[0], ((1 - v.y) / 2) * size[1]]; },
+    setFlowers, setTime, setFrame, pick, wind, setProps, setLand, setRing, setFrameOn, pickProp, project(x, z) { aim(); camera.updateMatrixWorld(); const v = new THREE.Vector3(x, at(x, z), z).project(camera); return [((v.x + 1) / 2) * size[0], ((1 - v.y) / 2) * size[1]]; },
     /** Камера: повернуть, наклонить, приблизить, сдвинуть. */
     look(d, now) { if (d.yaw != null) goal.yaw = d.yaw; if (d.pitch != null) goal.pitch = clamp(d.pitch, 0.16, 1.45); if (d.zoom != null) goal.zoom = clamp(d.zoom, 0.28, 1.7); if (d.x != null) goal.x = clamp(d.x, -8, 8); if (d.z != null) goal.z = clamp(d.z, -8, 8); if (now) { Object.assign(view, goal); } dirty = true; }, get camera() { return { ...goal }; }, get now() { return clock; },
     setBox(b, now) { const { pts: p, ...o } = b; pts = p || null; Object.assign(boxTo, { y1: 0.7 }, o); if (now) { Object.assign(box, boxTo); snug = true; } dirty = true; },

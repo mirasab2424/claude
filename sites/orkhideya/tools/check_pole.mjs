@@ -1,6 +1,6 @@
 // Проверка поля и ссылок: node tools/check_pole.mjs
 import assert from 'node:assert/strict';
-import { encode, decode, simplify, along, lines, HEART, LIMIT, BRUSHES, TIMES, FLOWERS, SIZES, dress } from '../public/pole/codec.js';
+import { encode, decode, simplify, along, lines, HEART, LIMIT, BRUSHES, TIMES, FLOWERS, SIZES, dress, FONTS, TEXT } from '../public/pole/codec.js';
 import { createLand, TOOLS, RADII, LEVEL } from '../public/pole/land.js';
 import { DECOR, GROUPS, PSIZES } from '../public/pole/decor.js';
 import { EXAMPLES } from '../public/pole/examples.js';
@@ -30,5 +30,8 @@ for (const [k, x] of Object.entries(EXAMPLES)) {
   const l = createLand().replay(x.land); for (const o of x.props) if (['swan', 'duck', 'lilypad'].includes(o.kind) && k !== 'party') assert.ok(l.isWet(o.x, o.z), `${k}: ${o.kind} не в воде`); else if (['bench', 'bear', 'lamp', 'fountain', 'pot', 'basket'].includes(o.kind)) assert.ok(!l.isWet(o.x, o.z), `${k}: ${o.kind} в воде`);
 }
 { const l = createLand().replay([{ tool: 'up', size: 2, points: Array(12).fill([-5, 0]) }, { tool: 'water', size: 2, points: Array(6).fill([5, 0]) }]); assert.ok(l.at(-5, 0) > 0.8 && l.at(5, 0) < LEVEL && l.isWet(5, 0) && !l.isWet(-5, 0) && l.at(0, 9) === 0); const dry = createLand().replay([{ tool: 'down', size: 2, points: Array(12).fill([5, 0]) }]); assert.ok(dry.at(5, 0) < LEVEL && !dry.isWet(5, 0), 'яма сама не заполняется'); }
+// шрифт, размер, поворот и место слова; у обычного слова в ссылке ничего не добавляется
+assert.deepEqual(Object.keys(FONTS), ['plain', 'round', 'lobster', 'brush', 'hand', 'serif']); assert.equal(encode({ ...s, text: { ...TEXT } }), encode(s)); assert.equal(encode({ ...s, word: ' ', text: { ...TEXT, x: 3 } }), encode({ ...s, word: ' ' }));
+for (const font of Object.keys(FONTS)) for (const [size, rot] of [[30, 0], [100, 45], [220, 355]]) { const x = { ...s, text: { font, size, rot, x: -7.5, z: 4.2, left: size > 50 } }; assert.deepEqual(decode(encode(x)), x); }
 { const many = Array.from({ length: 1000 }, (_, i) => [Math.round(Math.sin(i) * 100) / 10, 0]); assert.equal(decode(encode({ ...s, land: [{ tool: 'up', size: 1, points: many }] })).land.reduce((a, x) => a + x.points.length, 0), LIMIT.dabs); }
 console.log('ok');
