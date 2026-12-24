@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Календарь с вашими датами — «Орхидея», Тараз</title>
+<meta name="description" content="Календарь на год с именем семьи, цветами и вашими датами: лист для печати и обои на телефон.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ddd8">
+<meta property="og:title" content="Для вас календарь">
+<meta property="og:description" content="В нём уже отмечены важные даты.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/kalendar/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=6">
+<link rel="stylesheet" href="kalendar.css?v=1">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'gift' : 'make';</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navNebo">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene">
+    <div class="views" id="views" role="group" aria-label="Вид / Көрініс"></div>
+    <div class="leaf"><canvas id="c" role="img" width="1240" height="1754"></canvas></div>
+    <div class="months" id="months" hidden><button type="button" id="prev"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7"/></svg></button><b id="month" aria-live="polite"></b><button type="button" id="next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7"/></svg></button></div>
+    <div class="gift-bar"><p id="for"></p><button type="button" class="btn" id="g-save" data-t="gSave">Сохранить картинку</button><button type="button" class="btn ghost" id="g-ics" data-t="ics">Даты в календарь телефона</button><button type="button" class="link" id="g-own" data-t="own">Сделать свой</button><button type="button" class="link" id="g-back" data-t="back">Вернуться к сборке</button><p class="status" id="g-status" role="status"></p></div>
+  </section>
+
+  <section class="panel">
+    <h1 data-t="who">Календарь с вашими датами</h1>
+    <p class="lead" data-t="lead">Лист на год для печати и обои на телефон на каждый месяц. Дни рождения и годовщины уже отмечены.</p>
+    <label class="note"><span data-t="name">Чей календарь</span><input id="name" type="text" maxlength="32" autocomplete="off"></label>
+    <label class="note year"><span data-t="year">Год</span><input id="year" type="number" inputmode="numeric" min="2020" max="2060" step="1"></label>
+    <fieldset><legend data-t="marks">Важные даты</legend><ul id="marks"></ul><button type="button" class="link" id="more" data-t="more">Добавить дату</button></fieldset>
+    <fieldset><legend data-t="style">Цветы и цвет</legend><div class="chips" id="style"></div></fieldset>
+    <p class="tip" data-t="days">Чертой снизу отмечены праздники Казахстана с постоянной датой. Курбан-айта и переноса выходных здесь нет: их объявляют отдельно.</p>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <div class="acts">
+      <button type="button" class="btn" id="save" data-t="save">Скачать лист на год, А4</button>
+      <button type="button" class="btn ghost" id="wall" data-t="wall">Скачать обои на телефон</button>
+    </div>
+    <div class="more">
+      <button type="button" class="link" id="big" data-t="big">Лист А3</button>
+      <button type="button" class="link" id="print" data-t="print">Напечатать</button>
+      <button type="button" class="link" id="ics" data-t="ics">Даты в календарь телефона</button>
+      <button type="button" class="link" id="send" data-t="send">Подарить в WhatsApp</button>
+      <button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button>
+      <button type="button" class="link" id="preview" data-t="preview">Посмотреть, как увидят</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h3 data-t="liveT">Цветы к этим датам</h3>
+      <p data-t="liveS">Напишите магазину, к какому дню нужен букет. Подписи дат мы в сообщение не вставляем.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others">
+  <h2 data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
+    <a href="../syurpriz/"><img src="../syurpriz/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mSur">Коробки с сюрпризами</span></a>
+    <a href="../yolka/"><img src="../yolka/img/home-1.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mYol">Ёлка с именами</span></a>
+    <a href="../shar/"><img src="../shar/img/home-2.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mShar">Цветы под стеклом</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Календарь хранится только в самой ссылке. Открыть его сможет любой, у кого она есть.</p></footer>
+<script type="module" src="kalendar.js?v=1"></script>
+</body>
+</html>

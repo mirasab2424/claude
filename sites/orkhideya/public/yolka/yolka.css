@@ -37,3 +37,4 @@ html:not([data-mode=make]) .shake{display:none}
 [data-scene=forest] .scene{--veil:#101d3d}
 /* телефон боком: ёлка слева, слова справа */
 @media (max-height:500px) and (orientation:landscape) and (min-width:560px){html[data-mode=open] #find:not([hidden]),html[data-mode=open] .note-card:not([hidden]){left:44%;top:0;padding:16px 28px 16px 10px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#14060f00,#14060fc7 34%);overflow:auto}html[data-scene=morning][data-mode=open] #find:not([hidden]),html[data-scene=morning][data-mode=open] .note-card:not([hidden]){background:linear-gradient(90deg,#f6e4e200,#f6e4e2e6 34%)}html[data-mode=open] .frame{margin:10px 56% 10px 10px}#card-text{margin:0 auto}}
+@media (max-height:500px) and (orientation:landscape) and (min-width:560px){.scene .sound{z-index:6}html[data-mode=open] .note-card:not([hidden]){padding-left:70px}}
