@@ -31,6 +31,7 @@ const READY = { newyear: ['spruce', 'globe', 'walnut', 'jingle'], birthday: ['ca
 const tuneOf = (k) => (k === 'cake' ? 'birthday' : FIT[k].air === 'snow' ? 'jingle' : 'elise'); let ownTune = false;
 const START = cold ? 'spruce' : 'rose', pick = INSIDE.includes(query.get('in')) ? query.get('in') : START;
 const st = { name: (query.get('n') || '').slice(0, LIMIT.name), from: store.get('imya-from') || '', text: '', inside: pick, glass: 'globe', base: 'walnut', tune: tuneOf(pick), ...FIT[pick], ...(given || {}) };
+const gift = !given && Object.hasOwn(READY, query.get('for') || '') ? query.get('for') : ''; if (gift) { const [inside, glass, base, tune] = READY[gift]; Object.assign(st, { inside, glass, base, tune }, FIT[inside]); st.text = T().ready[gift][1]; } // готовый подарок по ссылке с главной
 for (const [q, k, l] of [['g', 'glass', GLASS], ['b', 'base', BASES], ['a', 'air', AIR], ['s', 'scene', SCENES], ['c', 'tone', TONES]]) if (!given && l.includes(query.get(q))) st[k] = query.get(q);
 const shown = () => st.name.trim() || T().sample; let view = null, base = 'make', phone = ''; const wa = fetch('../data/shop.json').then((r) => r.json()).then((s) => { phone = String(s.contacts.whatsapp || '').replace(/\D/g, ''); }).catch(() => {});
 
