@@ -2,6 +2,7 @@
 import { ABC, flowersOf, encode, decode, alphabet, PALETTES, SCENES, LIMIT } from './letters.js?v=3';
 import * as video from '../assets/video.js?v=1';
 import * as srok from '../assets/srok.js?v=1';
+import { keep } from '../assets/moi.js?v=1';
 
 const UI = {
   ru: { title: document.title, orkh: 'Орхидея', pal: { soft: 'Нежный', berry: 'Ягодный', sunny: 'Солнечный', white: 'Белый', sky: 'Небесный', coral: 'Коралловый', wine: 'Винный' }, sc: { evening: 'Вечер', morning: 'Утро', winter: 'Снег', garden: 'Сад' },
@@ -54,6 +55,7 @@ soundBtn.onclick = () => { sound = !sound; store.set('imya-sound', sound ? '1' :
 
 /* ---------- составление ---------- */
 const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, name: shown() })}${lang === 'kz' ? '&lang=kz' : ''}${srok.param()}`; return u.href; };
+const mine = () => keep('imya', shown(), link()); // подарок попадает в «Мои подарки» на главной
 const count = () => { const n = new Map(); for (const f of flowers()) n.set(f.type, (n.get(f.type) || 0) + 1); return [...n].map(([t, c]) => `${T().fl[t].toLowerCase()} ×${c}`); };
 /** Расшифровка «буква → цветок»: под букетом и в открытом письме. Картинки — цветы этого же букета. */
 function drawLetters() {
@@ -100,9 +102,9 @@ $('#from').addEventListener('input', (e) => { st.from = e.target.value; store.se
 const say = (text, box = '#status') => { $(box).textContent = text; };
 const ready = () => { if (flowersOf(st.name).length) return true; say(T().need); $('#name').focus(); return false; };
 const go = (url) => { const a = el('a', { href: url, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
-$('#send').onclick = () => { if (ready()) { say(''); go('https://wa.me/?text=' + encodeURIComponent(T().wa(shown(), link()) + srok.note())); } };
+$('#send').onclick = () => { if (ready()) { say(''); go('https://wa.me/?text=' + encodeURIComponent(T().wa(shown(), mine()) + srok.note())); } };
 $('#copy').onclick = async () => {
-  if (!ready()) return; const u = link();
+  if (!ready()) return; const u = mine();
   try { await navigator.clipboard.writeText(u); say(T().copied); } catch { say(T().manual); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#status').append(ta); ta.select(); }
 };
 /** Заявка в магазин: состав и ссылка на письмо без личного текста. */
@@ -129,7 +131,7 @@ async function poster() {
   const { back, top, letter } = await layers(), g = back.getContext('2d'); if (view) g.drawImage(view.snapshot(1080, 1920, SPOT), 0, 0); g.drawImage(top, 0, 0); flowers().forEach((f, i) => letter(g, i)); return back;
 }
 /* карточка с QR в живой букет */
-$('#qr').onclick = async () => { if (!ready()) return; say(''); const { card } = await import('../assets/kartochka.js?v=1'); card({ url: link(), name: shown(), lang, picture: async (w, h) => { const c = el('canvas', { width: w, height: h }), g = c.getContext('2d'), { LOOK } = await import('./scene.js?v=9'), q = g.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, w * 0.62); LOOK[st.scene].sky.forEach((x, i) => q.addColorStop([0, 0.58, 1][i], x)); g.fillStyle = q; g.fillRect(0, 0, w, h); if (view) g.drawImage(view.snapshot(w, h, { x: w * 0.08, y: h * 0.03, w: w * 0.84, h: h * 0.93 }), 0, 0); return c; } }); };
+$('#qr').onclick = async () => { if (!ready()) return; say(''); const { card } = await import('../assets/kartochka.js?v=1'); card({ url: mine(), name: shown(), lang, picture: async (w, h) => { const c = el('canvas', { width: w, height: h }), g = c.getContext('2d'), { LOOK } = await import('./scene.js?v=9'), q = g.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, w * 0.62); LOOK[st.scene].sky.forEach((x, i) => q.addColorStop([0, 0.58, 1][i], x)); g.fillStyle = q; g.fillRect(0, 0, w, h); if (view) g.drawImage(view.snapshot(w, h, { x: w * 0.08, y: h * 0.03, w: w * 0.84, h: h * 0.93 }), 0, 0); return c; } }); };
 
 
 /* видео 720×1280: цветы раскрываются по буквам под мелодию имени. Кнопка видна, только если браузер умеет записывать. */

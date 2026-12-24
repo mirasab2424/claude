@@ -6,6 +6,7 @@ import { PLACES, PLACE } from './places.js?v=1';
 import * as video from '../assets/video.js?v=1';
 import { EXAMPLES } from './examples.js?v=5';
 import * as srok from '../assets/srok.js?v=1';
+import { keep } from '../assets/moi.js?v=1';
 
 const UI = {
   ru: { title: document.title, word: 'Напишите слово', heart: 'Сердце', undo: 'Отменить', clear: 'Очистить поле', fold: 'Скрыть панель', unfold: 'Показать панель', close: 'Закрыть', brushes: 'Цветы', timesL: 'Время суток', br: { field: 'Полевые', pink: 'Розовые', red: 'Красные', white: 'Белые', sun: 'Жёлтые', orchid: 'Орхидеи' }, tm: { dawn: 'Рассвет', day: 'День', night: 'Ночь' },
@@ -252,11 +253,12 @@ function drawTools() {
 
 /* ---------- отправка ---------- */
 const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, brush: st.wordBrush })}${lang === 'kz' ? '&lang=kz' : ''}${srok.param()}`; return u.href; }, dlg = $('#dlg');
+const mine = () => keep('pole', st.word, link()); // подарок попадает в «Мои подарки» на главной
 const go = (url) => { const a = el('a', { href: url, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
 $('#next').onclick = () => { if (!st.word.trim() && !st.strokes.length && !rich()) { say(T().empty); return; } say(''); say('', '#dlg-status'); dlg.showModal(); };
 $('#from').value = st.from; $('#from').addEventListener('input', (e) => { st.from = e.target.value; store.set('imya-from', st.from); });
-$('#send').onclick = () => go('https://wa.me/?text=' + encodeURIComponent(T().wa(link()) + srok.note()));
-$('#copy').onclick = async () => { const u = link(); try { await navigator.clipboard.writeText(u); say(T().copied, '#dlg-status'); } catch { say(T().manual, '#dlg-status'); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#dlg-status').append(ta); ta.select(); } };
+$('#send').onclick = () => go('https://wa.me/?text=' + encodeURIComponent(T().wa(mine()) + srok.note()));
+$('#copy').onclick = async () => { const u = mine(); try { await navigator.clipboard.writeText(u); say(T().copied, '#dlg-status'); } catch { say(T().manual, '#dlg-status'); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#dlg-status').append(ta); ta.select(); } };
 const give = (b, name, done) => video.give(b, name, { box: $('#dlg-status'), take: T().take, done }), SPOT = { x: 60, y: 330, w: 960, h: 1180 };
 /** Затемнение сверху и снизу и логотип — поверх поля 1080×1920. */
 async function cover(g) {
@@ -267,7 +269,7 @@ $('#save').onclick = async () => {
   if (!view) return; view.setBox(bounds(false), true); const c = view.snapshot(1080, 1920, { ...SPOT, look: { pitch: readPitch() } }); fitMake(true); await cover(c.getContext('2d')); give(await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92)), 'pole.jpg', T().saved);
 };
 /* карточка с QR в живой букет */
-$('#qr').onclick = async () => { if (!view || filming) return; say('', '#dlg-status'); const { card } = await import('../assets/kartochka.js?v=1'); await card({ url: link(), name: st.word.trim(), lang, picture: async (w, h) => { view.setBox(bounds(false), true); const c = view.snapshot(w, h, { x: 40, y: 60, w: w - 80, h: h - 110, look: { pitch: readPitch() } }), o = el('canvas', { width: w, height: h }); o.getContext('2d').drawImage(c, 0, 0); fitMake(true); return o; } }); };
+$('#qr').onclick = async () => { if (!view || filming) return; say('', '#dlg-status'); const { card } = await import('../assets/kartochka.js?v=1'); await card({ url: mine(), name: st.word.trim(), lang, picture: async (w, h) => { view.setBox(bounds(false), true); const c = view.snapshot(w, h, { x: 40, y: 60, w: w - 80, h: h - 110, look: { pitch: readPitch() } }), o = el('canvas', { width: w, height: h }); o.getContext('2d').drawImage(c, 0, 0); fitMake(true); return o; } }); };
 /* видео 720×1280: поднимаемся из травы над полем, и послание раскрывается. Кнопка видна, только если браузер умеет записывать. */
 let filming = false; dlg.addEventListener('cancel', (e) => { if (filming) e.preventDefault(); });
 $('#film').onclick = async () => {

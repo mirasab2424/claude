@@ -29,7 +29,7 @@ jobs:
       - name: Check
         run: |
           python3 -c "import json; json.load(open('sites/orkhideya/public/data/shop.json'))"
-          for f in app scenes flowers video kartochka srok; do node --check "sites/orkhideya/public/assets/$f.js"; done
+          for f in app scenes flowers video kartochka srok moi povod podbor; do node --check "sites/orkhideya/public/assets/$f.js"; done
           node sites/orkhideya/tools/check_letters.mjs
           node sites/orkhideya/tools/check_pole.mjs
           node sites/orkhideya/tools/check_panno.mjs
@@ -38,6 +38,7 @@ jobs:
           node sites/orkhideya/tools/check_qr.mjs
           node sites/orkhideya/tools/check_salut.mjs
           node sites/orkhideya/tools/check_tort.mjs
+          node sites/orkhideya/tools/check_povod.mjs
       - name: Upload by FTP
         id: ftp
         continue-on-error: true

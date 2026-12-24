@@ -3,6 +3,7 @@ import { VIEWS, PAPERS, FONTS, LIGHTS, TUNES, LIMIT, encode, decode } from './co
 import * as video from '../assets/video.js?v=1';
 import { box } from '../shar/music.js?v=5';
 import * as srok from '../assets/srok.js?v=1';
+import { keep } from '../assets/moi.js?v=1';
 
 const UI = {
   ru: { title: document.title, sample: 'Орхидея',
@@ -42,6 +43,7 @@ document.addEventListener('visibilitychange', () => music.hush(document.hidden))
 
 /* ---------- составление ---------- */
 const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, name: shown() })}${lang === 'kz' ? '&lang=kz' : ''}${srok.param()}`; return u.href; };
+const mine = () => keep('otkrytka', shown(), link()); // подарок попадает в «Мои подарки» на главной
 const auto = () => !st.text.trim() || [UI.ru, UI.kz].some((u) => Object.values(u.wish).includes(st.text)); // текст ещё готовый, его можно менять вместе с сюжетом
 function drawPanel() {
   const focus = document.activeElement?.closest?.('.chips,.things')?.id;
@@ -64,8 +66,8 @@ $('#from').addEventListener('input', (e) => { st.from = e.target.value; store.se
 
 const say = (text) => { $('#status').textContent = text; }, ready = () => { if (st.name.trim()) return true; say(T().need); $('#name').focus(); return false; };
 const go = (url) => { const a = el('a', { href: url, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
-$('#send').onclick = () => { if (ready()) { say(''); go('https://wa.me/?text=' + encodeURIComponent(T().wa(shown(), link()) + srok.note())); } };
-$('#copy').onclick = async () => { if (!ready()) return; const u = link(); try { await navigator.clipboard.writeText(u); say(T().copied); } catch { say(T().manual); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#status').append(ta); ta.select(); } };
+$('#send').onclick = () => { if (ready()) { say(''); go('https://wa.me/?text=' + encodeURIComponent(T().wa(shown(), mine()) + srok.note())); } };
+$('#copy').onclick = async () => { if (!ready()) return; const u = mine(); try { await navigator.clipboard.writeText(u); say(T().copied); } catch { say(T().manual); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#status').append(ta); ta.select(); } };
 /** Заявка: сюжет и ссылка на вид без имени и личного текста. */
 const order = async () => { await wa; const u = new URL('./', location.href); u.search = `?view=${st.view}&paper=${st.paper}&light=${st.light}&font=${st.font}`; const t = T(); go(`https://wa.me/${phone}?text=${encodeURIComponent([t.hello, `• ${t.view[st.view]}, ${t.paper[st.paper].toLowerCase()}`, `${t.see}: ${u.href}`, '', t.ask].join('\n'))}`); };
 $('#order').onclick = order;
@@ -80,7 +82,7 @@ async function words(W, H, k = 1) {
 const SPOT = { x: 40, y: 300, w: 1000, h: 980 };
 async function poster() { const c = el('canvas', { width: 1080, height: 1920 }), g = c.getContext('2d'); g.drawImage(await view.snapshot(1080, 1920, SPOT), 0, 0); g.drawImage(await words(1080, 1920), 0, 0); return c; }
 /* карточка с QR в живой букет */
-$('#qr').onclick = async () => { if (!ready()) return; say(''); const { card } = await import('../assets/kartochka.js?v=1'); card({ url: link(), name: shown(), lang, picture: async (w, h) => { return view ? view.snapshot(w, h, { x: 30, y: 16, w: w - 60, h: h - 26 }) : el('canvas', { width: w, height: h }); } }); };
+$('#qr').onclick = async () => { if (!ready()) return; say(''); const { card } = await import('../assets/kartochka.js?v=1'); card({ url: mine(), name: shown(), lang, picture: async (w, h) => { return view ? view.snapshot(w, h, { x: 30, y: 16, w: w - 60, h: h - 26 }) : el('canvas', { width: w, height: h }); } }); };
 
 
 /* видео: 9 секунд, 720×1280: обложка, раскрытие, подпись */

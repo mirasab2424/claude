@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=22">
+<link rel="stylesheet" href="assets/style.css?v=23">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -54,6 +54,19 @@
         <div><input id="n" name="n" type="text" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Имя"><button class="btn" data-t="nBtn">Вырастить букет</button></div>
       </form>
     </div>
+  </section>
+
+  <section class="povod" id="povod">
+    <h2 data-t="povTitle">Подарок по поводу</h2>
+    <p class="sub" data-t="povText">Выберите повод и откройте любой вариант. Имя, цвета и слова поменяете внутри.</p>
+    <div class="chips" id="why" role="group" aria-label="Повод / Мереке"></div>
+    <div class="cards4" id="gifts-for"></div>
+  </section>
+
+  <section class="mine" id="mine" hidden>
+    <h2 data-t="moiTitle">Мои подарки</h2>
+    <p class="sub" data-t="moiText">Здесь ссылки, которые вы отправили или скопировали. Список хранится только в этом браузере.</p>
+    <ul id="mine-list"></ul>
   </section>
 
   <section class="gift tort">
@@ -222,6 +235,7 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=32"></script>
+<script type="module" src="assets/app.js?v=33"></script>
+<script type="module" src="assets/podbor.js?v=1"></script>
 </body>
 </html>

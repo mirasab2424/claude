@@ -1,0 +1,12 @@
+// Проверка «Подарка по поводу»: параметры ссылок знают разделы, картинки на месте, подписи на двух языках; «Мои подарки» хранят и заменяют ссылки.
+import assert from 'node:assert'; import fs from 'node:fs'; import { GIFTS, today, picture } from '../public/assets/povod.js'; import * as shar from '../public/shar/codec.js'; import * as otk from '../public/otkrytka/codec.js'; import * as sal from '../public/salut/codec.js'; import * as tort from '../public/tort/codec.js';
+const read = (f) => fs.readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8'), src = read('assets/podbor.js'), ready = read('shar/shar.js').match(/const READY = \{.*/)[0], panno = read('panno/codec.js'); let n = 0;
+for (const [why, list] of Object.entries(GIFTS)) {
+  assert.equal(list.length, 4, why); assert.equal([...src.matchAll(new RegExp(`\\b${why}: '`, 'g'))].length, 2, why);
+  for (const g of list) { const q = new URLSearchParams(g[1]); n++; assert(fs.existsSync(new URL(`../public/${picture(g).split('?')[0]}`, import.meta.url)), picture(g));
+    for (const [k, v] of q) { if (g[0] === 'shar') assert(k === 'for' ? ready.includes(`${v}: [`) : shar.INSIDE.includes(v), g[1]); if (g[0] === 'otkrytka') assert(k === 'view' && otk.VIEWS.includes(v), g[1]); if (g[0] === 'salut') assert({ place: sal.PLACES, colors: sal.COLORS, shots: sal.SHOTS }[k].includes(v), g[1]); if (g[0] === 'tort') assert(tort.LISTS.find((x) => x[0] === k)[1].includes(v), g[1]); if (g[0] === 'panno') assert(k === 't' && new RegExp(`id: '${v}'`).test(panno), g[1]); } }
+}
+for (const [d, w] of [['2026-12-25', 'newyear'], ['2027-01-05', 'newyear'], ['2027-02-14', 'love'], ['2027-03-08', 'march8'], ['2027-03-21', 'nauryz'], ['2027-06-01', 'birthday']]) assert.equal(today(new Date(`${d}T12:00:00`)), w, d);
+const box = {}; globalThis.localStorage = { getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }; const moi = await import('../public/assets/moi.js');
+assert.equal(moi.keep('tort', ' Ая ', 'https://x/1'), 'https://x/1'); moi.keep('tort', 'Ая', 'https://x/2'); moi.keep('shar', 'Ая', 'https://x/3'); assert.deepEqual(moi.all().map((x) => x.u), ['https://x/3', 'https://x/2']); moi.drop('https://x/3'); assert.equal(moi.all().length, 1); for (let i = 0; i < 60; i++) moi.keep('salut', `имя ${i}`, `https://y/${i}`); assert.equal(moi.all().length, 40); box['moi-podarki'] = '{'; assert.deepEqual(moi.all(), []);
+console.log('ok', n);

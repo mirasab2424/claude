@@ -4,6 +4,7 @@ import { clean, FORMATS, RADIUS } from './layout.js?v=3';
 import * as video from '../assets/video.js?v=1';
 import { box as musicBox } from '../shar/music.js?v=5';
 import * as srok from '../assets/srok.js?v=1';
+import { keep as keepGift } from '../assets/moi.js?v=1';
 
 const UI = {
   ru: { title: document.title, sample: 'Орхидея', st: { paper: 'Бумага', lush: 'Краски' }, th: { night: 'Ночь', emerald: 'Изумруд', powder: 'Пудра', poppy: 'Маки', berry: 'Ягоды', sunny: 'Солнце', sage: 'Шалфей', mist: 'Туман', wine: 'Вино', dusk: 'Сумерки', snow: 'Белый сад', frost: 'Иней' }, fn: { italic: 'Изящный', script: 'Рукописный', serif: 'Строгий' }, styles: 'Стиль', themes: 'Цвета', fonts: 'Шрифт',
@@ -164,11 +165,12 @@ addEventListener('keydown', (e) => {
 
 /* ---------- отправка ---------- */
 const dlg = $('#dlg'), link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, name: st.name.trim() })}${lang === 'kz' ? '&lang=kz' : ''}${srok.param()}`; return u.href; };
+const mine = () => keepGift('panno', st.name, link()); // подарок попадает в «Мои подарки» на главной
 const go = (url) => { const a = el('a', { href: url, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
 $('#next').onclick = () => { if (!has()) { say(st.name.trim() ? T().letters : T().need); $('#name').focus(); return; } say(''); say('', '#dlg-status'); dlg.showModal(); };
 dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-$('#send').onclick = () => go('https://wa.me/?text=' + encodeURIComponent(T().wa(st.name.trim(), link()) + srok.note()));
-$('#copy').onclick = async () => { const u = link(); try { await navigator.clipboard.writeText(u); say(T().copied, '#dlg-status'); } catch { say(T().manual, '#dlg-status'); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#dlg-status').append(ta); ta.select(); } };
+$('#send').onclick = () => go('https://wa.me/?text=' + encodeURIComponent(T().wa(st.name.trim(), mine()) + srok.note()));
+$('#copy').onclick = async () => { const u = mine(); try { await navigator.clipboard.writeText(u); say(T().copied, '#dlg-status'); } catch { say(T().manual, '#dlg-status'); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#dlg-status').append(ta); ta.select(); } };
 /** Картинка: панно, слова и логотип магазина. */
 async function picture(W, H, area, f) {
   const c = await view.snapshot(W, H, area, f); await sign(c.getContext('2d'), W, H, area); return c;
@@ -192,7 +194,7 @@ async function save(name, ...size) {
   busy = false; $('#story').disabled = $('#card').disabled = false;
 }
 /* карточка с QR в живой букет: панно кадрируется под неё */
-$('#qr').onclick = async () => { if (busy || !view) return; say('', '#dlg-status'); const { card } = await import('../assets/kartochka.js?v=1'); card({ url: link(), name: st.name.trim(), lang, picture: (w, h) => view.snapshot(w, h, { x: 20, y: 12, w: w - 40, h: h - 24 }, 'wide') }); };
+$('#qr').onclick = async () => { if (busy || !view) return; say('', '#dlg-status'); const { card } = await import('../assets/kartochka.js?v=1'); card({ url: mine(), name: st.name.trim(), lang, picture: (w, h) => view.snapshot(w, h, { x: 20, y: 12, w: w - 40, h: h - 24 }, 'wide') }); };
 $('#story').onclick = () => save('panno-story.jpg', 1080, 1920, { x: 30, y: 110, w: 1020, h: 1400 }, 'tall');
 /* видео 720×1280: цветы слетаются вокруг имени под музыкальную шкатулку. Кнопка видна, только если браузер умеет записывать. */
 dlg.addEventListener('cancel', (e) => { if (busy) e.preventDefault(); });
