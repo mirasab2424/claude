@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ромашка с причинами — «Орхидея», Тараз</title>
+<meta name="description" content="Цветок, который открывает по лепестку. На каждом то, за что вы любите или цените человека, а в конце ваши главные слова.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ddd8">
+<meta property="og:title" content="Для вас цветок">
+<meta property="og:description" content="Снимайте лепестки по одному.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/romashka/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=6">
+<link rel="stylesheet" href="romashka.css?v=1">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'play' : 'make';</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<link rel="modulepreload" href="scene.js?v=1"><link rel="modulepreload" href="../assets/blooms.js?v=5">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navNebo">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene">
+    <canvas id="c" role="img"></canvas>
+    <div class="frame" id="frame"></div>
+    <p class="nogl3" id="nogl" hidden data-t="nogl">Этот браузер не показывает цветок в 3D. Прочитать всё равно можно.</p>
+    <button type="button" class="sound" id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10Z"/><path class="on" d="M16.500 9a4 4 0 0 1 0 6M18.800 6.500a8 8 0 0 1 0 11"/><path class="off" d="m17 10 4 4m0-4-4 4"/></svg></button>
+    <div class="talk" id="talk" tabindex="-1">
+      <div class="words-now" aria-live="polite"><p id="num"></p><h2 id="line"></h2><p id="end"></p><p id="by"></p></div>
+      <div class="bar"><button type="button" class="btn" id="pull" data-t="pull">Снять лепесток</button><button type="button" class="btn" id="again" data-t="again">Ещё раз</button><button type="button" class="link" id="own" data-t="own">Сделать свою</button><button type="button" class="link" id="back" data-t="back">Вернуться к сборке</button></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h1 data-t="who">Ромашка с причинами</h1>
+    <p class="lead" data-t="lead">Напишите, за что вы любите или цените человека. Каждая строка станет лепестком, а последние слова появятся в самом конце.</p>
+    <label class="note"><span data-t="name">Кому</span><input id="name" type="text" maxlength="18" autocomplete="off" autocapitalize="words"></label>
+    <fieldset><legend data-t="whom">Подсказать слова</legend><div class="chips" id="whom"></div></fieldset>
+    <label class="note"><span data-t="lines">Причины, по одной на строке</span><textarea id="lines" rows="9"></textarea></label>
+    <p class="tip" id="count" role="status"></p>
+    <label class="note"><span data-t="text">Последние слова</span><textarea id="text" rows="2" maxlength="160"></textarea></label>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <fieldset><legend data-t="tone">Цветок</legend><div class="chips" id="tone"></div></fieldset>
+    <fieldset><legend data-t="scene">Время и место</legend><div class="chips" id="where"></div></fieldset>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="try" data-t="try">Посмотреть, как увидят</button>
+    </div>
+    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="qr" data-t="qr">Карточка в букет</button></div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h3 data-t="liveT" role="heading" aria-level="2">Живые цветы к ромашке</h3>
+      <p data-t="liveS">Подарите и настоящий букет. Напишите магазину, какие цветы нравятся.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others" aria-labelledby="others-h">
+  <h2 id="others-h" data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../pazl/"><img src="../pics/povod/paz-wine.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mPaz">Пазл с посланием</span></a>
+    <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
+    <a href="../rostok/"><img src="../pics/povod/ros-mother.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mRos">Цветок, который растёт</span></a>
+    <a href="../slova/"><img src="../slova/img/home-1.webp?v=1" alt="" width="1400" height="1050" loading="lazy"><span data-t="mWrd">Слова к букету</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Имя и слова хранятся только в самой ссылке. Открыть её сможет любой, кому вы её отправите.</p></footer>
+<script type="module" src="romashka.js?v=1"></script>
+</body>
+</html>

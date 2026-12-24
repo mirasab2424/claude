@@ -49,6 +49,7 @@ jobs:
           node sites/orkhideya/tools/check_atlas.mjs
           node sites/orkhideya/tools/check_pazl.mjs
           node sites/orkhideya/tools/check_slova.mjs
+          node sites/orkhideya/tools/check_romashka.mjs
           node sites/orkhideya/tools/check_portret.mjs
           node sites/orkhideya/tools/check_primerka.mjs
           node sites/orkhideya/tools/check_vopros.mjs
@@ -118,4 +119,5 @@ jobs:
           node smoke.cjs "http://orkhideya.likesyou.org/atlas/?f=rose" "" "html.live3d #near"
           node smoke.cjs "http://orkhideya.likesyou.org/pazl/?k=AQEAB9CQ0Y8AANCc0LDQvNCw" "" "html[data-mode=play].ready #help"
           node smoke.cjs "http://orkhideya.likesyou.org/slova/?for=mother" "" "html.ready #pick [aria-pressed=true]"
+          node smoke.cjs "http://orkhideya.likesyou.org/romashka/?k=AQMC0JDRjwAAAGEAYgBj" "" "html.live3d[data-mode=play] #pull"
           node smoke.cjs "http://orkhideya.likesyou.org/portret/?k=AQAAAAAEA9UVAqp86UqZFAqIE6BOmjJpoUhCZGZorZUISUC8mmmmm223CKIRpQihCKmiJkULsQjIaVpNIqRmlIkhyKhCKkkilSZUiwOsqVpQRIEKCKaFIYippFKmRIglpwEIipJtkekiCFDaaFJokqMiIqabI0Rw-gkhSaaOmZJpQXtJJpJoiKk2lB61SdnUCogeoJsiIiIQiFaZGmISQQcDkk23D6FIW0mk2LcCKggiJoqKkRpJoiaQtJwRpIIJIiOkitFTYtQmitJEaSSWmRkZnBqVSJyGcCsgUoYiISgihCIYqOkmkRlTSQpwKCSHNIWjoxyJpxrFJJpsiIkmmmIUEKCySOjI7RGkdwK6EIS0kRkaQ1RaTSbbbTUYhKM0VQWzppJNRyaRHA9IGKEorCqaRkkiIiQ5jnDiCSIm0ioqZnoJIWxSGpISRNpERGk2IUFaKgykioqTIkkmIcF6FIpCJJncMoyKkk2dRaSbY9wStTpSI6TUD4gcoQ0gmiJlSSKiJDEmmlHoUhySSMk00mkmkVpQICOjJpI6aR0m1BGgkhTaaUCOkRJNRqMipJFcPoYhCZWZQ2mVypJ2mmRQKSBmhzOhCIjpmIikYlJhJQZIQhjSIyIiO2lCyKhTSK0nBOhiIyQ6iI7cOoQmjJppJGcGqM001K36aULIahSSEoyKjJlSKkmkLaUBCIUio6GI6KjI6IRpJtJnZFC7I2itwmkmmVJQqhSM0Rpi1KQiMhLEtpJJppNJtorSTSRURQ2wVoYiESTaKMUCClLxCaUIIWgghSFlOjJJpnZmLcyMgwhiRjJCnA1ILoejoKIWjoQikK0mREZkZQWMKoJoaitIiaaQhJEQxw-hSBQhKEppJoShI1ppi2nB-hiBAhiFJESI2mdpkaY9QLaaJTV20lENQ8g-gukgohyKhLTaZUiJCGmVD3ASySEIqFoqaEoWmmmmiptiGm2OUE6HIjTSSIk0lAloYiFQlQ2yNQamdIqeVpTpJaaSUCwgao6MipIyEJkbImyppCG00lAlIpGmVRqFJpoiZlAloc0yJJpQu3BmipW1ZVZnEISjpIyImipmSTacD8h6OxaOmiopmm3CiKmkZRjScHqCyKmxDTZU3BCiISmZwJqLSXIlDCC5RyEiSJwEAjppxSRGnHtQ2gkmmkitQYtFQlT1EJpxUWiIqaQlRdpStJJwgiozUVCsqUTUJIqJF8XxCcncW0mmlESc6IkRwqVpQkmlFXFokanEJldc7UXEIqI3ESJzNpwiiI7cXCUicVcJoiLNScck3POlL8zaSU_yJxhVHt3zJxCUSlDQkNGPAAA" "" "html[data-mode=closed].ready #open"
