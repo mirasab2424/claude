@@ -1,5 +1,6 @@
 // «Цветы под стеклом»: собрать шар, отправить ссылкой, встряхнуть. Работает и без 3D.
 import { INSIDE, GLASS, BASES, AIR, SCENES, TONES, TUNES, LIMIT, encode, decode } from './codec.js?v=3';
+import * as video from '../assets/video.js?v=1';
 import { box } from './music.js?v=3';
 
 const UI = {
@@ -69,11 +70,7 @@ $('#copy').onclick = async () => { if (!ready()) return; const u = link(); try {
 const order = async () => { await wa; const u = new URL('./', location.href); u.search = `?in=${st.inside}&g=${st.glass}&b=${st.base}&a=${st.air}&s=${st.scene}&c=${st.tone}`; const t = T(); go(`https://wa.me/${phone}?text=${encodeURIComponent([t.hello, `• ${t.inside[st.inside]}, ${t.tone[st.tone].toLowerCase()}`, `• ${t.glass[st.glass]}, ${t.base[st.base].toLowerCase()}`, `${t.see}: ${u.href}`, '', t.ask].join('\n'))}`); };
 $('#order').onclick = order;
 $('#save').onclick = async () => { say(T().drawing); await new Promise((ok) => setTimeout(ok, 40)); const c = await poster(); give(await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92)), 'shar.jpg', T().saved); };
-/** Файл человеку: на телефоне — меню «Поделиться», на компьютере — загрузка. */
-async function give(b, name, done) { const f = new File([b], name, { type: b.type.split(';')[0] });
-  if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { say(''); try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') { // пока готовили файл, браузер забыл о нажатии: просим нажать ещё раз
-    $('#status').replaceChildren(el('button', { type: 'button', className: 'btn', textContent: T().take, onclick: () => navigator.share({ files: [f] }).then(() => say(''), () => {}) })); } } return; }
-  const a = el('a', { href: URL.createObjectURL(b), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say(done); }
+const give = (b, name, done) => video.give(b, name, { box: $('#status'), take: T().take, done });
 /** Общее для картинки и видео 1080×1920: небо, текст, логотип. scale — множитель размера. */
 async function layers(scale = 1) {
   const { LOOK } = await import('./scene.js?v=3'), k = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W * scale, height: H * scale }), g = c.getContext('2d'), sky = g.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H * 0.42, H * 0.72), back = c;
@@ -88,15 +85,12 @@ const SPOT = { x: 20, y: 220, w: 1040, h: 1120 };
 async function poster() { const { back, top } = await layers(), g = back.getContext('2d'); if (view) g.drawImage(view.snapshot(1080, 1920, SPOT, 0.4), 0, 0); g.drawImage(top, 0, 0); return back; }
 
 /* видео: 9 секунд, 720×1280, со звуком шкатулки. Кнопка видна, только если браузер умеет записывать. */
-const TYPES = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'], mime = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream ? TYPES.find((t) => MediaRecorder.isTypeSupported(t)) : '';
 $('#film').onclick = async () => {
-  const btn = $('#film'), W = 720, H = 1280, k = W / 1080, LONG = 9, wasOn = sound; let shot = null; btn.disabled = $('#save').disabled = true; say(T().filming); $('#c').classList.add('filming');
+  const btn = $('#film'), k = 720 / 1080, W = 720, H = 1280, spot = Object.fromEntries(Object.entries(SPOT).map(([n, v]) => [n, v * k])); let shot = null; btn.disabled = $('#save').disabled = true; say(T().filming); $('#c').classList.add('filming');
   try {
-    const { back, top } = await layers(k), c = el('canvas', { width: W, height: H }), g = c.getContext('2d'); g.drawImage(back, 0, 0); const stream = c.captureStream(30), voice = st.tune !== 'none' && wasOn ? music.track() : null; if (voice) { stream.addTrack(voice); music.play(st.tune); }
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 7e6 }), parts = []; rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); }; const end = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = no; });
-    shot = view.film(W, H, { x: SPOT.x * k, y: SPOT.y * k, w: SPOT.w * k, h: SPOT.h * k }); rec.start(500); const t0 = performance.now(); let last = t0;
-    await new Promise((ok, no) => { const step = (now) => { if (document.hidden) return no(new Error('страницу свернули')); const t = (now - t0) / 1000; g.globalAlpha = 1; g.drawImage(back, 0, 0); g.drawImage(shot.next(t, Math.min(0.6, Math.max(0, (now - last) / 1000))), 0, 0); last = now; g.globalAlpha = Math.min(1, Math.max(0, (t - 2.6) / 0.9)); g.drawImage(top, 0, 0); if (t < LONG) requestAnimationFrame(step); else ok(); }; requestAnimationFrame(step); });
-    rec.stop(); await end; const b = new Blob(parts, { type: mime }); if (b.size < 20000) throw new Error('пустое видео'); shot.done(); shot = null; await give(b, mime.includes('mp4') ? 'shar.mp4' : 'shar.webm', T().filmed);
+    const voice = st.tune !== 'none' && sound ? music.track() : null, { back, top } = await layers(k); shot = view.film(W, H, spot);
+    const b = await video.record({ w: W, h: H, seconds: 9, voice, start: () => { if (voice) music.play(st.tune); }, draw: (g, t, dt) => { g.globalAlpha = 1; g.drawImage(back, 0, 0); g.drawImage(shot.next(t, dt), 0, 0); g.globalAlpha = Math.min(1, Math.max(0, (t - 2.6) / 0.9)); g.drawImage(top, 0, 0); } });
+    shot.done(); shot = null; await give(b, `shar.${video.ext}`, T().filmed);
   } catch (e) { console.warn('видео:', e); say(T().noFilm); }
   shot?.done(); music.stop(); $('#c').classList.remove('filming'); btn.disabled = $('#save').disabled = false; fit();
 };
@@ -129,5 +123,5 @@ setLang(lang); if (given) letter(); else mode('make');
 try {
   const { createScene } = await import('./scene.js?v=3'); view = await createScene($('#c'), { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
   view.set(look()); view.onShake = () => { if (html.dataset.mode === 'closed') reveal(); else music.chime(); }; if (html.dataset.mode === 'closed') view.closed(); else if (html.dataset.mode === 'make') setTimeout(() => view.shake(0.45), 500);
-  new ResizeObserver(fit).observe($('#scene')); fit(); html.classList.add('live3d'); $('#film').hidden = !mime;
+  new ResizeObserver(fit).observe($('#scene')); fit(); html.classList.add('live3d'); $('#film').hidden = !video.mime;
 } catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = html.dataset.mode !== 'make'; $('#save').hidden = $('#film').hidden = $('#shake').hidden = true; }

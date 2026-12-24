@@ -79,3 +79,4 @@ footer p:last-child{max-width:62ch}
   .abc ul{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:26px 16px}.abc li{grid-template-columns:minmax(0,1fr);gap:6px}
 }
 @media (prefers-reduced-motion:reduce){.note-card *,.tag>span{animation:none}}
+.scene canvas.filming{object-fit:contain}.link:disabled{opacity:.5;cursor:default}

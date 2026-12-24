@@ -78,7 +78,7 @@ export async function createScene(canvas, { calm = false } = {}) {
     const k = H / f.h; span.x = (w * k) / 2; span.y = (h * k) / 2; span.cx = (w / 2 - f.x - f.w / 2) * k; span.cy = (f.y + f.h / 2 - h / 2) * k;
     env.scale.setScalar(Math.min((view.w * 0.84) / 4.4, (view.h * 0.62) / 3)); bq.position.y = -cy;
   }
-  function setFrame(rect) { const c = canvas.getBoundingClientRect(); if (!stage.resize()) return; size = [c.width, c.height]; frame = { x: rect.left - c.left, y: rect.top - c.top, w: Math.max(40, rect.width), h: Math.max(40, rect.height) }; aim(); dirty = true; }
+  function setFrame(rect) { if (filming) return; const c = canvas.getBoundingClientRect(); if (!stage.resize()) return; size = [c.width, c.height]; frame = { x: rect.left - c.left, y: rect.top - c.top, w: Math.max(40, rect.width), h: Math.max(40, rect.height) }; aim(); dirty = true; }
 
   /* ---------- конверт ---------- */
   const env = new THREE.Group(), flap = new THREE.Group(); scene.add(env); env.visible = false;
@@ -173,7 +173,7 @@ export async function createScene(canvas, { calm = false } = {}) {
     const need = move || dirty || drag || Math.abs(vel) > 0.01; dirty = false; return need;
   }
   let on = false, raf = 0, last = 0, clock = 0;
-  const run = (now) => { raf = 0; if (!on || document.hidden) return; const dt = Math.min(0.06, Math.max(0, (now - last) / 1000)); last = now; clock += dt; if (tick(clock, dt)) stage.render(); raf = requestAnimationFrame(run); };
+  let filming = false; const run = (now) => { raf = 0; if (filming || !on || document.hidden) return; const dt = Math.min(0.06, Math.max(0, (now - last) / 1000)); last = now; clock += dt; if (tick(clock, dt)) stage.render(); raf = requestAnimationFrame(run); };
   const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(run); } };
   new IntersectionObserver((list) => { on = list.at(-1).isIntersecting; if (on) kick(); }).observe(canvas); document.addEventListener('visibilitychange', kick);
 
@@ -217,6 +217,14 @@ export async function createScene(canvas, { calm = false } = {}) {
     rest() { plan = null; tl = -1; onText = null; replay = null; for (const x of list) x.goal = 1; settle(); dirty = true; },
     replay() { if (calm) { list.forEach((x, i) => setTimeout(() => onNote(x, i), i * step() * 1000)); return; } for (const x of list) x.goal = 0; replay = { t: 0, done: new Set() }; },
     set onNote(f) { onNote = f; },
+    /** Съёмка ролика w×h: цветы раскрываются по одному. next(секунда, шаг) рисует кадр, done() возвращает всё на место, seconds — сколько снимать. */
+    film(w, h, r, note) {
+      const keep = { frame, size, ratio: renderer.getPixelRatio(), yaw, onNote }; plan = null; tl = -1; onText = null; settle(); filming = true; Object.assign(box, goal); renderer.setPixelRatio(1); renderer.setSize(w, h, false); size = [w, h]; frame = r; aim(); holder.position.y = view.c;
+      for (const x of list) { x.k = x.goal = x.bump = 0; } vel = 0; onNote = note; replay = { t: 0, done: new Set() };
+      return { seconds: 0.7 + list.length * step() + 3.4,
+        next(t, dt) { idle = 0; vel = 0; yaw = Math.sin(t * 0.6) * 0.26; const n = Math.ceil(dt / 0.04) || 1; for (let i = 0; i < n; i++) { clock += dt / n; dirty = true; tick(clock, dt / n); } stage.render(); return canvas; },
+        done() { filming = false; replay = null; onNote = keep.onNote; renderer.setPixelRatio(keep.ratio); stage.resize(); ({ frame, size, yaw } = keep); for (const x of list) x.k = x.goal = 1; settle(); aim(); holder.position.y = view.c; dirty = true; stage.render(); kick(); } };
+    },
     /** Кадр w×h с букетом в прямоугольнике r — для картинки в сторис. */
     snapshot(w, h, r) {
       const keep = { frame, size, ratio: renderer.getPixelRatio(), y: yaw }, ks = list.map((x) => x.k);

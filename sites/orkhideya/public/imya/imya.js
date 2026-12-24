@@ -1,23 +1,24 @@
 // «Букет из имени»: составить, отправить ссылкой, открыть письмо. Работает и без 3D.
 import { ABC, flowersOf, encode, decode, alphabet, PALETTES, SCENES, LIMIT } from './letters.js?v=3';
+import * as video from '../assets/video.js?v=1';
 
 const UI = {
   ru: { title: document.title, orkh: 'Орхидея', pal: { soft: 'Нежный', berry: 'Ягодный', sunny: 'Солнечный', white: 'Белый', sky: 'Небесный', coral: 'Коралловый', wine: 'Винный' }, sc: { evening: 'Вечер', morning: 'Утро', winter: 'Снег', garden: 'Сад' },
     fl: { rose: 'Роза', orchid: 'Орхидея', tulip: 'Тюльпан', peony: 'Пион', gerbera: 'Гербера', chrys: 'Хризантема', lily: 'Лилия', sprayrose: 'Кустовая роза', eustoma: 'Эустома', ranunculus: 'Ранункулюс', hydrangea: 'Гортензия', carnation: 'Гвоздика', alstroemeria: 'Альстромерия', anemone: 'Анемон', calla: 'Калла', sunflower: 'Подсолнух', iris: 'Ирис', camomile: 'Ромашка' }, plus: 'Для нечётного числа', gift: 'Орхидея добавлена, чтобы число цветов было нечётным.', letter: (c, f) => `${c}: ${f}`,
     hints: [['День рождения', 'С днём рождения! Пусть этот год будет таким же ярким, как эти цветы.'], ['Новый год', 'С Новым годом! Пусть всё, что вы задумали, расцветёт.'], ['Спасибо', 'Спасибо вам! За помощь, за доброту и за то, что вы рядом.'], ['Люблю', 'Просто хочу, чтобы ты улыбнулась. Люблю тебя.']],
     cover: (n) => (n ? `Вам письмо. От кого: ${n}` : 'Вам письмо с цветами'), def: 'Каждая буква имени — цветок', by: (n) => `От кого: ${n}`,
-    wa: (n, u) => `${n}, это вам букет из вашего имени. Откройте конверт: ${u}`, copied: 'Ссылка скопирована. Вставьте её в любое сообщение.', manual: 'Скопируйте ссылку вручную:', need: 'Напишите имя, хотя бы одну букву.', saved: 'Картинка сохранена.',
+    wa: (n, u) => `${n}, это вам букет из вашего имени. Откройте конверт: ${u}`, copied: 'Ссылка скопирована. Вставьте её в любое сообщение.', manual: 'Скопируйте ссылку вручную:', need: 'Напишите имя, хотя бы одну букву.', saved: 'Картинка сохранена.', filming: 'Записываем видео, это займёт несколько секунд. Не закрывайте страницу.', take: 'Готово, сохранить', filmed: 'Видео сохранено.', noFilm: 'Видео не получилось. Попробуйте ещё раз или сохраните картинку.',
     back: 'Вернуться к письму', own: 'Собрать букет в ответ', again: 'Ещё раз', live: 'Хочу такой живой', soundOn: 'Выключить звук', soundOff: 'Включить звук',
     hello: (n) => `Здравствуйте! Хочу букет из имени «${n}»:`, see: 'Посмотреть', ask: 'Подскажите, пожалуйста, наличие и цену.', poster: 'Букет из имени', broken: 'Ссылка повреждена, поэтому письмо не открылось. Можно составить новое.' },
   kz: { title: 'Есімнен гүлдесте — «Орхидея», Тараз', orkh: 'Орхидея', pal: { soft: 'Нәзік', berry: 'Жидек түсті', sunny: 'Шуақты', white: 'Ақ', sky: 'Көкшіл', coral: 'Маржан түсті', wine: 'Шарап түсті' }, sc: { evening: 'Кеш', morning: 'Таң', winter: 'Қар', garden: 'Бақ' },
     fl: { rose: 'Раушан', orchid: 'Орхидея', tulip: 'Қызғалдақ', peony: 'Пион', gerbera: 'Гербера', chrys: 'Хризантема', lily: 'Лалагүл', sprayrose: 'Бұта раушан', eustoma: 'Эустома', ranunculus: 'Ранункулюс', hydrangea: 'Гортензия', carnation: 'Қалампыргүл', alstroemeria: 'Альстромерия', anemone: 'Анемон', calla: 'Калла', sunflower: 'Күнбағыс', iris: 'Құртқашаш', camomile: 'Түймедақ' }, plus: 'Гүл саны тақ болуы үшін', gift: 'Гүл саны тақ болуы үшін орхидея қосылды.', letter: (c, f) => `${c}: ${f}`,
     hints: [['Туған күн', 'Туған күніңізбен! Бұл жыл осы гүлдердей жарқын болсын.'], ['Жаңа жыл', 'Жаңа жылыңызбен! Барлық арманыңыз орындалсын.'], ['Рақмет', 'Сізге көп рақмет! Көмегіңіз бен мейіріміңіз үшін.'], ['Сүйемін', 'Сенің күлімдегеніңді қалаймын. Сені сүйемін.']],
     cover: (n) => (n ? `Сізге хат келді. Кімнен: ${n}` : 'Сізге гүлдері бар хат келді'), def: 'Есімнің әр әрпі — бір гүл', by: (n) => `Кімнен: ${n}`,
-    wa: (n, u) => `${n}, бұл сізге есіміңізден жасалған гүлдесте. Конвертті ашыңыз: ${u}`, copied: 'Сілтеме көшірілді. Оны кез келген хабарламаға қойыңыз.', manual: 'Сілтемені қолмен көшіріңіз:', need: 'Есімді жазыңыз, кемінде бір әріп.', saved: 'Сурет сақталды.',
+    wa: (n, u) => `${n}, бұл сізге есіміңізден жасалған гүлдесте. Конвертті ашыңыз: ${u}`, copied: 'Сілтеме көшірілді. Оны кез келген хабарламаға қойыңыз.', manual: 'Сілтемені қолмен көшіріңіз:', need: 'Есімді жазыңыз, кемінде бір әріп.', saved: 'Сурет сақталды.', filming: 'Бейне жазылып жатыр, бірнеше секунд күтіңіз. Бетті жаппаңыз.', take: 'Дайын, сақтау', filmed: 'Бейне сақталды.', noFilm: 'Бейне шықпады. Қайталап көріңіз немесе суретті сақтаңыз.',
     back: 'Хатқа оралу', own: 'Жауап гүлдесте жинау', again: 'Қайтадан', live: 'Тірі гүлдесте алғым келеді', soundOn: 'Дыбысты өшіру', soundOff: 'Дыбысты қосу',
     hello: (n) => `Сәлеметсіз бе! «${n}» есімінен гүлдесте алғым келеді:`, see: 'Қарау', ask: 'Бар-жоғын және бағасын айтып жіберіңізші.', poster: 'Есімнен гүлдесте', broken: 'Сілтеме бүлінген, сондықтан хат ашылмады. Жаңасын жазуға болады.' },
 };
-const KZ = { navShar: 'Гүлді шар', others: 'Тағы сыйлықтар', mShar: 'Шыны астындағы гүлдер', mPanno: 'Есіммен панно', mPole: 'Хат жазылған дала', navAbc: 'Гүлдер әліппесі', navBuilder: 'Гүлдесте жинау', navContacts: 'Байланыс', who: 'Есімнен гүлдесте', nogl: 'Бұл браузер 3D көрсетпейді. Хатты бәрібір жазып, жіберуге болады.', open: 'Ашу', palette: 'Гүлдестенің көңіл күйі', sceneL: 'Айналасы', text: 'Бірнеше сөз', from: 'Кімнен', send: 'WhatsApp арқылы жіберу', preview: 'Қалай ашылатынын көру', copy: 'Сілтемені көшіру', save: 'Сториске сурет', liveT: 'Тірі гүл сыйлау', order: 'Дүкеннен бағасын сұрау', abcT: 'Гүлдер әліппесі', abcS: 'Әр әріптің өз гүлі және өз нотасы бар, сондықтан әр есімнің өз гүлдестесі және өз әуені болады. Әріп саны жұп болса, біз орхидея қосамыз.', city: 'Тараз', foot: 'Хат тек сілтеменің өзінде сақталады. Сілтемесі бар кез келген адам оны оқи алады.' };
+const KZ = { film: 'Сториске бейне', navShar: 'Гүлді шар', others: 'Тағы сыйлықтар', mShar: 'Шыны астындағы гүлдер', mPanno: 'Есіммен панно', mPole: 'Хат жазылған дала', navAbc: 'Гүлдер әліппесі', navBuilder: 'Гүлдесте жинау', navContacts: 'Байланыс', who: 'Есімнен гүлдесте', nogl: 'Бұл браузер 3D көрсетпейді. Хатты бәрібір жазып, жіберуге болады.', open: 'Ашу', palette: 'Гүлдестенің көңіл күйі', sceneL: 'Айналасы', text: 'Бірнеше сөз', from: 'Кімнен', send: 'WhatsApp арқылы жіберу', preview: 'Қалай ашылатынын көру', copy: 'Сілтемені көшіру', save: 'Сториске сурет', liveT: 'Тірі гүл сыйлау', order: 'Дүкеннен бағасын сұрау', abcT: 'Гүлдер әліппесі', abcS: 'Әр әріптің өз гүлі және өз нотасы бар, сондықтан әр есімнің өз гүлдестесі және өз әуені болады. Әріп саны жұп болса, біз орхидея қосамыз.', city: 'Тараз', foot: 'Хат тек сілтеменің өзінде сақталады. Сілтемесі бар кез келген адам оны оқи алады.' };
 const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
 
 const $ = (s) => document.querySelector(s), html = document.documentElement;
@@ -33,12 +34,12 @@ const wa = fetch('../data/shop.json').then((r) => r.json()).then((s) => String(s
 let view = null, base = 'make';
 
 /* ---------- звук: музыкальная шкатулка ---------- */
-let ac = null, bus = null, sound = store.get('imya-sound') !== '0';
+let ac = null, bus = null, out = null, sound = store.get('imya-sound') !== '0';
 function wake() {
   if (!sound || ac) { ac?.resume?.(); return; }
   const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
   ac = new A(); bus = ac.createGain(); bus.gain.value = 0.32; const d = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter(); d.delayTime.value = 0.29; fb.gain.value = 0.34; lp.type = 'lowpass'; lp.frequency.value = 2600;
-  bus.connect(ac.destination); bus.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(ac.destination);
+  out = ac.createGain(); out.connect(ac.destination); bus.connect(out); bus.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(out);
 }
 function ring(n) {
   if (!sound || !ac) return;
@@ -106,25 +107,44 @@ $('#copy').onclick = async () => {
 /** Заявка в магазин: состав и ссылка на письмо без личного текста. */
 const order = () => { const u = new URL('./', location.href); u.search = `?n=${encodeURIComponent(shown())}&p=${st.palette}${st.abc === 1 ? '&a=1' : ''}`; go(`https://wa.me/${phone}?text=${encodeURIComponent([T().hello(shown()), ...count().map((x) => '• ' + x), `${T().pal[st.palette]}`, `${T().see}: ${u.href}`, '', T().ask].join('\n'))}`); };
 $('#order').onclick = order;
-$('#save').onclick = async () => { const c = await poster(); const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92)); const f = new File([b], 'buket.jpg', { type: 'image/jpeg' });
-  if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; /* телефон отказал — просто скачиваем */ } }
-  const a = el('a', { href: URL.createObjectURL(b), download: 'buket.jpg' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say(T().saved); };
+const give = (b, name, done) => video.give(b, name, { box: $('#status'), take: T().take, done });
+$('#save').onclick = async () => { const c = await poster(); give(await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92)), 'buket.jpg', T().saved); };
 
-/** Картинка 1080×1920: небо сцены, имя, букет, логотип. */
-async function poster() {
-  const { LOOK } = await import('./scene.js?v=7'), look = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W, height: H }), g = c.getContext('2d');
-  const sky = g.createRadialGradient(W / 2, H * 0.47, 0, W / 2, H * 0.47, H * 0.72); look.sky.forEach((x, i) => sky.addColorStop([0, 0.58, 1][i], x)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  if (view) g.drawImage(view.snapshot(W, H, { x: 80, y: 540, w: 920, h: 880 }), 0, 0);
+const SPOT = { x: 80, y: 540, w: 920, h: 880 };
+/** Слои картинки и видео 1080×1920: небо; имя с логотипом; портреты цветов с буквами. k — множитель размера. */
+async function layers(k = 1) {
+  const { LOOK } = await import('./scene.js?v=8'), look = LOOK[st.scene], W = 1080, H = 1920, sheet = () => { const c = el('canvas', { width: W * k, height: H * k }), g = c.getContext('2d'); g.scale(k, k); g.fillStyle = look.ink; g.textAlign = 'center'; return [c, g]; };
+  const [back, b] = sheet(), [top, g] = sheet(), sky = b.createRadialGradient(W / 2, H * 0.47, 0, W / 2, H * 0.47, H * 0.72); look.sky.forEach((x, i) => sky.addColorStop([0, 0.58, 1][i], x)); b.fillStyle = sky; b.fillRect(0, 0, W, H);
   await Promise.all([document.fonts.load('90px Yeseva', shown()), document.fonts.load('40px Golos', shown())]);
-  g.fillStyle = look.ink; g.textAlign = 'center'; g.font = '500 40px Golos'; g.fillText(T().poster, W / 2, 330);
+  g.font = '500 40px Golos'; g.fillText(T().poster, W / 2, 330);
   let px = 190; do { g.font = `${px}px Yeseva`; px -= 6; } while (g.measureText(shown()).width > 940 && px > 40); g.fillText(shown(), W / 2, 500);
+  const im = new Image(); im.src = st.scene === 'morning' ? '../img/logo.svg?v=3' : '../img/logo-white.svg?v=3'; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, W / 2 - 150, 1710, 300, 154);
   // расшифровка: цветок и его буква, длинное имя — в два ряда
   const fs = flowers(), pics = view ? view.portraits(200) : [], per = fs.length > 9 ? Math.ceil(fs.length / 2) : fs.length, cell = Math.min(128, 960 / per), rows = Math.ceil(fs.length / per);
-  for (const [i, f] of fs.entries()) { const r = Math.floor(i / per), n = Math.min(per, fs.length - r * per), x = W / 2 + ((i % per) - (n - 1) / 2) * cell, y = 1560 + (r - (rows - 1) / 2) * (cell + 62); const p = new Image(); p.src = pics[i] || ''; await p.decode().catch(() => {}); if (p.naturalWidth) g.drawImage(p, x - cell * 0.46, y - cell * 0.92, cell * 0.92, cell * 0.92); g.font = `${Math.min(46, cell * 0.42)}px Yeseva`; g.fillText(f.gift ? '+' : f.letter, x, y + 44); }
-  const im = new Image(); im.src = st.scene === 'morning' ? '../img/logo.svg?v=3' : '../img/logo-white.svg?v=3'; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, W / 2 - 150, 1710, 300, 154);
-  return c;
+  const cells = await Promise.all(fs.map(async (f, i) => { const r = Math.floor(i / per), n = Math.min(per, fs.length - r * per), p = new Image(); p.src = pics[i] || ''; await p.decode().catch(() => {}); return { p, text: f.gift ? '+' : f.letter, x: W / 2 + ((i % per) - (n - 1) / 2) * cell, y: 1560 + (r - (rows - 1) / 2) * (cell + 62) }; }));
+  return { back, top, look, letter(q, i) { const { p, text, x, y } = cells[i]; if (p.naturalWidth) q.drawImage(p, x - cell * 0.46, y - cell * 0.92, cell * 0.92, cell * 0.92); q.fillStyle = look.ink; q.textAlign = 'center'; q.font = `${Math.min(46, cell * 0.42)}px Yeseva`; q.fillText(text, x, y + 44); } };
+}
+async function poster() {
+  const { back, top, letter } = await layers(), g = back.getContext('2d'); if (view) g.drawImage(view.snapshot(1080, 1920, SPOT), 0, 0); g.drawImage(top, 0, 0); flowers().forEach((f, i) => letter(g, i)); return back;
 }
 
+/* видео 720×1280: цветы раскрываются по буквам под мелодию имени. Кнопка видна, только если браузер умеет записывать. */
+$('#film').onclick = async () => {
+  const k = 720 / 1080, busy = (x) => { for (const id of ['#film', '#save', '#name', '#preview']) $(id).disabled = x; $('#palettes').inert = $('#scenes').inert = x; $('#c').classList.toggle('filming', x); }; let shot = null, tap = null; clearTags(); busy(true); say(T().filming); wake();
+  try {
+    const { back, top, look, letter } = await layers(k), fs = flowers(), born = fs.map(() => -1); let now = 0;
+    if (sound && ac) { tap = ac.createMediaStreamDestination(); out.connect(tap); }
+    shot = view.film(720, 1280, Object.fromEntries(Object.entries(SPOT).map(([n, v]) => [n, v * k])), (f, i) => { born[i] = now; ring(f.note); });
+    const LONG = shot.seconds, draw = (g, t, dt) => {
+      now = t; g.globalAlpha = 1; g.drawImage(back, 0, 0); g.drawImage(shot.next(t, dt), 0, 0); g.drawImage(top, 0, 0);
+      fs.forEach((f, i) => { if (born[i] < 0) return; const a = Math.min(1, (t - born[i]) / 0.35), gone = LONG - 1.7 - t; g.save(); g.globalAlpha = a; g.scale(k, k); letter(g, i); g.restore();
+        const at = view.at(i), life = Math.min(a, Math.max(0, gone / 0.4), fs.length > 9 ? Math.max(0, 1.4 - (t - born[i])) : 1); if (at && life > 0) { const r = 26 * (0.6 + 0.4 * a); g.globalAlpha = life; g.fillStyle = look.ink; g.beginPath(); g.arc(at[0], at[1], r, 0, 7); g.fill(); g.fillStyle = look.sky[2]; g.textAlign = 'center'; g.font = `${r * 1.25}px Yeseva`; g.fillText(f.gift ? '+' : f.letter, at[0], at[1] + r * 0.43); } });
+      g.globalAlpha = 1;
+    };
+    const b = await video.record({ w: 720, h: 1280, seconds: LONG, voice: tap?.stream.getAudioTracks()[0] || null, draw }); shot.done(); shot = null; await give(b, `buket.${video.ext}`, T().filmed);
+  } catch (e) { console.warn('видео:', e); say(T().noFilm); }
+  shot?.done(); if (tap) out.disconnect(tap); busy(false); fit();
+};
 
 /* ---------- письмо ---------- */
 function mode(m) { clearTags(); $('#card').classList.remove('part', 'full'); html.dataset.mode = m; $('#cover').hidden = m !== 'closed'; $('#card').hidden = m !== 'open'; scrollTo(0, 0); requestAnimationFrame(fit); }
@@ -160,9 +180,9 @@ document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('clic
 if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);
 setLang(lang); if (given) letter(); else mode('make');
 try {
-  const { createScene } = await import('./scene.js?v=7');
+  const { createScene } = await import('./scene.js?v=8');
   view = await createScene($('#c'), { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
   view.onNote = (f, i) => { ring(f.note); mark(f, i); }; view.onPick = (i) => { wake(); view.pulse(i); }; last = ''; update();
   if (html.dataset.mode === 'closed') view.closed(shown());
-  new ResizeObserver(fit).observe($('#scene')); fit(); html.classList.add('live3d');
-} catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = html.dataset.mode !== 'make'; $('#save').hidden = true; }
+  new ResizeObserver(fit).observe($('#scene')); fit(); html.classList.add('live3d'); $('#film').hidden = !video.mime;
+} catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = html.dataset.mode !== 'make'; $('#save').hidden = $('#film').hidden = true; }
