@@ -1,5 +1,6 @@
 // «Орхидея»: язык, конструктор букета, заявка. 3D грузится отдельно, без него страница работает.
 const KZ = {
+  dBuild: 'Гүлдесте', dGifts: 'Сыйлықтар', dMap: 'Мекенжай', dWrite: 'Жазу',
   atlTitle: 'Гүлдер атласы', atlText: '22 гүлді бұрып, жақыннан қараңыз. Әрқайсысы вазада қанша тұратынын, қанша су керек екенін, қашан гүлдейтінін және мысығы бар үйге жарай ма, көресіз.', atlBtn: 'Атласты ашу',
   e_cal: 'Маңызды күндер күнтізбесі', calTitle: 'Маңызды күндер күнтізбесі', calText: 'Отбасыңыздың атын, туған күндер мен мерейтойларды жазыңыз. Басып шығаратын жылдық парақ және әр айға телефон экраны дайын болады. Күндерді телефон алдын ала еске салады.', calBtn: 'Күнтізбе жинау',
   q_yol: 'Шырша', e_yol: 'Есімдері бар шырша', yolTitle: 'Есімдері бар шырша', yolText: 'Әр шарда жақын адамыңыздың есімі, ішінде оған арналған тілек. Бүкіл отбасына бір сілтеме жіберіңіз: шамдар жанады, әркім өз шарын табады.', yolBtn: 'Шырша безендіру',
@@ -210,8 +211,11 @@ function draw() {
 }
 
 /* ---------- остальное ---------- */
+let allIdeas = false; const FEW = 6;
 function ideas() {
-  $('#grid').replaceChildren(...[...shop.ideas, ...IDEAS].map((x) => {
+  const list = [...shop.ideas, ...IDEAS], more = $('#more-ideas'); more.hidden = allIdeas || list.length <= FEW; more.textContent = lang === 'kz' ? `Барлық ${list.length} гүлдесте` : `Показать все ${list.length} букетов`;
+  more.onclick = () => { allIdeas = true; ideas(); $('#grid').children[FEW].focus({ preventScroll: true }); };
+  $('#grid').replaceChildren(...list.slice(0, allIdeas ? list.length : FEW).map((x) => {
     const pic = el('span', { className: 'pic' }, el('img', { src: `pics/idea-${x.id}.webp?v=5`, alt: '', width: 720, height: 720, loading: 'lazy' })); pic.style.setProperty('--g', x.ground);
     return el('button', { type: 'button', className: 'idea', onclick: () => { load(x.spec); changed(null); $('#builder').scrollIntoView(); } }, pic, el('b', { textContent: x.name[lang] }));
   }));
@@ -245,6 +249,14 @@ function setLang(l) {
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 $('#demo').hidden = !shop.demo;
+
+/** Нижняя панель на телефоне: появляется после первого экрана, прячется, пока человек печатает. */
+{
+  const dock = $('#dock'), link = $('#dock-wa'), num = digits(contacts.whatsapp).replace(/^8(?=\d{10}$)/, '7'), hi = () => { link.href = `https://wa.me/${num}?text=${encodeURIComponent(lang === 'kz' ? 'Сәлеметсіз бе! Гүлге тапсырыс бергім келеді.' : 'Здравствуйте! Хочу заказать цветы.')}`; };
+  if (num) { hi(); document.addEventListener('lang', hi); } else link.remove();
+  new IntersectionObserver(([e]) => { dock.classList.toggle('up', !e.isIntersecting && e.boundingClientRect.bottom < 80); }, { rootMargin: '-80px 0px 0px' }).observe($('.hero'));
+  const typing = () => { const a = document.activeElement; dock.classList.toggle('typing', !!a?.matches('textarea,input:not([type=range],[type=checkbox])')); }; addEventListener('focusin', typing); addEventListener('focusout', () => setTimeout(typing));
+}
 
 let view = null;
 const start = { flowers: [{ type: 'rose', color: 'pink', count: 5 }, { type: 'peony', color: 'white', count: 3 }, { type: 'orchid', color: 'magenta', count: 1 }], greens: ['eucalyptus'], wrap: 'kraft' };
