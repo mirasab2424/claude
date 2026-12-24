@@ -118,7 +118,7 @@ function setPro(on) {
 }
 document.querySelectorAll('[data-pro]').forEach((b) => { b.onclick = () => setPro(!!b.dataset.pro); });
 /** Картинки шаблонов. */
-function cards() { $('#cards').replaceChildren(...TEMPLATES.map((t, i) => { const b = el('button', { type: 'button', onclick: () => useTpl(i) }, el('img', { src: `img/t-${t.id}.webp?v=1`, alt: '', width: 400, height: 500, loading: 'lazy' }), T().tpl[t.id]); if (!st.own && i === (st.tpl || 0)) b.setAttribute('aria-current', 'true'); return b; })); }
+function cards() { $('#cards').replaceChildren(...TEMPLATES.map((t, i) => { const b = el('button', { type: 'button', onclick: () => useTpl(i) }, el('img', { src: `img/t-${t.id}.webp?v=2`, alt: '', width: 400, height: 500, loading: 'lazy' }), T().tpl[t.id]); if (!st.own && i === (st.tpl || 0)) b.setAttribute('aria-current', 'true'); return b; })); }
 function useTpl(i) {
   const t = TEMPLATES[i]; $('#tpl-dlg').close(); if (pro) keep(); chosen = brush = null; Object.assign(st, { tpl: i, style: t.style, theme: t.theme, font: t.font, seed: 1, own: null }); picked[t.style] = t.theme; update();
   if (pro) { setPro.back = { style: st.style, theme: st.theme, seed: 1, tpl: i }; st.own = view.unpack(); changed(); } view?.play().then(ring);
@@ -212,7 +212,7 @@ function setLang(l) {
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 setLang(lang); if (!given && query.get('k')) say(T().broken); mode(given ? 'closed' : 'make'); update();
 try {
-  const [{ createScene, COLORS, tint }, data] = await Promise.all([import('./scene.js?v=3'), fetch('fonts.json?v=2').then((r) => r.json())]);
+  const [{ createScene, COLORS, tint }, data] = await Promise.all([import('./scene.js?v=4'), fetch('fonts.json?v=2').then((r) => r.json())]);
   palette = COLORS; tints = tint; fonts = data; view = await createScene(canvas, fonts, { calm: matchMedia('(prefers-reduced-motion: reduce)').matches }); window.panno = view;
   if (html.dataset.mode === 'closed') view.hide(); fit(); view.set({ ...st, name: shown() }); if (html.dataset.mode === 'make') view.play(); proUi(); addEventListener('resize', () => { proUi(); fold($('#tools').classList.contains('folded')); }); new ResizeObserver(fit).observe($('#frame')); html.classList.add('live3d');
 } catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = $('#plain').hidden = false; $('#story').hidden = $('#card').hidden = true; html.classList.add('no3d'); if (!given) st.own = null; pro = false; proUi(); }

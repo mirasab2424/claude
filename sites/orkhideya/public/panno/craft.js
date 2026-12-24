@@ -27,6 +27,13 @@ function cutLeaf([a, b, vein]) {
   }
   return [tex(c, true), tex(d)];
 }
+/** Крыло бабочки: шёлк, жилки от плеча и тёмная кайма со светлыми пятнами. */
+function wing(p, paper) {
+  const out = silk(p, { n: 260, k: 0.45, fan: 0.75 }), S = 512, [g, q] = out.map((t) => t.image.getContext('2d')), D = paper ? p[3] : '#150d12', rim = (x, c, k) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, S); x.lineTo(0, 0); x.lineTo(S, 0); x.lineTo(S, S); x.lineTo(S * (1 - 0.03 * k), S * 0.9); for (let i = 0; i <= 8; i++) { const X = S * mix(1 - 0.05 * k, 0.05 * k, i / 8), Y = S * (0.15 * k); if (!i) x.lineTo(X, S * 0.3); x.quadraticCurveTo(X + (i ? S * 0.056 : 0), Y + (i ? S * 0.07 : 0), X, Y); } x.lineTo(S * 0.05 * k, S * 0.3); x.lineTo(S * 0.03 * k, S * 0.9); x.fill(); };
+  rim(g, D, 1); rim(q, 'rgba(0,0,0,.55)', 1);
+  for (const [x, c, w] of [[g, D, 6], [q, 'rgba(0,0,0,.8)', 9]]) { x.strokeStyle = c; x.lineCap = 'round'; for (const u of [-0.86, -0.56, -0.28, 0, 0.28, 0.56, 0.86]) { x.lineWidth = w; x.beginPath(); x.moveTo(S / 2 + u * S * 0.18, S); x.quadraticCurveTo(S / 2 + u * S * 0.3, S * 0.5, S / 2 + u * S * 0.49, S * 0.1); x.stroke(); } }
+  g.fillStyle = p[4]; for (let i = 0; i < 9; i++) { const u = i / 8; g.beginPath(); g.ellipse(S * mix(0.09, 0.91, u), S * 0.07, 10, 8, 0, 0, TAU); g.fill(); } for (const t of out) t.needsUpdate = true; return out;
+}
 /** Едва заметное волокно бумаги для фона и букв. */
 function fibre() { const S = 256, [c, g] = sheet(S); g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); for (let i = 0; i < 2600; i++) { g.strokeStyle = R() > 0.5 ? 'rgba(255,255,255,.09)' : 'rgba(0,0,0,.09)'; const x = R(0, S), y = R(0, S), a = R(0, TAU), l = R(2, 9); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
 
@@ -60,7 +67,7 @@ const ACCENT = { heart: 'gold', pearls: 'cream', berries: 'red', butterfly: 'gol
 /** Цвет вида в палитре, если свой не выбран. */
 export function tint(look, kind, n = 0) { const L = LOOKS[look], k = kind === 'blossom5' ? 'blossom' : kind === 'bud' ? 'spike' : kind; return L.map[k] || (GREENERY.includes(k) ? L.leaves[n % L.leaves.length] : k === 'butterfly' && L.stem ? 'honey' : ACCENT[k] || L.rest[Math.max(0, BLOOMS.indexOf(k)) % L.rest.length]); }
 /** Из чего сделан главный слот вида. */
-const FINISH = { leaf: 'cut', butterfly: 'cut', blade: 'blade', blade2: 'blade', eucalyptus: 'blade', berries: 'solid', heart: 'solid', pearls: 'solid', fern: 'blade', olive: 'blade', monstera: 'blade' };
+const FINISH = { leaf: 'cut', butterfly: 'wing', blade: 'blade', blade2: 'blade', eucalyptus: 'blade', berries: 'solid', heart: 'solid', pearls: 'solid', fern: 'blade', olive: 'blade', monstera: 'blade' };
 /** Цвет букв в «Продвинутом». Первый — из палитры; порядок не менять. */
 export const INKS = { auto: '', white: '#ffffff', cream: '#f7ecd9', gold: '#e9b85c', red: '#c8142c', wine: '#8c2348', blue: '#2b55d8', green: '#24452f', black: '#15171c' };
 /** Склад материалов стиля: каждый строится при первом обращении. env — отражения для золота. */
@@ -69,7 +76,7 @@ export function shop(style, env) {
   const M = (maps, o = {}) => new THREE.MeshPhysicalMaterial({ map: maps[0], bumpMap: maps[1], bumpScale: o.bs ?? 1.4, roughness: o.rough ?? 0.8, side: THREE.DoubleSide, sheen: o.sheen ?? 0, sheenColor: new THREE.Color(o.sc || '#ffffff'), sheenRoughness: 0.4 });
   const plain = (color, roughness = 0.7, more = {}) => new THREE.MeshPhysicalMaterial({ color, roughness, ...more }), metal = (c, more = {}) => plain(c, 0.34, { metalness: 0.88, envMap: env, envMapIntensity: 1.35, ...more });
   const FIXED = { gold: () => metal('#e0a240'), thread: () => plain('#f0dcae'), pollen: () => (paper ? metal('#e0a240') : plain('#eeb01c', 0.55)), pod: () => plain('#7f9a3a', 0.6), podline: () => plain('#2f3b16'), black: () => plain(paper ? '#33211c' : '#14181c', 0.4, { clearcoat: paper ? 0 : 0.5 }), shell: () => plain('#d5160f', 0.25, { clearcoat: 1 }), seed: () => plain('#4a2812', 0.6), anther: () => plain('#9a3c10', 0.7) };
-  const petal = (c, fin) => { const p = COLORS[c]; if (fin === 'solid') return c === 'gold' ? metal('#e6b050') : plain(p[1], 0.32, { clearcoat: 0.8, clearcoatRoughness: 0.25 }); if (fin === 'cut') return M(cutLeaf([p[1], p[2], p[3]]), { bs: 4.5, rough: 0.72 }); if (paper) return M(silk(p, { n: 150, k: 0.4, fan: fin === 'blade' ? 0.1 : 0.62, bump: 0.9 })); return M(silk(p, fin === 'blade' ? { fan: 0.1, n: 300 } : { k: c === 'white' ? 0.5 : 0.6 }), { bs: 2, rough: 0.55, sheen: 0.15, sc: p[4] }); };
+  const petal = (c, fin) => { const p = COLORS[c]; if (fin === 'solid') return c === 'gold' ? metal('#e6b050') : plain(p[1], 0.32, { clearcoat: 0.8, clearcoatRoughness: 0.25 }); if (fin === 'wing') return M(wing(p, paper), { bs: 2.4, rough: 0.55, sheen: 0.25, sc: p[4] }); if (fin === 'cut') return M(cutLeaf([p[1], p[2], p[3]]), { bs: 4.5, rough: 0.72 }); if (paper) return M(silk(p, { n: 150, k: 0.4, fan: fin === 'blade' ? 0.1 : 0.62, bump: 0.9 })); return M(silk(p, fin === 'blade' ? { fan: 0.1, n: 300 } : { k: c === 'white' ? 0.5 : 0.6 }), { bs: 2, rough: 0.55, sheen: 0.15, sc: p[4] }); };
   const get = (id, make) => { used.add(id); if (!have.has(id)) have.set(id, make()); return have.get(id); };
   return {
     slot(slot, kind, color, look) {
@@ -123,8 +130,10 @@ const leaf = (k) => k.add('main', petal({ L: 1.5, W: 0.36, nu: 16, nv: 24, shape
 const bell = (k, x, y, z, s, rz) => { const at = { x, y, z, s, rz }; for (const a of [-0.62, 0, 0.62]) k.add('main', petal({ L: 0.56, W: 0.17, nu: 10, nv: 12, shape: spoon, bend: (v) => mix(0.35, -0.35, v), cup: 0.45, tip: (u) => -0.16 * Math.exp(-u * u * 9) - 0.05 * u * u }), at, { rz: a, z: a ? 0 : 0.05 }); k.add('stem', ball(0.055, 8, 6), at, { z: 0.02 }); };
 function sprig(k) { k.add('stem', pipe([V(0, 0, -0.1), V(0.08, 0.7, 0.02), V(-0.02, 1.35, 0.08), V(0.1, 2, 0.1)], 0.042, 0.016, 16, 6)); [[0.1, 2, 0.1], [-0.5, 1.75, 0.12], [0.62, 1.62, 0.1], [-0.42, 1.15, 0.1], [0.6, 1.05, 0.12]].forEach(([a, b, z], i) => { if (i) k.add('stem', pipe([V(0.03, b - 0.62, 0.04), V(a * 0.55, b - 0.32, 0.1), V(a, b, z)], 0.026, 0.013, 8, 5)); bell(k, a, b, z, 0.86, -a * 0.75); }); }
 function butterfly(k) {
-  for (const s of [-1, 1]) for (const [a, L, W] of [[0.98, 0.95, 0.3], [2.25, 0.62, 0.23]]) k.add('main', petal({ L, W, nu: 16, nv: 18, shape: (v) => mix(0.16, 1, ss(0, 0.75, v)) * Math.sqrt(cl(1 - (cl(v - 0.7) / 0.31) ** 2.2)), cup: 0.1, bend: () => 0.1, tip: (u) => 0.13 * u * s }), { ry: -s * 0.42, z: 0.1 }, { rz: -s * a, z: a < 1 ? 0.02 : 0 });
-  k.add('stem', ball(0.05, 10, 8), { z: 0.12, y: -0.02, s: [0.9, 5.2, 0.9] }); for (const s of [-1, 1]) k.add('stem', pipe([V(0, 0.22, 0.13), V(s * 0.09, 0.4, 0.2), V(s * 0.2, 0.5, 0.2)], 0.01, 0.006, 6, 4));
+  const fore = (v) => mix(0.1, 1, ss(-0.05, 0.86, v) ** 0.9) * Math.sqrt(cl(1 - (cl(v - 0.7) / 0.31) ** 2.4)), hind = (v) => mix(0.14, 1, ss(-0.05, 0.62, v)) * Math.sqrt(cl(1 - (cl(v - 0.62) / 0.39) ** 2.3));
+  for (const s of [-1, 1]) for (const [a, L, W, sh, o] of [[0.86, 1.18, 0.42, fore, (u) => 0.13 * u * s - 0.05 * (1 - u * u)], [2.12, 0.82, 0.38, hind, (u) => 0.02 * Math.cos(u * 15) - 0.03 * u * s]]) k.add('main', petal({ L, W, nu: 26, nv: 22, shape: sh, cup: 0.12, bend: (v) => mix(0.3, -0.16, v), tip: o, side: a < 1 ? -s * 0.05 : 0 }), { ry: -s * 0.4, z: 0.1 }, { rz: -s * a, z: a < 1 ? 0.035 : 0 });
+  k.add('black', ball(0.062, 14, 12), { z: 0.13, y: 0.1, s: [1, 2.1, 1] }).add('black', ball(0.045, 12, 12), { z: 0.12, y: -0.2, s: [1, 4.8, 1] }).add('black', ball(0.058, 12, 10), { z: 0.15, y: 0.27 });
+  for (const s of [-1, 1]) k.add('black', pipe([V(s * 0.02, 0.3, 0.15), V(s * 0.1, 0.52, 0.22), V(s * 0.23, 0.68, 0.22)], 0.009, 0.007, 10, 5)).add('black', ball(0.021, 8, 6), { x: s * 0.235, y: 0.69, z: 0.22, s: [1, 1.5, 1] });
 }
 /* сочная графика */
 const ring = (k, slot, n, make, a0 = 0, z = 0, at = {}) => { for (let i = 0; i < n; i++) k.add(slot, petal(make(i)), at, { rz: a0 + i / n * TAU + R(-0.07, 0.07), z: z + R(-0.02, 0.02) }); };

@@ -1,7 +1,7 @@
 // Панно в 3D. Пока его поворачивают, рисуем один кадр с резкими тенями; как только замерло, копим кадры со светом из разных точек, и тени становятся мягкими.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LOOKS, COLORS, shop, tint, parts, glyph } from './craft.js?v=3';
+import { LOOKS, COLORS, shop, tint, parts, glyph } from './craft.js?v=4';
 import { FORMATS, RADIUS, formatOf, letters, compose, clean, areaOf } from './layout.js?v=3';
 import { TEMPLATES, LIMIT, RANGE } from './codec.js?v=3';
 
