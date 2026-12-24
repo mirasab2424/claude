@@ -6,12 +6,17 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
   await Promise.all([['pole', 1200, 900, 'webp'], ['share', 1200, 630, 'jpg']].map(async ([name, w, h, ext]) => {
     const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); await p.goto(`http://localhost:${srv.address().port}/pole/`);
     const png = await p.evaluate(async ([w, h, name]) => {
-      const { createScene } = await import('./scene.js?v=2'), { flower } = await import('./codec.js?v=1'), c = document.createElement('canvas'); c.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:99`; document.body.append(c);
+      const { createScene } = await import('./scene.js?v=3'), { flower } = await import('./codec.js?v=2'), c = document.createElement('canvas'); c.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:99`; document.body.append(c);
       const v = createScene(c), f = []; v.setTime('day'); for (let i = 0; i < 760; i++) { const z = 2.6 - 9 * ((i * 0.618) % 1), x = (((i * 0.7549) % 1) - 0.5) * (5 + (2.6 - z) * 1.7); f.push({ ...flower(i % 7 === 0 ? 'pink' : 'field', 5, i, x, z, 0.29), born: 0 }); f.at(-1).tall *= z > 0.5 ? 0.72 : 0.95; }
       v.setBox({ x0: -5, x1: 5, z0: -3, z1: 2 }); v.setFlowers(f); v.setFrame({ left: 0, top: 0, width: w, height: h }); const o = v.snapshot(w, h, { x: 0, y: 0, w, h, low: true });
       if (name === 'share') { const g = o.getContext('2d'), im = new Image(); im.src = '../img/logo.svg?v=3'; await im.decode(); g.drawImage(im, 60, 40, 360, 184); }
       return o.toDataURL('image/png');
     }, [w, h, name]);
     const t = `/tmp/pole-${name}.png`; fs.writeFileSync(t, Buffer.from(png.split(',')[1], 'base64')); execFileSync('python3', ['-c', `from PIL import Image;import sys;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2],quality=80)`, t, `${pub}/pole/img/${name}.${ext}`]);
-  })); await b.close(); srv.close();
+  })); 
+  // цветы на кнопках продвинутого режима: строка — вид, столбец — оттенок
+  const p = await b.newPage({ reducedMotion: 'reduce' }); await p.goto(`http://localhost:${srv.address().port}/pole/`);
+  const png = await p.evaluate(async () => { const { createScene } = await import('./scene.js?v=3'), { FLOWERS } = await import('./codec.js?v=2'), c = document.createElement('canvas'), v = createScene(c), P = 120, o = Object.assign(document.createElement('canvas'), { width: P * 10, height: P * 12 }), g = o.getContext('2d'); v.setTime('day'); Object.entries(FLOWERS).forEach(([k, f], y) => f.colors.forEach(([, h], x) => g.drawImage(v.portrait(k, h, P * 2), x * P, y * P, P, P))); return o.toDataURL('image/png'); });
+  fs.writeFileSync('/tmp/pole-kinds.png', Buffer.from(png.split(',')[1], 'base64')); execFileSync('python3', ['-c', `from PIL import Image;import sys;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2],quality=82)`, '/tmp/pole-kinds.png', `${pub}/pole/img/kinds.webp`]);
+  await b.close(); srv.close();
 })();

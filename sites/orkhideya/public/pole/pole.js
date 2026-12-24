@@ -1,15 +1,19 @@
 // «Поле с посланием»: рисуем и пишем цветами, отправляем ссылкой, читаем с высоты.
-import { BRUSHES, TIMES, LIMIT, HEART, encode, decode, simplify, along, flower, lines } from './codec.js?v=1';
+import { BRUSHES, FLOWERS, SIZES, brushOf, TIMES, LIMIT, HEART, encode, decode, simplify, along, flower, lines } from './codec.js?v=2';
 
 const UI = {
   ru: { title: document.title, word: 'Напишите слово', heart: 'Сердце', undo: 'Отменить', clear: 'Очистить поле', close: 'Закрыть', brushes: 'Цветы', timesL: 'Время суток', br: { field: 'Полевые', pink: 'Розовые', red: 'Красные', white: 'Белые', sun: 'Жёлтые', orchid: 'Орхидеи' }, tm: { dawn: 'Рассвет', day: 'День', night: 'Ночь' },
+    modes: 'Режим', kinds: 'Вид цветка', shade: (c) => `Оттенок: ${c}`, fl: { rose: 'Роза', tulip: 'Тюльпан', peony: 'Пион', lily: 'Лилия', gerbera: 'Гербера', chrys: 'Хризантема', orchid: 'Орхидея', daisy: 'Ромашка', poppy: 'Мак', corn: 'Василёк', sunflower: 'Подсолнух', lavender: 'Лаванда' }, sizes: ['Крошечный', 'Маленький', 'Обычный', 'Крупный', 'Огромный'],
+    col: { red: 'красный', wine: 'бордовый', hot: 'малиновый', pink: 'розовый', blush: 'нежно-розовый', white: 'белый', cream: 'кремовый', yellow: 'жёлтый', lemon: 'лимонный', orange: 'оранжевый', coral: 'коралловый', lilac: 'сиреневый', violet: 'фиолетовый', blue: 'синий', sky: 'голубой', green: 'зеленоватый', bronze: 'бронзовый', dark: 'почти чёрный' },
     cover: (n) => (n ? `Вам послание в поле. От кого: ${n}` : 'Вам послание в поле'), by: (n) => `От кого: ${n}`, down: 'Спуститься к цветам', upAgain: 'Подняться над полем', own: 'Вырастить поле в ответ', shop: 'Живые цветы', back: 'Вернуться к полю',
     wa: (u) => `Вам послание в поле. Откройте и поднимитесь повыше: ${u}`, copied: 'Ссылка скопирована. Вставьте её в любое сообщение.', manual: 'Скопируйте ссылку вручную:', empty: 'Поле пустое. Напишите слово или нарисуйте что-нибудь.', full: 'Поле заполнено. Можно отменить последнюю линию или очистить.', saved: 'Картинка сохранена.', broken: 'Ссылка повреждена, поэтому послание не открылось. Можно вырастить своё поле.', soundOn: 'Выключить звук', soundOff: 'Включить звук' },
   kz: { title: 'Даладағы хат — «Орхидея», Тараз', word: 'Сөз жазыңыз', heart: 'Жүрек', undo: 'Болдырмау', clear: 'Даланы тазалау', close: 'Жабу', brushes: 'Гүлдер', timesL: 'Тәулік мезгілі', br: { field: 'Дала гүлдері', pink: 'Қызғылт', red: 'Қызыл', white: 'Ақ', sun: 'Сары', orchid: 'Орхидеялар' }, tm: { dawn: 'Таң', day: 'Күндіз', night: 'Түн' },
+    modes: 'Режим', kinds: 'Гүл түрі', shade: (c) => `Реңі: ${c}`, fl: { rose: 'Раушан', tulip: 'Қызғалдақ', peony: 'Пион', lily: 'Лалагүл', gerbera: 'Гербера', chrys: 'Хризантема', orchid: 'Орхидея', daisy: 'Түймедақ', poppy: 'Көкнәр', corn: 'Гүлкекіре', sunflower: 'Күнбағыс', lavender: 'Лаванда' }, sizes: ['Өте кішкентай', 'Кішкентай', 'Қалыпты', 'Үлкен', 'Өте үлкен'],
+    col: { red: 'қызыл', wine: 'қою қызыл', hot: 'таңқурай түсті', pink: 'қызғылт', blush: 'ақшыл қызғылт', white: 'ақ', cream: 'кілегей түсті', yellow: 'сары', lemon: 'лимон түсті', orange: 'қызғылт сары', coral: 'маржан түсті', lilac: 'ақшыл күлгін', violet: 'күлгін', blue: 'көк', sky: 'көгілдір', green: 'жасылдау', bronze: 'қола түсті', dark: 'қара дерлік' },
     cover: (n) => (n ? `Сізге далада хат бар. Кімнен: ${n}` : 'Сізге далада хат бар'), by: (n) => `Кімнен: ${n}`, down: 'Гүлдерге түсу', upAgain: 'Даланың үстіне көтерілу', own: 'Жауап ретінде дала өсіру', shop: 'Тірі гүлдер', back: 'Далаға оралу',
     wa: (u) => `Сізге далада хат бар. Ашып, жоғары көтеріліңіз: ${u}`, copied: 'Сілтеме көшірілді. Оны кез келген хабарламаға қойыңыз.', manual: 'Сілтемені қолмен көшіріңіз:', empty: 'Дала бос. Сөз жазыңыз немесе бірдеңе салыңыз.', full: 'Дала толды. Соңғы сызықты болдырмауға немесе тазалауға болады.', saved: 'Сурет сақталды.', broken: 'Сілтеме бүлінген, сондықтан хат ашылмады. Өз далаңызды өсіре аласыз.', soundOn: 'Дыбысты өшіру', soundOff: 'Дыбысты қосу' },
 };
-const KZ = { nogl: 'Бұл браузер 3D көрсетпейді, сондықтан дала ашылмады. Басқа браузерді қолданып көріңіз.', title: 'Даладағы хат', lead: 'Шөптің үстіне сурет салыңыз немесе сөз жазыңыз. Сол жерде гүлдер өседі.', wordL: 'Даладағы сөз', next: 'Жіберу', up: 'Даланың үстіне көтерілу', sendT: 'Даланы жіберу', sendS: 'Алушы шөптің арасында тұрады, ал жоғары көтерілгенде хатыңызды оқиды.', from: 'Кімнен', send: 'WhatsApp арқылы жіберу', preview: 'Қалай көрінетінін қарау', copy: 'Сілтемені көшіру', save: 'Сториске сурет', fine: 'Хат тек сілтеменің өзінде сақталады. Сілтемесі бар кез келген адам оны оқи алады.' };
+const KZ = { nogl: 'Бұл браузер 3D көрсетпейді, сондықтан дала ашылмады. Басқа браузерді қолданып көріңіз.', title: 'Даладағы хат', lead: 'Шөптің үстіне сурет салыңыз немесе сөз жазыңыз. Сол жерде гүлдер өседі.', wordL: 'Даладағы сөз', simple: 'Қарапайым', pro: 'Кеңейтілген', size: 'Өлшемі', next: 'Жіберу', up: 'Даланың үстіне көтерілу', sendT: 'Даланы жіберу', sendS: 'Алушы шөптің арасында тұрады, ал жоғары көтерілгенде хатыңызды оқиды.', from: 'Кімнен', send: 'WhatsApp арқылы жіберу', preview: 'Қалай көрінетінін қарау', copy: 'Сілтемені көшіру', save: 'Сториске сурет', fine: 'Хат тек сілтеменің өзінде сақталады. Сілтемесі бар кез келген адам оны оқи алады.' };
 const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
 const SHOP = 'https://orkhideya.loveslife.biz/';
 
@@ -22,7 +26,9 @@ const T = () => UI[lang], ICON = { heart: 'M12 20S4 15 4 9.2C4 6.3 6.2 4.5 8.4 4
 for (const [id, d] of [['heart', ICON.heart], ['undo', ICON.undo], ['clear', ICON.clear], ['dlg-x', ICON.x]]) $('#' + id).innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 $('#sound').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg>';
 
-const st = { word: '', from: store.get('imya-from') || '', brush: 'field', time: 'dawn', strokes: [], ...(given || {}) };
+const st = { word: '', from: store.get('imya-from') || '', brush: 'field', time: 'dawn', strokes: [], ...(given || {}) }; st.wordBrush = st.brush;
+// что трогали последним: новая кисть перекрашивает слово, только пока занимаемся словом
+let last = 'word', easy = BRUSHES[st.brush] ? st.brush : 'field', pro = store.get('pole-pro') === '1', pick = { kind: 'rose', size: 2, shade: {} };
 let view = null, base = given ? 'letter' : 'make', wordBeds = [], strokeBeds = st.strokes.map((s, i) => along(s.points, s.brush, i + 1)), history = [];
 
 /* ---------- звук: ветер и ноты ---------- */
@@ -39,12 +45,13 @@ $('#sound').onclick = () => { sound = !sound; store.set('imya-sound', sound ? '1
 
 /* ---------- слово → цветы ---------- */
 async function plantWord() {
+  const { size, scale, room } = brushOf(st.wordBrush), own = Math.max(0.72, Math.min(1.18, size));
   const ls = lines(st.word); if (!ls.length) return []; const font = '700 100px Golos, sans-serif'; await document.fonts.load(font, st.word).catch(() => {});
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), GAP = 9; g.font = font; // буквы вразрядку: цветы шире линий, и вплотную они слипаются
   const chars = (l) => (globalThis.Intl?.Segmenter ? [...new Intl.Segmenter().segment(l)].map((x) => x.segment) : [...l]), width = (l) => chars(l).reduce((a, x) => a + g.measureText(x).width + GAP, -GAP), wide = Math.max(...ls.map(width)), LH = 116; c.width = Math.ceil(wide) + 20; c.height = LH * ls.length + 30; g.font = font; g.textBaseline = 'middle'; ls.forEach((l, i) => { let x = (c.width - width(l)) / 2; for (const q of chars(l)) { g.fillText(q, x, LH * (i + 0.5) + 15); x += g.measureText(q).width + GAP; } });
   const a = g.getImageData(0, 0, c.width, c.height).data, k = Math.min(9.6 / wide, 3.6 / 100, 7.4 / (LH * ls.length)); // метров в пикселе
-  let d = Math.max(0.12, Math.min(0.25, k * 100 * 0.07)), out;
-  do { out = []; const px = d / k; let i = 0; for (let r = 0, y = px / 2; y < c.height; y += px * 0.87, r++) for (let x = (r % 2) * px * 0.5; x < c.width; x += px, i++) { const j = Math.sin(i * 91.7) * px * 0.16, X = Math.round(x + j), Y = Math.round(y - j * 0.7); if (X >= 0 && Y >= 0 && X < c.width && Y < c.height && a[(Y * c.width + X) * 4 + 3] > 120) out.push(flower(st.brush, 99, i, (X - c.width / 2) * k, (Y - c.height / 2) * k * 1.12, d * 1.16)); } d *= 1.12; } while (out.length > 900);
+  let d = Math.max(0.12, Math.min(0.25, k * 100 * 0.07)) * own, out;
+  do { out = []; const px = d / k; let i = 0; for (let r = 0, y = px / 2; y < c.height; y += px * 0.87, r++) for (let x = (r % 2) * px * 0.5; x < c.width; x += px, i++) { const j = Math.sin(i * 91.7) * px * 0.16, X = Math.round(x + j), Y = Math.round(y - j * 0.7); if (X >= 0 && Y >= 0 && X < c.width && Y < c.height && a[(Y * c.width + X) * 4 + 3] > 120) out.push(flower(st.wordBrush, 99, i, (X - c.width / 2) * k, (Y - c.height / 2) * k * 1.12, (d * 1.16 * scale) / room)); } d *= 1.12; } while (out.length > 900);
   return out.sort((p, q) => p.x - q.x);
 }
 const all = () => [...wordBeds, ...strokeBeds.flat()];
@@ -69,29 +76,40 @@ function addPoint(e) {
 }
 canvas.addEventListener('pointerdown', (e) => { if (e.button || !view) return; wake(); view.wind(...local(e)); if (html.dataset.mode !== 'make' || pen) return; $('#word').blur(); say(''); canvas.setPointerCapture(e.pointerId); pen = { id: e.pointerId, points: [], i: st.strokes.length }; strokeBeds[pen.i] = []; addPoint(e); });
 canvas.addEventListener('pointermove', (e) => { if (!view) return; view.wind(...local(e)); if (pen?.id === e.pointerId) for (const x of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) addPoint(x); });
-const lift = (e) => { if (pen?.id !== e.pointerId) return; if (pen.points.length) { st.strokes.push({ brush: st.brush, points: simplify(pen.points) }); history.push('stroke'); } else strokeBeds.length = pen.i; pen = null; show(); };
+const lift = (e) => { if (pen?.id !== e.pointerId) return; if (pen.points.length) { st.strokes.push({ brush: st.brush, points: simplify(pen.points) }); last = 'stroke'; history.push('stroke'); } else strokeBeds.length = pen.i; pen = null; show(); };
 canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
 $('#heart').onclick = () => {
   wake(); say(''); if (points() + 41 > LIMIT.points) { say(T().full); return; }
   // сердце вокруг пустого места: под словом или по центру
   const low = wordBeds.length ? Math.max(...wordBeds.map((f) => f.z)) + 1.9 : 0, k = wordBeds.length ? 1.15 : 2.6, n = st.strokes.filter((s) => s.heart).length, dx = [0, -2.9, 2.9][n % 3], raw = HEART.map(([x, z]) => [Math.round((x * k + (wordBeds.length ? dx : dx * 1.2)) * 10) / 10, Math.round((z * k + low) * 10) / 10]), i = st.strokes.length, t = view?.now || 0;
-  st.strokes.push({ brush: st.brush, points: simplify(raw), heart: true }); const bed = along(st.strokes[i].points, st.brush, i + 1); strokeBeds[i] = bed.map((f, j) => ({ ...f, born: t + (calm ? -9 : j * 0.025) })); if (!calm) bed.forEach((f, j) => j % 4 === 0 && setTimeout(() => ring(f.x), j * 25)); history.push('stroke'); show(); fitMake();
+  st.strokes.push({ brush: st.brush, points: simplify(raw), heart: true }); last = 'stroke'; const bed = along(st.strokes[i].points, st.brush, i + 1); strokeBeds[i] = bed.map((f, j) => ({ ...f, born: t + (calm ? -9 : j * 0.025) })); if (!calm) bed.forEach((f, j) => j % 4 === 0 && setTimeout(() => ring(f.x), j * 25)); history.push('stroke'); show(); fitMake();
 };
 function fitMake() { if (html.dataset.mode !== 'make') return; const b = bounds(true); for (const q of strokeBeds.flat()) b.z1 = Math.max(b.z1, Math.min(9, q.z + 0.4)); view?.setBox(b); }
 $('#undo').onclick = () => { if (!history.length || pen) return; history.pop(); st.strokes.pop(); strokeBeds.pop(); say(''); show(); fitMake(); };
 $('#clear').onclick = () => { st.word = $('#word').value = ''; st.strokes = []; strokeBeds = []; history = []; turn++; wordBeds = []; say(''); show(); fitMake(); };
-$('#word').addEventListener('input', (e) => { st.word = e.target.value; say(''); setWord(); });
+$('#word').addEventListener('input', (e) => { st.word = e.target.value; st.wordBrush = st.brush; last = 'word'; say(''); setWord(); });
 $('#word').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 
+function setBrush() { st.brush = pro ? `${pick.kind}:${pick.shade[pick.kind] || 0}:${pick.size}` : easy; drawTools(); if (st.word.trim() && st.wordBrush !== st.brush && (last === 'word' || !st.strokes.length)) { st.wordBrush = st.brush; setWord(0.5); } }
+const face = (b, kind, c) => { b.style.backgroundPosition = `${(c / 9) * 100}% ${(Object.keys(FLOWERS).indexOf(kind) / 11) * 100}%`; };
+/** Продвинутый режим: вид, оттенок, размер. */
+function drawPro(press) {
+  document.querySelectorAll('#modes button').forEach((b) => b.setAttribute('aria-pressed', String(!!b.dataset.pro === pro))); $('#tools').classList.toggle('is-pro', pro); if (!pro) return;
+  const box = $('#kinds'), at = box.scrollLeft; box.replaceChildren(...Object.keys(FLOWERS).map((k) => { const i = el('i'); face(i, k, pick.shade[k] || 0); return press(el('button', { type: 'button', onclick: () => { pick.kind = k; setBrush(); } }, i, el('span', { textContent: T().fl[k] })), pick.kind === k, `k-${k}`); })); box.scrollLeft = at;
+  const now = pick.shade[pick.kind] || 0, colors = FLOWERS[pick.kind].colors; $('#shades').replaceChildren(...colors.map(([name], c) => { const b = el('button', { type: 'button', title: T().col[name], onclick: () => { pick.shade[pick.kind] = c; setBrush(); } }); b.setAttribute('aria-label', T().col[name]); const i = el('i'); face(i, pick.kind, c); b.append(i); return press(b, now === c, `c-${c}`); }));
+  $('#shade-name').textContent = T().shade(T().col[colors[now][0]]); const z = $('#size'); z.value = pick.size; z.setAttribute('aria-valuetext', T().sizes[pick.size]);
+}
+$('#size').max = SIZES.length - 1; $('#size').addEventListener('input', (e) => { pick.size = +e.target.value; setBrush(); });
+document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => { pro = !!b.dataset.pro; store.set('pole-pro', pro ? '1' : '0'); last = st.strokes.length ? 'stroke' : last; const keep = st.wordBrush; if (st.word.trim()) { st.brush = pro ? `${pick.kind}:${pick.shade[pick.kind] || 0}:${pick.size}` : easy; st.wordBrush = keep; drawTools(); } else setBrush(); $('#kinds').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }));
 function drawTools() {
   const keep = document.activeElement?.dataset?.k, press = (b, on, k) => { b.setAttribute('aria-pressed', String(on)); b.dataset.k = k; return b; };
-  $('#brushes').replaceChildren(...Object.entries(BRUSHES).map(([k, v]) => { const i = el('i'); i.style.setProperty('--c', v.dot); const b = el('button', { type: 'button', title: T().br[k], className: k === 'field' ? 'mix' : '', onclick: () => { st.brush = k; drawTools(); if (!st.strokes.length && st.word.trim()) setWord(0.5); } }, i); b.setAttribute('aria-label', T().br[k]); return press(b, st.brush === k, k); }));
-  $('#times').replaceChildren(...TIMES.map((k) => press(el('button', { type: 'button', textContent: T().tm[k], onclick: () => { st.time = k; drawTools(); view?.setTime(k); } }), st.time === k, k)));
+  $('#brushes').replaceChildren(...Object.entries(BRUSHES).map(([k, v]) => { const i = el('i'); i.style.setProperty('--c', v.dot); const b = el('button', { type: 'button', title: T().br[k], className: k === 'field' ? 'mix' : '', onclick: () => { easy = k; setBrush(); } }, i); b.setAttribute('aria-label', T().br[k]); return press(b, easy === k, k); }));
+  $('#times').replaceChildren(...TIMES.map((k) => press(el('button', { type: 'button', textContent: T().tm[k], onclick: () => { st.time = k; drawTools(); view?.setTime(k); } }), st.time === k, k))); drawPro(press);
   if (keep) document.querySelector(`[data-k=${keep}]`)?.focus();
 }
 
 /* ---------- отправка ---------- */
-const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode(st)}${lang === 'kz' ? '&lang=kz' : ''}`; return u.href; }, dlg = $('#dlg');
+const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, brush: st.wordBrush })}${lang === 'kz' ? '&lang=kz' : ''}`; return u.href; }, dlg = $('#dlg');
 const go = (url) => { const a = el('a', { href: url, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
 $('#next').onclick = () => { if (!st.word.trim() && !st.strokes.length) { say(T().empty); return; } say(''); say('', '#dlg-status'); dlg.showModal(); };
 $('#from').value = st.from; $('#from').addEventListener('input', (e) => { st.from = e.target.value; store.set('imya-from', st.from); });
@@ -128,19 +146,19 @@ $('#up').onclick = async () => {
 };
 function grown() { const t = (view?.now || 0) - 9; for (const f of all()) f.born = t; }
 function back() { hush(); $('#after').style.visibility = ''; mode('make'); view?.jump(1); grown(); show(); fitMake(); $('#next').focus(); }
-function reply() { hush(); base = 'make'; Object.assign(st, { word: '', strokes: [], brush: 'field', from: store.get('imya-from') || '' }); $('#word').value = ''; $('#from').value = st.from; strokeBeds = []; wordBeds = []; history = []; window.history.replaceState(null, '', location.pathname); mode('make'); view?.jump(1); drawTools(); show(); fitMake(); }
+function reply() { hush(); base = 'make'; Object.assign(st, { word: '', strokes: [], wordBrush: 'field', from: store.get('imya-from') || '' }); $('#word').value = ''; $('#from').value = st.from; strokeBeds = []; wordBeds = []; history = []; window.history.replaceState(null, '', location.pathname); mode('make'); view?.jump(1); last = 'word'; setBrush(); show(); fitMake(); }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && base === 'make' && html.dataset.mode !== 'make') back(); });
 
 function setLang(l) {
   lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; }); document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
-  $('#word').placeholder = T().word; for (const [id, k] of [['heart', 'heart'], ['undo', 'undo'], ['clear', 'clear'], ['dlg-x', 'close']]) { $('#' + id).title = T()[k]; $('#' + id).setAttribute('aria-label', T()[k]); } $('#brushes').setAttribute('aria-label', T().brushes); $('#times').setAttribute('aria-label', T().timesL);
+  $('#word').placeholder = T().word; for (const [id, k] of [['heart', 'heart'], ['undo', 'undo'], ['clear', 'clear'], ['dlg-x', 'close']]) { $('#' + id).title = T()[k]; $('#' + id).setAttribute('aria-label', T()[k]); } $('#brushes').setAttribute('aria-label', T().brushes); $('#times').setAttribute('aria-label', T().timesL); $('#modes').setAttribute('aria-label', T().modes); $('#kinds').setAttribute('aria-label', T().kinds); $('#shades').setAttribute('aria-label', T().kinds);
   soundUi(); drawTools(); fill(); if (!$('#after').hidden) acts();
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 
-setLang(lang); if (!given && query.get('k')) say(T().broken); mode(given ? 'low' : 'make');
+if (!given) setBrush(); setLang(lang); if (!given && query.get('k')) say(T().broken); mode(given ? 'low' : 'make');
 try {
-  const { createScene } = await import('./scene.js?v=2'); view = createScene(canvas, { calm, light: matchMedia('(pointer:coarse)').matches || innerWidth < 700 });
+  const { createScene } = await import('./scene.js?v=3'); view = createScene(canvas, { calm, light: matchMedia('(pointer:coarse)').matches || innerWidth < 700 });
   view.setTime(st.time); wordBeds = await plantWord(); frameNow(); if (given) lowStart(); else { view.setBox(bounds(true)); show(); }
   new ResizeObserver(() => { frameNow(); if (html.dataset.mode === 'make') fitMake(); }).observe($('#frame')); html.classList.add('live3d');
 } catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = false; $('#tools').hidden = $('#cover').hidden = $('#intro').hidden = true; }

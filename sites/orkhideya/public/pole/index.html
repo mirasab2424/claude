@@ -13,12 +13,12 @@
 <link rel="icon" href="../img/favicon.png?v=3">
 <link rel="preload" href="../vendor/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css?v=12">
-<link rel="stylesheet" href="pole.css?v=1">
+<link rel="stylesheet" href="pole.css?v=2">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
 <script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'low' : 'make';</script>
 <link rel="modulepreload" href="../vendor/three/three.module.min.js">
-<link rel="modulepreload" href="scene.js?v=2">
-<link rel="modulepreload" href="codec.js?v=1">
+<link rel="modulepreload" href="scene.js?v=3">
+<link rel="modulepreload" href="codec.js?v=2">
 </head>
 <body>
 <main id="app">
@@ -34,9 +34,15 @@
   <section class="intro" id="intro"><h1 data-t="title">Поле с посланием</h1><p data-t="lead">Рисуйте прямо по траве или напишите слово. Там вырастут цветы.</p></section>
 
   <section class="tools" id="tools">
+    <div class="modes" id="modes" role="group"><button type="button" data-pro="" data-t="simple">Простой</button><button type="button" data-pro="1" data-t="pro">Продвинутый</button></div>
     <div class="row write"><label for="word" class="sr" data-t="wordL">Слово на поле</label><input id="word" type="text" maxlength="24" autocomplete="off" placeholder="Напишите слово" enterkeyhint="done">
       <button type="button" class="round" id="heart"></button><button type="button" class="round" id="undo"></button><button type="button" class="round" id="clear"></button></div>
-    <div class="row"><div class="dots" id="brushes" role="group"></div><div class="times" id="times" role="group"></div><button type="button" class="btn" id="next" data-t="next">Отправить</button></div>
+    <div class="pro" id="pro">
+      <div class="kinds" id="kinds" role="group"></div>
+      <div class="tune"><div class="shade"><p id="shade-name"></p><div class="shades" id="shades" role="group"></div></div>
+        <label class="size"><span data-t="size">Размер</span><input type="range" id="size" min="0" max="4" step="1" value="2"></label></div>
+    </div>
+    <div class="row foot"><div class="dots" id="brushes" role="group"></div><div class="times" id="times" role="group"></div><button type="button" class="btn" id="next" data-t="next">Отправить</button></div>
     <p class="status" id="status" role="status"></p>
   </section>
 
@@ -54,6 +60,6 @@
     <p class="fine" data-t="fine">Послание хранится только в самой ссылке. Прочитать его сможет любой, у кого она есть.</p>
   </dialog>
 </main>
-<script type="module" src="pole.js?v=2"></script>
+<script type="module" src="pole.js?v=3"></script>
 </body>
 </html>
