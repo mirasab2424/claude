@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=35">
+<link rel="stylesheet" href="assets/style.css?v=36">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -58,7 +58,7 @@
     <div class="chips" id="why" role="group" aria-label="Повод / Мереке"></div>
     <div class="cards4 six" id="gifts-for"></div>
     <h3 data-t="allTitle">Все подарки с именем</h3>
-    <nav class="every" aria-label="Все подарки / Барлық сыйлық"><a href="portret/" data-t="e_por">Портрет из цветов</a><a href="kolco/" data-t="e_kol">Кольцо в розах</a><a href="toi/" data-t="e_toi">Приглашение на той</a><a href="nebo/" data-t="e_neb">Небо этого дня</a><a href="rostok/" data-t="e_ros">Цветок, который растёт</a><a href="syurpriz/" data-t="e_sur">Коробки с сюрпризами</a><a href="shkatulka/" data-t="e_box">Музыкальная шкатулка</a><a href="tort/" data-t="e_tort">Торт со свечами</a><a href="salut/" data-t="e_salut">Салют с именем</a><a href="otkrytka/" data-t="e_otk">Объёмная открытка</a><a href="shar/" data-t="e_shar">Цветы под стеклом</a><a href="imya/" data-t="e_imya">Букет из имени</a><a href="panno/" data-t="e_panno">Панно с именем</a><a href="pole/" data-t="e_pole">Поле с посланием</a></nav>
+    <nav class="every" aria-label="Все подарки / Барлық сыйлық"><a href="yolka/" data-t="e_yol">Ёлка с именами</a><a href="portret/" data-t="e_por">Портрет из цветов</a><a href="kolco/" data-t="e_kol">Кольцо в розах</a><a href="toi/" data-t="e_toi">Приглашение на той</a><a href="nebo/" data-t="e_neb">Небо этого дня</a><a href="rostok/" data-t="e_ros">Цветок, который растёт</a><a href="syurpriz/" data-t="e_sur">Коробки с сюрпризами</a><a href="shkatulka/" data-t="e_box">Музыкальная шкатулка</a><a href="tort/" data-t="e_tort">Торт со свечами</a><a href="salut/" data-t="e_salut">Салют с именем</a><a href="otkrytka/" data-t="e_otk">Объёмная открытка</a><a href="shar/" data-t="e_shar">Цветы под стеклом</a><a href="imya/" data-t="e_imya">Букет из имени</a><a href="panno/" data-t="e_panno">Панно с именем</a><a href="pole/" data-t="e_pole">Поле с посланием</a></nav>
   </section>
 
   <section class="mine" id="mine" hidden>
@@ -81,6 +81,15 @@
       <div class="wide acts"><button class="btn" data-t="datAdd">Добавить в календарь</button><button type="button" class="link" id="d-google" data-t="datGoogle">В Google Календарь</button></div>
       <p class="wide" id="d-status" role="status"></p>
     </form>
+  </section>
+
+  <section class="gift yolka">
+    <div class="pair"><a href="yolka/"><img src="yolka/img/home-1.webp?v=1" alt="Наряженная ёлка с красными шарами, на них имена семьи" width="900" height="1120" loading="lazy"></a><a href="yolka/?tree=snow&amp;color=ice&amp;flower=orchids&amp;light=white&amp;scene=forest&amp;font=italic"><img src="yolka/img/home-2.webp?v=1" alt="Заснеженная ёлка в лесу, на ней орхидеи и голубые шары с именами" width="900" height="1120" loading="lazy"></a></div>
+    <div>
+      <h2 data-t="yolTitle">Ёлка с именами</h2>
+      <p class="sub" data-t="yolText">На каждом шаре имя близкого, а внутри пожелание для него. Отправьте одну ссылку всей семье: загорится гирлянда, и каждый найдёт свой шар.</p>
+      <a class="btn" href="yolka/" data-t="yolBtn">Нарядить ёлку</a>
+    </div>
   </section>
 
   <section class="gift portret">
@@ -259,7 +268,7 @@
       <h2 data-t="qTitle">Карточка в живой букет</h2>
       <p class="sub" data-t="qText">Соберите любой подарок и нажмите «Карточка в букет». Получится карточка А6 с именем и QR-кодом: распечатайте её и вложите в цветы. Получатель наведёт камеру телефона, и подарок откроется на экране.</p>
       <p class="sub how" data-t="qWhat">Что будет внутри?</p>
-      <nav class="why" aria-label="Подарок для карточки"><a href="otkrytka/" data-t="q_otk">Открытка</a><a href="salut/" data-t="q_salut">Салют</a><a href="kolco/" data-t="q_kol">Кольцо</a><a href="toi/" data-t="q_toi">Приглашение на той</a><a href="nebo/" data-t="q_neb">Небо этого дня</a><a href="rostok/" data-t="q_ros">Росток</a><a href="syurpriz/" data-t="q_sur">Сюрпризы</a><a href="shkatulka/" data-t="q_box">Шкатулка</a><a href="tort/" data-t="q_tort">Торт</a><a href="shar/" data-t="q_shar">Шар с цветами</a><a href="imya/" data-t="q_imya">Букет из имени</a><a href="panno/" data-t="q_panno">Панно</a><a href="pole/" data-t="q_pole">Поле</a></nav>
+      <nav class="why" aria-label="Подарок для карточки"><a href="otkrytka/" data-t="q_otk">Открытка</a><a href="salut/" data-t="q_salut">Салют</a><a href="yolka/" data-t="q_yol">Ёлка</a><a href="kolco/" data-t="q_kol">Кольцо</a><a href="toi/" data-t="q_toi">Приглашение на той</a><a href="nebo/" data-t="q_neb">Небо этого дня</a><a href="rostok/" data-t="q_ros">Росток</a><a href="syurpriz/" data-t="q_sur">Сюрпризы</a><a href="shkatulka/" data-t="q_box">Шкатулка</a><a href="tort/" data-t="q_tort">Торт</a><a href="shar/" data-t="q_shar">Шар с цветами</a><a href="imya/" data-t="q_imya">Букет из имени</a><a href="panno/" data-t="q_panno">Панно</a><a href="pole/" data-t="q_pole">Поле</a></nav>
     </div>
   </section>
 
@@ -341,8 +350,8 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=44"></script>
-<script type="module" src="assets/podbor.js?v=11"></script>
+<script type="module" src="assets/app.js?v=45"></script>
+<script type="module" src="assets/podbor.js?v=12"></script>
 <script type="module" src="assets/vopros.js?v=2"></script>
 </body>
 </html>

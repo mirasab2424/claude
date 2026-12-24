@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ёлка с именами — «Орхидея», Тараз</title>
+<meta name="description" content="Нарядите 3D-ёлку: на каждом шаре имя близкого, а внутри ваше пожелание. Подарок отправляется ссылкой.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a0f24">
+<meta property="og:title" content="Для вас ёлка">
+<meta property="og:description" content="Зажгите гирлянду и найдите шар со своим именем.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/yolka/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=6">
+<link rel="stylesheet" href="yolka.css?v=1">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<link rel="modulepreload" href="scene.js?v=1">
+<link rel="modulepreload" href="tree.js?v=1">
+<link rel="modulepreload" href="../vendor/three/three.module.min.js">
+<link rel="preload" href="../panno/fonts.json?v=2" as="fetch" crossorigin>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../salut/" data-t="navSalut">Салют с именем</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene">
+    <canvas id="c" role="img" aria-label="Новогодняя ёлка в 3D: на шарах имена, горит гирлянда"></canvas>
+    <div class="who"><h1 data-t="who">Ёлка с именами</h1></div>
+    <div class="frame" id="frame"></div>
+    <p class="nogl3" id="nogl" hidden data-t="nogl">Этот браузер не показывает ёлку в 3D. Собрать и отправить её всё равно можно.</p>
+    <button type="button" class="sound" id="sound" aria-pressed="true"></button>
+    <button type="button" class="btn shake" id="fold" data-t="run">Зажечь гирлянду</button>
+    <div class="cover" id="cover" hidden>
+      <p id="cover-from"></p>
+      <button type="button" class="btn" id="open" data-t="open">Зажечь ёлку</button>
+    </div>
+    <div class="cover" id="find" hidden>
+      <h2 data-t="find">Найдите свой шар</h2>
+      <p id="till"></p>
+      <div class="names" id="names" role="group" aria-label="Шары / Шарлар"></div>
+      <button type="button" class="link" id="letter-open" hidden data-t="toLetter">Прочитать письмо</button>
+    </div>
+    <div class="note-card" id="card" hidden tabindex="-1">
+      <h2 id="card-name"></h2>
+      <p id="card-text"></p>
+      <p id="card-from"></p>
+      <div class="acts" id="card-acts"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <fieldset class="balls"><legend data-t="balls">Чьи имена на шарах</legend><p class="tip" data-t="ballsS">До семи имён. Пожелание откроется, когда человек нажмёт на свой шар.</p><ol id="balls"></ol><button type="button" class="link" id="more" data-t="more">Добавить шар</button></fieldset>
+    <fieldset><legend data-t="color">Шары и подарки</legend><div class="things" id="color"></div></fieldset>
+    <fieldset><legend data-t="tree">Ёлка</legend><div class="chips" id="tree"></div></fieldset>
+    <fieldset><legend data-t="flower">Цветы на ветках</legend><div class="chips" id="flower"></div></fieldset>
+    <fieldset><legend data-t="light">Гирлянда</legend><div class="chips" id="light"></div></fieldset>
+    <fieldset><legend data-t="top">Верхушка</legend><div class="chips" id="top"></div></fieldset>
+    <fieldset><legend data-t="font">Буквы</legend><div class="chips" id="font"></div></fieldset>
+    <fieldset><legend data-t="scene">Где стоит</legend><div class="chips" id="where"></div></fieldset>
+    <fieldset><legend data-t="tune">Мелодия</legend><div class="chips" id="tune"></div></fieldset>
+    <label class="note"><span data-t="text">Письмо всем вместе</span><textarea id="text" rows="4" maxlength="240"></textarea></label>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="preview" data-t="preview">Посмотреть, как увидят</button>
+    </div>
+    <div class="more">
+      <button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button>
+      <button type="button" class="link" id="save" data-t="save">Картинка для сторис</button>
+      <button type="button" class="link" id="film" hidden data-t="film">Видео для сторис</button>
+      <button type="button" class="link" id="qr" data-t="qr">Карточка в букет</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h3 data-t="liveT">Подарить живые цветы</h3>
+      <p data-t="liveS">Покажите ёлку магазину и спросите букет в таких же цветах. Ёлки магазин не продаёт.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others">
+  <h2 data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../shkatulka/"><img src="../shkatulka/img/home-1.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mBox">Музыкальная шкатулка</span></a>
+    <a href="../otkrytka/"><img src="../otkrytka/img/home-1.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mCard">Объёмная открытка</span></a>
+    <a href="../imya/"><img src="../imya/img/pismo.webp?v=4" alt="" width="1200" height="900" loading="lazy"><span data-t="mName">Букет из имени</span></a>
+    <a href="../shar/"><img src="../shar/img/home-2.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mShar">Цветы под стеклом</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="city">Тараз</span></p><p data-t="foot">Ёлка хранится только в самой ссылке. Открыть её сможет любой, у кого она есть.</p></footer>
+<script type="module" src="yolka.js?v=1"></script>
+</body>
+</html>
