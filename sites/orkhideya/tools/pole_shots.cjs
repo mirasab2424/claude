@@ -1,0 +1,17 @@
+// Картинки поля: node tools/pole_shots.cjs → pole/img/pole.webp (главная) и share.jpg (превью ссылки). Нужен python3 с Pillow.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), pub = path.join(__dirname, '../public');
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(pub, q.url.split('?')[0].replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }); await new Promise((ok) => srv.listen(0, ok));
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  await Promise.all([['pole', 1200, 900, 'webp'], ['share', 1200, 630, 'jpg']].map(async ([name, w, h, ext]) => {
+    const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); await p.goto(`http://localhost:${srv.address().port}/pole/`);
+    const png = await p.evaluate(async ([w, h, name]) => {
+      const { createScene } = await import('./scene.js?v=1'), { flower } = await import('./codec.js?v=1'), c = document.createElement('canvas'); c.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:99`; document.body.append(c);
+      const v = createScene(c), f = []; v.setTime('day'); for (let i = 0; i < 520; i++) { const z = 2.6 - 9 * ((i * 0.618) % 1), x = (((i * 0.7549) % 1) - 0.5) * (5 + (2.6 - z) * 1.7); f.push({ ...flower(i % 7 === 0 ? 'pink' : 'field', 5, i, x, z, 0.36), born: 0 }); }
+      v.setBox({ x0: -5, x1: 5, z0: -3, z1: 2 }); v.setFlowers(f); v.setFrame({ left: 0, top: 0, width: w, height: h }); const o = v.snapshot(w, h, { x: 0, y: 0, w, h, low: true });
+      if (name === 'share') { const g = o.getContext('2d'), im = new Image(); im.src = '../img/logo.svg?v=3'; await im.decode(); g.drawImage(im, 60, 40, 360, 184); }
+      return o.toDataURL('image/png');
+    }, [w, h, name]);
+    const t = `/tmp/pole-${name}.png`; fs.writeFileSync(t, Buffer.from(png.split(',')[1], 'base64')); execFileSync('python3', ['-c', `from PIL import Image;import sys;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2],quality=80)`, t, `${pub}/pole/img/${name}.${ext}`]);
+  })); await b.close(); srv.close();
+})();

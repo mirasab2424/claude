@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поле с посланием — «Орхидея», Тараз</title>
+<meta name="description" content="Напишите слово или нарисуйте пальцем, и на лугу вырастут цветы. Отправьте поле ссылкой.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b2a20">
+<meta property="og:title" content="Вам послание в поле">
+<meta property="og:description" content="Поднимитесь над лугом, чтобы его прочитать.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/pole/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=12">
+<link rel="stylesheet" href="pole.css?v=1">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'low' : 'make';</script>
+<link rel="modulepreload" href="../vendor/three/three.module.min.js">
+<link rel="modulepreload" href="scene.js?v=1">
+<link rel="modulepreload" href="codec.js?v=1">
+</head>
+<body>
+<main id="app">
+  <canvas id="c" role="img" aria-label="Луг в 3D"></canvas>
+  <div class="frame" id="frame"></div>
+  <header class="bar">
+    <a href="../" class="logo"><img src="../img/logo-white.svg?v=3" alt="Орхидея" width="98" height="50"></a>
+    <button type="button" class="round" id="sound" aria-pressed="true"></button>
+    <div class="lang" role="group" aria-label="Язык / Тіл"><button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button></div>
+  </header>
+  <p class="nogl3" id="nogl" hidden data-t="nogl">Этот браузер не показывает 3D, поэтому поле не открылось. Попробуйте другой браузер.</p>
+
+  <section class="intro" id="intro"><h1 data-t="title">Поле с посланием</h1><p data-t="lead">Рисуйте прямо по траве или напишите слово. Там вырастут цветы.</p></section>
+
+  <section class="tools" id="tools">
+    <div class="row write"><label for="word" class="sr" data-t="wordL">Слово на поле</label><input id="word" type="text" maxlength="24" autocomplete="off" placeholder="Напишите слово" enterkeyhint="done">
+      <button type="button" class="round" id="heart"></button><button type="button" class="round" id="undo"></button><button type="button" class="round" id="clear"></button></div>
+    <div class="row"><div class="dots" id="brushes" role="group"></div><div class="times" id="times" role="group"></div><button type="button" class="btn" id="next" data-t="next">Отправить</button></div>
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <section class="cover" id="cover" hidden><p id="cover-from"></p><button type="button" class="btn" id="up" data-t="up">Подняться над полем</button></section>
+  <section class="after" id="after" hidden tabindex="-1"><p id="after-from"></p><div class="acts" id="after-acts"></div></section>
+
+  <dialog id="dlg" aria-labelledby="dlg-t">
+    <form method="dialog"><button class="round x" id="dlg-x"></button></form>
+    <h2 id="dlg-t" data-t="sendT">Отправить поле</h2>
+    <p data-t="sendS">Получатель окажется в траве, а когда поднимется, прочитает ваше послание.</p>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <div class="acts"><button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button><button type="button" class="btn ghost" id="preview" data-t="preview">Посмотреть, как увидят</button></div>
+    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="save" data-t="save">Картинка для сторис</button></div>
+    <p class="status" id="dlg-status" role="status"></p>
+    <p class="fine" data-t="fine">Послание хранится только в самой ссылке. Прочитать его сможет любой, у кого она есть.</p>
+  </dialog>
+</main>
+<script type="module" src="pole.js?v=1"></script>
+</body>
+</html>

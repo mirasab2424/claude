@@ -159,4 +159,6 @@ footer{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;ba
 .gift .btn{background:#fff;border-color:#fff;color:var(--plum)}.gift .btn:hover{background:var(--pink);border-color:var(--pink)}
 @media (max-width:860px){.gift{grid-template-columns:minmax(0,1fr)}.hero-foot .name-form{width:100%}}
 @media (max-width:480px){.name-form input{font-size:22px;padding-left:16px}.hero-foot .name-form .btn{padding:10px 16px}}
-
+.gift>a{align-self:stretch}
+.gift.turn{background:#17402c}.gift.turn .btn{color:#17402c}.gift.turn .btn:hover{color:var(--plum)}
+@media (min-width:861px){.gift.turn{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.gift.turn>a{order:2}}
