@@ -32,6 +32,19 @@ jobs:
           for f in app scenes flowers; do node --check "sites/orkhideya/public/assets/$f.js"; done
           node sites/orkhideya/tools/check_letters.mjs
       - name: Upload by FTP
+        id: ftp
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /orkhideya.likesyou.org/htdocs/
+          local-dir: sites/orkhideya/public/
+          protocol: ftp
+          timeout: 600000
+      - name: Upload by FTP again
+        if: steps.ftp.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
