@@ -1,6 +1,6 @@
 // Стеклянный шар или колба на подставке: стекло, иней, снег/лепестки/золото внутри, гравировка с именем.
 import { THREE, makeStage, rng } from '../assets/blooms.js?v=4';
-import { build } from './inside.js?v=3';
+import { build } from './inside.js?v=4';
 const TAU = Math.PI * 2, { sin, cos, sqrt, hypot, PI, min, max, abs, exp } = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 export const LOOK = {
@@ -124,12 +124,24 @@ void main(){ vec3 e=normalize(cameraPosition-vP),n=normalize(vN); if(!gl_FrontFa
     if (flakes.visible) fp.needsUpdate = fc.needsUpdate = true; else petals.instanceMatrix.needsUpdate = true;
   }
 
+  /* ---------- свечи на торте: гаснут по одной, от фитиля идёт дымок ---------- */
+  const PUFF = 9, smokeG = new THREE.BufferGeometry(), sp = new THREE.BufferAttribute(new Float32Array(PUFF * 7 * 3), 3), sa = new THREE.BufferAttribute(new Float32Array(PUFF * 7 * 2), 2); smokeG.setAttribute('position', sp); smokeG.setAttribute('aK', sa);
+  const smoke = new THREE.Points(smokeG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uS: { value: 1 }, uDay: U.uDay }, vertexShader: 'attribute vec2 aK; uniform float uS; varying float vA; void main(){ vA=aK.x; vec4 m=modelViewMatrix*vec4(position,1.); gl_PointSize=uS*aK.y/-m.z; gl_Position=projectionMatrix*m; }', fragmentShader: 'uniform float uDay; varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=smoothstep(1.,0.,d)*vA; if(a<.004) discard; gl_FragColor=vec4(mix(vec3(.93),vec3(.55),uDay),a); }' })); smoke.frustumCulled = false; smoke.renderOrder = 3; smoke.visible = false; body.add(smoke);
+  let blown = -1, blew = null; const flames = () => thing?.userData.flames || [], WAIT = 0.17;
+  function candles(dt) {
+    const F = flames(); if (blown < 0 || !F.length) { smoke.visible = false; return; } blown += dt; const L = thing.userData.lights, s = glowG.attributes.aS;
+    F.forEach((f, i) => { const t = blown - i * WAIT, u = clamp(t / 0.22, 0, 1), y0 = f.position.y + FLOOR + 0.17; f.visible = u < 1; f.scale.set(1 - u * 0.5, 1 - u, 1 - u * 0.5); f.rotation.z = -0.9 * sin(min(1, u * 1.4) * PI * 0.5); s.setX(i, L[i][3] * (1 - u));
+      for (let j = 0; j < PUFF; j++) { const k = i * PUFF + j, a = t - 0.18 - j * 0.12, q = clamp(a / 1.9, 0, 1); sp.setXYZ(k, f.position.x + sin(a * 3.1 + i + j * 0.5) * 0.05 * q, y0 - 0.04 + a * 0.42, f.position.z + cos(a * 2.3 + i) * 0.04 * q); sa.setXY(k, a > 0 && q < 1 ? 0.3 * (1 - q) * min(1, a * 8) : 0, 0.05 + q * 0.2); } });
+    s.needsUpdate = sp.needsUpdate = sa.needsUpdate = true; smoke.visible = blown < F.length * WAIT + 3.4; if (blew && blown > F.length * WAIT + 0.25) { shake(0.75); blew(); blew = null; } dirty = true;
+  }
+  function light() { blown = -1; blew = null; smoke.visible = false; const L = thing?.userData.lights, s = glowG.attributes.aS; flames().forEach((f, i) => { f.visible = true; f.scale.setScalar(1); f.rotation.z = 0; s.setX(i, L[i][3]); s.needsUpdate = true; }); dirty = true; }
+
   /* ---------- сборка ---------- */
   function set(next) {
     const was = st; st = { ...next }; const winter = st.air === 'snow', ch = (...k) => k.some((x) => was[x] !== st[x]);
     if (ch('base', 'glass')) buildStand(st.base, st.glass);
     if (ch('air', 'glass')) buildGround(winter, floorR());
-    if (ch('inside', 'tone') || (was.air === 'snow') !== winter) { if (thing) { body.remove(thing); thing.userData.dispose(); } thing = build(st.inside, st.tone, winter); thing.position.y = FLOOR + 0.17; body.add(thing); const L = thing.userData.lights; glowG.setAttribute('position', new THREE.Float32BufferAttribute(L.flatMap((p) => [p[0], p[1] + FLOOR + 0.17, p[2]]), 3)); glowG.setAttribute('aS', new THREE.Float32BufferAttribute(L.map((p) => p[3]), 1)); glow.visible = L.length > 0; if (was.inside && was.inside !== st.inside && !calm) { grow = 0; } }
+    if (ch('inside', 'tone') || (was.air === 'snow') !== winter) { if (thing) { body.remove(thing); thing.userData.dispose(); } blown = -1; blew = null; thing = build(st.inside, st.tone, winter); thing.position.y = FLOOR + 0.17; body.add(thing); const L = thing.userData.lights; glowG.setAttribute('position', new THREE.Float32BufferAttribute(L.flatMap((p) => [p[0], p[1] + FLOOR + 0.17, p[2]]), 3)); glowG.setAttribute('aS', new THREE.Float32BufferAttribute(L.map((p) => p[3]), 1)); glow.visible = L.length > 0; if (was.inside && was.inside !== st.inside && !calm) { grow = 0; } }
     if (ch('air', 'glass', 'tone')) seed();
     if (ch('scene')) { look = LOOK[st.scene]; const c = new THREE.Color(), a = bokehG.attributes.color; for (let i = 0; i < BK; i++) { c.set(look.bokeh[i % 3]); a.setXYZ(i, c.r, c.g, c.b); } a.needsUpdate = true; bokeh.material.uniforms.uA.value = st.scene === 'morning' ? 0.5 : 0.2; shade.material.color.set(look.table); shade.material.opacity = st.scene === 'morning' ? 0.5 : 0.85; U.uTint.value.set(look.sky[0]); U.uDay.value = st.scene === 'morning' ? 1 : 0; glow.material.uniforms.uK.value = st.scene === 'morning' ? 0.7 : 1; }
     shade.position.y = low - 0.01; engrave(st.name); if (ch('glass')) aim(); dirty = true;
@@ -140,14 +152,14 @@ void main(){ vec3 e=normalize(cameraPosition-vP),n=normalize(vN); if(!gl_FrontFa
   function aim() {
     if (!frame) return; const [w, h] = size, f = frame, cy = (top + low) / 2, half = Math.tan((camera.fov * PI) / 360); camera.aspect = f.w / f.h;
     const H2 = (top - low) / 2, need = max((H2 * 1.16 + 0.62 * sin(abs(pitch))) / half, 2.75 / (half * camera.aspect)) + 1.6; camera.position.set(0, cy + sin(pitch) * need, cos(pitch) * need); camera.lookAt(0, cy, 0); camera.setViewOffset(f.w, f.h, -f.x, -f.y, w, h);
-    const px = (f.h * renderer.getPixelRatio()) / (2 * half); flakes.material.uniforms.uS.value = px; glow.material.uniforms.uS.value = px; bokeh.material.uniforms.uS.value = min(w, h) * renderer.getPixelRatio() * 0.085;
+    const px = (f.h * renderer.getPixelRatio()) / (2 * half); flakes.material.uniforms.uS.value = px; glow.material.uniforms.uS.value = smoke.material.uniforms.uS.value = px; bokeh.material.uniforms.uS.value = min(w, h) * renderer.getPixelRatio() * 0.085;
   }
   function setFrame(rect) { if (filming) return; const c = canvas.getBoundingClientRect(); if (!stage.resize()) return; size = [c.width, c.height]; frame = { x: rect.left - c.left, y: rect.top - c.top, w: max(40, rect.width), h: max(40, rect.height) }; aim(); dirty = true; }
   function tick(t, dt) {
     energy *= exp(-dt * 0.42); if (energy < 0.004) energy = 0; frost += clamp(frostGoal - frost, -dt * 0.42, dt * 2); U.uFrost.value = frost; grow += clamp(growGoal - grow, -dt * 2, dt * 0.95); pose();
     if (!drag) { yaw += vel * dt; vel *= exp(-dt * 2.6); idle += dt; if (!calm && idle > 3) yaw += spin ? spin * dt : (sin(t * 0.35) * 0.3 - Math.atan2(sin(yaw), cos(yaw))) * (1 - exp(-dt * 0.8)); }
     tiltV += (-tilt * 60 - tiltV * 5) * dt; tilt += tiltV * dt; root.rotation.z = tilt * 0.5; body.rotation.y = yaw; body.position.x = 0; body.position.y = abs(tilt) * 0.35;
-    if (!calm || dirty) { fly(t, dt); bokeh.material.uniforms.uT.value = glow.material.uniforms.uT.value = t; const f = thing?.userData.fly; if (f) { f.position.y = 2.35 + sin(t * 1.3) * 0.1; for (const w of f.children) if (w.userData.flap) w.rotation.y = w.userData.flap * (0.35 + 0.7 * abs(sin(t * 5))) * -1; } }
+    candles(dt); if (!calm || dirty) { fly(t, dt); bokeh.material.uniforms.uT.value = glow.material.uniforms.uT.value = t; const f = thing?.userData.fly; if (f) { f.position.y = 2.35 + sin(t * 1.3) * 0.1; for (const w of f.children) if (w.userData.flap) w.rotation.y = w.userData.flap * (0.35 + 0.7 * abs(sin(t * 5))) * -1; } }
     const need = !calm || dirty || drag || abs(vel) > 0.01 || energy > 0.02 || abs(tiltV) > 0.01 || frost !== frostGoal || grow !== growGoal; dirty = false; return need;
   }
   let on = false, raf = 0, last = 0, clock = 0;
@@ -167,7 +179,7 @@ void main(){ vec3 e=normalize(cameraPosition-vP),n=normalize(vN); if(!gl_FrontFa
   let jolt = 0; if (window.DeviceMotionEvent && !DeviceMotionEvent.requestPermission) addEventListener('devicemotion', (e) => { const a = e.acceleration; if (!a || a.x === null) return; const m = hypot(a.x, a.y, a.z), now = performance.now(); if (m > 13 && now - jolt > 700) { jolt = now; shake(0.9); onShake?.(); } });
 
   return {
-    set, setFrame, shake, turn: (d) => { vel += d; idle = 0; }, set onShake(f) { onShake = f; }, set spin(v) { spin = v; },
+    set, setFrame, shake, light, /** Задуть свечи; ответ — когда погасла последняя. */ blow: () => new Promise((ok) => { if (!flames().length) { ok(); return; } blown = calm ? 9 : 0; blew = ok; dirty = true; kick(); }), get candles() { return flames().length > 0; }, turn: (d) => { vel += d; idle = 0; }, set onShake(f) { onShake = f; }, set spin(v) { spin = v; },
     /** Письмо закрыто: стекло в инее, внутри ничего не видно. */
     closed() { frost = frostGoal = 1; grow = growGoal = 0; energy = 0; yaw = vel = 0; dirty = true; },
     open() { shake(1); frostGoal = 0; growGoal = 1; if (calm) { frost = 0; grow = 1; } dirty = true; return new Promise((ok) => setTimeout(ok, calm ? 0 : 2300)); },

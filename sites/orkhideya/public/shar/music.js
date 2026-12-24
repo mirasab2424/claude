@@ -25,6 +25,8 @@ export function box() {
     play(tune) { stop(); if (!wake()) return; id = tune; i = 0; at = ac.currentTime + 0.35; playing = true; timer = setInterval(pump, 180); pump(); }, stop,
     /** Звон стекла, когда шар встряхнули. */
     chime() { if (!wake()) return; const t = ac.currentTime; [12, 19, 16, 24].forEach((n, k) => strike(n, t + 0.02 + k * 0.055, 0.35)); },
+    /** Дуновение: короткий мягкий шум. */
+    puff() { if (!wake()) return; const t = ac.currentTime, b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; const o = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); o.buffer = b; f.type = 'bandpass'; f.Q.value = 0.7; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(420, t + 0.9); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.12); g.gain.exponentialRampToValueAtTime(0.001, t + 0.95); o.connect(f).connect(g).connect(ac.destination); o.start(t); },
     hush(h) { if (ac) { if (h) ac.suspend(); else if (on) { at = Math.max(at, ac.currentTime + 0.1); ac.resume(); } } },
     /** Звук шкатулки дорожкой для видео. */
     track() { if (!wake()) return null; const d = ac.createMediaStreamDestination(); bus.connect(d); return d.stream.getAudioTracks()[0]; },
