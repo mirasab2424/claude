@@ -43,6 +43,7 @@ jobs:
           node sites/orkhideya/tools/check_rostok.mjs
           node sites/orkhideya/tools/check_nebo.mjs
           node sites/orkhideya/tools/check_toi.mjs
+          node sites/orkhideya/tools/check_kolco.mjs
           node sites/orkhideya/tools/check_vopros.mjs
           node sites/orkhideya/tools/check_povod.mjs
           node sites/orkhideya/tools/check_daty.mjs
@@ -104,3 +105,4 @@ jobs:
           node smoke.cjs "http://orkhideya.likesyou.org/toi/?k=AQIAAAAAPBFY0KLQuNC80YPRgCDQuCDQkNGB0LXQu9GMAAEA0KLQsNGA0LDQtwAAAAAA" "" "html[data-mode=closed].ready .env .e-sl"
           node smoke.cjs "http://orkhideya.likesyou.org/shkatulka/?k=AQABAgEAAQIB0JDRjwAA" "" "html[data-mode=closed].live3d #open"
           node smoke.cjs "http://orkhideya.likesyou.org/tort/?k=AQABAQAAAAAAABnQkNGPAAA" "" "html[data-mode=closed].live3d #open"
+          node smoke.cjs "http://orkhideya.likesyou.org/kolco/?k=AQECAQECAQIBAgHQkNGPAAAAAA" "" "html[data-mode=closed].live3d #open"

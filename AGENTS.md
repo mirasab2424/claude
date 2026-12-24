@@ -101,6 +101,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 растения — `plant.js`, горшок и лейка — `pot.js`, сцена — `scene.js`, картинки — `tools/rostok_shots.cjs`, проверка — `tools/check_rostok.mjs`).
 «Небо этого дня» — там же, `public/nebo/` (карта звёзд для даты, часа и города: постер с венком и живое 3D-небо; `?k=…`; порядок списков в `codec.js` и городов в `sky.js` не менять, новое — в конец;
 расчёт неба — `sky.js`, постер на 2D-холсте — `poster.js`, живое небо — `scene.js`, звёзды — `stars.json` из `tools/nebo_data.py`, венки — `tools/nebo_wreath.cjs`, картинки — `tools/nebo_shots.cjs`, проверка — `tools/check_nebo.mjs`).
+«Кольцо в розах» — там же, `public/kolco/` (предложение: бархатная коробочка, кольцо или серьги, вопрос и ответ в WhatsApp; `?k=…`; порядок списков и `WORDS` в `codec.js` не менять, новое — в конец;
+камень с честным ходом луча — `gem.js`, украшения — `jewel.js`, коробочка и розы — `box.js`, сцена — `scene.js`, картинки — `tools/kolco_shots.cjs`, проверка — `tools/check_kolco.mjs`).
 «Приглашение на той» — там же, `public/toi/` (конверт с печатью → лист с датой, картой, программой и ответом гостя в WhatsApp; `?k=…`, имя гостя `?g=…`; порядок списков и `WORDS` в `codec.js` не менять, новое — в конец; карты только из списка `mapUrl`;
 тексты — `texts.js`, картинка, открытка А5 и видео — `card.js`, цветы и печати — `tools/toi_flowers.cjs`, картинки — `tools/toi_shots.cjs`, проверка — `tools/check_toi.mjs`).
 Общее для всех разделов: `assets/kartochka.js` + `assets/qr.js` (карточка А6 с QR в живой букет) и `assets/srok.js` (подарок открывается в назначенный час, `?o=…`).

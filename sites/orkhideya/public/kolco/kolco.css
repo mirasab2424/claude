@@ -1,0 +1,30 @@
+/* «Кольцо в розах». Основа страницы — imya/imya.css */
+.scene{--sky:linear-gradient(#4a1c36,#1d0a19);--ink:#fff;--veil:#1b0a18}
+.scene .shake{position:relative;align-self:center;margin:0 0 clamp(18px,4vh,40px);min-height:50px;min-width:190px}
+.who h1{font:400 clamp(26px,3vw,44px)/1.1 Yeseva,Georgia,serif;padding:0 58px}
+.panel .note:first-child{margin-top:0}.panel .note:first-child input{font:400 26px/1 Yeseva,Georgia,serif;height:58px}
+.panel .note+fieldset:not(:first-child){margin-top:26px}
+.things{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.things button{display:grid;gap:5px;padding:0 0 8px;border:0;border-radius:14px;background:none;font-size:14px;line-height:1.2;justify-items:center}
+.things img{width:100%;height:auto;aspect-ratio:1;border-radius:14px;display:block;transition:box-shadow .15s}
+.things button:hover img{box-shadow:0 0 0 2px var(--line)}.things [aria-pressed=true]{font-weight:600}.things [aria-pressed=true] img{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--plum)}
+html:not([data-mode=make]) .shake{display:none}
+.scene canvas{transition:opacity .6s}html:not(.live3d) .scene canvas{opacity:0}
+.cover p{pointer-events:none;user-select:none}
+[data-mode=closed] .frame,[data-mode=make] .frame{margin:4px 14px}[data-mode=make] .frame{margin-bottom:0}
+[data-mode=open] .frame{margin:4vh 14px calc(var(--card,260px) + 8px)}
+.note-card.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1)}@media (prefers-reduced-motion:reduce){.note-card.rise{animation:none}.scene canvas{transition:none}}
+@media (max-width:860px){.who h1{padding:0 44px;font-size:25px}.scene{height:min(calc(100svh - 64px),560px);min-height:440px}.who{padding-top:14px}}
+@media (max-width:480px){.things button{font-size:13px}}
+/* подпись под коробочкой */
+.who h1{text-shadow:0 2px 18px #14060f}.cover p{text-shadow:0 1px 14px #14060f}
+.cover,.note-card,html[data-mode=open] .note-card{left:0;right:0;top:auto;bottom:0;display:block;text-align:center;padding:70px 24px clamp(20px,4vh,40px);background:linear-gradient(#14060f00,#14060f9c 46%,#14060fd9);overflow:visible}.cover[hidden],html .note-card[hidden]{display:none}
+#card-ask{margin:0 auto 10px;font:400 clamp(32px,4vw,58px)/1.1 Yeseva,Georgia,serif;max-width:17em;text-wrap:balance}#card-text{margin:0 auto;font-size:clamp(17px,1.4vw,20px);line-height:1.45;max-width:34em}#card-text:empty,#card-from:empty{display:none}#card-from{margin-top:8px}
+.note-card .acts,html[data-mode=open] .note-card .acts{justify-content:center;margin-top:18px}
+[data-mode=closed] .frame{margin:4vh 14px 150px}
+[data-scene=morning] .scene{--ink:var(--plum);--veil:#fff}[data-scene=morning] .scene .btn.ghost{border-color:var(--plum)}[data-scene=morning] .who h1{text-shadow:none}
+[data-scene=morning] .cover,[data-scene=morning] .note-card,html[data-scene=morning][data-mode=open] .note-card{color:var(--plum);background:linear-gradient(#f6e4e200,#f6e4e2c9 46%,#f6e4e2f2)}[data-scene=morning] .cover p{text-shadow:none}
+@media (max-width:360px){.things button{font-size:12px}}
+.asks{margin-top:10px}.asks button{font-size:16px}.panel .tip{font-size:16px;line-height:1.45;margin:8px 0 0}
+#card-ask,#card-text,#card-from{text-shadow:0 1px 16px #14060f}[data-scene=morning] #card-ask,[data-scene=morning] #card-text,[data-scene=morning] #card-from{text-shadow:none}
+.note-card .acts .yes{min-width:150px;font-size:20px}
