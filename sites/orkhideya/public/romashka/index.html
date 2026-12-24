@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="romashka.css?v=1">
 <script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'play' : 'make';</script>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
-<link rel="modulepreload" href="scene.js?v=1"><link rel="modulepreload" href="../assets/blooms.js?v=5">
+<link rel="modulepreload" href="scene.js?v=2"><link rel="modulepreload" href="../assets/blooms.js?v=5">
 </head>
 <body>
 <header class="top">
@@ -56,7 +56,7 @@
       <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
       <button type="button" class="btn ghost" id="try" data-t="try">Посмотреть, как увидят</button>
     </div>
-    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="qr" data-t="qr">Карточка в букет</button></div>
+    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="film" hidden data-t="film">Видео для сторис</button><button type="button" class="link" id="qr" data-t="qr">Карточка в букет</button></div>
     <p class="status" id="status" role="status"></p>
     <div class="live">
       <h3 data-t="liveT" role="heading" aria-level="2">Живые цветы к ромашке</h3>
@@ -77,6 +77,6 @@
 </section>
 
 <footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Имя и слова хранятся только в самой ссылке. Открыть её сможет любой, кому вы её отправите.</p></footer>
-<script type="module" src="romashka.js?v=1"></script>
+<script type="module" src="romashka.js?v=2"></script>
 </body>
 </html>
