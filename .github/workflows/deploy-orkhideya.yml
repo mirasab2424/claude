@@ -30,6 +30,7 @@ jobs:
         run: |
           python3 -c "import json; json.load(open('sites/orkhideya/public/data/shop.json'))"
           for f in app scenes flowers; do node --check "sites/orkhideya/public/assets/$f.js"; done
+          node sites/orkhideya/tools/check_letters.mjs
       - name: Upload by FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -59,3 +60,5 @@ jobs:
           mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright-core --silent
           sed "s#playwright'#playwright-core'#" "$GITHUB_WORKSPACE/sites/orkhideya/tools/smoke.cjs" > smoke.cjs
           node smoke.cjs http://orkhideya.likesyou.org/ "$GITHUB_WORKSPACE/sites/orkhideya/public"
+          # «Букет из имени»: письмо в ссылке должно пережить перезагрузку, которую хостинг делает при первом заходе
+          node smoke.cjs "http://orkhideya.likesyou.org/imya/?k=CFiDfI2FlgBnio-CfX6ZAGoCZoh7lYYCfIh9iIYD" "" "html[data-mode=closed].live3d #open"

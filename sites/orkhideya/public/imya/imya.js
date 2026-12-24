@@ -1,0 +1,148 @@
+// «Букет из имени»: составить, отправить ссылкой, открыть письмо. Работает и без 3D.
+import { flowersOf, encode, decode, alphabet, PALETTES, SCENES, LIMIT } from './letters.js?v=1';
+
+const UI = {
+  ru: { title: document.title, orkh: 'Орхидея', pal: { soft: 'Нежный', berry: 'Ягодный', sunny: 'Солнечный', white: 'Белый' }, sc: { evening: 'Вечер', morning: 'Утро', winter: 'Снег' },
+    fl: { rose: 'Роза', orchid: 'Орхидея', tulip: 'Тюльпан', peony: 'Пион', gerbera: 'Гербера', chrys: 'Хризантема', lily: 'Лилия' }, gift: 'от нас', letter: (c, f) => `${c}: ${f}`,
+    hints: [['День рождения', 'С днём рождения! Пусть этот год будет таким же ярким, как эти цветы.'], ['Новый год', 'С Новым годом! Пусть всё, что вы задумали, расцветёт.'], ['Спасибо', 'Спасибо вам! За помощь, за доброту и за то, что вы рядом.'], ['Люблю', 'Просто хочу, чтобы ты улыбнулась. Люблю тебя.']],
+    cover: (n) => (n ? `Вам письмо. От кого: ${n}` : 'Вам письмо с цветами'), def: 'Каждый цветок здесь — буква вашего имени.', by: (n) => `От кого: ${n}`,
+    wa: (n, u) => `${n}, это вам букет из вашего имени. Откройте конверт: ${u}`, copied: 'Ссылка скопирована. Вставьте её в любое сообщение.', manual: 'Скопируйте ссылку вручную:', need: 'Напишите имя, хотя бы одну букву.', saved: 'Картинка сохранена.',
+    back: 'Вернуться к письму', own: 'Собрать букет в ответ', again: 'Ещё раз', live: 'Хочу такой живой', soundOn: 'Выключить звук', soundOff: 'Включить звук',
+    hello: (n) => `Здравствуйте! Хочу букет из имени «${n}»:`, see: 'Посмотреть', ask: 'Подскажите, пожалуйста, наличие и цену.', poster: 'Букет из имени', broken: 'Ссылка повреждена, поэтому письмо не открылось. Можно составить новое.' },
+  kz: { title: 'Есімнен гүлдесте — «Орхидея», Тараз', orkh: 'Орхидея', pal: { soft: 'Нәзік', berry: 'Жидек түсті', sunny: 'Шуақты', white: 'Ақ' }, sc: { evening: 'Кеш', morning: 'Таң', winter: 'Қар' },
+    fl: { rose: 'Раушан', orchid: 'Орхидея', tulip: 'Қызғалдақ', peony: 'Пион', gerbera: 'Гербера', chrys: 'Хризантема', lily: 'Лалагүл' }, gift: 'бізден', letter: (c, f) => `${c}: ${f}`,
+    hints: [['Туған күн', 'Туған күніңізбен! Бұл жыл осы гүлдердей жарқын болсын.'], ['Жаңа жыл', 'Жаңа жылыңызбен! Барлық арманыңыз орындалсын.'], ['Рақмет', 'Сізге көп рақмет! Көмегіңіз бен мейіріміңіз үшін.'], ['Сүйемін', 'Сенің күлімдегеніңді қалаймын. Сені сүйемін.']],
+    cover: (n) => (n ? `Сізге хат келді. Кімнен: ${n}` : 'Сізге гүлдері бар хат келді'), def: 'Мұндағы әр гүл — есіміңіздің бір әрпі.', by: (n) => `Кімнен: ${n}`,
+    wa: (n, u) => `${n}, бұл сізге есіміңізден жасалған гүлдесте. Конвертті ашыңыз: ${u}`, copied: 'Сілтеме көшірілді. Оны кез келген хабарламаға қойыңыз.', manual: 'Сілтемені қолмен көшіріңіз:', need: 'Есімді жазыңыз, кемінде бір әріп.', saved: 'Сурет сақталды.',
+    back: 'Хатқа оралу', own: 'Жауап гүлдесте жинау', again: 'Қайтадан', live: 'Осындай тірі гүлдесте алғым келеді', soundOn: 'Дыбысты өшіру', soundOff: 'Дыбысты қосу',
+    hello: (n) => `Сәлеметсіз бе! «${n}» есімінен гүлдесте алғым келеді:`, see: 'Қарау', ask: 'Бар-жоғын және бағасын айтып жіберіңізші.', poster: 'Есімнен гүлдесте', broken: 'Сілтеме бүлінген, сондықтан хат ашылмады. Жаңасын жазуға болады.' },
+};
+const KZ = { navAbc: 'Гүлдер әліппесі', navBuilder: 'Гүлдесте жинау', navContacts: 'Байланыс', who: 'Есімнен гүлдесте', nogl: 'Бұл браузер 3D көрсетпейді. Хатты бәрібір жазып, жіберуге болады.', open: 'Ашу', palette: 'Гүлдестенің көңіл күйі', sceneL: 'Айналасы', text: 'Бірнеше сөз', from: 'Кімнен', send: 'WhatsApp арқылы жіберу', preview: 'Қалай ашылатынын көру', copy: 'Сілтемені көшіру', save: 'Сториске сурет', liveT: 'Тірі гүл сыйлау', order: 'Дүкеннен бағасын сұрау', abcT: 'Гүлдер әліппесі', abcS: 'Әр әріптің өз гүлі және өз нотасы бар, сондықтан әр есімнің өз гүлдестесі және өз әуені болады. Әріп саны жұп болса, біз орхидея қосамыз.', city: 'Тараз', foot: 'Хат тек сілтеменің өзінде сақталады. Сілтемесі бар кез келген адам оны оқи алады.' };
+const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
+
+const $ = (s) => document.querySelector(s), html = document.documentElement;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* приватный режим */ } } };
+const query = new URLSearchParams(location.search), given = query.get('k') ? decode(query.get('k')) : null;
+let lang = query.get('lang') || store.get('lang') || 'ru'; if (!UI[lang]) lang = 'ru';
+const T = () => UI[lang];
+const month = new Date().getMonth();
+const st = { name: (query.get('n') || '').slice(0, LIMIT.name), from: store.get('imya-from') || '', text: '', palette: Object.hasOwn(PALETTES, query.get('p') || '') ? query.get('p') : 'soft', scene: month === 11 || month === 0 ? 'winter' : 'evening', ...(given || {}) };
+const shown = () => (flowersOf(st.name).length ? st.name.trim() : T().orkh), flowers = () => flowersOf(shown(), st.palette);
+const wa = fetch('../data/shop.json').then((r) => r.json()).then((s) => String(s.contacts.whatsapp || '').replace(/\D/g, '')).catch(() => ''); let phone = ''; wa.then((x) => { phone = x; });
+let view = null, base = 'make';
+
+/* ---------- звук: музыкальная шкатулка ---------- */
+let ac = null, bus = null, sound = store.get('imya-sound') !== '0';
+function wake() {
+  if (!sound || ac) { ac?.resume?.(); return; }
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  ac = new A(); bus = ac.createGain(); bus.gain.value = 0.32; const d = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter(); d.delayTime.value = 0.29; fb.gain.value = 0.34; lp.type = 'lowpass'; lp.frequency.value = 2600;
+  bus.connect(ac.destination); bus.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(ac.destination);
+}
+function ring(n) {
+  if (!sound || !ac) return;
+  const t = ac.currentTime + 0.01, f = 392 * 2 ** (n / 12);
+  for (const [m, v, len] of [[1, 0.5, 1.9], [2, 0.16, 1.1], [4.02, 0.07, 0.4]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0004, t + len); o.connect(g).connect(bus); o.start(t); o.stop(t + len + 0.05); }
+}
+const soundBtn = $('#sound');
+soundBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg>';
+const soundUi = () => { soundBtn.setAttribute('aria-pressed', String(sound)); soundBtn.setAttribute('aria-label', sound ? T().soundOn : T().soundOff); soundBtn.title = soundBtn.getAttribute('aria-label'); };
+soundBtn.onclick = () => { sound = !sound; store.set('imya-sound', sound ? '1' : '0'); if (sound) { wake(); ring(7); } else ac?.suspend?.(); soundUi(); };
+
+/* ---------- составление ---------- */
+const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, name: shown() })}${lang === 'kz' ? '&lang=kz' : ''}`; return u.href; };
+const count = () => { const n = new Map(); for (const f of flowers()) n.set(f.type, (n.get(f.type) || 0) + 1); return [...n].map(([t, c]) => `${T().fl[t].toLowerCase()} ×${c}`); };
+function drawLetters() {
+  $('#letters').replaceChildren(...flowers().map((f, i) => el('li', {}, (() => { const b = el('button', { type: 'button', onclick: () => { wake(); if (view) view.pulse(i); else ring(f.note); } }, f.gift ? el('img', { src: 'img/orchid.webp', alt: '' }) : el('b', { textContent: f.letter }), T().fl[f.type]); if (f.gift) b.title = T().gift; return b; })())));
+}
+function drawPanel() {
+  const chip = (text, on, dot, pick) => { const b = el('button', { type: 'button', onclick: pick }); if (dot) { const i = el('i'); i.style.setProperty('--c', dot); b.append(i); } b.append(text); b.setAttribute('aria-pressed', String(on)); return b; };
+  const keep = document.activeElement?.closest?.('.chips')?.id;
+  $('#palettes').replaceChildren(...Object.entries(PALETTES).map(([k, p]) => chip(T().pal[k], st.palette === k, p.dot, () => { st.palette = k; update(); })));
+  $('#scenes').replaceChildren(...SCENES.map((k) => chip(T().sc[k], st.scene === k, '', () => { st.scene = k; update(); })));
+  if (keep) $(`#${keep} [aria-pressed=true]`)?.focus();
+  $('#hints').replaceChildren(...T().hints.map(([a, b]) => el('button', { type: 'button', className: 'link', textContent: a, onclick: () => { st.text = $('#text').value = b; } })));
+  const s = count().join(', '); $('#live-list').textContent = s[0].toUpperCase() + s.slice(1) + '.';
+}
+let last = '';
+function update() {
+  html.dataset.scene = st.scene; drawLetters(); drawPanel();
+  const key = shown() + st.palette; if (view && key !== last) { last = key; view.setFlowers(flowers(), st.palette); }
+  $('#name').style.width = `${Math.max(5, [...($('#name').value || T().orkh)].length * 0.74 + 1)}em`; view?.setScene(st.scene); requestAnimationFrame(fit);
+}
+function fit() { view?.setFrame($('#frame').getBoundingClientRect()); }
+$('#name').value = st.name; $('#from').value = st.from; $('#text').value = st.text;
+$('#name').addEventListener('input', (e) => { st.name = e.target.value; update(); });
+$('#name').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+$('#text').addEventListener('input', (e) => { st.text = e.target.value; });
+$('#from').addEventListener('input', (e) => { st.from = e.target.value; store.set('imya-from', st.from); });
+
+const say = (text, box = '#status') => { $(box).textContent = text; };
+const ready = () => { if (flowersOf(st.name).length) return true; say(T().need); $('#name').focus(); return false; };
+const go = (url) => { const a = el('a', { href: url, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
+$('#send').onclick = () => { if (ready()) { say(''); go('https://wa.me/?text=' + encodeURIComponent(T().wa(shown(), link()))); } };
+$('#copy').onclick = async () => {
+  if (!ready()) return; const u = link();
+  try { await navigator.clipboard.writeText(u); say(T().copied); } catch { say(T().manual); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#status').append(ta); ta.select(); }
+};
+/** Заявка в магазин: состав и ссылка на письмо без личного текста. */
+const order = () => { const u = new URL('./', location.href); u.search = `?n=${encodeURIComponent(shown())}&p=${st.palette}`; go(`https://wa.me/${phone}?text=${encodeURIComponent([T().hello(shown()), ...count().map((x) => '• ' + x), `${T().pal[st.palette]}`, `${T().see}: ${u.href}`, '', T().ask].join('\n'))}`); };
+$('#order').onclick = order;
+$('#save').onclick = async () => { const c = await poster(); const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92)); const f = new File([b], 'buket.jpg', { type: 'image/jpeg' });
+  if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [f] }); } catch { /* отменили */ } return; }
+  const a = el('a', { href: URL.createObjectURL(b), download: 'buket.jpg' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say(T().saved); };
+
+/** Картинка 1080×1920: небо сцены, имя, букет, логотип. */
+async function poster() {
+  const { LOOK } = await import('./scene.js?v=1'), look = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W, height: H }), g = c.getContext('2d');
+  const sky = g.createRadialGradient(W / 2, H * 0.47, 0, W / 2, H * 0.47, H * 0.72); look.sky.forEach((x, i) => sky.addColorStop([0, 0.58, 1][i], x)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  if (view) g.drawImage(view.snapshot(W, H, { x: 60, y: 560, w: 960, h: 960 }), 0, 0);
+  await Promise.all([document.fonts.load('90px Yeseva', shown()), document.fonts.load('40px Golos', shown())]);
+  g.fillStyle = look.ink; g.textAlign = 'center'; g.font = '500 40px Golos'; g.fillText(T().poster, W / 2, 330);
+  let px = 190; do { g.font = `${px}px Yeseva`; px -= 6; } while (g.measureText(shown()).width > 940 && px > 40); g.fillText(shown(), W / 2, 500);
+  const im = new Image(); im.src = st.scene === 'morning' ? '../img/logo.svg?v=3' : '../img/logo-white.svg?v=3'; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, W / 2 - 150, 1590, 300, 154);
+  return c;
+}
+
+
+/* ---------- письмо ---------- */
+function mode(m) { html.dataset.mode = m; $('#cover').hidden = m !== 'closed'; $('#card').hidden = m !== 'open'; scrollTo(0, 0); requestAnimationFrame(fit); }
+function fillCard() {
+  $('#cover-from').textContent = T().cover(st.from.trim()); $('#card-name').textContent = shown(); $('#card-text').textContent = st.text.trim() || T().def; $('#card-from').textContent = st.from.trim() ? T().by(st.from.trim()) : '';
+  const again = el('button', { type: 'button', className: 'link', textContent: T().again, onclick: () => { wake(); view?.replay(); } });
+  $('#card-acts').replaceChildren(...(base === 'letter'
+    ? [el('button', { type: 'button', className: 'btn', textContent: T().own, onclick: reply }), el('button', { type: 'button', className: 'btn ghost', textContent: T().live, onclick: order }), again]
+    : [el('button', { type: 'button', className: 'btn', textContent: T().back, onclick: back }), again]));
+}
+function letter() { fillCard(); view?.closed(shown()); mode('closed'); if (base === 'make') $('#open').focus({ preventScroll: true }); }
+$('#open').onclick = async () => {
+  wake(); $('#cover').hidden = true;
+  // место под письмо меряем заранее, чтобы букет не прыгал, когда оно появится
+  const card = $('#card'); card.hidden = false; card.style.visibility = 'hidden'; html.dataset.mode = 'open'; html.style.setProperty('--card', Math.min(card.offsetHeight, innerHeight * 0.55) + 'px'); fit();
+  await view?.open(); if (html.dataset.mode !== 'open') return; card.hidden = true; card.style.visibility = ''; void card.offsetWidth; card.hidden = false; card.focus({ preventScroll: true });
+};
+$('#preview').onclick = () => { if (ready()) { say(''); wake(); letter(); } };
+function back() { view?.rest(); $('#card').style.visibility = ''; mode('make'); $('#preview').focus(); }
+function reply() { const to = st.from.trim(); Object.assign(st, { name: flowersOf(to).length ? to.slice(0, LIMIT.name) : '', text: '', from: store.get('imya-from') || '' }); $('#name').value = st.name; $('#text').value = ''; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); view?.rest(); mode('make'); update(); if (!st.name) $('#name').focus(); }
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && base === 'make' && html.dataset.mode !== 'make') back(); });
+
+/* ---------- язык ---------- */
+function setLang(l) {
+  lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title;
+  document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
+  document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); $('#name').placeholder = T().orkh;
+  $('#abc-list').replaceChildren(...Object.entries(alphabet(l === 'kz')).map(([t, cs]) => el('li', {}, el('img', { src: `img/${t}.webp`, alt: '', loading: 'lazy', width: 104, height: 114 }), el('div', {}, el('h3', { textContent: T().fl[t] }), el('p', { textContent: cs.join(' ') })))));
+  soundUi(); update(); fillCard();
+}
+document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);
+setLang(lang); if (given) letter(); else mode('make');
+try {
+  const { createScene } = await import('./scene.js?v=1');
+  view = await createScene($('#c'), { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
+  view.onNote = (f) => ring(f.note); last = ''; update();
+  if (html.dataset.mode === 'closed') view.closed(shown());
+  new ResizeObserver(fit).observe($('#scene')); fit(); html.classList.add('live3d');
+} catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = html.dataset.mode !== 'make'; $('#save').hidden = true; }

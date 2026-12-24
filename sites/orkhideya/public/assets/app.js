@@ -1,5 +1,6 @@
 // «Орхидея»: язык, конструктор букета, заявка. 3D грузится отдельно, без него страница работает.
 const KZ = {
+  navName: 'Есімнен гүлдесте', nLead: 'Есімді жазыңыз, әр әріп гүлге айналады', nBtn: 'Гүлдесте өсіру', gTitle: 'Сілтемемен келетін гүлдесте', gText: 'Есім мен бірнеше сөз жазыңыз. Алушы мөрі бар конвертті ашады, сонда гүлдер экранда бірінен соң бірі ашылады, әр әріпке бір гүл. Ұнаса, дәл сондай тірі гүлдестені дүкенде жинап береді.', gBtn: 'Хат жазу',
   skip: 'Бірден гүлдестеге', navAbout: 'Дүкен туралы', aTitle: '«Орхидея» гүл дүкені', aLead: 'Тараздағы гүл дүкені.', navBuilder: 'Гүлдесте жинау', navIdeas: 'Идеялар', navCare: 'Күтім', navContacts: 'Байланыс',
   lead: 'Тараздағы гүл дүкені. Гүлдестені осы жерде 3D түрінде жинаңыз, содан кейін флористке көрсетіңіз.', cta: 'Гүлдесте жинау',
   drag: 'Гүлдестені кез келген жаққа айналдырыңыз', topView: 'Үстінен қарау', nogl: 'Бұл браузер 3D көрсетпейді. Гүлдерді таңдап, өтінім жіберуге бәрібір болады.',
@@ -181,6 +182,7 @@ function contactBlock() {
 function setLang(l) {
   lang = l; store.set('lang', l); document.documentElement.lang = l === 'kz' ? 'kk' : 'ru'; document.title = t('title');
   document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
+  $('#n').placeholder = l === 'kz' ? 'Есім' : 'Имя';
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   rows(); chips(); summary(); ideas(); contactBlock(); about();
 }

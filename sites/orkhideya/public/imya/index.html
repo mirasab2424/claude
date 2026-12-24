@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Букет из имени — «Орхидея», Тараз</title>
+<meta name="description" content="Напишите имя, и каждая буква станет цветком. Отправьте букет ссылкой: он распустится на экране.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0d3a">
+<meta property="og:title" content="Вам букет из вашего имени">
+<meta property="og:description" content="Откройте конверт: каждая буква распустится цветком.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/imya/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=11">
+<link rel="stylesheet" href="imya.css?v=1">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
+<link rel="modulepreload" href="../vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../assets/flowers.js?v=8">
+<link rel="modulepreload" href="scene.js?v=1">
+<link rel="modulepreload" href="letters.js?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="#abc" data-t="navAbc">Азбука цветов</a><a href="../#builder" data-t="navBuilder">Собрать букет</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene">
+    <canvas id="c" role="img" aria-label="Букет из имени в 3D"></canvas>
+    <div class="who">
+      <h1><label for="name" data-t="who">Букет из имени</label></h1>
+      <input id="name" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Орхидея" enterkeyhint="done">
+    </div>
+    <div class="frame" id="frame"></div>
+    <ol class="letters" id="letters"></ol>
+    <p class="nogl3" id="nogl" hidden data-t="nogl">Этот браузер не показывает 3D. Письмо всё равно можно составить и отправить.</p>
+    <button type="button" class="sound" id="sound" aria-pressed="true"></button>
+    <div class="cover" id="cover" hidden>
+      <p id="cover-from"></p>
+      <button type="button" class="btn" id="open" data-t="open">Открыть</button>
+    </div>
+    <div class="note-card" id="card" hidden tabindex="-1">
+      <h2 id="card-name"></h2>
+      <p id="card-text"></p>
+      <p id="card-from"></p>
+      <div class="acts" id="card-acts"></div>
+      <p class="status" id="card-status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <fieldset><legend data-t="palette">Настроение букета</legend><div class="chips" id="palettes"></div></fieldset>
+    <fieldset><legend data-t="sceneL">Вокруг</legend><div class="chips" id="scenes"></div></fieldset>
+    <label class="note"><span data-t="text">Несколько слов</span><textarea id="text" rows="4" maxlength="240"></textarea></label>
+    <div class="ideas-row" id="hints"></div>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="preview" data-t="preview">Посмотреть, как откроется</button>
+    </div>
+    <div class="more">
+      <button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button>
+      <button type="button" class="link" id="save" data-t="save">Картинка для сторис</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h3 data-t="liveT">Подарить живой</h3>
+      <p id="live-list"></p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Спросить цену в магазине</button>
+    </div>
+  </section>
+</main>
+
+<section class="abc" id="abc">
+  <h2 data-t="abcT">Азбука цветов</h2>
+  <p class="sub" data-t="abcS">У каждой буквы свой цветок и своя нота, поэтому у каждого имени свой букет и своя мелодия. Если букв чётное число, мы добавляем орхидею.</p>
+  <ul id="abc-list"></ul>
+</section>
+
+<footer><p>Орхидея, <span data-t="city">Тараз</span></p><p data-t="foot">Письмо хранится только в самой ссылке. Прочитать его сможет любой, у кого она есть.</p></footer>
+<script type="module" src="imya.js?v=1"></script>
+</body>
+</html>

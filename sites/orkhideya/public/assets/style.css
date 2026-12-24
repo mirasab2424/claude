@@ -148,3 +148,15 @@ footer{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;ba
 @media (max-width:480px){.hero-acts{flex-wrap:nowrap;gap:8px}.hero-foot .btn{padding:12px 16px;font-size:15px}}
 /* телефон: логотип цельный, экран ниже, чтобы вокруг него не было пустоты */
 @media (max-width:860px){.hero{height:min(calc(100svh - 64px),max(540px,78vw + 250px));min-height:480px}.hero-still{inset:4% 6% 40%;width:88%;height:56%}}
+/* ---------- «Букет из имени» на главной ---------- */
+.name-form{width:min(560px,100%)}.name-form label{display:block;font-size:clamp(18px,1.5vw,22px);line-height:1.4;margin-bottom:14px}
+.name-form div{display:flex;gap:8px;padding:6px;border-radius:99px;background:#fff}
+.name-form input{flex:1;min-width:0;border:0;background:none;padding:0 6px 0 22px;font:400 26px/1 Yeseva,Georgia,serif;color:var(--plum);border-radius:99px}.name-form input::placeholder{color:#4a0d3a88}
+.hero-foot .name-form .btn{background:var(--lip);border-color:var(--lip);color:#fff;min-height:52px}.hero-foot .name-form .btn:hover{background:var(--plum);border-color:var(--plum)}
+.name-form div:focus-within{outline:3px solid var(--pink);outline-offset:3px}.name-form input:focus-visible{outline:0}
+.gift{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;background:var(--plum);color:#fff}
+.gift img{display:block;width:100%;height:100%;object-fit:cover}.gift>div{padding:clamp(40px,7vw,96px) var(--pad)}
+.gift .btn{background:#fff;border-color:#fff;color:var(--plum)}.gift .btn:hover{background:var(--pink);border-color:var(--pink)}
+@media (max-width:860px){.gift{grid-template-columns:minmax(0,1fr)}.hero-foot .name-form{width:100%}}
+@media (max-width:480px){.name-form input{font-size:22px;padding-left:16px}.hero-foot .name-form .btn{padding:10px 16px}}
+
