@@ -93,6 +93,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 места — `places.js`, звук — `sound.js`, картинки — `tools/salut_shots.cjs`, проверка — `tools/check_salut.mjs`).
 «Торт со свечами» — там же, `public/tort/` (3D-торт с именем и возрастом, свечи задувают микрофоном, пальцем или кнопкой; `?k=…`; порядок списков в `codec.js` не менять, новое — в конец;
 модель — `cake.js`, сцена — `scene.js`, картинки — `tools/tort_shots.cjs`, проверка — `tools/check_tort.mjs`).
+«Музыкальная шкатулка» — там же, `public/shkatulka/` (имя внутри крышки, ключ, механизм по нотам, фигурка кружится; `?k=…`; порядок списков в `codec.js` не менять, новое — в конец;
+корпус — `case.js`, узор — `ornament.js`, фигурки — `dancer.js` и `shar/inside.js`, картинки — `tools/shkatulka_shots.cjs`, проверка — `tools/check_shkatulka.mjs`).
 Общее для всех разделов: `assets/kartochka.js` + `assets/qr.js` (карточка А6 с QR в живой букет) и `assets/srok.js` (подарок открывается в назначенный час, `?o=…`).
 На главной: `assets/povod.js` (повод → готовые варианты, картинки `tools/povod_shots.cjs`, проверка `tools/check_povod.mjs`) и `assets/moi.js` («Мои подарки», только в браузере человека), `assets/daty.js` (дата в календарь телефона, проверка `tools/check_daty.mjs`).
 

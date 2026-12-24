@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=24">
+<link rel="stylesheet" href="assets/style.css?v=25">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -29,12 +29,7 @@
   <a class="brand" href="#top"><img src="img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
   <nav>
     <a href="#about" data-t="navAbout">О магазине</a>
-    <a href="imya/" data-t="navName">Букет из имени</a>
-    <a href="tort/" data-t="navTort">Торт</a>
-    <a href="salut/" data-t="navSalut">Салют</a>
-    <a href="otkrytka/" data-t="navCard">Открытка</a>
-    <a href="shar/" data-t="navShar">Шар с цветами</a>
-    <a href="panno/" data-t="navPanno">Панно с именем</a>
+    <a href="#povod" data-t="navGifts">Подарки</a>
     <a href="#builder" data-t="navBuilder">Собрать букет</a>
     <a href="#contacts" data-t="navContacts">Контакты</a>
   </nav>
@@ -61,6 +56,8 @@
     <p class="sub" data-t="povText">Выберите повод и откройте любой вариант. Имя, цвета и слова поменяете внутри.</p>
     <div class="chips" id="why" role="group" aria-label="Повод / Мереке"></div>
     <div class="cards4" id="gifts-for"></div>
+    <h3 data-t="allTitle">Все подарки с именем</h3>
+    <nav class="every" aria-label="Все подарки / Барлық сыйлық"><a href="shkatulka/" data-t="e_box">Музыкальная шкатулка</a><a href="tort/" data-t="e_tort">Торт со свечами</a><a href="salut/" data-t="e_salut">Салют с именем</a><a href="otkrytka/" data-t="e_otk">Объёмная открытка</a><a href="shar/" data-t="e_shar">Цветы под стеклом</a><a href="imya/" data-t="e_imya">Букет из имени</a><a href="panno/" data-t="e_panno">Панно с именем</a><a href="pole/" data-t="e_pole">Поле с посланием</a></nav>
   </section>
 
   <section class="mine" id="mine" hidden>
@@ -83,6 +80,18 @@
       <div class="wide acts"><button class="btn" data-t="datAdd">Добавить в календарь</button><button type="button" class="link" id="d-google" data-t="datGoogle">В Google Календарь</button></div>
       <p class="wide" id="d-status" role="status"></p>
     </form>
+  </section>
+
+  <section class="gift shkatulka">
+    <div class="pair">
+      <a href="shkatulka/?figure=dancer&amp;tone=blush"><img src="shkatulka/img/home-1.webp?v=1" alt="Шкатулка из ореха с балериной, внутри крышки имя Аяулым" width="900" height="1120" loading="lazy"></a>
+      <a href="shkatulka/?body=ivory&amp;lining=emerald&amp;figure=heart&amp;ornament=horns&amp;font=italic&amp;scene=garden"><img src="shkatulka/img/home-2.webp?v=1" alt="Белая шкатулка с сердцем из роз, внутри крышки имя Мария" width="900" height="1120" loading="lazy"></a>
+    </div>
+    <div>
+      <h2 data-t="boxTitle">Музыкальная шкатулка</h2>
+      <p class="sub" data-t="boxText">Выберите фигурку, мелодию и цвет бархата. Получатель заведёт ключ, крышка откроется, и внутри он прочитает своё имя. Когда завод кончится, мелодия замедлится и стихнет, как у настоящей.</p>
+      <a class="btn" href="shkatulka/" data-t="boxBtn">Собрать шкатулку</a>
+    </div>
   </section>
 
   <section class="gift tort">
@@ -176,7 +185,7 @@
       <h2 data-t="qTitle">Карточка в живой букет</h2>
       <p class="sub" data-t="qText">Соберите любой подарок и нажмите «Карточка в букет». Получится карточка А6 с именем и QR-кодом: распечатайте её и вложите в цветы. Получатель наведёт камеру телефона, и подарок откроется на экране.</p>
       <p class="sub how" data-t="qWhat">Что будет внутри?</p>
-      <nav class="why" aria-label="Подарок для карточки"><a href="otkrytka/" data-t="q_otk">Открытка</a><a href="salut/" data-t="q_salut">Салют</a><a href="tort/" data-t="q_tort">Торт</a><a href="shar/" data-t="q_shar">Шар с цветами</a><a href="imya/" data-t="q_imya">Букет из имени</a><a href="panno/" data-t="q_panno">Панно</a><a href="pole/" data-t="q_pole">Поле</a></nav>
+      <nav class="why" aria-label="Подарок для карточки"><a href="otkrytka/" data-t="q_otk">Открытка</a><a href="salut/" data-t="q_salut">Салют</a><a href="shkatulka/" data-t="q_box">Шкатулка</a><a href="tort/" data-t="q_tort">Торт</a><a href="shar/" data-t="q_shar">Шар с цветами</a><a href="imya/" data-t="q_imya">Букет из имени</a><a href="panno/" data-t="q_panno">Панно</a><a href="pole/" data-t="q_pole">Поле</a></nav>
     </div>
   </section>
 
@@ -251,7 +260,7 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=34"></script>
-<script type="module" src="assets/podbor.js?v=2"></script>
+<script type="module" src="assets/app.js?v=35"></script>
+<script type="module" src="assets/podbor.js?v=3"></script>
 </body>
 </html>
