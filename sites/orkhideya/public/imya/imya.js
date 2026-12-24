@@ -18,7 +18,7 @@ const UI = {
     back: 'Хатқа оралу', own: 'Жауап гүлдесте жинау', again: 'Қайтадан', live: 'Тірі гүлдесте алғым келеді', soundOn: 'Дыбысты өшіру', soundOff: 'Дыбысты қосу',
     hello: (n) => `Сәлеметсіз бе! «${n}» есімінен гүлдесте алғым келеді:`, see: 'Қарау', ask: 'Бар-жоғын және бағасын айтып жіберіңізші.', poster: 'Есімнен гүлдесте', broken: 'Сілтеме бүлінген, сондықтан хат ашылмады. Жаңасын жазуға болады.' },
 };
-const KZ = { film: 'Сториске бейне', navShar: 'Гүлді шар', others: 'Тағы сыйлықтар', mShar: 'Шыны астындағы гүлдер', mCard: 'Көлемді ашықхат', mPanno: 'Есіммен панно', mPole: 'Хат жазылған дала', navAbc: 'Гүлдер әліппесі', navBuilder: 'Гүлдесте жинау', navContacts: 'Байланыс', who: 'Есімнен гүлдесте', nogl: 'Бұл браузер 3D көрсетпейді. Хатты бәрібір жазып, жіберуге болады.', open: 'Ашу', palette: 'Гүлдестенің көңіл күйі', sceneL: 'Айналасы', text: 'Бірнеше сөз', from: 'Кімнен', send: 'WhatsApp арқылы жіберу', preview: 'Қалай ашылатынын көру', copy: 'Сілтемені көшіру', save: 'Сториске сурет', liveT: 'Тірі гүл сыйлау', order: 'Дүкеннен бағасын сұрау', abcT: 'Гүлдер әліппесі', abcS: 'Әр әріптің өз гүлі және өз нотасы бар, сондықтан әр есімнің өз гүлдестесі және өз әуені болады. Әріп саны жұп болса, біз орхидея қосамыз.', city: 'Тараз', foot: 'Хат тек сілтеменің өзінде сақталады. Сілтемесі бар кез келген адам оны оқи алады.' };
+const KZ = { film: 'Сториске бейне', navShar: 'Гүлді шар', others: 'Тағы сыйлықтар', mShar: 'Шыны астындағы гүлдер', mCard: 'Көлемді ашықхат', mPanno: 'Есіммен панно', mPole: 'Хат жазылған дала', navAbc: 'Гүлдер әліппесі', navBuilder: 'Гүлдесте жинау', navContacts: 'Байланыс', who: 'Есімнен гүлдесте', nogl: 'Бұл браузер 3D көрсетпейді. Хатты бәрібір жазып, жіберуге болады.', open: 'Ашу', palette: 'Гүлдестенің көңіл күйі', sceneL: 'Айналасы', text: 'Бірнеше сөз', from: 'Кімнен', send: 'WhatsApp арқылы жіберу', preview: 'Қалай ашылатынын көру', copy: 'Сілтемені көшіру', save: 'Сториске сурет', qr: 'Гүлдестеге карточка', liveT: 'Тірі гүл сыйлау', order: 'Дүкеннен бағасын сұрау', abcT: 'Гүлдер әліппесі', abcS: 'Әр әріптің өз гүлі және өз нотасы бар, сондықтан әр есімнің өз гүлдестесі және өз әуені болады. Әріп саны жұп болса, біз орхидея қосамыз.', city: 'Тараз', foot: 'Хат тек сілтеменің өзінде сақталады. Сілтемесі бар кез келген адам оны оқи алады.' };
 const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
 
 const $ = (s) => document.querySelector(s), html = document.documentElement;
@@ -127,6 +127,9 @@ async function layers(k = 1) {
 async function poster() {
   const { back, top, letter } = await layers(), g = back.getContext('2d'); if (view) g.drawImage(view.snapshot(1080, 1920, SPOT), 0, 0); g.drawImage(top, 0, 0); flowers().forEach((f, i) => letter(g, i)); return back;
 }
+/* карточка с QR в живой букет */
+$('#qr').onclick = async () => { if (!ready()) return; say(''); const { card } = await import('../assets/kartochka.js?v=1'); card({ url: link(), name: shown(), lang, picture: async (w, h) => { const c = el('canvas', { width: w, height: h }), g = c.getContext('2d'), { LOOK } = await import('./scene.js?v=9'), q = g.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, w * 0.62); LOOK[st.scene].sky.forEach((x, i) => q.addColorStop([0, 0.58, 1][i], x)); g.fillStyle = q; g.fillRect(0, 0, w, h); if (view) g.drawImage(view.snapshot(w, h, { x: w * 0.08, y: h * 0.03, w: w * 0.84, h: h * 0.93 }), 0, 0); return c; } }); };
+
 
 /* видео 720×1280: цветы раскрываются по буквам под мелодию имени. Кнопка видна, только если браузер умеет записывать. */
 $('#film').onclick = async () => {

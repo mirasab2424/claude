@@ -1,0 +1,40 @@
+/* Карточка А6 с QR-кодом: кладут в живой букет, получатель наводит камеру и видит подарок на экране. Общий модуль разделов. */
+import { qr } from './qr.js?v=1';
+import { give } from './video.js?v=1';
+const T = {
+  ru: { title: 'Карточка в букет', lead: 'Вложите её в живые цветы. Получатель наведёт камеру телефона и откроет ваш подарок.', wait: 'Готовим карточку.', save: 'Сохранить картинку', print: 'Распечатать', four: '4 карточки на листе А4', close: 'Закрыть', saved: 'Карточка сохранена. Размер для печати: 105 × 148 мм.', take: 'Готово, сохранить', fail: 'Карточка не получилась. Попробуйте ещё раз.', small: 'Послание длинное, поэтому квадратики в коде мелкие. Распечатайте карточку в полный размер и проверьте код своей камерой.', check: 'Перед печатью проверьте код своей камерой.', scan: ['Наведите камеру:', 'внутри ещё', 'один подарок'] },
+  kz: { title: 'Гүлдестеге салатын карточка', lead: 'Оны тірі гүлдің ішіне салыңыз. Алушы телефон камерасын бағыттап, сыйлығыңызды ашады.', wait: 'Карточка дайындалып жатыр.', save: 'Суретті сақтау', print: 'Басып шығару', four: 'А4 парағында 4 карточка', close: 'Жабу', saved: 'Карточка сақталды. Басып шығару өлшемі: 105 × 148 мм.', take: 'Дайын, сақтау', fail: 'Карточка шықпады. Қайталап көріңіз.', small: 'Хат ұзын, сондықтан кодтағы шаршылар ұсақ. Карточканы толық өлшемде басып шығарып, кодты өз камераңызбен тексеріңіз.', check: 'Басып шығармас бұрын кодты өз камераңызбен тексеріңіз.', scan: ['Камераны бағыттаңыз:', 'ішінде тағы', 'бір сыйлық бар'] },
+};
+const W = 1240, H = 1748, PIC = 980, INK = '#4a0d3a'; // А6 при 300 точках на дюйм
+const CSS = `.qr-dlg{position:fixed!important;margin:auto;width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;border:0;border-radius:26px;padding:30px clamp(20px,4vw,36px);background:var(--paper,#fff);color:var(--plum,#4a0d3a)}.qr-dlg::backdrop{background:#0a0d13b3}.qr-dlg h2{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 56px 10px 0}.qr-dlg .qr-x{position:absolute;right:16px;top:16px;width:46px;height:46px;border:0;border-radius:50%;background:none;color:inherit;display:grid;place-items:center}.qr-dlg .qr-x:hover{background:#4a0d3a14}.qr-dlg .qr-x svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.qr-in{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,36px);margin-top:20px;align-items:center}.qr-in canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 0 0 1px #4a0d3a26;background:#f6eef2;aspect-ratio:${W}/${H}}.qr-in .acts{display:grid;gap:10px;margin:0}.qr-dlg .acts .btn{width:100%}.qr-dlg .qr-note{font-size:16px;margin-top:14px}.qr-dlg .status:empty{display:none}
+@media (max-width:620px){.qr-in{grid-template-columns:minmax(0,1fr)}.qr-in canvas{width:min(100%,250px);margin:auto}}
+.qr-print{display:none}@media print{body.qr-on>*{display:none!important}body.qr-on>.qr-print{display:grid!important;grid-template-columns:repeat(var(--n),105mm);gap:0;margin:0}.qr-print img{width:105mm;height:148mm;display:block}body.qr-on{background:#fff!important;margin:0!important;overflow:visible!important}}`;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+/** Рисует карточку. picture(w, h) отдаёт холст с подарком. */
+export async function draw({ url, name, picture, lang }) {
+  const c = el('canvas', { width: W, height: H }), g = c.getContext('2d'), t = T[lang] || T.ru, code = qr(url); await Promise.all([document.fonts.load('90px Yeseva', name || 'А'), document.fonts.load('500 40px Golos', t.scan.join(''))]);
+  g.fillStyle = '#fffdfb'; g.fillRect(0, 0, W, H); const p = await picture(W, PIC); g.drawImage(p, 0, 0, W, PIC);
+  const quiet = 4, unit = Math.max(3, Math.floor(620 / (code.size + quiet * 2))), side = unit * code.size, box = 620, x0 = 64 + (box - side) / 2, y0 = PIC + (H - PIC - side) / 2; g.fillStyle = '#1c0716'; for (let y = 0; y < code.size; y++) for (let x = 0; x < code.size; x++) if (code.dark(x, y)) g.fillRect(x0 + x * unit, y0 + y * unit, unit, unit);
+  const x = 742, wide = W - x - 70; g.fillStyle = INK; g.textAlign = 'left'; let px = 104, lines = []; const words = (name || '').trim().split(/\s+/).filter(Boolean); do { g.font = `${px}px Yeseva`; lines = []; for (const w of words) { const q = lines.length ? `${lines.at(-1)} ${w}` : w; if (lines.length && g.measureText(q).width <= wide) lines[lines.length - 1] = q; else lines.push(w); } px -= 4; } while (px > 30 && (lines.length > 3 || lines.some((l) => g.measureText(l).width > wide)));
+  const lh = (px + 4) * 1.12, top = PIC + 120 + px * 0.55; lines.forEach((l, i) => g.fillText(l, x, top + i * lh)); let q = 42; do g.font = `500 ${q--}px Golos`; while (q > 24 && t.scan.some((s) => g.measureText(s).width > wide)); const y1 = Math.max(top + Math.max(0, lines.length - 1) * lh + 96, PIC + 330); t.scan.forEach((s, i) => g.fillText(s, x, y1 + i * (q + 14)));
+  const im = new Image(); im.src = new URL('../img/logo.svg?v=3', import.meta.url).href; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, x - 6, H - 212, 260, 133); return { canvas: c, unit, code };
+}
+let css = false, busy = false;
+/** Окно с карточкой: посмотреть, сохранить, распечатать. */
+export async function card(o) {
+  if (busy) return; busy = true; const t = T[o.lang] || T.ru; if (!css) { document.head.append(el('style', { textContent: CSS })); css = true; }
+  const status = el('p', { className: 'status', textContent: t.wait }), hold = el('canvas', { width: W, height: H }), note = el('p', { className: 'qr-note' }); status.setAttribute('role', 'status');
+  const save = el('button', { type: 'button', className: 'btn', textContent: t.save, disabled: true }), one = el('button', { type: 'button', className: 'btn ghost', textContent: t.print, disabled: true }), four = el('button', { type: 'button', className: 'btn ghost', textContent: t.four, disabled: true });
+  const x = el('button', { type: 'button', className: 'qr-x' }); x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>'; x.setAttribute('aria-label', t.close);
+  const h = el('h2', { textContent: t.title, id: 'qr-t' }), d = el('dialog', { className: 'qr-dlg' }, x, h, el('p', { textContent: t.lead }), el('div', { className: 'qr-in' }, hold, el('div', {}, el('div', { className: 'acts' }, save, one, four), note, status))); d.setAttribute('aria-labelledby', 'qr-t'); document.body.append(d);
+  x.onclick = () => d.close(); d.onclick = (e) => { if (e.target === d) d.close(); }; d.addEventListener('close', () => d.remove()); d.showModal(); await new Promise((ok) => setTimeout(ok, 60));
+  try {
+    const { canvas, unit } = await draw(o); hold.getContext('2d').drawImage(canvas, 0, 0); status.textContent = ''; note.textContent = unit < 6 ? t.small : t.check; const png = () => new Promise((ok) => canvas.toBlob(ok, 'image/png'));
+    save.onclick = async () => { save.disabled = true; try { await give(await png(), 'kartochka.png', { box: status, take: t.take, done: t.saved }); } finally { save.disabled = false; } };
+    const print = async (n) => { const u = URL.createObjectURL(await png()), box = el('div', { className: 'qr-print' }), page = el('style', { textContent: n > 1 ? '@page{size:A4;margin:0}' : '@page{size:105mm 148mm;margin:0}' }); box.style.setProperty('--n', n > 1 ? 2 : 1); for (let i = 0; i < n; i++) box.append(el('img', { src: u, alt: '' })); document.head.append(page); document.body.append(box); await Promise.all([...box.children].map((i) => i.decode().catch(() => {}))); document.body.classList.add('qr-on');
+      const end = () => { document.body.classList.remove('qr-on'); box.remove(); page.remove(); URL.revokeObjectURL(u); }; addEventListener('afterprint', end, { once: true }); print.end = end; window.print(); };
+    one.onclick = () => print(1); four.onclick = () => print(4); save.disabled = one.disabled = four.disabled = false; save.focus({ preventScroll: true });
+  } catch (e) { console.warn('карточка:', e); status.textContent = t.fail; } finally { busy = false; }
+}

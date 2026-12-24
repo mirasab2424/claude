@@ -66,6 +66,10 @@ python3 -m http.server 8098 -d sites/orkhideya/public
 - Готовый подарок ссылкой: `shar/?for=wedding` (ключи `READY`), кнопки поводов на главной — `.why`. Свечи на торте гасит `blow()`, зажигает `light()` в `scene.js`.
 - Новая композиция: строка в `INSIDE`, модель в `inside.js`, название в `inside` (ru и kz), картинка `node tools/shar_shots.cjs in-<id>`. Проверка: `node tools/check_shar.mjs`.
 
+## Карточка в букет (`assets/kartochka.js`, `assets/qr.js`)
+
+Кнопка «Карточка в букет» есть во всех пяти разделах: картинка А6 (300 точек на дюйм) с подарком, именем и QR-кодом ссылки, печать по одной и по четыре на А4. QR свой, без библиотек; проверка — `node tools/check_qr.mjs`.
+
 ## «Объёмная открытка» (`public/otkrytka/`)
 
 Бумажная pop-up открытка: обложка с именем золотом, внутри слои, которые поднимаются при раскрытии. Ссылка `?k=…`, готовый вид — `?view=wedding&paper=sage&light=evening`.

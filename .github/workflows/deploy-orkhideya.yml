@@ -29,12 +29,13 @@ jobs:
       - name: Check
         run: |
           python3 -c "import json; json.load(open('sites/orkhideya/public/data/shop.json'))"
-          for f in app scenes flowers video; do node --check "sites/orkhideya/public/assets/$f.js"; done
+          for f in app scenes flowers video kartochka; do node --check "sites/orkhideya/public/assets/$f.js"; done
           node sites/orkhideya/tools/check_letters.mjs
           node sites/orkhideya/tools/check_pole.mjs
           node sites/orkhideya/tools/check_panno.mjs
           node sites/orkhideya/tools/check_shar.mjs
           node sites/orkhideya/tools/check_otkrytka.mjs
+          node sites/orkhideya/tools/check_qr.mjs
       - name: Upload by FTP
         id: ftp
         continue-on-error: true
