@@ -79,7 +79,7 @@ void main(){ vec3 e=normalize(cameraPosition-vP),n=normalize(vN); if(!gl_FrontFa
 
   /* ---------- земля под стеклом ---------- */
   function buildGround(winter, rad) {
-    for (const m of [...ground.children]) { ground.remove(m); m.geometry.dispose(); m.material.dispose(); }
+    for (const m of [...ground.children]) { ground.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose?.(); }
     const Q = rng(4), pts = [], n = 40, N = 96, pos = [], col = [], idx = [], c0 = new THREE.Color(winter ? '#dfe8f4' : '#23401f'), c1 = new THREE.Color(winter ? '#ffffff' : '#6f8f3e'), c = new THREE.Color();
     for (let i = 0; i <= n; i++) for (let j = 0; j <= N; j++) { const t = i / n, a = (j / N) * TAU, r = rad * 0.985 * t, x = cos(a) * r, z = sin(a) * r, y = heightAt(x, z, rad) + (winter ? 0 : (Q() - 0.5) * 0.03 * (j % N ? 1 : 0)); pos.push(x, y, z); c.copy(c0).lerp(c1, clamp(0.5 + sin(x * 5 + 1) * sin(z * 6) * 0.35 + (Q() - 0.5) * 0.4)); col.push(c.r, c.g, c.b); }
     for (let i = 0; i < n; i++) for (let j = 0; j < N; j++) { const q = i * (N + 1) + j; idx.push(q, q + 1, q + N + 1, q + 1, q + N + 2, q + N + 1); }
@@ -142,7 +142,7 @@ void main(){ vec3 e=normalize(cameraPosition-vP),n=normalize(vN); if(!gl_FrontFa
     const H2 = (top - low) / 2, need = max((H2 * 1.16 + 0.62 * sin(abs(pitch))) / half, 2.75 / (half * camera.aspect)) + 1.6; camera.position.set(0, cy + sin(pitch) * need, cos(pitch) * need); camera.lookAt(0, cy, 0); camera.setViewOffset(f.w, f.h, -f.x, -f.y, w, h);
     const px = (f.h * renderer.getPixelRatio()) / (2 * half); flakes.material.uniforms.uS.value = px; glow.material.uniforms.uS.value = px; bokeh.material.uniforms.uS.value = min(w, h) * renderer.getPixelRatio() * 0.085;
   }
-  function setFrame(rect) { const c = canvas.getBoundingClientRect(); if (!stage.resize()) return; size = [c.width, c.height]; frame = { x: rect.left - c.left, y: rect.top - c.top, w: max(40, rect.width), h: max(40, rect.height) }; aim(); dirty = true; }
+  function setFrame(rect) { if (filming) return; const c = canvas.getBoundingClientRect(); if (!stage.resize()) return; size = [c.width, c.height]; frame = { x: rect.left - c.left, y: rect.top - c.top, w: max(40, rect.width), h: max(40, rect.height) }; aim(); dirty = true; }
   function tick(t, dt) {
     energy *= exp(-dt * 0.42); if (energy < 0.004) energy = 0; frost += clamp(frostGoal - frost, -dt * 0.42, dt * 2); U.uFrost.value = frost; grow += clamp(growGoal - grow, -dt * 2, dt * 0.95); pose();
     if (!drag) { yaw += vel * dt; vel *= exp(-dt * 2.6); idle += dt; if (!calm && idle > 3) yaw += spin ? spin * dt : (sin(t * 0.35) * 0.3 - Math.atan2(sin(yaw), cos(yaw))) * (1 - exp(-dt * 0.8)); }
@@ -151,7 +151,7 @@ void main(){ vec3 e=normalize(cameraPosition-vP),n=normalize(vN); if(!gl_FrontFa
     const need = !calm || dirty || drag || abs(vel) > 0.01 || energy > 0.02 || abs(tiltV) > 0.01 || frost !== frostGoal || grow !== growGoal; dirty = false; return need;
   }
   let on = false, raf = 0, last = 0, clock = 0;
-  const run = (now) => { raf = 0; if (!on || document.hidden) return; const dt = min(0.05, max(0, (now - last) / 1000)); last = now; clock += dt; if (tick(clock, dt)) stage.render(); raf = requestAnimationFrame(run); };
+  let filming = null; const run = (now) => { raf = 0; if (filming) return; if (!on || document.hidden) return; const dt = min(0.05, max(0, (now - last) / 1000)); last = now; clock += dt; if (tick(clock, dt)) stage.render(); raf = requestAnimationFrame(run); };
   const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(run); } };
   new IntersectionObserver((l) => { on = l.at(-1).isIntersecting; if (on) kick(); }).observe(canvas); document.addEventListener('visibilitychange', kick);
 
@@ -170,6 +170,12 @@ void main(){ vec3 e=normalize(cameraPosition-vP),n=normalize(vN); if(!gl_FrontFa
     closed() { frost = frostGoal = 1; grow = growGoal = 0; energy = 0; yaw = vel = 0; dirty = true; },
     open() { shake(1); frostGoal = 0; growGoal = 1; if (calm) { frost = 0; grow = 1; } dirty = true; return new Promise((ok) => setTimeout(ok, calm ? 0 : 2300)); },
     rest() { frost = frostGoal = 0; growGoal = grow = 1; dirty = true; },
+    /** Съёмка: сцена рисуется в размере видео, кадры отдаёт next(секунда, шаг). done() возвращает всё на место. */
+    film(w, h, r) {
+      const keep = { frame, size, ratio: renderer.getPixelRatio(), pitch, yaw }; filming = keep; renderer.setPixelRatio(1); renderer.setSize(w, h, false); size = [w, h]; frame = r; pitch = 0.16; aim(); frost = frostGoal = 1; grow = growGoal = 0; energy = 0; let opened = false;
+      return { next(t, dt) { if (!opened && t > 0.9) { opened = true; shake(1); frostGoal = 0; growGoal = 1; if (calm) { frost = 0; grow = 1; } } idle = 0; vel = 0; yaw = Math.sin(t * 0.75 - 0.6) * 0.42; const n = Math.ceil(dt / 0.04) || 1; for (let i = 0; i < n; i++) { clock += dt / n; dirty = true; tick(clock, dt / n); } stage.render(); return canvas; },
+        done() { filming = null; renderer.setPixelRatio(keep.ratio); stage.resize(); ({ frame, size, pitch, yaw } = keep); frost = frostGoal = 0; grow = growGoal = 1; aim(); dirty = true; kick(); } };
+    },
     /** Кадр w×h, шар в прямоугольнике r — для картинки. */
     snapshot(w, h, r, storm = 0) {
       const keep = { frame, size, ratio: renderer.getPixelRatio(), yaw, frost, grow, pitch, bk: bokeh.visible }; renderer.setPixelRatio(1); renderer.setSize(w, h, false); size = [w, h]; frame = r; pitch = 0.16; aim(); body.rotation.y = 0; root.rotation.z = 0; U.uFrost.value = 0; grow = 1; pose(); if (storm) { energy = storm; for (let i = 0; i < 70; i++) { energy = storm; fly(clock + i * 0.04, 0.04); } }

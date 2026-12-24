@@ -24,6 +24,8 @@ export function box() {
     /** Звон стекла, когда шар встряхнули. */
     chime() { if (!wake()) return; const t = ac.currentTime; [12, 19, 16, 24].forEach((n, k) => strike(n, t + 0.02 + k * 0.055, 0.35)); },
     hush(h) { if (ac) { if (h) ac.suspend(); else if (on) { at = Math.max(at, ac.currentTime + 0.1); ac.resume(); } } },
+    /** Звук шкатулки дорожкой для видео. */
+    track() { if (!wake()) return null; const d = ac.createMediaStreamDestination(); bus.connect(d); return d.stream.getAudioTracks()[0]; },
     set on(v) { on = v; if (!v) { stop(); ac?.suspend(); } }, get playing() { return playing; },
   };
 }
