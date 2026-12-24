@@ -32,6 +32,7 @@ jobs:
           for f in app scenes flowers; do node --check "sites/orkhideya/public/assets/$f.js"; done
           node sites/orkhideya/tools/check_letters.mjs
           node sites/orkhideya/tools/check_pole.mjs
+          node sites/orkhideya/tools/check_panno.mjs
       - name: Upload by FTP
         id: ftp
         continue-on-error: true
@@ -77,3 +78,4 @@ jobs:
           # «Букет из имени»: письмо в ссылке должно пережить перезагрузку, которую хостинг делает при первом заходе
           node smoke.cjs "http://orkhideya.likesyou.org/imya/?k=CFiDfI2FlgBnio-CfX6ZAGoCZoh7lYYCfIh9iIYD" "" "html[data-mode=closed].live3d #open"
           node smoke.cjs "http://orkhideya.likesyou.org/pole/?k=AQAO0J7RgNGF0LjQtNC10Y8K0JzQuNGA0LDRgQ" "" "html[data-mode=low].live3d #up"
+          node smoke.cjs "http://orkhideya.likesyou.org/panno/?k=AAABAArQnNCw0YDQuNGPAAAAAA" "" "html[data-mode=closed].live3d #open"

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Панно с именем — «Орхидея», Тараз</title>
+<meta name="description" content="Напишите имя, и вокруг него соберётся объёмное панно из цветов. Отправьте его ссылкой или скачайте картинкой.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b212b">
+<meta property="og:title" content="Вам цветочное панно с именем">
+<meta property="og:description" content="Откройте, и цветы соберутся вокруг имени у вас на глазах.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/panno/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=14">
+<link rel="stylesheet" href="panno.css?v=1">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
+<link rel="modulepreload" href="../vendor/three/three.module.min.js">
+<link rel="modulepreload" href="scene.js?v=1">
+<link rel="modulepreload" href="craft.js?v=1">
+<link rel="modulepreload" href="layout.js?v=1">
+<link rel="modulepreload" href="codec.js?v=1">
+<link rel="preload" href="fonts.json?v=1" as="fetch" crossorigin>
+</head>
+<body>
+<main id="app">
+  <canvas id="c" role="img" aria-label="Панно в 3D"></canvas>
+  <header class="bar">
+    <a href="../" class="logo"><img src="../img/logo-white.svg?v=3" alt="Орхидея" width="98" height="50"></a>
+    <div class="lang" role="group" aria-label="Язык / Тіл"><button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button></div>
+  </header>
+  <div class="frame" id="frame"></div>
+  <p class="plain" id="plain" hidden></p>
+  <p class="nogl3" id="nogl" hidden data-t="nogl">Этот браузер не показывает 3D, поэтому панно не видно. Отправить его всё равно можно.</p>
+
+  <section class="tools" id="tools">
+    <button type="button" class="fold" id="fold" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+    <div class="row write"><h1><label for="name" data-t="title">Панно с именем</label></h1><input id="name" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Орхидея" enterkeyhint="done">
+      <button type="button" class="pill" id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 8.5A8 8 0 0 0 5 9M4.5 15.5A8 8 0 0 0 19 15M19.8 4v4.8H15M4.2 20v-4.8H9"/></svg><span data-t="shuffle">Собрать иначе</span></button></div>
+    <div class="row foot">
+      <div class="seg" id="styles" role="group"></div><div class="dots" id="themes" role="group"></div>
+      <div class="seg fonts" id="fonts" role="group"></div>
+      <button type="button" class="btn" id="next" data-t="next">Отправить</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <section class="cover" id="cover" hidden><p id="cover-from"></p><button type="button" class="btn" id="open" data-t="open">Открыть панно</button></section>
+  <section class="after" id="after" hidden tabindex="-1"><p class="wish" id="after-text"></p><p id="after-from"></p><div class="acts" id="after-acts"></div></section>
+
+  <dialog id="dlg" aria-labelledby="dlg-t">
+    <form method="dialog"><button class="round x" id="dlg-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+    <h2 id="dlg-t" data-t="sendT">Отправить панно</h2>
+    <p data-t="sendS">Получатель нажмёт «Открыть», и цветы соберутся вокруг имени у него на глазах.</p>
+    <label class="note"><span data-t="text">Несколько слов</span><textarea id="text" rows="2" maxlength="160"></textarea></label>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <div class="acts"><button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button><button type="button" class="btn ghost" id="preview" data-t="preview">Посмотреть, как откроется</button></div>
+    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="story" data-t="story">Картинка для сторис</button><button type="button" class="link" id="card" data-t="card">Картинка-открытка</button></div>
+    <p class="status" id="dlg-status" role="status"></p>
+    <p class="fine" data-t="fine">Имя и слова хранятся только в самой ссылке. Прочитать их сможет любой, у кого она есть.</p>
+  </dialog>
+</main>
+<script type="module" src="panno.js?v=1"></script>
+</body>
+</html>

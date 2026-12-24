@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=13">
+<link rel="stylesheet" href="assets/style.css?v=14">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -28,6 +28,7 @@
   <nav>
     <a href="#about" data-t="navAbout">О магазине</a>
     <a href="imya/" data-t="navName">Букет из имени</a>
+    <a href="panno/" data-t="navPanno">Панно с именем</a>
     <a href="#builder" data-t="navBuilder">Собрать букет</a>
     <a href="#ideas" data-t="navIdeas">Идеи</a>
     <a href="#care" data-t="navCare">Уход</a>
@@ -57,6 +58,18 @@
       <h2 data-t="gTitle">Букет, который приходит ссылкой</h2>
       <p class="sub" data-t="gText">Напишите имя и пару слов. Получатель откроет конверт с печатью, и цветы распустятся у него на экране, по одному на каждую букву. Понравится, такой же живой соберут в магазине.</p>
       <a class="btn" href="imya/" data-t="gBtn">Составить письмо</a>
+    </div>
+  </section>
+
+  <section class="gift panno">
+    <div class="pair">
+      <a href="panno/?style=paper"><img src="panno/img/home-paper.webp?v=1" alt="Панно из бумажных цветов с именем Аружан" width="900" height="1120" loading="lazy"></a>
+      <a href="panno/?style=lush"><img src="panno/img/home-lush.webp?v=1" alt="Яркое панно с маками и именем Мария" width="900" height="1120" loading="lazy"></a>
+    </div>
+    <div>
+      <h2 data-t="nTitle">Панно с именем</h2>
+      <p class="sub" data-t="nText">Напишите имя, и вокруг него соберутся объёмные цветы: из бумаги с золотом или сочные, на чёрном. Панно поворачивается за пальцем. Его можно отправить ссылкой или скачать картинкой для сторис.</p>
+      <a class="btn" href="panno/" data-t="nBtn2">Собрать панно</a>
     </div>
   </section>
 
@@ -144,6 +157,6 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=16"></script>
+<script type="module" src="assets/app.js?v=17"></script>
 </body>
 </html>

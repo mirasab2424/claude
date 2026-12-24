@@ -80,6 +80,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 «Букет из имени» — `sites/orkhideya/public/imya/` (только на первом сайте; буква = цветок, письмо ссылкой `?k=…`, порядок в `letters.js` не менять, иначе сломаются старые ссылки).
 «Поле с посланием» — там же, `public/pole/` (рисунок и слово цветами на лугу, `?k=…`, порядок в `codec.js`, `decor.js`, `land.js` тоже не менять;
 декор — `props.js`, рельеф и вода — `land.js`, готовые поля — `examples.js`, места (луг, Север, парк, город, горы) — `places.js` и `scenery.js`, порядок мест не менять).
+«Панно с именем» — там же, `public/panno/` (имя 3D-буквами в цветах, стили «Бумага» и «Краски», `?k=…`; порядок `STYLES`, `FONTS` в `codec.js` не менять;
+раскладка — `layout.js`, цветы и палитры — `craft.js`, контуры букв — `fonts.json` из `tools/panno_font.py`).
 
 Объединённый сайт `sites/orkhideya-catalog/` → orkhideya.loveslife.biz: каталог с живыми фото + 3D-конструктор + общая корзина. Товары —
 `public/data/catalog.json` (`price: null` = «Цена по запросу»; `spec` — похожий букет для 3D), фото пока стоковые (`img/CREDITS.txt`), в карточках только
