@@ -1,5 +1,5 @@
 // «Цветы под стеклом»: из чего собирается шар и как он едет в ссылке. Порядок списков не менять, новое — в конец: на нём держатся старые ссылки.
-export const INSIDE = ['rose', 'orchid', 'vase', 'tulips', 'meadow', 'bear', 'spruce', 'house', 'sakura', 'heart', 'cake', 'yurt'];
+export const INSIDE = ['rose', 'orchid', 'vase', 'tulips', 'meadow', 'bear', 'spruce', 'house', 'sakura', 'heart', 'cake', 'yurt', 'arch', 'basket'];
 export const GLASS = ['globe', 'dome'];
 export const BASES = ['walnut', 'marble', 'gold', 'black'];
 export const AIR = ['snow', 'petals', 'gold'];
