@@ -38,3 +38,5 @@ $('#dates').onsubmit = (e) => { e.preventDefault(); const p = plan(); if (!p) re
 $('#d-google').onclick = () => { const p = plan(); if (p) open(google(p), '_blank', 'noopener'); };
 
 const draw = () => { occasions(); mine(); dates(); }; draw(); document.addEventListener('lang', draw); addEventListener('pageshow', mine); addEventListener('storage', mine);
+/* остальные подарки — карточками, подробно по кнопке */
+$('#tell').onclick = () => { $('#later').classList.add('on'); $('#tell').hidden = true; const h = $('#later .gift h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); $('#later').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };

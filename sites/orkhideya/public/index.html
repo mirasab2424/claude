@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=30">
+<link rel="stylesheet" href="assets/style.css?v=31">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -21,6 +21,7 @@
 <link rel="modulepreload" href="assets/bouquet.js?v=4">
 <link rel="modulepreload" href="assets/blooms.js?v=4">
 <link rel="preload" href="data/logo.json?v=3" as="fetch" crossorigin>
+<noscript><style>#later{display:block!important}#tell{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#builder" data-t="skip">Сразу к букету</a>
@@ -118,6 +119,22 @@
     </div>
   </section>
 
+  <section class="povod more8">
+    <h2 data-t="m8Title">Ещё восемь подарков</h2>
+    <div class="cards4">
+      <a href="shkatulka/"><img src="shkatulka/img/home-1.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_box">Музыкальная шкатулка</span></a>
+      <a href="tort/"><img src="tort/img/home-1.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_tort">Торт со свечами</span></a>
+      <a href="salut/"><img src="pics/povod/salut-city.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_salut">Салют с именем</span></a>
+      <a href="otkrytka/"><img src="otkrytka/img/home-1.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_otk">Объёмная открытка</span></a>
+      <a href="shar/"><img src="shar/img/home-2.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="e_shar">Цветы под стеклом</span></a>
+      <a href="imya/"><img src="imya/img/pismo.webp?v=4" alt="" width="400" height="500" loading="lazy"><span data-t="e_imya">Букет из имени</span></a>
+      <a href="panno/"><img src="panno/img/t-bouquet.webp?v=2" alt="" width="400" height="500" loading="lazy"><span data-t="e_panno">Панно с именем</span></a>
+      <a href="pole/"><img src="pole/img/home-park.webp?v=2" alt="" width="400" height="500" loading="lazy"><span data-t="e_pole">Поле с посланием</span></a>
+    </div>
+    <button type="button" class="btn ghost" id="tell" aria-expanded="false" aria-controls="later" data-t="m8Btn">Рассказать о каждом</button>
+  </section>
+
+  <div id="later">
   <section class="gift shkatulka">
     <div class="pair">
       <a href="shkatulka/?figure=dancer&amp;tone=blush"><img src="shkatulka/img/home-1.webp?v=1" alt="Шкатулка из ореха с балериной, внутри крышки имя Аяулым" width="900" height="1120" loading="lazy"></a>
@@ -214,6 +231,7 @@
       <a class="btn" href="pole/" data-t="pBtn">Вырастить поле</a>
     </div>
   </section>
+  </div>
 
   <section class="gift alive">
     <a href="otkrytka/"><img src="pics/kartochka.webp?v=1" alt="Живой букет, в котором лежит карточка с QR-кодом и именем Аяулым" width="1200" height="1000" loading="lazy"></a>
@@ -296,7 +314,7 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=39"></script>
-<script type="module" src="assets/podbor.js?v=8"></script>
+<script type="module" src="assets/app.js?v=40"></script>
+<script type="module" src="assets/podbor.js?v=9"></script>
 </body>
 </html>
