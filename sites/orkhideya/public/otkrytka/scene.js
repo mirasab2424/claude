@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { shop, tint, parts, glyph } from '../panno/craft.js?v=5';
 import { letters, clean } from '../panno/layout.js?v=3';
-import { layersOf, cover, WIDE, DEEP } from './views.js?v=1';
+import { layersOf, cover, WIDE, DEEP } from './views.js?v=2';
 
 /** Бумага: sheets — от дальнего слоя к ближнему, bg — стол, dim — стол вечером. light — тёмные надписи поверх фона. */
 export const LOOK = {

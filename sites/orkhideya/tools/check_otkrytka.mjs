@@ -9,7 +9,7 @@ for (const bad of ['', 'x', 'AQ', 'AWMAAAAA', 'AgAAAAAA', '%%%']) assert.equal(c
 assert.equal([...c.decode(c.encode({ ...c.decode('AQICAAEC0JDRjwAA'), name: 'я'.repeat(99) })).name].length, c.LIMIT.name);
 const src = read('otkrytka.js'), block = (name) => [...src.matchAll(new RegExp(`\\b${name}: \\{([^}]*)\\}`, 'g'))].map((x) => x[1]).slice(0, 2);
 for (const [k, l] of [...c.LISTS, ['wish', c.VIEWS]]) assert(block(k).length === 2 && block(k).every((b) => l.every((v) => b.includes(`${v}: '`))), k);
-const fit = src.match(/const FIT = \{(.*)\};/)[1]; for (const v of c.VIEWS) { const m = fit.match(new RegExp(`${v}: \\{ paper: '(\\w+)', tune: '(\\w+)' \\}`)); assert(m && c.PAPERS.includes(m[1]) && c.TUNES.includes(m[2]), v); assert(fs.existsSync(new URL(`../public/otkrytka/img/${v}.webp`, import.meta.url)), v); }
+const fit = src.match(/const FIT = \{(.*)\}, LAMP/)[1]; for (const v of c.VIEWS) { const m = fit.match(new RegExp(`${v}: \\{ paper: '(\\w+)', tune: '(\\w+)' \\}`)); assert(m && c.PAPERS.includes(m[1]) && c.TUNES.includes(m[2]), v); assert(fs.existsSync(new URL(`../public/otkrytka/img/${v}.webp`, import.meta.url)), v); }
 // цвет стола на странице и в 3D один и тот же
 const scene = read('scene.js'), desk = src.match(/const DESK = \{(.*)\};/)[1]; for (const p of c.PAPERS) { const [, bg, dim] = scene.match(new RegExp(`${p}: \\{ bg: '(#\\w+)', dim: '(#\\w+)'`)); assert(desk.includes(`${p}: ['${bg}', '${dim}'`), p); }
 // все слои помещаются в закрытую открытку

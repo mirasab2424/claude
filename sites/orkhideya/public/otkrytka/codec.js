@@ -1,5 +1,5 @@
 // «Объёмная открытка»: из чего она состоит и как едет в ссылке. Порядок списков не менять, новое — в конец: на нём держатся старые ссылки.
-export const VIEWS = ['garden', 'steppe', 'winter', 'swans', 'cake', 'wedding', 'orchids', 'eight'];
+export const VIEWS = ['garden', 'steppe', 'winter', 'swans', 'cake', 'wedding', 'orchids', 'eight', 'sea', 'baby', 'flight', 'city'];
 export const PAPERS = ['powder', 'emerald', 'night', 'wine', 'sage', 'mist'];
 export const FONTS = ['italic', 'script', 'serif'];
 export const LIGHTS = ['day', 'evening'];
