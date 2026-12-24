@@ -80,3 +80,11 @@ footer p:last-child{max-width:62ch}
 }
 @media (prefers-reduced-motion:reduce){.note-card *,.tag>span{animation:none}}
 .scene canvas.filming{object-fit:contain}.link:disabled{opacity:.5;cursor:default}
+/* письмо «Букета из имени» на телефоне боком: цветы слева, слова справа */
+@media (max-height:480px) and (max-width:899px) and (min-aspect-ratio:1){
+  html[data-mode=open]:has(#card-letters) .frame{margin:8px 56% 8px 0}
+  html:has(#card-letters) .note-card{left:44%;right:0;top:0;bottom:0;padding:16px 72px 16px 0;text-align:left;display:flex;flex-direction:column;justify-content:safe center;overflow:auto}
+  html:has(#card-letters) .note-card h2{font-size:32px}html:has(#card-letters) #card-text{margin:8px 0 0;font-size:16px}html:has(#card-letters) #card-from{margin-top:4px}
+  html:has(#card-letters) #card-letters{flex-wrap:nowrap;justify-content:flex-start;overflow:auto hidden;flex:none}html:has(#card-letters) #card-letters button{min-width:56px;padding:2px}html:has(#card-letters) #card-letters img{width:34px;height:34px}html:has(#card-letters) #card-letters b{font-size:20px}
+  html:has(#card-letters) .note-card .acts{justify-content:flex-start;margin-top:10px;gap:4px 12px}html:has(#card-letters) .note-card .btn{min-height:44px;padding:0 18px;font-size:15px}
+}
