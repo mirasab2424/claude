@@ -1,5 +1,5 @@
 // Сцена «Букет из имени»: букет, где у каждой буквы свой цветок, конверт с печатью, раскрытие бутонов, воздух (светлячки, лепестки, снег).
-import { THREE, makeStage, buildBouquet, frameBouquet, petalMaterial, living } from '../assets/blooms.js?v=1';
+import { THREE, makeStage, buildBouquet, frameBouquet, petalMaterial, living } from '../assets/blooms.js?v=2';
 import { specOf } from './letters.js?v=2';
 
 const PITCH = 0.86, TAU = Math.PI * 2;
@@ -174,7 +174,7 @@ export async function createScene(canvas, { calm = false } = {}) {
   let on = false, raf = 0, last = 0, clock = 0;
   const run = (now) => { raf = 0; if (!on || document.hidden) return; const dt = Math.min(0.06, Math.max(0, (now - last) / 1000)); last = now; clock += dt; if (tick(clock, dt)) stage.render(); raf = requestAnimationFrame(run); };
   const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(run); } };
-  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) kick(); }).observe(canvas); document.addEventListener('visibilitychange', kick);
+  new IntersectionObserver((list) => { on = list.at(-1).isIntersecting; if (on) kick(); }).observe(canvas); document.addEventListener('visibilitychange', kick);
 
   canvas.addEventListener('pointerdown', (e) => { if (e.button) return; drag = { x: e.clientX, t: performance.now() }; vel = 0; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => { if (!drag) return; const now = performance.now(), d = (e.clientX - drag.x) * 0.009; yaw += d; vel = d / Math.max(0.008, (now - drag.t) / 1000); drag = { x: e.clientX, t: now }; idle = 0; });

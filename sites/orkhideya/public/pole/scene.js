@@ -260,7 +260,7 @@ void main(){ vec2 at=iA.xy*(uPlace>0?.74:1.); bool in_=onLand(at); vec3 mk=in_?t
   }
   const run = (now) => { raf = 0; if (!on || document.hidden) return; const dt = Math.min(0.06, Math.max(0, (now - last) / 1000)); ease(now - last); last = now; tick(dt); raf = requestAnimationFrame(run); };
   const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(run); } };
-  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) kick(); }).observe(canvas); document.addEventListener('visibilitychange', kick);
+  new IntersectionObserver((list) => { on = list.at(-1).isIntersecting; if (on) kick(); }).observe(canvas); document.addEventListener('visibilitychange', kick);
   U.uWind.value = calm ? 0.35 : 1; setTime('dawn'); flutter(1);
 
   return {

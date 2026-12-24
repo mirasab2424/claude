@@ -15,18 +15,18 @@ const KZ = {
 };
 const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
 const UI = {
-  ru: { moreKinds: 'Ещё 11 видов цветов', title: document.title, send: 'Отправить в WhatsApp', copy: 'Скопировать заявку', link: 'Скопировать ссылку на букет', gis: 'Открыть в 2ГИС', call: 'Позвонить', insta: 'Instagram', address: 'Адрес', hours: 'Часы работы', phone: 'Телефон', cityFact: 'Город', delivery: 'Доставка', payment: 'Оплата', soon: 'уточняется', slots: ['Фото: витрина или вход', 'Фото: букет крупно', 'Фото: флорист за работой', 'Фото: букет у покупателя', 'Видео: 10–15 секунд'], photo: 'Фото магазина «Орхидея»',
+  ru: { moreKinds: 'Ещё 15 видов цветов', title: document.title, send: 'Отправить в WhatsApp', copy: 'Скопировать заявку', link: 'Скопировать ссылку на букет', gis: 'Открыть в 2ГИС', call: 'Позвонить', insta: 'Instagram', address: 'Адрес', hours: 'Часы работы', phone: 'Телефон', cityFact: 'Город', delivery: 'Доставка', payment: 'Оплата', soon: 'уточняется', slots: ['Фото: витрина или вход', 'Фото: букет крупно', 'Фото: флорист за работой', 'Фото: букет у покупателя', 'Видео: 10–15 секунд'], photo: 'Фото магазина «Орхидея»',
     copied: 'Заявка скопирована. Вставьте её в сообщение магазину.', linked: 'Ссылка скопирована.', failed: 'Не получилось скопировать. Выделите текст вручную:', empty: 'Добавьте хотя бы один цветок.', pick: 'В WhatsApp выберите чат магазина и нажмите «Отправить».', end: 'Подскажите, пожалуйста, наличие и цену.', hello: 'Здравствуйте! Хочу такой букет:', green: 'Зелень', wrap: 'Упаковка', note: 'Пожелание', see: 'Посмотреть в 3D', less: 'меньше', more: 'больше', max: 'Это максимум для одной заявки: 999 цветов.', shown: 'В 3D показан 101 цветок, в заявке будет всё количество.', qty: 'количество' },
-  kz: { moreKinds: 'Тағы 11 гүл түрі', title: 'Орхидея — Тараздағы гүл дүкені', send: 'WhatsApp арқылы жіберу', copy: 'Өтінімді көшіру', link: 'Гүлдесте сілтемесін көшіру', gis: '2ГИС-те ашу', call: 'Қоңырау шалу', insta: 'Instagram', address: 'Мекенжай', hours: 'Жұмыс уақыты', phone: 'Телефон', cityFact: 'Қала', delivery: 'Жеткізу', payment: 'Төлем', soon: 'нақтылануда', slots: ['Фото: витрина немесе кіреберіс', 'Фото: гүлдесте жақыннан', 'Фото: флорист жұмыста', 'Фото: сатып алушының гүлдестесі', 'Видео: 10–15 секунд'], photo: '«Орхидея» дүкенінің фотосы',
+  kz: { moreKinds: 'Тағы 15 гүл түрі', title: 'Орхидея — Тараздағы гүл дүкені', send: 'WhatsApp арқылы жіберу', copy: 'Өтінімді көшіру', link: 'Гүлдесте сілтемесін көшіру', gis: '2ГИС-те ашу', call: 'Қоңырау шалу', insta: 'Instagram', address: 'Мекенжай', hours: 'Жұмыс уақыты', phone: 'Телефон', cityFact: 'Қала', delivery: 'Жеткізу', payment: 'Төлем', soon: 'нақтылануда', slots: ['Фото: витрина немесе кіреберіс', 'Фото: гүлдесте жақыннан', 'Фото: флорист жұмыста', 'Фото: сатып алушының гүлдестесі', 'Видео: 10–15 секунд'], photo: '«Орхидея» дүкенінің фотосы',
     copied: 'Өтінім көшірілді. Оны дүкенге хабарламаға қойыңыз.', linked: 'Сілтеме көшірілді.', failed: 'Көшіру мүмкін болмады. Мәтінді қолмен белгілеңіз:', empty: 'Кемінде бір гүл қосыңыз.', pick: 'WhatsApp-та дүкеннің чатын таңдап, «Жіберу» түймесін басыңыз.', end: 'Бар-жоғын және бағасын айтып жіберіңізші.', hello: 'Сәлеметсіз бе! Осындай гүлдесте алғым келеді:', green: 'Жасыл желек', wrap: 'Орама', note: 'Тілек', see: '3D түрінде көру', less: 'азайту', more: 'көбейту', max: 'Бір өтінімдегі ең көп сан — 999 гүл.', shown: '3D-де 101 гүл көрсетілген, өтінімде толық саны болады.', qty: 'саны' },
 };
 const N = {
   rose: ['Розы', 'Раушан'], peony: ['Пионы', 'Пион'], tulip: ['Тюльпаны', 'Қызғалдақ'], chrys: ['Хризантемы', 'Хризантема'], gerbera: ['Герберы', 'Гербера'], lily: ['Лилии', 'Лалагүл'], orchid: ['Орхидеи', 'Орхидея'],
-  sprayrose: ['Кустовые розы', 'Бұта раушан'], eustoma: ['Эустома', 'Эустома'], ranunculus: ['Ранункулюсы', 'Ранункулюс'], hydrangea: ['Гортензия', 'Гортензия'], carnation: ['Гвоздики', 'Қалампыргүл'], alstroemeria: ['Альстромерия', 'Альстромерия'], anemone: ['Анемоны', 'Анемон'], calla: ['Каллы', 'Калла'], sunflower: ['Подсолнухи', 'Күнбағыс'], iris: ['Ирисы', 'Құртқашаш'], camomile: ['Ромашки', 'Түймедақ'],
+  sprayrose: ['Кустовые розы', 'Бұта раушан'], eustoma: ['Эустома', 'Эустома'], ranunculus: ['Ранункулюсы', 'Ранункулюс'], hydrangea: ['Гортензия', 'Гортензия'], carnation: ['Гвоздики', 'Қалампыргүл'], alstroemeria: ['Альстромерия', 'Альстромерия'], anemone: ['Анемоны', 'Анемон'], calla: ['Каллы', 'Калла'], sunflower: ['Подсолнухи', 'Күнбағыс'], iris: ['Ирисы', 'Құртқашаш'], camomile: ['Ромашки', 'Түймедақ'], dahlia: ['Георгины', 'Георгин'], protea: ['Протея', 'Протея'], delphinium: ['Дельфиниум', 'Дельфиниум'], cotton: ['Хлопок', 'Мақта'],
   burgundy: ['бордовые', 'қою қызыл'], mauve: ['лавандовые', 'лаванда түсті'], coral: ['коралловые', 'маржан түсті'], blush: ['нежно-розовые', 'ашық қызғылт'], green: ['зелёные', 'жасыл'], bronze: ['бронзовые', 'қола түсті'], cream: ['кремовые', 'кілегей түсті'], violet: ['фиолетовые', 'күлгін'], edge: ['белые с фиолетовым краем', 'жиегі күлгін ақ'], blue: ['синие', 'көк'], moon: ['сиреневые', 'ақшыл күлгін'], plum: ['сливовые', 'қара өрік түсті'],
   red: ['красные', 'қызыл'], pink: ['розовые', 'қызғылт'], white: ['белые', 'ақ'], peach: ['персиковые', 'шабдалы түсті'], crimson: ['малиновые', 'таңқурай түсті'], yellow: ['жёлтые', 'сары'], purple: ['фиолетовые', 'күлгін'], lilac: ['сиреневые', 'ақшыл күлгін'], orange: ['оранжевые', 'қызғылт сары'], magenta: ['пурпурные', 'қызылкүрең'], lemon: ['лимонные', 'лимон түсті'],
-  eucalyptus: ['Эвкалипт', 'Эвкалипт'], gypsophila: ['Гипсофила', 'Гипсофила'], fern: ['Папоротник', 'Папоротник'], ruscus: ['Рускус', 'Рускус'], hypericum: ['Ягоды гиперикума', 'Гиперикум жидегі'], lavender: ['Лаванда', 'Лаванда'],
-  'w-kraft': ['Крафт', 'Крафт'], 'w-white': ['Белая', 'Ақ'], 'w-lilac': ['Сиреневая', 'Ақшыл күлгін'], 'w-green': ['Зелёная', 'Жасыл'], 'w-black': ['Чёрная', 'Қара'], 'w-blush': ['Пудровая', 'Опа түсті'], 'w-wine': ['Винная', 'Шарап түсті'], 'w-box': ['Шляпная коробка', 'Дөңгелек қорап'], 'w-basket': ['Корзина', 'Себет'], 'w-none': ['Без упаковки', 'Орамасыз'],
+  eucalyptus: ['Эвкалипт', 'Эвкалипт'], gypsophila: ['Гипсофила', 'Гипсофила'], fern: ['Папоротник', 'Папоротник'], ruscus: ['Рускус', 'Рускус'], hypericum: ['Ягоды гиперикума', 'Гиперикум жидегі'], lavender: ['Лаванда', 'Лаванда'], olive: ['Олива', 'Зәйтүн'], pampas: ['Пампасная трава', 'Пампас шөбі'],
+  'w-kraft': ['Крафт', 'Крафт'], 'w-white': ['Белая', 'Ақ'], 'w-lilac': ['Сиреневая', 'Ақшыл күлгін'], 'w-green': ['Зелёная', 'Жасыл'], 'w-black': ['Чёрная', 'Қара'], 'w-blush': ['Пудровая', 'Опа түсті'], 'w-wine': ['Винная', 'Шарап түсті'], 'w-box': ['Шляпная коробка', 'Дөңгелек қорап'], 'w-basket': ['Корзина', 'Себет'], 'w-sky': ['Голубая', 'Көкшіл'], 'w-vase': ['Стеклянная ваза', 'Шыны ваза'], 'w-none': ['Без упаковки', 'Орамасыз'],
 };
 const COLORS = { // те же ключи, что в blooms.js
   rose: { red: '#a80d24', pink: '#ec92b0', white: '#f3ead6', peach: '#f0a67c', burgundy: '#5d0a22', yellow: '#f4c433', mauve: '#b795cb', coral: '#ee6a55' },
@@ -47,9 +47,13 @@ const COLORS = { // те же ключи, что в blooms.js
   sunflower: { yellow: '#f4b412', lemon: '#f6dc58' },
   iris: { blue: '#3f45ae', violet: '#69379c', white: '#f6f4ee', yellow: '#f3c02a' },
   camomile: { white: '#fbfaf4' },
+  dahlia: { burgundy: '#6e0f28', peach: '#f2a878', pink: '#e884a8', white: '#f6f0e2', yellow: '#f3bd2a' },
+  protea: { pink: '#dd8a9c', red: '#b22c40', white: '#efe9d4' },
+  delphinium: { blue: '#4a64cc', violet: '#7c55bd', pink: '#eda6c2', white: '#f5f4ee' },
+  cotton: { white: '#f6f1e8' },
 };
-const GREENS = ['eucalyptus', 'gypsophila', 'fern', 'ruscus', 'hypericum', 'lavender'];
-const WRAPS = { kraft: '#b98f63', white: '#f4f0ee', lilac: '#c9a6d8', green: '#3f6b54', black: '#2b2430', blush: '#ecc4c4', wine: '#5d1230', box: '#f0dfe2', basket: '#a9763f', none: '' };
+const GREENS = ['eucalyptus', 'gypsophila', 'fern', 'ruscus', 'hypericum', 'lavender', 'olive', 'pampas'];
+const WRAPS = { kraft: '#b98f63', white: '#f4f0ee', lilac: '#c9a6d8', green: '#3f6b54', black: '#2b2430', blush: '#ecc4c4', wine: '#5d1230', box: '#f0dfe2', basket: '#a9763f', sky: '#a9c3de', vase: '#cfe3e4', none: '' };
 const IDEAS = [ // в дополнение к общим идеям из data/shop.json
   { id: 'cloud', ground: '#cfdcf2', name: { ru: 'Гортензии в шляпной коробке', kz: 'Қораптағы гортензия' }, spec: { flowers: [{ type: 'hydrangea', color: 'blue', count: 3 }, { type: 'eustoma', color: 'white', count: 5 }, { type: 'rose', color: 'mauve', count: 5 }], greens: ['eucalyptus'], wrap: 'box' } },
   { id: 'field', ground: '#efe0b4', name: { ru: 'Корзина с подсолнухами', kz: 'Күнбағыс салынған себет' }, spec: { flowers: [{ type: 'sunflower', color: 'yellow', count: 3 }, { type: 'camomile', color: 'white', count: 6 }, { type: 'iris', color: 'blue', count: 4 }], greens: ['hypericum', 'fern'], wrap: 'basket' } },
@@ -57,6 +61,8 @@ const IDEAS = [ // в дополнение к общим идеям из data/sh
   { id: 'anemone', ground: '#d8cfdd', name: { ru: 'Анемоны и каллы', kz: 'Анемон мен калла' }, spec: { flowers: [{ type: 'anemone', color: 'white', count: 7 }, { type: 'calla', color: 'plum', count: 5 }, { type: 'ranunculus', color: 'white', count: 5 }], greens: ['ruscus'], wrap: 'black' } },
   { id: 'coral', ground: '#f7cfc0', name: { ru: 'Коралловый, коллеге', kz: 'Әріптеске, маржан түсті' }, spec: { flowers: [{ type: 'rose', color: 'coral', count: 5 }, { type: 'alstroemeria', color: 'orange', count: 4 }, { type: 'gerbera', color: 'peach', count: 4 }], greens: ['ruscus'], wrap: 'white' } },
   { id: 'wine', ground: '#dcbcc4', name: { ru: 'Винный, на годовщину', kz: 'Мерейтойға, шарап түсті' }, spec: { flowers: [{ type: 'rose', color: 'burgundy', count: 9 }, { type: 'carnation', color: 'pink', count: 5 }, { type: 'orchid', color: 'blush', count: 3 }], greens: ['eucalyptus', 'hypericum'], wrap: 'wine' } },
+  { id: 'autumn', ground: '#ecd3bd', name: { ru: 'Георгины и протея в вазе', kz: 'Вазадағы георгин мен протея' }, spec: { flowers: [{ type: 'rose', color: 'peach', count: 4 }, { type: 'dahlia', color: 'burgundy', count: 5 }, { type: 'protea', color: 'pink', count: 3 }, { type: 'cotton', color: 'white', count: 2 }], greens: ['olive', 'pampas'], wrap: 'vase' } },
+  { id: 'sky', ground: '#cddcec', name: { ru: 'Дельфиниум и белые розы', kz: 'Дельфиниум мен ақ раушан' }, spec: { flowers: [{ type: 'rose', color: 'white', count: 7 }, { type: 'delphinium', color: 'blue', count: 6 }, { type: 'dahlia', color: 'white', count: 3 }], greens: ['eucalyptus'], wrap: 'sky' } },
 ];
 const MAX = 999;   // предел заявки
 const SHOWN = 101; // столько цветов рисуем в 3D, больше — пропорционально
@@ -134,7 +140,7 @@ function rows() {
     });
     const sync = () => { less.disabled = get() < 1; more.disabled = fullTotal() >= MAX; if (document.activeElement !== field) field.value = get(); };
     syncers.push(sync); sync();
-    return el('div', { className: 'fl' }, el('img', { src: `pics/${type}.webp?v=1`, alt: '', width: 56, height: 56, loading: 'lazy' }), el('b', { textContent: name(type) }), sw, el('div', { className: 'step' }, less, field, more));
+    return el('div', { className: 'fl' }, el('img', { src: `pics/${type}.webp?v=2`, alt: '', width: 56, height: 56, loading: 'lazy' }), el('b', { textContent: name(type) }), sw, el('div', { className: 'step' }, less, field, more));
   }));
 }
 function chips() {
@@ -185,7 +191,7 @@ function draw() {
 /* ---------- остальное ---------- */
 function ideas() {
   $('#grid').replaceChildren(...[...shop.ideas, ...IDEAS].map((x) => {
-    const pic = el('span', { className: 'pic' }, el('img', { src: `pics/idea-${x.id}.webp?v=1`, alt: '', width: 720, height: 720, loading: 'lazy' })); pic.style.setProperty('--g', x.ground);
+    const pic = el('span', { className: 'pic' }, el('img', { src: `pics/idea-${x.id}.webp?v=2`, alt: '', width: 720, height: 720, loading: 'lazy' })); pic.style.setProperty('--g', x.ground);
     return el('button', { type: 'button', className: 'idea', onclick: () => { load(x.spec); changed(null); $('#builder').scrollIntoView(); } }, pic, el('b', { textContent: x.name[lang] }));
   }));
 }
@@ -227,7 +233,7 @@ if (fromHash()) $('#builder').scrollIntoView();
 addEventListener('hashchange', () => { const s = fromHash(); if (s) { load(s); changed(); } });
 
 try {
-  const [{ startHero }, { startBouquet }] = await Promise.all([import('./scenes.js?v=10'), import('./bouquet.js?v=1')]);
+  const [{ startHero }, { startBouquet }] = await Promise.all([import('./scenes.js?v=10'), import('./bouquet.js?v=2')]);
   startHero($('#hero'), () => $('.hero').classList.add('live')).catch((e) => { console.warn('3D-логотип недоступен:', e); $('.hero').classList.add('flat'); });
   view = startBouquet($('#bouquet'));
   draw();

@@ -1,4 +1,4 @@
-// Цветы для букетов второго сайта: 18 видов, зелень, упаковка и сцена. Всё считается формулами, файлов моделей нет.
+// Цветы для букетов второго сайта: 22 вида, зелень, упаковка и сцена. Всё считается формулами, файлов моделей нет.
 // Только для «Вашего букета» и «Букета из имени»: общий с каталогом flowers.js не трогаем. Цветок стоит в (0,0,0), «лицо» по +Y.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -197,7 +197,32 @@ function camomile(b, [deep, body, tip], R) {
   for (let i = 0; i < 12; i++) leafOn(b, i * GOLD, 0.34, 0.016, 0.5, -0.2, { y0: -0.24 + (i % 3) * 0.1, nu: 2, nv: 5 });
 }
 
+function dahlia(b, [deep, body, tip], R) {
+  calyx(b, 0.2, -0.16, 0.0); dome(b, 0.27, 0.0, 1.25, lerp(deep, body, 0.5), deep, 14, 0.5); const n = b.n(118, 66); for (let i = 0; i < n; i++) { const f = i / (n - 1), g = f ** 0.62, y = mix(0.4, -0.02, g ** 1.7), e = mix(1.5, -0.12, g ** 0.9); petal(b, { a: i * GOLD + (R() - 0.5) * 0.08, L: mix(0.16, 0.36, g) * (0.95 + R() * 0.1), W: mix(0.042, 0.092, g), e0: e + 0.1, e1: e + mix(0.6, -0.05, g), r0: mix(0.0, 0.25, g), y0: y, m: 0.66, w0: 0.42, k: 0.62, cup: mix(1.3, 0.85, g), nu: 5, nv: 6, ao: 0.3, vein: 0.8, col: paint([deep, lerp(body, deep, (1 - g) * 0.35), tip], 0.5, 0.7, 0.3) }); }
+}
+function protea(b, [deep, body, tip], R) {
+  const hair = lerp(tip, CREAM, 0.6); pipe(b, [[0, -0.42, 0], [0, -0.2, 0], [0, 0.0, 0]], (v) => 0.03 + 0.23 * smooth(0, 0.75, v), G1, G3, 8, 14); for (let q = 0; q < 5; q++) { const n = [13, 12, 11, 9, 8][q], f = q / 4; for (let k = 0; k < n; k++) petal(b, { a: ((k + q * 0.5 + (R() - 0.5) * 0.2) / n) * TAU, L: mix(0.68, 0.3, f) * (0.95 + R() * 0.1), W: mix(0.11, 0.075, f), e0: mix(1.0, 0.1, f), e1: mix(1.42, 1.25, f), r0: mix(0.2, 0.25, f), y0: mix(0.02, -0.24, f), m: 0.55, w0: 0.6, k: 1.05, cup: 0.45, nu: 5, nv: 9, ao: 0.4, vein: 0.9, col: (u, v) => lerp(lerp(lerp(G3, body, smooth(0, 0.35, v)), deep, smooth(0.65, 1, v) * 0.35), hair, smooth(0.8, 1, abs(u)) * 0.6 + smooth(0.95, 1, v) * 0.5) }); }
+  dome(b, 0.24, -0.05, 2.0, lerp(tip, CREAM, 0.7), lerp(deep, body, 0.5), 16, 0.45); const n = b.n(190, 90); for (let i = 0; i < n; i++) { const t = sqrt((i + 0.5) / n) * 1.35, a = i * GOLD, s = sin(t) * 0.24, y = -0.05 + cos(t) * 0.48; petal(b, { a, L: 0.13, W: 0.009, e0: 1.45 - t * 0.35, e1: 1.7 - t * 0.3, r0: s, y0: y, m: 0.4, w0: 0.8, nu: 2, nv: 3, ao: 0.6, vein: 0.1, col: (u, v) => lerp(lerp(deep, body, 0.5), hair, smooth(0.1, 0.8, v)) }); }
+}
+function delphinium(b, [deep, body, tip], R) {
+  pipe(b, [[0, -0.7, 0], [0, 0.1, 0], [0.02, 0.95, 0.02]], (v) => 0.024 * (1 - v * 0.6), G1, G2, 10, 6); const n = b.n(30, 20); for (let i = 0; i < n; i++) { const t = i / (n - 1), a = i * GOLD, r = mix(0.2, 0.05, t ** 0.9), y = mix(-0.5, 0.95, t), k = mix(1, 0.36, t ** 1.5); pipe(b, [[0, y - 0.05, 0], [cos(a) * r, y, sin(a) * r]], 0.007, G1, G2, 2, 4);
+    b.at([cos(a) * r, y, sin(a) * r], [cos(a), mix(0.2, 0.9, t), sin(a)], R() * 6, k, () => { if (t > 0.86) { drop(b, [0, 0.05, 0], 0.075, 1.3, G3, body, 7, 0.4); return; } for (let p = 0; p < 10; p++) { const o = p < 5; petal(b, { a: p * (TAU / 5) + (o ? 0 : 0.6), L: o ? 0.19 : 0.13, W: o ? 0.092 : 0.06, e0: mix(0.45, 1.0, t) + (o ? 0 : 0.25), e1: mix(-0.1, 0.8, t) + (o ? 0 : 0.2), r0: 0.012, y0: o ? 0 : 0.012, m: 0.6, w0: 0.35, k: 0.6, cup: 0.2, nu: 4, nv: 4, ao: 0.4, vein: 0.8, col: paint([deep, body, tip], 0.4, 0.75, 0.3) }); } for (let p = 0; p < 4; p++) drop(b, [cos(p * 1.6) * 0.018, 0.04, sin(p * 1.6) * 0.018], 0.02, 1.2, CREAM, CREAM, 5); }); }
+}
+function cotton(b, [deep, body, tip], R) {
+  for (const [i, [x, y, z, s]] of [[0, 0.3, 0.06, 1], [0.36, 0.1, 0.12, 0.86], [-0.3, 0.12, 0.24, 0.9], [-0.1, 0.06, -0.36, 0.84]].entries()) { pipe(b, [[0, -0.5, 0], [x * 0.5, y * 0.4 - 0.2, z * 0.5], [x, y, z]], 0.014, C('#5a3f2c'), C('#7a5a3e'), 6, 5);
+    b.at([x, y, z], [x * 1.2, 0.8, z * 1.2 + 0.1], i * 1.3, s, () => { for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU; b.grid(b.n(14, 9), b.n(11, 7), (u, v) => { const q = u * PI, w = v * PI, n = 0.5 + 0.5 * sin(q * 5 + k) * sin(w * 6 + k * 2), rr = 0.128 * (1 + 0.1 * n + 0.05 * sin(q * 11 + w * 9)), sx = sin(w); return [cos(a) * 0.105 + cos(q) * sx * rr, 0.13 - cos(w) * rr * 1.05, sin(a) * 0.105 + sin(q) * sx * rr, lerp(deep, lerp(body, tip, n), smooth(0, 0.45, v)), mix(0.45, 1, v) * mix(0.8, 1, n), 0]; }); petal(b, { a: a + PI / 5, L: 0.33, W: 0.07, e0: 0.35, e1: 0.75, r0: 0.02, y0: 0, m: 0.35, w0: 0.5, k: 1.2, cup: 0.6, nu: 5, nv: 7, ao: 0.6, vein: 0.8, col: leafCol([C('#4a3122'), C('#7b563a'), C('#a98058')]) }); } }); }
+}
+
 /* ---------- зелень ---------- */
+function olive(b, _, R) {
+  const c = [C('#3a4a36'), C('#66785a'), C('#a3b092')], at = new THREE.CatmullRomCurve3([[0, -0.35, 0], [0.04, 0.25, 0.02], [-0.04, 0.75, 0], [0.06, 1.18, 0.02]].map((p) => new THREE.Vector3(...p))); pipe(b, at.points.map((p) => p.toArray()), (v) => 0.014 * (1 - v * 0.6), C('#6b5a48'), C('#8a8a68'), 12, 5);
+  for (let i = 0; i < 24; i++) { const t = 0.16 + (i / 23) * 0.84, p = at.getPoint(t); b.at([p.x, p.y, p.z], [0, 1, 0], i * PI + (i >> 1) * 1.1, 1, () => petal(b, { a: 0, L: mix(0.38, 0.22, t) * (0.9 + R() * 0.2), W: 0.042, e0: 0.85, e1: 0.4 + R() * 0.3, r0: 0.008, m: 0.45, w0: 0.15, k: 0.9, cup: 0.3, nu: 4, nv: 7, ao: 0.65, vein: 0.4, col: leafCol(c) })); }
+  for (let i = 0; i < 6; i++) { const p = at.getPoint(0.4 + i * 0.09), a = i * 2.1; pipe(b, [[p.x, p.y, p.z], [p.x + cos(a) * 0.09, p.y + 0.02, p.z + sin(a) * 0.09]], 0.004, G2, G2, 2, 3); drop(b, [p.x + cos(a) * 0.11, p.y - 0.02, p.z + sin(a) * 0.11], 0.034, 1.35, C('#2c3a1c'), C('#6f7f3a'), 8); }
+}
+function pampas(b, _, R) {
+  const c1 = C('#a98a63'), c2 = C('#e2cdaa'), c3 = C('#f6ead4'); for (let s = 0; s < 3; s++) { const a = s * GOLD, r = s ? 0.16 : 0, H = 1.2 + R() * 0.2, cv = new THREE.CatmullRomCurve3([[0, -0.4, 0], [cos(a) * r * 0.5, 0.35, sin(a) * r * 0.5], [cos(a) * r * 1.8, H, sin(a) * r * 1.8]].map((p) => new THREE.Vector3(...p))); pipe(b, cv.points.map((p) => p.toArray()), 0.007, G3, c2, 6, 4);
+    for (let i = 0; i < b.n(120, 60); i++) { const t = 0.45 + 0.55 * (i / b.n(120, 60)), p = cv.getPoint(t), f = (t - 0.45) / 0.55; b.at([p.x, p.y, p.z], [0, 1, 0], i * GOLD, 1, () => petal(b, { a: 0, L: 0.24 * sin(PI * (0.12 + 0.8 * f)) + 0.05, W: 0.011, e0: 1.25, e1: 0.35 + R() * 0.5, r0: 0.003, m: 0.5, w0: 0.6, nu: 2, nv: 4, ao: 0.6, vein: 0.1, col: (u, v) => lerp(lerp(c1, c2, smooth(0, 0.4, v)), c3, smooth(0.5, 1, v)) })); } }
+}
 function eucalyptus(b, _, R) {
   const cv = [[0, -0.35, 0], [0.04, 0.12, 0.02], [0, 0.56, 0], [0.09, 1.0, 0.03]], c = [C('#4d6f66'), C('#7d9f92'), C('#b4cabd')], at = new THREE.CatmullRomCurve3(cv.map((p) => new THREE.Vector3(...p))); pipe(b, cv, (v) => 0.018 * (1 - v * 0.6), C('#6d5548'), C('#93a88c'), 14, 6);
   for (let i = 0; i < 22; i++) { const t = 0.2 + (i / 21) * 0.8, p = at.getPoint(t), s = mix(0.2, 0.075, t) * (0.9 + R() * 0.25), a = i * PI + (i >> 1) * 1.35; b.at([p.x, p.y, p.z], [0, 1, 0], a, 1, () => petal(b, { a: 0, L: s * 1.75, W: s * 0.82, e0: 0.55 + R() * 0.3, e1: 0.05 + R() * 0.4, r0: 0.02, m: 0.5, w0: 0.16, k: 0.55, cup: 0.16, nu: 6, nv: 7, ao: 0.65, vein: 0.5, col: (u, v) => lerp(lerp(c[0], c[1], smooth(0, 0.5, v)), c[2], smooth(0.6, 1, abs(u)) * 0.5 + smooth(0.07, 0, abs(u)) * 0.5) })); }
@@ -246,10 +271,14 @@ export const FLOWERS = {
   sunflower: { make: sunflower, r: 0.82, colors: { yellow: ['#c87a04', '#f4b412', '#ffd84a'], lemon: ['#c9a324', '#f6dc58', '#fff2a6'] } },
   iris: { make: iris, r: 0.66, colors: { blue: ['#1e1c6b', '#3f45ae', '#7f8ae0'], violet: ['#35125c', '#69379c', '#a67fd0'], white: ['#c9cfae', '#f6f4ee', '#ffffff'], yellow: ['#c08406', '#f3c02a', '#ffe888'] } },
   camomile: { make: camomile, r: 0.68, colors: { white: ['#dfe3c8', '#fbfaf4', '#ffffff'] } },
+  dahlia: { make: dahlia, r: 0.6, colors: { burgundy: ['#2a0410', '#6e0f28', '#a83350'], peach: ['#c9602f', '#f2a878', '#fcdcc0'], pink: ['#a83266', '#e884a8', '#fad0dd'], white: ['#d3c79c', '#f6f0e2', '#ffffff'], yellow: ['#c27c06', '#f3bd2a', '#ffe38c'] } },
+  protea: { make: protea, r: 0.66, colors: { pink: ['#a03c5c', '#dd8a9c', '#f8d8d6'], red: ['#5a0a1c', '#b22c40', '#e88a86'], white: ['#a8b284', '#efe9d4', '#fffdf4'] } },
+  delphinium: { make: delphinium, r: 0.46, colors: { blue: ['#1d2b86', '#4a64cc', '#93a9ee'], violet: ['#3b1a72', '#7c55bd', '#b89be2'], pink: ['#b85a86', '#eda6c2', '#fbdbe6'], white: ['#c9d0b4', '#f5f4ee', '#ffffff'] } },
+  cotton: { make: cotton, r: 0.62, colors: { white: ['#d2c6b2', '#f6f1e8', '#ffffff'] } },
 };
-export const GREENS = { eucalyptus: { make: eucalyptus }, gypsophila: { make: gypsophila }, fern: { make: fern }, ruscus: { make: ruscus }, hypericum: { make: hypericum }, lavender: { make: lavender } };
+export const GREENS = { eucalyptus: { make: eucalyptus }, gypsophila: { make: gypsophila }, fern: { make: fern }, ruscus: { make: ruscus }, hypericum: { make: hypericum }, lavender: { make: lavender }, olive: { make: olive }, pampas: { make: pampas } };
 /** Бумага: [снаружи, внутренний лист, лента]. Последние две — коробка и корзина. */
-export const WRAPS = { kraft: ['#b58a5c', '#efe4d0', '#8e2a4e'], white: ['#f3efec', '#fbf3f4', '#a3125f'], lilac: ['#c3a0d2', '#efe2f4', '#7a2b86'], green: ['#3b6450', '#dfe8d8', '#d9b46a'], black: ['#26202a', '#5a4e5c', '#d9a7bf'], blush: ['#ecc4c4', '#fbeae6', '#b2566c'], wine: ['#5d1230', '#d9a9b4', '#e8c9a4'], box: ['#f0dfe2', '#f8eeee', '#8a1f4c'], basket: ['#a9763f', '#7c5228', '#e9d3c0'] };
+export const WRAPS = { kraft: ['#b58a5c', '#efe4d0', '#8e2a4e'], white: ['#f3efec', '#fbf3f4', '#a3125f'], lilac: ['#c3a0d2', '#efe2f4', '#7a2b86'], green: ['#3b6450', '#dfe8d8', '#d9b46a'], black: ['#26202a', '#5a4e5c', '#d9a7bf'], blush: ['#ecc4c4', '#fbeae6', '#b2566c'], wine: ['#5d1230', '#d9a9b4', '#e8c9a4'], box: ['#f0dfe2', '#f8eeee', '#8a1f4c'], basket: ['#a9763f', '#7c5228', '#e9d3c0'], sky: ['#a9c3de', '#eaf2f9', '#5b7fae'], vase: ['#dcebec', '#c4dcd8', '#e6c3cf'] };
 export const VARIANTS = 3;
 
 const cache = new Map();
@@ -298,7 +327,7 @@ let grain; function paperGrain() {
 const mesh = (g, m) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; return x; };
 const TO_YOU = ['orchid', 'gerbera', 'lily', 'sunflower', 'anemone', 'iris', 'calla'], STAR = ['orchid', 'lily', 'hydrangea', 'sunflower'];
 /** На сколько поднять или утопить головку: высокие цветы глубже, маленькие выше. */
-const RISE = { tulip: -0.26, calla: -0.3, orchid: 0.34, iris: -0.1, sprayrose: -0.12, camomile: -0.05, alstroemeria: -0.08, hydrangea: -0.12, carnation: 0.05, ranunculus: 0.08, sunflower: 0.12, gerbera: 0.12, anemone: 0.12 };
+const RISE = { tulip: -0.26, calla: -0.3, orchid: 0.34, iris: -0.1, sprayrose: -0.12, camomile: -0.05, alstroemeria: -0.08, hydrangea: -0.12, carnation: 0.05, ranunculus: 0.08, sunflower: 0.12, gerbera: 0.12, anemone: 0.12, dahlia: 0.05, delphinium: -0.12, protea: -0.08, cotton: -0.1 };
 
 /** spec: { flowers:[{type,color,count}], greens:[id], wrap:id|'none' }. apart — головки не рисовать, а отдать списком (userData.heads). clear — зелень только по краям сзади. */
 export function buildBouquet(spec, { apart = false, clear = false } = {}) {
@@ -324,7 +353,8 @@ export function buildBouquet(spec, { apart = false, clear = false } = {}) {
   greens.forEach((id, gi) => { for (let i = 0; i < per; i++) {
     const inner = airy(id) && i % 2 === 0, th = inner ? maxT * (0.35 + 0.4 * R()) : maxT - 0.02 + R() * 0.12, d = dir(th, (i / per) * TAU + gi * 0.9 + R() * 0.3), len = D - (id === 'gypsophila' ? 0.15 : id === 'eucalyptus' || id === 'ruscus' ? 0.04 : airy(id) ? 0.42 : 0.22), r2 = R(), r3 = R();
     if (clear && (d.z * len > 0.35 || Math.hypot(d.x, d.z) * len < 0.6)) continue;
-    const near = d.z > 0.3 && d.y < 0.92 && !inner, m = put(geometry(id, '', i % 2, light), greenMaterial); m.position.copy(d).multiplyScalar(len - (near ? 0.42 : 0)); // спереди зелень ниже, чтобы не закрывать цветы m.quaternion.setFromUnitVectors(UP, d); m.rotateY(r2 * TAU); m.scale.setScalar(((id === 'gypsophila' ? 0.88 : 1.08) + r3 * 0.12) * (near ? 0.78 : 1)); stem(d, len, 0.014);
+    if (!airy(id) && d.z > 0.72 * Math.hypot(d.x, d.z) && d.y < 0.96) continue; // прямо перед зрителем ветка смотрела бы торцом и закрывала цветы
+    const near = d.z > 0.3 && d.y < 0.92 && !inner, m = put(geometry(id, '', i % 2, light), greenMaterial); m.position.copy(d).multiplyScalar(len - (near ? 0.42 : 0)); /* спереди зелень ниже, чтобы не закрывать цветы */ m.quaternion.setFromUnitVectors(UP, d); m.rotateY(r2 * TAU); m.scale.setScalar(((id === 'gypsophila' ? 0.88 : 1.08) + r3 * 0.12) * (near ? 0.78 : 1)); stem(d, len, 0.014);
   } });
   const bed = min(110, 12 + N * 2); // листья под цветами закрывают стебли
   for (let i = 0; i < bed; i++) { const d = dir(maxT * 0.72 * sqrt((i + 0.5) / bed), i * GOLD + 1), m = put(geometry('bed'), greenMaterial); m.position.copy(d).multiplyScalar(D - 0.56); m.quaternion.setFromUnitVectors(UP, d); m.rotateY(R() * TAU); m.scale.setScalar((0.7 + R() * 0.25) * sqrt((10 + N * 2) / bed)); }
@@ -335,7 +365,12 @@ export function buildBouquet(spec, { apart = false, clear = false } = {}) {
   const handle = new THREE.Group(); handle.scale.setScalar(K); group.add(handle); let rimR = D * sin(maxT) + 0.62, bottom = -1.45 * K; const rimY = D * cos(maxT) + 0.1, any = N + per > 0, [out, inn, rib] = WRAPS[spec.wrap] || [0, 0, '#d9a7bf'];
   const cloth = (color, o = {}) => { const m = new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: 0.86, envMapIntensity: 0.7, ...o }); own.push(m); return m; }, sheet = (nu, nv, f, mat, to = group, uv = 1) => { const b = new Bag(1), id = [1, 1, 1]; b.grid(nu, nv, (u, v) => [...f(u, v), id]); const g = b.done(); if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(b.s.flatMap((_, i, a) => (i % 4 === 0 ? [a[i] * 4 * uv, a[i + 1] * uv * 2] : [])), 2)); own.push(g); const m = mesh(g, mat); to.add(m); return m; };
   const silk = cloth(rib, { roughness: 0.36, envMapIntensity: 0.62 });
-  if (any && out && !inBox) {
+  if (any && spec.wrap === 'vase') { // стеклянная ваза: перетянута лентой у горла, стебли видны в воде
+    const turn = (pts, mat, o) => { const cv = new THREE.SplineCurve(pts.map(([r, y]) => new THREE.Vector2(r * K, y * K))), P = cv.getPoints(48), g = new THREE.LatheGeometry(P, 72); own.push(g); const m = mesh(g, mat); m.castShadow = false; m.renderOrder = o; group.add(m); }, glass = (color, opacity, side) => cloth(color, { transparent: true, opacity, side, roughness: 0.06, envMapIntensity: 1.7, depthWrite: false });
+    const wall = [[0.02, -1.62], [0.5, -1.62], [0.66, -1.5], [0.72, -1.1], [0.62, -0.6], [0.36, -0.22], [0.25, 0], [0.33, 0.18], [0.56, 0.36]], water = [[0.02, -1.55], [0.48, -1.55], [0.62, -1.45], [0.68, -1.1], [0.6, -0.66], [0.58, -0.62], [0.02, -0.62]];
+    turn(water, glass('#9fc6c4', 0.26, THREE.FrontSide), 1); turn(wall, glass('#9dbcc2', 0.34, THREE.BackSide), 2); turn(wall, glass(out, 0.16, THREE.FrontSide), 3); const lip = new THREE.TorusGeometry(0.565 * K, 0.018 * K, 8, 72).rotateX(PI / 2); own.push(lip); const m = mesh(lip, glass('#ffffff', 0.55, THREE.FrontSide)); m.position.y = 0.36 * K; group.add(m); bottom = -1.66 * K;
+  }
+  if (any && out && !inBox && spec.wrap !== 'vase') {
     const outer = cloth(out, { bumpMap: paperGrain(), bumpScale: 0.6 }), inner = cloth(inn, { roughness: 0.7 }); outer.shadowSide = inner.shadowSide = THREE.DoubleSide;
     // лист бумаги: острые складки сходятся к ленте, углы листа торчат выше
     const paper = (off, lift, s, mat, corners, n = 1) => sheet(168, 18, (u, v) => { const a = u * PI, back = (1 - sin(a)) / 2, z = a * 11 + s, tri = abs((((z / TAU) % 1) + 1) % 1 - 0.5) * 4 - 1, tri2 = abs((((a * 19 + s * 3) / TAU) % 1 + 1) % 1 - 0.5) * 4 - 1, fold = (tri * 0.62 + tri2 * 0.24) * n, cor = abs(sin(a * corners + s)) ** 2.2, lipn = smooth(0.72, 1, v), r = mix(0.2 * K + off * 0.7 + 0.05, rimR + off, 0.4 * v + 0.6 * v * v) + fold * (0.034 + 0.075 * v) * min(1, v * 4) + lipn * lipn * (0.1 + 0.14 * cor) + 0.03 * sin(a * 3 + v * 5 + s) * v, y = -0.06 + v * (rimY + lift - 0.28 + back * 0.5 + cor * 0.34 * v) - lipn * 0.05; return [cos(a) * r, y, sin(a) * r]; }, mat);
