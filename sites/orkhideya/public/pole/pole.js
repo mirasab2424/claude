@@ -214,7 +214,7 @@ async function plantExample(k) {
   usePlace(); relief(); view?.setTime(x.time); const t = view?.now || 0, me = ++turn; st.props.forEach((o, i) => { o.born = calm ? t - 9 : t + 0.3 + i * 0.07; o.bed = dress(o, calm ? t - 9 : o.born + 0.5); }); strokeBeds = st.strokes.map((q, i) => along(q.points, q.brush, i + 1).map((f, j, a) => ({ ...f, born: calm ? t - 9 : t + 0.8 + i * 0.12 + (j / a.length) * 1.4 }))); drawTools(); show();
   const w = await plantWord(); if (me !== turn) return; const t2 = view?.now || 0; wordBeds = w.map((f, i) => ({ ...f, born: calm ? t2 - 9 : t2 + 1 + (i / w.length) * 1.6 })); show(); fold(true); full = true; frameNow(); home(readPitch()); angleUi(); fitMake(); if (!calm) for (let i = 0; i < 20; i++) setTimeout(() => ring(-6 + i * 0.6), 300 + i * 130);
 }
-$('#examples').onclick = () => { $('#cards').replaceChildren(...Object.keys(EXAMPLES).map((k) => el('button', { type: 'button', onclick: () => plantExample(k) }, el('img', { src: `img/ex-${k}.webp?v=2`, alt: '', width: 720, height: 480, loading: 'lazy' }), T().ex[k]))); $('#ex-dlg').showModal(); };
+$('#examples').onclick = () => { $('#cards').replaceChildren(...Object.keys(EXAMPLES).map((k) => el('button', { type: 'button', onclick: () => plantExample(k) }, el('img', { src: `img/ex-${k}.webp?v=3`, alt: '', width: 720, height: 480, loading: 'lazy' }), T().ex[k]))); $('#ex-dlg').showModal(); };
 $('#word').addEventListener('input', (e) => { st.word = e.target.value; st.wordBrush = st.brush; last = 'word'; say(''); setWord(); drawTools(); });
 $('#word').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 
@@ -300,7 +300,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('clic
 
 if (!given) setBrush(); setLang(lang); if (!given && query.get('k')) say(T().broken); mode(given ? 'low' : 'make');
 try {
-  const { createScene } = await import('./scene.js?v=8'); view = createScene(canvas, { calm, light: matchMedia('(pointer:coarse)').matches || innerWidth < 700 });
+  const { createScene } = await import('./scene.js?v=9'); view = createScene(canvas, { calm, light: matchMedia('(pointer:coarse)').matches || innerWidth < 700 });
   view.setTime(st.time); usePlace(); home(top(), true); view.setLand(land); wordBeds = await plantWord(); frameNow(); if (given) lowStart(); else { view.setBox(bounds(true)); show(); }
   new ResizeObserver(() => { frameNow(); if (html.dataset.mode === 'make') fitMake(); }).observe($('#frame')); html.classList.add('live3d');
 } catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = false; $('#tools').hidden = $('#cover').hidden = $('#intro').hidden = true; }
