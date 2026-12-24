@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://orkhideya.likesyou.org/img/share.jpg">
 <link rel="icon" href="img/favicon.png?v=3">
 <link rel="preload" href="vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20">
+<link rel="stylesheet" href="assets/style.css?v=21">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
 <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
@@ -30,6 +30,7 @@
   <nav>
     <a href="#about" data-t="navAbout">О магазине</a>
     <a href="imya/" data-t="navName">Букет из имени</a>
+    <a href="salut/" data-t="navSalut">Салют</a>
     <a href="otkrytka/" data-t="navCard">Открытка</a>
     <a href="shar/" data-t="navShar">Шар с цветами</a>
     <a href="panno/" data-t="navPanno">Панно с именем</a>
@@ -51,6 +52,18 @@
         <label for="n" data-t="nLead">Напишите имя, и каждая буква станет цветком</label>
         <div><input id="n" name="n" type="text" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Имя"><button class="btn" data-t="nBtn">Вырастить букет</button></div>
       </form>
+    </div>
+  </section>
+
+  <section class="gift salut">
+    <div class="pair">
+      <a href="salut/?place=lake"><img src="salut/img/home-1.webp?v=1" alt="Золотой салют над горным озером, в небе горит имя Аяулым" width="900" height="1120" loading="lazy"></a>
+      <a href="salut/?place=city"><img src="salut/img/home-2.webp?v=1" alt="Салют из цветов над городом, в небе горит имя Мария" width="900" height="1120" loading="lazy"></a>
+    </div>
+    <div>
+      <h2 data-t="fTitle">Салют с именем</h2>
+      <p class="sub" data-t="fText">Залпы раскрываются над ночным озером, городом, зимней деревней или степью, а в конце в небе загорается имя. Со звуком и эхом. Получатель может нажимать на небо и запускать залпы сам.</p>
+      <a class="btn" href="salut/" data-t="fBtn">Запустить салют</a>
     </div>
   </section>
 
@@ -121,7 +134,7 @@
       <h2 data-t="qTitle">Карточка в живой букет</h2>
       <p class="sub" data-t="qText">Соберите любой подарок и нажмите «Карточка в букет». Получится карточка А6 с именем и QR-кодом: распечатайте её и вложите в цветы. Получатель наведёт камеру телефона, и подарок откроется на экране.</p>
       <p class="sub how" data-t="qWhat">Что будет внутри?</p>
-      <nav class="why" aria-label="Подарок для карточки"><a href="otkrytka/" data-t="q_otk">Открытка</a><a href="shar/" data-t="q_shar">Шар с цветами</a><a href="imya/" data-t="q_imya">Букет из имени</a><a href="panno/" data-t="q_panno">Панно</a><a href="pole/" data-t="q_pole">Поле</a></nav>
+      <nav class="why" aria-label="Подарок для карточки"><a href="otkrytka/" data-t="q_otk">Открытка</a><a href="salut/" data-t="q_salut">Салют</a><a href="shar/" data-t="q_shar">Шар с цветами</a><a href="imya/" data-t="q_imya">Букет из имени</a><a href="panno/" data-t="q_panno">Панно</a><a href="pole/" data-t="q_pole">Поле</a></nav>
     </div>
   </section>
 
@@ -196,6 +209,6 @@
 </main>
 
 <footer><p>Орхидея, <span data-t="city">Тараз</span></p><p id="demo" hidden data-t="demo">Демо-версия: ассортимент и контакты магазин ещё не подтвердил. Букеты в конструкторе — 3D-модели. Фото магазина — из 2ГИС.</p></footer>
-<script type="module" src="assets/app.js?v=30"></script>
+<script type="module" src="assets/app.js?v=31"></script>
 </body>
 </html>

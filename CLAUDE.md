@@ -89,6 +89,10 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 «Объёмная открытка» — там же, `public/otkrytka/` (бумажная pop-up открытка: слои держатся параллельно задней странице и честно складываются; `?k=…`; порядок списков в `codec.js` не менять, новое — в конец;
 сюжеты — `views.js`, свет и сгиб — `scene.js`, цветы и буквы берёт из `panno/craft.js`, картинки — `tools/otkrytka_shots.cjs`, проверка — `tools/check_otkrytka.mjs`).
 
+«Салют с именем» — там же, `public/salut/` (чистый WebGL2 без Three.js, искры — функции времени в шейдере; `?k=…`; порядок списков в `codec.js` не менять, новое — в конец;
+места — `places.js`, звук — `sound.js`, картинки — `tools/salut_shots.cjs`, проверка — `tools/check_salut.mjs`).
+Общее для всех разделов: `assets/kartochka.js` + `assets/qr.js` (карточка А6 с QR в живой букет) и `assets/srok.js` (подарок открывается в назначенный час, `?o=…`).
+
 Объединённый сайт `sites/orkhideya-catalog/` → orkhideya.loveslife.biz: каталог с живыми фото + 3D-конструктор + общая корзина. Товары —
 `public/data/catalog.json` (`price: null` = «Цена по запросу»; `spec` — похожий букет для 3D), фото пока стоковые (`img/CREDITS.txt`), в карточках только
 фото, не 3D. `flowers.js`, `scenes.js`, three, `shop.json` — symlink на первый сайт: правка там меняет оба, поднимайте `?v=` в обоих.

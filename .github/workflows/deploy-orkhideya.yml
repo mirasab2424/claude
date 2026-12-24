@@ -36,6 +36,7 @@ jobs:
           node sites/orkhideya/tools/check_shar.mjs
           node sites/orkhideya/tools/check_otkrytka.mjs
           node sites/orkhideya/tools/check_qr.mjs
+          node sites/orkhideya/tools/check_salut.mjs
       - name: Upload by FTP
         id: ftp
         continue-on-error: true
@@ -85,3 +86,4 @@ jobs:
           node smoke.cjs "http://orkhideya.likesyou.org/panno/?t=heart" "" "html[data-mode=make].live3d #tplb"
           node smoke.cjs "http://orkhideya.likesyou.org/shar/?k=AQYAAAACAALQkNGPAAA" "" "html[data-mode=closed].live3d #open"
           node smoke.cjs "http://orkhideya.likesyou.org/otkrytka/?k=AQICAAEC0JDRjwAA" "" "html[data-mode=closed].live3d #open"
+          node smoke.cjs "http://orkhideya.likesyou.org/salut/?k=AQIAAAAC0JDRjwAA" "" "html[data-mode=closed].live3d #open"
