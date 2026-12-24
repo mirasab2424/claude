@@ -109,6 +109,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 ёлка, шары, цветы — `tree.js`, сцена — `scene.js`, картинки — `tools/yolka_shots.cjs`, проверка — `tools/check_yolka.mjs`).
 «Календарь с датами» — там же, `public/kalendar/` (лист на год А4/А3 и обои на телефон на 2D-холсте, свои даты, файл для календаря телефона; `?k=…`; порядок `STYLES` в `codec.js` не менять, новое — в конец;
 рисование — `page.js`, цветы и цвета берёт из `toi/`, картинки — `tools/kalendar_shots.cjs`, проверка — `tools/check_kalendar.mjs`).
+«Атлас цветов» — там же, `public/atlas/` (22 вида в 3D в стеклянной вазе: срок, вода, месяцы, кошки, увядание по дням; адрес `?f=rose&c=red`; сведения — только `facts.js`, без цен и наличия;
+сцена — `scene.js`, картинки — `tools/atlas_shots.cjs`, проверка — `tools/check_atlas.mjs`).
 «Приглашение на той» — там же, `public/toi/` (конверт с печатью → лист с датой, картой, программой и ответом гостя в WhatsApp; `?k=…`, имя гостя `?g=…`; порядок списков и `WORDS` в `codec.js` не менять, новое — в конец; карты только из списка `mapUrl`;
 тексты — `texts.js`, картинка, открытка А5 и видео — `card.js`, цветы и печати — `tools/toi_flowers.cjs`, картинки — `tools/toi_shots.cjs`, проверка — `tools/check_toi.mjs`).
 Общее для всех разделов: `assets/kartochka.js` + `assets/qr.js` (карточка А6 с QR в живой букет) и `assets/srok.js` (подарок открывается в назначенный час, `?o=…`).

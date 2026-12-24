@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Атлас цветов — «Орхидея», Тараз</title>
+<meta name="description" content="22 цветка в 3D: сколько стоят в вазе, сколько воды любят, когда цветут и можно ли ставить рядом с кошкой.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ddd8">
+<meta property="og:title" content="Атлас цветов">
+<meta property="og:description" content="22 цветка в 3D и как продлить им жизнь.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/atlas/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=6">
+<link rel="stylesheet" href="atlas.css?v=1">
+<script>document.documentElement.dataset.mode = 'make';</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<link rel="modulepreload" href="scene.js?v=1"><link rel="modulepreload" href="../assets/blooms.js?v=5">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navNebo">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main>
+<div class="maker">
+  <section class="scene" id="scene">
+    <canvas id="c" tabindex="0" role="img"></canvas>
+    <div class="plate"><h2 id="flower" aria-live="polite"></h2><div class="tones" id="tones" role="group"></div></div>
+    <div class="frame"></div>
+    <button type="button" class="btn ghost near" id="near" aria-pressed="false"></button>
+    <div class="turn2"><button type="button" id="prev"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7"/></svg></button><button type="button" id="next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7"/></svg></button></div>
+  </section>
+
+  <section class="panel">
+    <h1 data-t="who">Атлас цветов</h1>
+    <p class="lead" data-t="lead">22 цветка можно повернуть и рассмотреть вблизи. Вода в вазе показана так, как любит каждый.</p>
+    <div class="chips" id="filter"></div>
+    <ul id="list"></ul>
+    <div class="card">
+      <h3 data-t="daysT">Сколько стоит в вазе</h3>
+      <p class="span" id="span"></p>
+      <input type="range" id="day" min="1" step="1" value="1">
+      <p class="soft" id="state" aria-live="polite"></p>
+      <h3 data-t="waterT">Вода</h3><p id="water"></p>
+      <h3 data-t="tipT">Как ухаживать</h3><p id="tip"></p>
+      <h3 data-t="yearT">Когда цветёт в саду</h3><ol class="year" id="year"></ol><p class="soft" id="season"></p>
+      <h3 data-t="catT">Если дома кошка</h3>
+      <div class="cat" id="cat"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M6 13 7 4l7 5h6l7-5 1 9c1 2 1 4 1 6 0 6-5 11-12 11S5 25 5 19c0-2 0-4 1-6Z"/><path d="M12 18v1.6M22 18v1.6M15.500 23.500 17 25l1.500-1.500"/></svg><p id="cat-t"></p></div>
+      <h3 data-t="factT">Интересно</h3><p id="fact"></p>
+    </div>
+    <div class="live">
+      <button type="button" class="btn" id="order" data-t="order">Спросить в магазине</button>
+      <div class="more"><a class="link" id="build" href="../" data-t="build">Собрать букет с ним</a><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button></div>
+      <p class="status" id="status" role="status"></p>
+    </div>
+  </section>
+</div>
+
+<section class="habits">
+  <h2 data-t="careT">Пять привычек, которые продлят жизнь любому букету</h2>
+  <ol>
+    <li><b data-t="k1">Подрежьте стебли</b><p data-t="k1t">Острым ножом, наискосок, на 2–3 см. И повторяйте при каждой смене воды.</p></li>
+    <li><b data-t="k2">Уберите листья из воды</b><p data-t="k2t">Под водой они гниют, и вода мутнеет за день.</p></li>
+    <li><b data-t="k3">Меняйте воду</b><p data-t="k3t">Через день, а в жару каждый день. Вазу при этом мойте.</p></li>
+    <li><b data-t="k4">Поставьте в прохладу</b><p data-t="k4t">Подальше от батареи, прямого солнца и сквозняка. На ночь можно вынести в комнату похолоднее.</p></li>
+    <li><b data-t="k5">Уберите фрукты</b><p data-t="k5t">Спелые яблоки и бананы выделяют этилен. От него цветы стареют быстрее.</p></li>
+  </ol>
+</section>
+</main>
+
+<section class="others" id="others">
+  <h2 data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
+    <a href="../syurpriz/"><img src="../syurpriz/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mSur">Коробки с сюрпризами</span></a>
+    <a href="../yolka/"><img src="../yolka/img/home-1.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mYol">Ёлка с именами</span></a>
+    <a href="../shar/"><img src="../shar/img/home-2.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mShar">Цветы под стеклом</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Сроки и месяцы примерные: они зависят от сорта, срезки и температуры в комнате.</p></footer>
+<script type="module" src="atlas.js?v=1"></script>
+</body>
+</html>
