@@ -129,6 +129,15 @@ void main(){ vec3 x=texture2D(t,v).rgb; vec2 d=(v-c)*vec2(asp,1.)/max(asp,1.); x
     play() { hidden = false; if (calm) { t0 = -1; grow(); redo(); return Promise.resolve(); } t0 = performance.now(); grow(); redo(); return new Promise((ok) => { wake = ok; }); },
     still() { hidden = false; t0 = -1; grow(); wake?.(); wake = null; redo(); },
     get ready() { return !!st && n > (soft ? PASSES : 0); },
+    /** Съёмка ролика w×h: панно собирается, потом тени становятся мягкими. next(секунда) рисует кадр, done() возвращает всё на место. */
+    film(w, h, area, f) {
+      if (st.own) f = st.own.format; const was = [format, yaw.v, tilt.v, hidden, t0]; alive = false; hidden = true; t0 = -1; build(f); grow(); const b = buffers(w, h); r.setPixelRatio(1); r.setSize(w, h, false); let k = 0;
+      return { next(t) {
+        const e = t - 0.4, turn = Math.min(1, Math.max(0, e) / (SPAN + 1.6)), q = 1 - (1 - turn) ** 3; hidden = e < 0; t0 = e >= 0 && e < SPAN ? performance.now() - e * 1000 : -1; if (e < SPAN + 0.3) grow(); yaw.v = 0.3 * (1 - q); tilt.v = -0.1 * (1 - q);
+        if (turn < 1 || !soft) { pass(b, w, h, area, -1); add.uniforms.a.value = 1; paint(add, b.sum, true); k = 1; } else if (k <= PASSES) { pass(b, w, h, area, k - 1); add.uniforms.a.value = 1 / Math.max(1, k < 7 ? k * 0.5 + 3 : k); paint(add, b.sum, false); k++; }
+        show(b); return canvas; },
+      done() { drop(b); r.setRenderTarget(null); alive = true; [, yaw.v, tilt.v, hidden, t0] = was; if (buf) r.setSize(buf.w, buf.h, false); build(was[0]); grow(); redo(); } };
+    },
     /** Картинка нужного размера с мягкими тенями; панно в области area. */
     async snapshot(w, h, area, f, passes = 36) { if (st.own) f = st.own.format;
       const was = [format, yaw.v, tilt.v, hidden, t0]; alive = false; hidden = false; t0 = -1; yaw.v = tilt.v = 0; let b = null, t8 = null;

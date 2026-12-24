@@ -13,11 +13,11 @@
 <link rel="icon" href="../img/favicon.png?v=3">
 <link rel="preload" href="../vendor/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css?v=16">
-<link rel="stylesheet" href="panno.css?v=3">
+<link rel="stylesheet" href="panno.css?v=4">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
 <script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
 <link rel="modulepreload" href="../vendor/three/three.module.min.js">
-<link rel="modulepreload" href="scene.js?v=4">
+<link rel="modulepreload" href="scene.js?v=5">
 <link rel="modulepreload" href="craft.js?v=4">
 <link rel="modulepreload" href="layout.js?v=3">
 <link rel="modulepreload" href="codec.js?v=3">
@@ -69,11 +69,11 @@
     <label class="note"><span data-t="text">Несколько слов</span><textarea id="text" rows="2" maxlength="160"></textarea></label>
     <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
     <div class="acts"><button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button><button type="button" class="btn ghost" id="preview" data-t="preview">Посмотреть, как откроется</button></div>
-    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="story" data-t="story">Картинка для сторис</button><button type="button" class="link" id="card" data-t="card">Картинка-открытка</button></div>
+    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="story" data-t="story">Картинка для сторис</button><button type="button" class="link" id="film" hidden data-t="film">Видео для сторис</button><button type="button" class="link" id="card" data-t="card">Картинка-открытка</button></div>
     <p class="status" id="dlg-status" role="status"></p>
     <p class="fine" data-t="fine">Имя и слова хранятся только в самой ссылке. Прочитать их сможет любой, у кого она есть.</p>
   </dialog>
 </main>
-<script type="module" src="panno.js?v=4"></script>
+<script type="module" src="panno.js?v=5"></script>
 </body>
 </html>

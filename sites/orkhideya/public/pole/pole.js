@@ -3,6 +3,7 @@ import { BRUSHES, FLOWERS, SIZES, brushOf, TIMES, LIMIT, HEART, encode, decode, 
 import { DECOR, GROUPS, PSIZES } from './decor.js?v=2';
 import { createLand, TOOLS, RADII } from './land.js?v=1';
 import { PLACES, PLACE } from './places.js?v=1';
+import * as video from '../assets/video.js?v=1';
 import { EXAMPLES } from './examples.js?v=5';
 
 const UI = {
@@ -15,7 +16,7 @@ const UI = {
     modes: 'Режим', kinds: 'Вид цветка', shade: (c) => `Оттенок: ${c}`, fl: { rose: 'Роза', tulip: 'Тюльпан', peony: 'Пион', lily: 'Лилия', gerbera: 'Гербера', chrys: 'Хризантема', orchid: 'Орхидея', daisy: 'Ромашка', poppy: 'Мак', corn: 'Василёк', sunflower: 'Подсолнух', lavender: 'Лаванда', hydrangea: 'Гортензия', iris: 'Ирис', anemone: 'Анемон', delphinium: 'Дельфиниум', allium: 'Аллиум', cosmos: 'Космея', narcissus: 'Нарцисс', echinacea: 'Эхинацея' }, sizes: ['Крошечный', 'Маленький', 'Обычный', 'Крупный', 'Огромный'],
     col: { red: 'красный', wine: 'бордовый', hot: 'малиновый', pink: 'розовый', blush: 'нежно-розовый', white: 'белый', cream: 'кремовый', yellow: 'жёлтый', lemon: 'лимонный', orange: 'оранжевый', coral: 'коралловый', lilac: 'сиреневый', violet: 'фиолетовый', blue: 'синий', sky: 'голубой', green: 'зеленоватый', bronze: 'бронзовый', dark: 'почти чёрный' },
     cover: (n) => (n ? `Вам послание в поле. От кого: ${n}` : 'Вам послание в поле'), by: (n) => `От кого: ${n}`, down: 'Спуститься к цветам', upAgain: 'Подняться над полем', own: 'Вырастить поле в ответ', shop: 'Живые цветы', back: 'Вернуться к полю',
-    wa: (u) => `Вам послание в поле. Откройте и поднимитесь повыше: ${u}`, copied: 'Ссылка скопирована. Вставьте её в любое сообщение.', manual: 'Скопируйте ссылку вручную:', empty: 'Поле пустое. Напишите слово или нарисуйте что-нибудь.', full: 'Поле заполнено. Можно отменить последнюю линию или очистить.', saved: 'Картинка сохранена.', broken: 'Ссылка повреждена, поэтому послание не открылось. Можно вырастить своё поле.', soundOn: 'Выключить звук', soundOff: 'Включить звук' },
+    wa: (u) => `Вам послание в поле. Откройте и поднимитесь повыше: ${u}`, copied: 'Ссылка скопирована. Вставьте её в любое сообщение.', manual: 'Скопируйте ссылку вручную:', empty: 'Поле пустое. Напишите слово или нарисуйте что-нибудь.', full: 'Поле заполнено. Можно отменить последнюю линию или очистить.', filming: 'Записываем видео, это займёт несколько секунд. Не закрывайте страницу.', take: 'Готово, сохранить', filmed: 'Видео сохранено.', noFilm: 'Видео не получилось. Попробуйте ещё раз или сохраните картинку.', saved: 'Картинка сохранена.', broken: 'Ссылка повреждена, поэтому послание не открылось. Можно вырастить своё поле.', soundOn: 'Выключить звук', soundOff: 'Включить звук' },
   kz: { title: 'Даладағы хат — «Орхидея», Тараз', word: 'Сөз жазыңыз', heart: 'Жүрек', undo: 'Болдырмау', clear: 'Даланы тазалау', fold: 'Панельді жасыру', unfold: 'Панельді көрсету', close: 'Жабу', brushes: 'Гүлдер', timesL: 'Тәулік мезгілі', br: { field: 'Дала гүлдері', pink: 'Қызғылт', red: 'Қызыл', white: 'Ақ', sun: 'Сары', orchid: 'Орхидеялар' }, tm: { dawn: 'Таң', day: 'Күндіз', night: 'Түн' },
     placeB: 'Орын таңдау', pl: { meadow: 'Жазғы дала', north: 'Солтүстік шұғыла', park: 'Ескі саябақ', city: 'Жарық қала', mountain: 'Тау көлі' },
     textB: 'Қаріп, өлшем және орын', textS: 'Қаріп', done: 'Дайын', fontsL: 'Қаріп', center: 'Жазуды ортаға қайтару', hintT: 'Даланы түртіңіз, мәтін сол жерден басталады. Жазуды сүйреуге болады.', hintW: 'Мәтін басталатын жерді түртіп, сөз жазыңыз.', fonts: { plain: 'Қарапайым', round: 'Дөңгелек', lobster: 'Сәнді', brush: 'Қылқалам', hand: 'Қолжазба', serif: 'Салтанатты' },
@@ -25,9 +26,9 @@ const UI = {
     modes: 'Режим', kinds: 'Гүл түрі', shade: (c) => `Реңі: ${c}`, fl: { rose: 'Раушан', tulip: 'Қызғалдақ', peony: 'Пион', lily: 'Лалагүл', gerbera: 'Гербера', chrys: 'Хризантема', orchid: 'Орхидея', daisy: 'Түймедақ', poppy: 'Көкнәр', corn: 'Гүлкекіре', sunflower: 'Күнбағыс', lavender: 'Лаванда', hydrangea: 'Гортензия', iris: 'Құртқашаш', anemone: 'Анемон', delphinium: 'Дельфиниум', allium: 'Аллиум', cosmos: 'Космея', narcissus: 'Нарцисс', echinacea: 'Эхинацея' }, sizes: ['Өте кішкентай', 'Кішкентай', 'Қалыпты', 'Үлкен', 'Өте үлкен'],
     col: { red: 'қызыл', wine: 'қою қызыл', hot: 'таңқурай түсті', pink: 'қызғылт', blush: 'ақшыл қызғылт', white: 'ақ', cream: 'кілегей түсті', yellow: 'сары', lemon: 'лимон түсті', orange: 'қызғылт сары', coral: 'маржан түсті', lilac: 'ақшыл күлгін', violet: 'күлгін', blue: 'көк', sky: 'көгілдір', green: 'жасылдау', bronze: 'қола түсті', dark: 'қара дерлік' },
     cover: (n) => (n ? `Сізге далада хат бар. Кімнен: ${n}` : 'Сізге далада хат бар'), by: (n) => `Кімнен: ${n}`, down: 'Гүлдерге түсу', upAgain: 'Даланың үстіне көтерілу', own: 'Жауап ретінде дала өсіру', shop: 'Тірі гүлдер', back: 'Далаға оралу',
-    wa: (u) => `Сізге далада хат бар. Ашып, жоғары көтеріліңіз: ${u}`, copied: 'Сілтеме көшірілді. Оны кез келген хабарламаға қойыңыз.', manual: 'Сілтемені қолмен көшіріңіз:', empty: 'Дала бос. Сөз жазыңыз немесе бірдеңе салыңыз.', full: 'Дала толды. Соңғы сызықты болдырмауға немесе тазалауға болады.', saved: 'Сурет сақталды.', broken: 'Сілтеме бүлінген, сондықтан хат ашылмады. Өз далаңызды өсіре аласыз.', soundOn: 'Дыбысты өшіру', soundOff: 'Дыбысты қосу' },
+    wa: (u) => `Сізге далада хат бар. Ашып, жоғары көтеріліңіз: ${u}`, copied: 'Сілтеме көшірілді. Оны кез келген хабарламаға қойыңыз.', manual: 'Сілтемені қолмен көшіріңіз:', empty: 'Дала бос. Сөз жазыңыз немесе бірдеңе салыңыз.', full: 'Дала толды. Соңғы сызықты болдырмауға немесе тазалауға болады.', filming: 'Бейне жазылып жатыр, бірнеше секунд күтіңіз. Бетті жаппаңыз.', take: 'Дайын, сақтау', filmed: 'Бейне сақталды.', noFilm: 'Бейне шықпады. Қайталап көріңіз немесе суретті сақтаңыз.', saved: 'Сурет сақталды.', broken: 'Сілтеме бүлінген, сондықтан хат ашылмады. Өз далаңызды өсіре аласыз.', soundOn: 'Дыбысты өшіру', soundOff: 'Дыбысты қосу' },
 };
-const KZ = { nogl: 'Бұл браузер 3D көрсетпейді, сондықтан дала ашылмады. Басқа браузерді қолданып көріңіз.', title: 'Даладағы хат', lead: 'Шөптің үстіне сурет салыңыз немесе сөз жазыңыз. Сол жерде гүлдер өседі.', wordL: 'Даладағы сөз', simple: 'Қарапайым', pro: 'Кеңейтілген', tabT: 'Мәтін', placeT: 'Гүлдер қайда өседі', placeS: 'Жарық, жер және әшекейлер орынға сай өзгереді. Хатыңыз сақталады.', examples: 'Үлгілер', tabF: 'Гүлдер', tabD: 'Безендіру', tabL: 'Жер бедері', turn: 'Бұру', refill: 'Гүлін ауыстыру', remove: 'Алып тастау', brushS: 'Қылқалам өлшемі', spin: 'Даланы бұруға болады: оны сүйреңіз.', exS: 'Даланы таңдаңыз, ол толығымен өседі, әрі оны өзіңіздікіндей өзгертуге болады. Бұрынғы даланы «Болдырмау» батырмасы қайтарады.', size: 'Өлшемі', next: 'Жіберу', up: 'Даланың үстіне көтерілу', sendT: 'Даланы жіберу', sendS: 'Алушы шөптің арасында тұрады, ал жоғары көтерілгенде хатыңызды оқиды.', from: 'Кімнен', send: 'WhatsApp арқылы жіберу', preview: 'Қалай көрінетінін қарау', copy: 'Сілтемені көшіру', save: 'Сториске сурет', fine: 'Хат тек сілтеменің өзінде сақталады. Сілтемесі бар кез келген адам оны оқи алады.' };
+const KZ = { film: 'Сториске бейне', nogl: 'Бұл браузер 3D көрсетпейді, сондықтан дала ашылмады. Басқа браузерді қолданып көріңіз.', title: 'Даладағы хат', lead: 'Шөптің үстіне сурет салыңыз немесе сөз жазыңыз. Сол жерде гүлдер өседі.', wordL: 'Даладағы сөз', simple: 'Қарапайым', pro: 'Кеңейтілген', tabT: 'Мәтін', placeT: 'Гүлдер қайда өседі', placeS: 'Жарық, жер және әшекейлер орынға сай өзгереді. Хатыңыз сақталады.', examples: 'Үлгілер', tabF: 'Гүлдер', tabD: 'Безендіру', tabL: 'Жер бедері', turn: 'Бұру', refill: 'Гүлін ауыстыру', remove: 'Алып тастау', brushS: 'Қылқалам өлшемі', spin: 'Даланы бұруға болады: оны сүйреңіз.', exS: 'Даланы таңдаңыз, ол толығымен өседі, әрі оны өзіңіздікіндей өзгертуге болады. Бұрынғы даланы «Болдырмау» батырмасы қайтарады.', size: 'Өлшемі', next: 'Жіберу', up: 'Даланың үстіне көтерілу', sendT: 'Даланы жіберу', sendS: 'Алушы шөптің арасында тұрады, ал жоғары көтерілгенде хатыңызды оқиды.', from: 'Кімнен', send: 'WhatsApp арқылы жіберу', preview: 'Қалай көрінетінін қарау', copy: 'Сілтемені көшіру', save: 'Сториске сурет', fine: 'Хат тек сілтеменің өзінде сақталады. Сілтемесі бар кез келген адам оны оқи алады.' };
 const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
 const SHOP = 'https://orkhideya.loveslife.biz/';
 
@@ -51,11 +52,11 @@ let tab = 'flowers', group = 'plant', thing = { kind: 'bush', size: 2, rot: 0 },
 const land = createLand().replay(st.land), old = () => (view?.now || 0) - 9;
 
 /* ---------- звук: ветер и ноты ---------- */
-let ac = null, bus = null, sound = store.get('imya-sound') !== '0', lastNote = 0;
+let ac = null, bus = null, out = null, sound = store.get('imya-sound') !== '0', lastNote = 0;
 function wake() {
-  if (!sound || ac) { ac?.resume?.(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); bus = ac.createGain(); bus.gain.value = 0.2; const d = ac.createDelay(1), fb = ac.createGain(); d.delayTime.value = 0.33; fb.gain.value = 0.42; bus.connect(ac.destination); bus.connect(d); d.connect(fb); fb.connect(d); fb.connect(ac.destination);
+  if (!sound || ac) { ac?.resume?.(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); out.connect(ac.destination); bus = ac.createGain(); bus.gain.value = 0.2; const d = ac.createDelay(1), fb = ac.createGain(); d.delayTime.value = 0.33; fb.gain.value = 0.42; bus.connect(out); bus.connect(d); d.connect(fb); fb.connect(d); fb.connect(out);
   const n = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), a = n.getChannelData(0); let q = 0; for (let i = 0; i < a.length; i++) { q = q * 0.985 + (Math.random() * 2 - 1) * 0.015; a[i] = q; } const f = Math.floor(ac.sampleRate * 0.4); for (let i = 0; i < f; i++) { const t = i / f; a[i] = a[i] * t + a[a.length - f + i] * (1 - t); }
-  const s = ac.createBufferSource(), g = ac.createGain(), lp = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain(); s.buffer = n; s.loop = true; s.loopEnd = 3.6; lp.type = 'lowpass'; lp.frequency.value = 520; g.gain.value = 0.28; lfo.frequency.value = 0.13; lg.gain.value = 0.14; lfo.connect(lg).connect(g.gain); s.connect(lp).connect(g).connect(ac.destination); s.start(); lfo.start();
+  const s = ac.createBufferSource(), g = ac.createGain(), lp = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain(); s.buffer = n; s.loop = true; s.loopEnd = 3.6; lp.type = 'lowpass'; lp.frequency.value = 520; g.gain.value = 0.28; lfo.frequency.value = 0.13; lg.gain.value = 0.14; lfo.connect(lg).connect(g.gain); s.connect(lp).connect(g).connect(out); s.start(); lfo.start();
 }
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 function ring(x) { if (!sound || !ac) return; const t = ac.currentTime; if (t - lastNote < 0.075) return; lastNote = t; const f = 330 * 2 ** (SCALE[Math.max(0, Math.min(10, Math.round((x + 6) / 1.2)))] / 12); for (const [m, v, l] of [[1, 0.5, 1.6], [3, 0.08, 0.5]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t + l); o.connect(g).connect(bus); o.start(t); o.stop(t + l + 0.05); } }
@@ -255,13 +256,27 @@ $('#next').onclick = () => { if (!st.word.trim() && !st.strokes.length && !rich(
 $('#from').value = st.from; $('#from').addEventListener('input', (e) => { st.from = e.target.value; store.set('imya-from', st.from); });
 $('#send').onclick = () => go('https://wa.me/?text=' + encodeURIComponent(T().wa(link())));
 $('#copy').onclick = async () => { const u = link(); try { await navigator.clipboard.writeText(u); say(T().copied, '#dlg-status'); } catch { say(T().manual, '#dlg-status'); const ta = el('textarea', { value: u, rows: 3, readOnly: true }); ta.style.cssText = 'display:block;width:100%;margin-top:8px;font-weight:400'; $('#dlg-status').append(ta); ta.select(); } };
+const give = (b, name, done) => video.give(b, name, { box: $('#dlg-status'), take: T().take, done }), SPOT = { x: 60, y: 330, w: 960, h: 1180 };
+/** Затемнение сверху и снизу и логотип — поверх поля 1080×1920. */
+async function cover(g) {
+  for (const [y0, y1, a, b] of [[0, 380, '#0009', '#0000'], [1500, 1920, '#0000', '#000a']]) { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, y0, 1080, y1 - y0); }
+  const im = new Image(); im.src = '../img/logo-white.svg?v=3'; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, 390, 1600, 300, 154);
+}
 $('#save').onclick = async () => {
-  if (!view) return; const W = 1080, H = 1920; view.setBox(bounds(false), true); const c = view.snapshot(W, H, { x: 60, y: 330, w: 960, h: 1180, look: { pitch: readPitch() } }), g = c.getContext('2d'); fitMake(true);
-  for (const [y0, y1, a, b] of [[0, 380, '#0009', '#0000'], [1500, H, '#0000', '#000a']]) { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, y0, W, y1 - y0); }
-  const im = new Image(); im.src = '../img/logo-white.svg?v=3'; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, W / 2 - 150, 1600, 300, 154);
-  const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92)), f = new File([b], 'pole.jpg', { type: 'image/jpeg' });
-  if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; /* телефон отказал — просто скачиваем */ } }
-  const a = el('a', { href: URL.createObjectURL(b), download: 'pole.jpg' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say(T().saved, '#dlg-status');
+  if (!view) return; view.setBox(bounds(false), true); const c = view.snapshot(1080, 1920, { ...SPOT, look: { pitch: readPitch() } }); fitMake(true); await cover(c.getContext('2d')); give(await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92)), 'pole.jpg', T().saved);
+};
+/* видео 720×1280: поднимаемся из травы над полем, и послание раскрывается. Кнопка видна, только если браузер умеет записывать. */
+let filming = false; dlg.addEventListener('cancel', (e) => { if (filming) e.preventDefault(); });
+$('#film').onclick = async () => {
+  if (!view || filming) return; const W = 720, H = 1280, k = W / 1080; let shot = null, tap = null; filming = dlg.inert = true; say(T().filming, '#dlg-status'); wake(); $('#c').classList.add('filming');
+  try {
+    const top = el('canvas', { width: W, height: H }), o = top.getContext('2d'); o.scale(k, k); await cover(o); if (sound && ac) { tap = ac.createMediaStreamDestination(); out.connect(tap); }
+    view.setBox(bounds(false), true); shot = view.film(W, H, { ...Object.fromEntries(Object.entries(SPOT).map(([n, v]) => [n, v * k])), look: { pitch: readPitch() }, close: big() && !rich() ? 0.84 : 0 });
+    const f = all(), t0 = view.now, span = Math.min(3.2, 1.2 + f.length * 0.006); let rung = 0; f.forEach((q, i) => { q.born = t0 + 1.6 + (i / f.length) * span; }); show();
+    const b = await video.record({ w: W, h: H, seconds: 8.4, voice: tap?.stream.getAudioTracks()[0] || null, draw: (g, t, dt) => { g.globalAlpha = 1; g.drawImage(shot.next(t, dt), 0, 0); g.globalAlpha = Math.min(1, Math.max(0, (t - 4.6) / 0.9)); g.drawImage(top, 0, 0); if (rung < 26 && t > 1.7 + (rung / 26) * span) ring(f[Math.floor((rung++ / 26) * f.length)]?.x || 0); } });
+    shot.done(); shot = null; dlg.inert = false; await give(b, `pole.${video.ext}`, T().filmed);
+  } catch (e) { console.warn('видео:', e); say(T().noFilm, '#dlg-status'); }
+  shot?.done(); if (tap) out.disconnect(tap); $('#c').classList.remove('filming'); filming = dlg.inert = false; grown(); show(); fitMake(true); frameNow(true);
 };
 $('#preview').onclick = () => { dlg.close(); wake(); lowStart(); };
 
@@ -300,7 +315,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('clic
 
 if (!given) setBrush(); setLang(lang); if (!given && query.get('k')) say(T().broken); mode(given ? 'low' : 'make');
 try {
-  const { createScene } = await import('./scene.js?v=9'); view = createScene(canvas, { calm, light: matchMedia('(pointer:coarse)').matches || innerWidth < 700 });
+  const { createScene } = await import('./scene.js?v=10'); view = createScene(canvas, { calm, light: matchMedia('(pointer:coarse)').matches || innerWidth < 700 });
   view.setTime(st.time); usePlace(); home(top(), true); view.setLand(land); wordBeds = await plantWord(); frameNow(); if (given) lowStart(); else { view.setBox(bounds(true)); show(); }
-  new ResizeObserver(() => { frameNow(); if (html.dataset.mode === 'make') fitMake(); }).observe($('#frame')); html.classList.add('live3d');
+  new ResizeObserver(() => { frameNow(); if (html.dataset.mode === 'make') fitMake(); }).observe($('#frame')); html.classList.add('live3d'); $('#film').hidden = !video.mime;
 } catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = false; $('#tools').hidden = $('#cover').hidden = $('#intro').hidden = true; }
