@@ -1,5 +1,5 @@
 // Букет в конструкторе второго сайта: те же жесты, что в scenes.js, но цветы из blooms.js. Рисуем, только когда сцена видна.
-import { makeStage, buildBouquet, frameBouquet } from './blooms.js?v=2';
+import { makeStage, buildBouquet, frameBouquet } from './blooms.js?v=3';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

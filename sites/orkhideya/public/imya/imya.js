@@ -1,15 +1,15 @@
 // «Букет из имени»: составить, отправить ссылкой, открыть письмо. Работает и без 3D.
-import { ABC, flowersOf, encode, decode, alphabet, PALETTES, SCENES, LIMIT } from './letters.js?v=2';
+import { ABC, flowersOf, encode, decode, alphabet, PALETTES, SCENES, LIMIT } from './letters.js?v=3';
 
 const UI = {
-  ru: { title: document.title, orkh: 'Орхидея', pal: { soft: 'Нежный', berry: 'Ягодный', sunny: 'Солнечный', white: 'Белый' }, sc: { evening: 'Вечер', morning: 'Утро', winter: 'Снег' },
+  ru: { title: document.title, orkh: 'Орхидея', pal: { soft: 'Нежный', berry: 'Ягодный', sunny: 'Солнечный', white: 'Белый', sky: 'Небесный', coral: 'Коралловый', wine: 'Винный' }, sc: { evening: 'Вечер', morning: 'Утро', winter: 'Снег', garden: 'Сад' },
     fl: { rose: 'Роза', orchid: 'Орхидея', tulip: 'Тюльпан', peony: 'Пион', gerbera: 'Гербера', chrys: 'Хризантема', lily: 'Лилия', sprayrose: 'Кустовая роза', eustoma: 'Эустома', ranunculus: 'Ранункулюс', hydrangea: 'Гортензия', carnation: 'Гвоздика', alstroemeria: 'Альстромерия', anemone: 'Анемон', calla: 'Калла', sunflower: 'Подсолнух', iris: 'Ирис', camomile: 'Ромашка' }, gift: 'от нас', letter: (c, f) => `${c}: ${f}`,
     hints: [['День рождения', 'С днём рождения! Пусть этот год будет таким же ярким, как эти цветы.'], ['Новый год', 'С Новым годом! Пусть всё, что вы задумали, расцветёт.'], ['Спасибо', 'Спасибо вам! За помощь, за доброту и за то, что вы рядом.'], ['Люблю', 'Просто хочу, чтобы ты улыбнулась. Люблю тебя.']],
     cover: (n) => (n ? `Вам письмо. От кого: ${n}` : 'Вам письмо с цветами'), def: 'Каждый цветок здесь — буква вашего имени.', by: (n) => `От кого: ${n}`,
     wa: (n, u) => `${n}, это вам букет из вашего имени. Откройте конверт: ${u}`, copied: 'Ссылка скопирована. Вставьте её в любое сообщение.', manual: 'Скопируйте ссылку вручную:', need: 'Напишите имя, хотя бы одну букву.', saved: 'Картинка сохранена.',
     back: 'Вернуться к письму', own: 'Собрать букет в ответ', again: 'Ещё раз', live: 'Хочу такой живой', soundOn: 'Выключить звук', soundOff: 'Включить звук',
     hello: (n) => `Здравствуйте! Хочу букет из имени «${n}»:`, see: 'Посмотреть', ask: 'Подскажите, пожалуйста, наличие и цену.', poster: 'Букет из имени', broken: 'Ссылка повреждена, поэтому письмо не открылось. Можно составить новое.' },
-  kz: { title: 'Есімнен гүлдесте — «Орхидея», Тараз', orkh: 'Орхидея', pal: { soft: 'Нәзік', berry: 'Жидек түсті', sunny: 'Шуақты', white: 'Ақ' }, sc: { evening: 'Кеш', morning: 'Таң', winter: 'Қар' },
+  kz: { title: 'Есімнен гүлдесте — «Орхидея», Тараз', orkh: 'Орхидея', pal: { soft: 'Нәзік', berry: 'Жидек түсті', sunny: 'Шуақты', white: 'Ақ', sky: 'Көкшіл', coral: 'Маржан түсті', wine: 'Шарап түсті' }, sc: { evening: 'Кеш', morning: 'Таң', winter: 'Қар', garden: 'Бақ' },
     fl: { rose: 'Раушан', orchid: 'Орхидея', tulip: 'Қызғалдақ', peony: 'Пион', gerbera: 'Гербера', chrys: 'Хризантема', lily: 'Лалагүл', sprayrose: 'Бұта раушан', eustoma: 'Эустома', ranunculus: 'Ранункулюс', hydrangea: 'Гортензия', carnation: 'Қалампыргүл', alstroemeria: 'Альстромерия', anemone: 'Анемон', calla: 'Калла', sunflower: 'Күнбағыс', iris: 'Құртқашаш', camomile: 'Түймедақ' }, gift: 'бізден', letter: (c, f) => `${c}: ${f}`,
     hints: [['Туған күн', 'Туған күніңізбен! Бұл жыл осы гүлдердей жарқын болсын.'], ['Жаңа жыл', 'Жаңа жылыңызбен! Барлық арманыңыз орындалсын.'], ['Рақмет', 'Сізге көп рақмет! Көмегіңіз бен мейіріміңіз үшін.'], ['Сүйемін', 'Сенің күлімдегеніңді қалаймын. Сені сүйемін.']],
     cover: (n) => (n ? `Сізге хат келді. Кімнен: ${n}` : 'Сізге гүлдері бар хат келді'), def: 'Мұндағы әр гүл — есіміңіздің бір әрпі.', by: (n) => `Кімнен: ${n}`,
@@ -95,7 +95,7 @@ $('#save').onclick = async () => { const c = await poster(); const b = await new
 
 /** Картинка 1080×1920: небо сцены, имя, букет, логотип. */
 async function poster() {
-  const { LOOK } = await import('./scene.js?v=3'), look = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W, height: H }), g = c.getContext('2d');
+  const { LOOK } = await import('./scene.js?v=4'), look = LOOK[st.scene], W = 1080, H = 1920, c = el('canvas', { width: W, height: H }), g = c.getContext('2d');
   const sky = g.createRadialGradient(W / 2, H * 0.47, 0, W / 2, H * 0.47, H * 0.72); look.sky.forEach((x, i) => sky.addColorStop([0, 0.58, 1][i], x)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
   if (view) g.drawImage(view.snapshot(W, H, { x: 60, y: 560, w: 960, h: 960 }), 0, 0);
   await Promise.all([document.fonts.load('90px Yeseva', shown()), document.fonts.load('40px Golos', shown())]);
@@ -132,7 +132,7 @@ function setLang(l) {
   lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title;
   document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); $('#name').placeholder = T().orkh;
-  $('#abc-list').replaceChildren(...Object.entries(alphabet(l === 'kz')).map(([t, cs]) => el('li', {}, el('img', { src: `img/${t}.webp?v=2`, alt: '', loading: 'lazy', width: 104, height: 114 }), el('div', {}, el('h3', { textContent: T().fl[t] }), el('p', { textContent: cs.join(' ') })))));
+  $('#abc-list').replaceChildren(...Object.entries(alphabet(l === 'kz')).map(([t, cs]) => el('li', {}, el('img', { src: `img/${t}.webp?v=3`, alt: '', loading: 'lazy', width: 104, height: 114 }), el('div', {}, el('h3', { textContent: T().fl[t] }), el('p', { textContent: cs.join(' ') })))));
   soundUi(); update(); fillCard();
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
@@ -140,7 +140,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('clic
 if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);
 setLang(lang); if (given) letter(); else mode('make');
 try {
-  const { createScene } = await import('./scene.js?v=3');
+  const { createScene } = await import('./scene.js?v=4');
   view = await createScene($('#c'), { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
   view.onNote = (f) => ring(f.note); last = ''; update();
   if (html.dataset.mode === 'closed') view.closed(shown());

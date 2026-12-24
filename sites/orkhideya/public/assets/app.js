@@ -140,7 +140,7 @@ function rows() {
     });
     const sync = () => { less.disabled = get() < 1; more.disabled = fullTotal() >= MAX; if (document.activeElement !== field) field.value = get(); };
     syncers.push(sync); sync();
-    return el('div', { className: 'fl' }, el('img', { src: `pics/${type}.webp?v=2`, alt: '', width: 56, height: 56, loading: 'lazy' }), el('b', { textContent: name(type) }), sw, el('div', { className: 'step' }, less, field, more));
+    return el('div', { className: 'fl' }, el('img', { src: `pics/${type}.webp?v=3`, alt: '', width: 56, height: 56, loading: 'lazy' }), el('b', { textContent: name(type) }), sw, el('div', { className: 'step' }, less, field, more));
   }));
 }
 function chips() {
@@ -191,7 +191,7 @@ function draw() {
 /* ---------- остальное ---------- */
 function ideas() {
   $('#grid').replaceChildren(...[...shop.ideas, ...IDEAS].map((x) => {
-    const pic = el('span', { className: 'pic' }, el('img', { src: `pics/idea-${x.id}.webp?v=2`, alt: '', width: 720, height: 720, loading: 'lazy' })); pic.style.setProperty('--g', x.ground);
+    const pic = el('span', { className: 'pic' }, el('img', { src: `pics/idea-${x.id}.webp?v=3`, alt: '', width: 720, height: 720, loading: 'lazy' })); pic.style.setProperty('--g', x.ground);
     return el('button', { type: 'button', className: 'idea', onclick: () => { load(x.spec); changed(null); $('#builder').scrollIntoView(); } }, pic, el('b', { textContent: x.name[lang] }));
   }));
 }
@@ -233,7 +233,7 @@ if (fromHash()) $('#builder').scrollIntoView();
 addEventListener('hashchange', () => { const s = fromHash(); if (s) { load(s); changed(); } });
 
 try {
-  const [{ startHero }, { startBouquet }] = await Promise.all([import('./scenes.js?v=10'), import('./bouquet.js?v=2')]);
+  const [{ startHero }, { startBouquet }] = await Promise.all([import('./scenes.js?v=10'), import('./bouquet.js?v=3')]);
   startHero($('#hero'), () => $('.hero').classList.add('live')).catch((e) => { console.warn('3D-логотип недоступен:', e); $('.hero').classList.add('flat'); });
   view = startBouquet($('#bouquet'));
   draw();

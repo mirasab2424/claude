@@ -1,6 +1,6 @@
 // Сцена «Букет из имени»: букет, где у каждой буквы свой цветок, конверт с печатью, раскрытие бутонов, воздух (светлячки, лепестки, снег).
-import { THREE, makeStage, buildBouquet, frameBouquet, petalMaterial, living } from '../assets/blooms.js?v=2';
-import { specOf } from './letters.js?v=2';
+import { THREE, makeStage, buildBouquet, frameBouquet, petalMaterial, living } from '../assets/blooms.js?v=3';
+import { specOf } from './letters.js?v=3';
 
 const PITCH = 0.86, TAU = Math.PI * 2;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
@@ -11,6 +11,7 @@ export const LOOK = {
   evening: { sky: ['#7a245f', '#4a0d3a', '#2b0623'], ink: '#ffffff', paper: '#e7aecf', liner: '#a8125f', seal: '#a8125f', name: '#4a0d3a', air: '#ffe2a6' },
   morning: { sky: ['#fff4f4', '#f7d9e6', '#e7aecf'], ink: '#4a0d3a', paper: '#7b2a62', liner: '#f3cfe2', seal: '#e7aecf', name: '#ffffff', air: '#f6b9cf' },
   winter: { sky: ['#4b5b8f', '#28315f', '#151a3b'], ink: '#ffffff', paper: '#b9c6ee', liner: '#4b5b8f', seal: '#a8125f', name: '#28315f', air: '#ffffff' },
+  garden: { sky: ['#3f6b54', '#1f4334', '#0d231b'], ink: '#ffffff', paper: '#e6dcc6', liner: '#3f6b54', seal: '#c79a3c', name: '#1f4334', air: '#f4f08a' },
 };
 
 /* Бутон: каждую точку лепестка поднимаем к оси цветка и чуть закручиваем. uOpen 0 — закрыт, 1 — раскрыт. */

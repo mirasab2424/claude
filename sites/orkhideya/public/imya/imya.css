@@ -2,6 +2,7 @@
 [data-scene=evening]{--sky:radial-gradient(110% 80% at 50% 45%,#7a245f,#4a0d3a 60%,#2b0623);--ink:#fff;--veil:#2b0623}
 [data-scene=morning]{--sky:radial-gradient(110% 80% at 50% 45%,#fff4f4,#f7d9e6 55%,#e7aecf);--ink:#4a0d3a;--veil:#f3cfe2}
 [data-scene=winter]{--sky:radial-gradient(110% 80% at 50% 45%,#4b5b8f,#28315f 58%,#151a3b);--ink:#fff;--veil:#151a3b}
+[data-scene=garden]{--sky:radial-gradient(110% 80% at 50% 45%,#3f6b54,#1f4334 58%,#0d231b);--ink:#fff;--veil:#0d231b}
 .maker{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,460px)}
 .scene{position:sticky;top:64px;height:calc(100svh - 64px);min-height:560px;display:flex;flex-direction:column;background:var(--sky);color:var(--ink);overflow:hidden}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}.scene canvas:active{cursor:grabbing}

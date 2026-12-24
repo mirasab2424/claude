@@ -81,12 +81,15 @@ const sepals = (b, n, L, W, y = 0.02, e = 0.1) => { for (let i = 0; i < n; i++) 
 
 /* ---------- цветы ---------- */
 function rose(b, [deep, body, tip], R, open = 1) {
-  sepals(b, 5, 0.42, 0.07);
-  const n = b.q < 0.8 ? 19 : 25; // плотный бокал: середина закручена, наружные лепестки шире и отогнуты
+  sepals(b, 5, 0.42, 0.07, 0.04, -0.1);
+  // бокал: в середине тугой бутон, он выше всех; дальше лепестки шире, ниже и сильнее отвёрнуты, края загнуты назад и сходятся в мягкий носик
+  const n = b.q < 0.8 ? 17 : 23, core = 7;
   for (let i = 0; i < n; i++) {
-    const f = i / (n - 1), out = smooth(0.6, 1, f), rad = 0.045 + 0.43 * f ** 1.05 * mix(0.82, 1, open), H = 0.5 + 0.1 * sin(PI * min(1, f * 1.15)) - 0.03 * f + (R() - 0.5) * 0.03, y0 = 0;
-    const c = paint([lerp(deep, body, f * 0.3), lerp(lerp(deep, body, 0.45 + 0.55 * f), body, 0.45), lerp(body, tip, 0.3 + 0.7 * f)], 0.7, 0.8, 0.45);
-    bowl(b, { a: i * GOLD + (R() - 0.5) * 0.3, half: mix(2.1, 0.92, sqrt(f)), y0, nu: mix(11, 18, f), nv: mix(8, 12, f), w: (v) => mix(0.5, 1, sin(min(1, v * 1.3) * 1.5708)), r: (q) => 0.02 + rad * sin(min(1.5708, q * 1.9)) ** mix(0.4, 0.62, f) * (1 - mix(0.22, 0.04, out) * smooth(0.55, 1, q)), h: (q) => H * q ** mix(0.9, 1.12, f), round: mix(0.05, 0.25, f ** 0.8), rp: 2.3, curl: mix(0.012, 0.19, f ** 1.6) * open, drop: mix(0.3, 0.62, f), side: 0.03 * out * open, wave: 0.003 + 0.011 * f, wf: 3.2, ph: R() * 6, col: c, ao: mix(0.12, 0.36, f), ao1: mix(0.66, 1, sqrt(f)), vein: 0.3 });
+    const f = i / (n - 1), g = max(0, (i - core) / (n - 1 - core)), rad = i < core ? 0.05 + 0.017 * i : mix(0.18, 0.44, g ** 0.85) * mix(0.84, 1, open), H = mix(0.7, 0.47, g ** 1.2) - (i < core ? 0.012 * (core - i) : 0) + (R() - 0.5) * 0.03, bend = g ** 1.25 * open;
+    const c = paint([lerp(deep, body, 0.1 + 0.35 * f), lerp(deep, body, 0.8 + 0.2 * f), lerp(body, tip, 0.45 + 0.55 * f)], 0.62, 0.86, 0.3);
+    bowl(b, { a: i * GOLD + (R() - 0.5) * 0.22, half: i < core ? 2.3 : mix(1.25, 0.86, g), y0: 0, nu: mix(12, 24, f), nv: mix(8, 14, f), w: (v) => mix(0.55, 1, sin(min(1, v * 1.25) * 1.5708)),
+      r: (q, u) => 0.02 + rad * sin(min(1.5708, q * 1.75)) ** 0.62 * (1 - mix(0.3, 0.02, g) * smooth(0.5, 1, q)) + (i < core ? 0.02 * u : 0.012 * u), h: (q) => H * q ** mix(0.95, 1.2, g),
+      round: mix(0.03, 0.2, g), rp: 2.6, tip: 0.05 * g, curl: mix(0.015, 0.2, bend), drop: mix(0.25, 0.75, g), side: 0.085 * bend, wave: 0.004 + 0.009 * g, wf: 2.6, ph: R() * 6, col: c, ao: mix(0.42, 0.5, g), ao1: mix(0.96, 1, g), vein: 0.3 });
   }
 }
 function peony(b, [deep, body, tip], R) {
@@ -308,7 +311,7 @@ normal=bend(-vViewPosition,normal,(vn*.0045-.004*exp(-su*su*40.)*ve*(1.-sv))*(1.
 reflectedLight.indirectDiffuse*=mix(.55,1.,ao); reflectedLight.directDiffuse*=mix(.6,1.,ao); reflectedLight.indirectSpecular*=ao*.8;
 #if NUM_DIR_LIGHTS > 0
 { vec3 thin=pow(diffuseColor.rgb,vec3(1.25)); float t0=max(-dot(normal,directionalLights[0].direction),0.), rimv=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
-reflectedLight.directDiffuse+=thin*directionalLights[0].color*t0*.17*ao*isP; reflectedLight.indirectDiffuse+=mix(diffuseColor.rgb,vec3(1.),.3)*rimv*.12*ao*isP; }
+reflectedLight.directDiffuse+=thin*directionalLights[0].color*t0*.17*ao*isP; reflectedLight.indirectDiffuse+=thin*vec3(1.,.93,.88)*.17*mix(.6,1.,ao)*isP; /* свет, отражённый соседними лепестками */ reflectedLight.indirectDiffuse+=mix(diffuseColor.rgb,vec3(1.),.3)*rimv*.12*ao*isP; }
 #endif`)
     .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,.5+.5*(1.-exp(-(outgoingLight-.5)/.5)),step(.5,outgoingLight));\n#include <opaque_fragment>');
   extra?.(shader);
