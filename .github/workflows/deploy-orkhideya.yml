@@ -41,6 +41,7 @@ jobs:
           node sites/orkhideya/tools/check_shkatulka.mjs
           node sites/orkhideya/tools/check_syurpriz.mjs
           node sites/orkhideya/tools/check_rostok.mjs
+          node sites/orkhideya/tools/check_nebo.mjs
           node sites/orkhideya/tools/check_povod.mjs
           node sites/orkhideya/tools/check_daty.mjs
       - name: Upload by FTP
@@ -97,5 +98,6 @@ jobs:
           node smoke.cjs "http://orkhideya.likesyou.org/salut/?k=AQIAAAAC0JDRjwAA" "" "html[data-mode=closed].live3d #open"
           node smoke.cjs "http://orkhideya.likesyou.org/syurpriz/?k=AQEAAgIBxWppAwAAAADQkNGPAADQnNC40YAA" "" "html[data-mode=closed].live3d #list button"
           node smoke.cjs "http://orkhideya.likesyou.org/rostok/?k=AQECBAMAAFFM0JDRjwAAAQDQlNCwAAE" "" "html[data-mode=closed].live3d #open"
+          node smoke.cjs "http://orkhideya.likesyou.org/nebo/?k=AQACAgEHA7_wsFjQkNGP0YPQu9GL0LwA0JTQsNC90LAAAQ" "" "html[data-mode=closed].live3d #open"
           node smoke.cjs "http://orkhideya.likesyou.org/shkatulka/?k=AQABAgEAAQIB0JDRjwAA" "" "html[data-mode=closed].live3d #open"
           node smoke.cjs "http://orkhideya.likesyou.org/tort/?k=AQABAQAAAAAAABnQkNGPAAA" "" "html[data-mode=closed].live3d #open"

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Небо этого дня — «Орхидея», Тараз</title>
+<meta name="description" content="Какие звёзды светили над вашим городом в день рождения, свадьбы или первой встречи. Карта неба с именем, датой и цветами: постер и живое небо по ссылке.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101a38">
+<meta property="og:title" content="Для вас небо одного дня">
+<meta property="og:description" content="Откройте его, и звёзды загорятся.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/nebo/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=6">
+<link rel="stylesheet" href="nebo.css?v=1">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<link rel="modulepreload" href="scene.js?v=1">
+<link rel="modulepreload" href="poster.js?v=1">
+<link rel="modulepreload" href="sky.js?v=1">
+<link rel="preload" href="stars.json?v=1" as="fetch" crossorigin>
+<link rel="modulepreload" href="../vendor/three/three.module.min.js">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../salut/" data-t="navSalut">Салют с именем</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene">
+    <canvas id="c" role="img" aria-label="Ночное небо над степью в 3D"></canvas>
+    <div class="who"><h1 data-t="who">Небо этого дня</h1></div>
+    <div class="frame" id="frame"><canvas id="map" width="1080" height="1530" role="img" aria-label="Карта звёздного неба"></canvas></div>
+    <p class="nogl3" id="nogl" hidden data-t="nogl">Этот браузер не показывает небо в 3D, но карта звёзд работает.</p>
+    <button type="button" class="sound" id="sound" aria-pressed="true"></button>
+    <button type="button" class="btn shake" id="fold"></button>
+    <div class="cover" id="cover" hidden>
+      <p id="cover-from"></p>
+      <button type="button" class="btn" id="open" data-t="open">Открыть небо</button>
+    </div>
+    <div class="note-card" id="card" hidden tabindex="-1">
+      <h2 id="card-name"></h2>
+      <p id="card-day"></p>
+      <p id="card-text"></p>
+      <p id="card-from"></p>
+      <p id="card-facts"></p>
+      <div class="acts" id="card-acts"></div>
+    </div>
+    <button type="button" class="btn ghost" id="again" hidden></button>
+  </section>
+
+  <section class="panel">
+    <label class="note"><span data-t="name">Имя или два имени</span><input id="name" type="text" maxlength="32" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>
+    <fieldset><legend data-t="event">Какой это день</legend><div class="chips" id="event"></div></fieldset>
+    <div class="when"><label class="note"><span data-t="date">Дата</span><input id="date" type="date" min="1900-01-01" max="2050-12-31"></label><label class="note"><span data-t="time">Время</span><input id="time" type="time"></label></div>
+    <label class="note"><span data-t="city">Город</span><select id="city"></select></label>
+    <p id="facts" role="status"></p>
+    <fieldset><legend data-t="style">Цвет</legend><div class="chips" id="style"></div></fieldset>
+    <fieldset><legend data-t="wreath">Венок</legend><div class="things" id="wreath"></div></fieldset>
+    <fieldset><legend data-t="show">Что показать на карте</legend><div class="chips" id="flags"></div></fieldset>
+    <label class="note"><span data-t="text">Подпись</span><textarea id="text" rows="3" maxlength="140"></textarea></label>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="preview" data-t="preview">Посмотреть, как увидят</button>
+    </div>
+    <div class="more">
+      <button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button>
+      <button type="button" class="link" id="save" data-t="save">Картинка для сторис</button>
+      <button type="button" class="link" id="film" hidden data-t="film">Видео для сторис</button>
+      <button type="button" class="link" id="qr" data-t="qr">Карточка в букет</button>
+      <button type="button" class="link" id="print" data-t="print">Постер для печати, А3</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h3 data-t="liveT">Подарить живые цветы</h3>
+      <p data-t="liveS">Покажите магазину выбранный венок и спросите букет из таких же цветов. Постеры магазин не печатает: файл для печати подойдёт любой фотостудии.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others">
+  <h2 data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../syurpriz/"><img src="../syurpriz/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mSur">Коробки с сюрпризами</span></a>
+    <a href="../shkatulka/"><img src="../shkatulka/img/home-1.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mBox">Музыкальная шкатулка</span></a>
+    <a href="../rostok/"><img src="../rostok/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mRos">Цветок, который растёт</span></a>
+    <a href="../shar/"><img src="../shar/img/home-2.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mShar">Цветы под стеклом</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Небо и подпись хранятся только в самой ссылке. Открыть её сможет любой, у кого она есть.</p><p><span data-t="credit">Каталог звёзд:</span> <a href="LICENSE-d3-celestial.txt">d3-celestial, Olaf Frohn, BSD</a></p></footer>
+<script type="module" src="nebo.js?v=1"></script>
+</body>
+</html>

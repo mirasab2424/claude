@@ -6,7 +6,7 @@ import { encode as shar } from '../shar/codec.js?v=4';
 import { encode as otkrytka } from '../otkrytka/codec.js?v=2';
 import { encode as imya } from '../imya/letters.js?v=3';
 const ENCODE = { tort, salut, shkatulka, shar, otkrytka, imya };
-export const SECTIONS = ['tort', 'salut', 'shkatulka', 'shar', 'otkrytka', 'imya', 'panno', 'pole', 'rostok'];
+export const SECTIONS = ['tort', 'salut', 'shkatulka', 'shar', 'otkrytka', 'imya', 'panno', 'pole', 'rostok', 'nebo'];
 const cake = { tiers: 'two', finish: 'drip', cream: 'blush', decor: 'flowers', tone: 'blush', candles: 'n5', font: 'script', scene: 'evening', tune: 'birthday', age: 0 }, box = { body: 'walnut', ornament: 'vine', lining: 'wine', figure: 'dancer', tone: 'blush', font: 'script', scene: 'evening', tune: 'elise' }, globe = { glass: 'globe', base: 'walnut', air: 'petals', scene: 'evening', tone: 'red', tune: 'elise' }, card = { paper: 'powder', font: 'italic', light: 'day', tune: 'elise' }, sky = { colors: 'gold', shots: 'classic', font: 'italic', tune: 'none' };
 /** Что может лежать в коробке: [id, раздел, настройки, картинка]. */
 export const GIFTS = [
