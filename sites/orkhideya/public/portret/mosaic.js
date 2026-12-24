@@ -1,0 +1,58 @@
+// Мозаика из живых цветов: где какая головка лежит, каким цветом и как всё это нарисовать на холсте любого размера.
+import { W, H } from './codec.js?v=1';
+const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('нет картинки')); i.src = src; }), here = (f) => new URL(f, import.meta.url).href;
+let heads, atlas; export async function ready() { if (!heads) [heads, atlas] = await Promise.all([fetch(here('heads.json?v=1')).then((r) => r.json()), load(here('img/heads.webp?v=1'))]); }
+const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => a + (b - a) * t;
+/** Тона палитры от тени к свету. photo — цвета самого фото. */
+export const RAMP = {
+  blush: ['#38101f', '#7c2440', '#b9506c', '#e592a0', '#f5c6c8', '#fbeae4', '#fffaf5'], wine: ['#1c060d', '#520c20', '#8f1a2d', '#c43a3e', '#e88a72', '#f6cba6', '#fdf0df'], blue: ['#111736', '#233a7c', '#4a68b6', '#86a3dc', '#bccdf0', '#e6e9f4', '#fcfaf6'],
+  gold: ['#2a1610', '#6a3816', '#a9651f', '#dc9a2f', '#f2c85a', '#fae5a8', '#fffaea'], green: ['#10201a', '#24503a', '#4f7a40', '#8dab52', '#c5d58a', '#ebeec8', '#fdfcf3'], mono: ['#17121a', '#3d3640', '#6e666e', '#a39b9e', '#cfc8c6', '#ece7e2', '#fdfaf6'],
+}, PAPER = { ivory: ['#f8f2e8', '#3a1230'], blush: ['#f6e0dd', '#4b0c38'], wine: ['#3f0b1f', '#fbe9dc'], navy: ['#131c40', '#f3ead8'], emerald: ['#0f3428', '#f6eed9'], black: ['#17121a', '#f4ebe4'] };
+/** Фото → W×H×3: обрезка [x, y, w, h] в пикселях картинки, тона растянуты от тёмного к светлому. */
+export function sample(img, [x, y, w, h]) {
+  let c = canvas(W * 4, H * 4), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, x, y, w, h, 0, 0, c.width, c.height); const s = g.getImageData(0, 0, c.width, c.height).data, o = new Float32Array(W * H * 3), L = [];
+  for (let j = 0; j < H * 4; j++) for (let i = 0; i < W * 4; i++) { const k = ((j >> 2) * W + (i >> 2)) * 3, p = (j * W * 4 + i) * 4; for (let n = 0; n < 3; n++) o[k + n] += s[p + n] / 16; }
+  for (let i = 0; i < W * H; i++) L.push(0.299 * o[i * 3] + 0.587 * o[i * 3 + 1] + 0.114 * o[i * 3 + 2]); const q = [...L].sort((a, b) => a - b), lo = q[(q.length * 0.015) | 0], hi = q[(q.length * 0.985) | 0], span = Math.max(50, hi - lo), mid = (q[q.length >> 1] - lo) / span, gam = Math.min(1.35, Math.max(0.62, Math.log(0.47) / Math.log(Math.min(0.9, Math.max(0.1, mid))))), out = new Uint8ClampedArray(W * H * 3);
+  for (let i = 0; i < W * H; i++) { const t = Math.min(1, Math.max(0, (L[i] - lo) / span)), y = 12 + 236 * mix(t, t ** gam, 0.6), f = (y + 6) / (L[i] + 6), sat = 1.12; for (let n = 0; n < 3; n++) out[i * 3 + n] = mix(y, o[i * 3 + n] * Math.min(f, 3.2), sat); } return out;
+}
+/** Резкость: лицо читается по глазам и губам. */
+function crisp(a) { const o = new Float32Array(a.length); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let n = 0; n < 3; n++) { let s = 0, w = 0; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const k = 1 / (1 + i * i + j * j); s += a[(Y * W + X) * 3 + n] * k; w += k; } const v = a[(y * W + x) * 3 + n]; o[(y * W + x) * 3 + n] = Math.max(0, Math.min(255, v + (v - s / w) * 1.25)); } return o; }
+const HEART = (x, y) => { const u = (x - 0.5) * 2.42, v = (0.44 - y) * 2.62 + 0.13, a = u * u + v * v - 1; return -(a * a * a - u * u * v * v * v); };
+const inside = { full: () => 1, oval: (x, y) => 1 - Math.hypot((x - 0.5) / 0.455, (y - 0.5) / 0.465), heart: HEART };
+/** Раскладка: [{x, y, r, i, a, t}] в долях ширины. Одинаковое фото — одинаковая раскладка. */
+export function build(st, rgb) {
+  let a = crisp(rgb); if (st.palette !== 'photo') { const R = RAMP[st.palette].map(hex); for (let i = 0; i < W * H; i++) { const t = Math.min(0.9999, (0.299 * a[i * 3] + 0.587 * a[i * 3 + 1] + 0.114 * a[i * 3 + 2]) / 255) * (R.length - 1), k = t | 0; for (let n = 0; n < 3; n++) a[i * 3 + n] = mix(R[k][n], R[k + 1][n], t - k); } }
+  const lum = new Float32Array(W * H); for (let i = 0; i < W * H; i++) lum[i] = 0.299 * a[i * 3] + 0.587 * a[i * 3 + 1] + 0.114 * a[i * 3 + 2];
+  /* где много подробностей, цветы мельче */
+  const edge = new Float32Array(W * H); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; edge[i] = Math.hypot(lum[i + 1] - lum[i - 1], lum[i + W] - lum[i - W]); } const busy = (x, y) => { let s = 0; const X = Math.min(W - 1, (x * W) | 0), Y = Math.min(H - 1, (y * W) | 0); for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) s += edge[Math.max(0, Math.min(H - 1, Y + j)) * W + Math.max(0, Math.min(W - 1, X + i))]; return Math.min(1, s / 49 / 38); };
+  const [big, small] = { small: [0.02, 0.0062], mid: [0.03, 0.0082], big: [0.044, 0.0135] }[st.size], tall = H / W, R = rng(20261), G = small * 1.5, cols = Math.ceil(1.2 / G), cells = new Map(), F = [], ins = inside[st.shape];
+  const mean = heads.mean, avg = (x, y, r) => { const s = [0, 0, 0]; let w = 0; const k = Math.max(0.5, r * W * 0.8), X = x * W, Y = y * W; for (let j = Math.floor(Y - k); j <= Y + k; j++) for (let i = Math.floor(X - k); i <= X + k; i++) { const p = Math.max(0, Math.min(H - 1, j)) * W + Math.max(0, Math.min(W - 1, i)); w++; for (let n = 0; n < 3; n++) s[n] += a[p * 3 + n]; } return s.map((v) => v / w); };
+  const free = (x, y, r) => { const n = Math.ceil((r + big) / G), cx = (x / G) | 0, cy = (y / G) | 0; for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const c = cells.get((cy + j) * cols + cx + i); if (c) for (const f of c) if (Math.hypot(f.x - x, f.y - y) < (f.r + r) * 0.78) return false; } return true; };
+  const pick = (c) => { let best = 0, score = 1e9; for (let i = 0; i < mean.length; i++) { const m = mean[i], dr = c[0] - m[0], dg = c[1] - m[1], db = c[2] - m[2], rm = (c[0] + m[0]) / 2, d = (2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db + R() * 900; if (d < score) { score = d; best = i; } } return best; };
+  for (let r = big; r > small * 0.98; r *= 0.86) for (let n = Math.round((r < small * 1.2 ? 5 : 2.2) / (r * r)); n--;) { const x = R(), y = R() * tall; if (ins(x, y / tall) < 0) continue; const fit = big * Math.pow(small / big, Math.min(1, busy(x, y) * 1.25)); if (r > fit * 1.08 && r > small * 1.17) continue; if (!free(x, y, r)) continue; const f = { x, y, r: r * (0.96 + R() * 0.1), i: pick(avg(x, y, r)), a: R() * 6.283, t: 0 }, k = ((y / G) | 0) * cols + ((x / G) | 0); f.t = Math.hypot(x - 0.5, y - tall * 0.45) / 0.8 * 0.75 + R() * 0.25; F.push(f); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(f); }
+  return { flowers: F, target: a, shape: st.shape, tall };
+}
+const S = 1.3; /* головка на картинке занимает 0,86 клетки, соседи чуть заходят друг на друга */
+function head(g, f, w, k = 1) { const c = heads.cell, s = f.r * w * 2 * S * k; g.save(); g.translate(f.x * w, f.y * w); g.rotate(f.a); g.drawImage(atlas, (f.i % heads.cols) * c, Math.floor(f.i / heads.cols) * c, c, c, -s / 2, -s / 2, s, s); g.restore(); }
+const small = (m, dark) => { const c = canvas(W, H), g = c.getContext('2d'), d = g.createImageData(W, H); for (let i = 0; i < W * H; i++) { for (let n = 0; n < 3; n++) d.data[i * 4 + n] = m.target[i * 3 + n] * dark; d.data[i * 4 + 3] = 255; } g.putImageData(d, 0, 0); return c; };
+/** Подложка: тени между цветами того же цвета, что и фото. Для овала и сердца — только под цветами. */
+function under(g, m, w) { const h = w * m.tall, c = canvas(w, h), q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; if (m.shape !== 'full') { q.fillStyle = '#000'; q.beginPath(); for (const f of m.flowers) { q.moveTo(f.x * w + f.r * w, f.y * w); q.arc(f.x * w, f.y * w, f.r * w * 0.92, 0, 7); } q.fill(); for (let y = 0; y < 250; y++) for (let x = 0; x < 200; x++) if ([[0, 0], [0.012, 0], [-0.012, 0], [0, 0.012], [0, -0.012]].every(([i, j]) => inside[m.shape]((x + 0.5) / 200 + i, (y + 0.5) / 250 + j) > 0)) q.fillRect(x * w / 200, y * h / 250, w / 200 + 1, h / 250 + 1); q.globalCompositeOperation = 'source-in'; } q.drawImage(small(m, 0.42), 0, 0, w, h); g.drawImage(c, 0, 0); }
+/** Готовая мозаика шириной w: цветы плюс мягкая поправка тона, чтобы лицо узнавалось. */
+export function still(m, w, power = 0.8) {
+  const h = Math.round(w * m.tall), c = canvas(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; under(g, m, w); for (const f of m.flowers) head(g, f, w);
+  const q = canvas(W, H), z = q.getContext('2d', { willReadFrequently: true }); let from = c; for (let s = w; s > W * 2.2; s /= 2) { const n = canvas(Math.round(from.width / 2), Math.round(from.height / 2)), y = n.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(from, 0, 0, n.width, n.height); from = n; } z.imageSmoothingQuality = 'high'; z.drawImage(from, 0, 0, W, H); const now = z.getImageData(0, 0, W, H).data, D = new Float32Array(W * H * 3); for (let i = 0; i < W * H; i++) if (now[i * 4 + 3] > 200) for (let n = 0; n < 3; n++) D[i * 3 + n] = (m.target[i * 3 + n] - now[i * 4 + n]) * power;
+  const I = g.getImageData(0, 0, w, h), d = I.data; for (let y = 0; y < h; y++) { const Y = Math.max(0, Math.min(H - 1.001, y / h * H - 0.5)), y0 = Y | 0, fy = Y - y0; for (let x = 0; x < w; x++) { const p = (y * w + x) * 4; if (!d[p + 3]) continue; const X = Math.max(0, Math.min(W - 1.001, x / w * W - 0.5)), x0 = X | 0, fx = X - x0, a = (y0 * W + x0) * 3, b = a + W * 3; for (let n = 0; n < 3; n++) { const t = (D[a + n] * (1 - fx) + D[a + 3 + n] * fx) * (1 - fy) + (D[b + n] * (1 - fx) + D[b + 3 + n] * fx) * fy, v = d[p + n]; d[p + n] = v + (t > 0 ? t * (0.35 + 0.65 * Math.min(1, v / 110)) : t * (0.3 + 0.7 * Math.min(1, v / 90))); } } } g.putImageData(I, 0, 0); return c;
+}
+/** Сборка по времени: на листе вперемешку лежат цветы, каждый перелетает на своё место, и в конце тон собирается в портрет. draw(ctx, секунда) рисует в прямоугольник w × w·1,25. */
+export const LAY = 4.6, DONE = 6;
+export function player(m, w) {
+  const fin = still(m, w), R = rng(77), F = m.flowers, n = F.length, to = F.map((_, i) => i); for (let i = n - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [to[i], to[j]] = [to[j], to[i]]; }
+  const P = F.map((f, i) => { const o = F[to[i]]; return { f, x: o.x, y: o.y, a: f.a + (R() - 0.5) * 5, at: f.t * (LAY - 1.9), long: 1.4 + R() * 0.5, bow: (R() - 0.5) * 0.5 }; }), dirt = canvas(w, Math.round(w * m.tall)), base = dirt.getContext('2d'); let mean = [0, 0, 0]; for (let i = 0; i < m.target.length; i++) mean[i % 3] += m.target[i] / W / H; base.fillStyle = `rgb(${mean.map((v) => Math.round(v * 0.42))})`; base.fillRect(0, 0, w, dirt.height); base.globalCompositeOperation = 'destination-in'; base.drawImage(fin, 0, 0);
+  return { fin, draw(q, t) {
+    if (t >= DONE) { q.drawImage(fin, 0, 0); return; } q.drawImage(dirt, 0, 0);
+    for (const p of P) { const k = Math.max(0, Math.min(1, (t - p.at) / p.long)), e = k * k * (3 - 2 * k), up = Math.sin(Math.PI * k), dx = p.f.x - p.x, dy = p.f.y - p.y; head(q, { x: p.x + dx * e - dy * up * p.bow, y: p.y + dy * e + dx * up * p.bow, r: p.f.r, i: p.f.i, a: p.a + (p.f.a - p.a) * e }, w, 1 + up * 0.7); }
+    const e = Math.max(0, Math.min(1, (t - LAY + 0.4) / (DONE - LAY + 0.4))); if (e) { q.save(); q.globalAlpha = e * e * (3 - 2 * e); q.drawImage(fin, 0, 0); q.restore(); }
+  } };
+}

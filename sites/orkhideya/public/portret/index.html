@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Портрет из цветов — «Орхидея», Тараз</title>
+<meta name="description" content="Выберите фото, и оно сложится из роз, пионов и гортензий. Портрет можно отправить ссылкой или распечатать.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0d3a">
+<meta property="og:title" content="Для вас портрет из цветов">
+<meta property="og:description" content="Откройте, и цветы сложатся.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/portret/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=6">
+<link rel="stylesheet" href="portret.css?v=1">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
+<link rel="modulepreload" href="mosaic.js?v=1">
+<link rel="preload" href="img/heads.webp?v=1" as="image">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navSky">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene">
+    <canvas id="c" role="img" aria-label="Портрет, сложенный из цветов"></canvas>
+    <div class="who"><h1 data-t="who">Портрет из цветов</h1></div>
+    <div class="frame" id="frame"></div>
+    <button type="button" class="sound" id="sound" aria-pressed="true"></button>
+    <button type="button" class="btn shake" id="again" data-t="again">Сложить ещё раз</button>
+    <div class="cover" id="cover" hidden>
+      <p id="cover-from"></p>
+      <button type="button" class="btn" id="open" data-t="open">Сложить цветы</button>
+    </div>
+    <div class="note-card" id="card" hidden tabindex="-1">
+      <h2 id="card-name"></h2>
+      <p id="card-text"></p>
+      <p id="card-from"></p>
+      <div class="acts" id="card-acts"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="photo">
+      <label class="btn pick"><span data-t="pick">Выбрать фото</span><input type="file" id="file" accept="image/*"></label>
+      <p class="tip" data-t="pickS">Лучше всего получается, когда лицо крупно и на простом фоне. Портрет собирается прямо на этом устройстве.</p>
+      <fieldset class="ex"><legend data-t="ex">Или попробуйте на примере</legend><div id="ex"></div></fieldset>
+    </div>
+    <fieldset id="crop-f"><legend data-t="crop">Кадр</legend>
+      <div class="crop"><canvas id="crop" width="320" height="400" tabindex="0" role="application"></canvas>
+      <div><label><span data-t="zoom">Приблизить</span><input type="range" id="zoom" min="0" max="100" value="0"></label><p class="tip" data-t="cropS">Двигайте фото пальцем. С клавиатуры — стрелками.</p></div></div>
+    </fieldset>
+    <fieldset><legend data-t="palette">Цвета</legend><div class="chips" id="palette"></div></fieldset>
+    <fieldset><legend data-t="shape">Форма</legend><div class="chips" id="shape"></div></fieldset>
+    <fieldset><legend data-t="size">Цветы</legend><div class="chips" id="size"></div></fieldset>
+    <fieldset><legend data-t="paper">Фон</legend><div class="chips" id="paper"></div></fieldset>
+    <fieldset><legend data-t="tune">Мелодия</legend><div class="chips" id="tune"></div></fieldset>
+    <label class="note"><span data-t="name">Для кого</span><input id="name" type="text" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>
+    <label class="note"><span data-t="text">Несколько слов</span><textarea id="text" rows="3" maxlength="240"></textarea></label>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="preview" data-t="preview">Посмотреть, как увидят</button>
+    </div>
+    <p class="tip" data-t="sendS">В ссылке едет маленькая копия фото, поэтому она длинная. Портрет увидит любой, у кого есть ссылка.</p>
+    <div class="more">
+      <button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button>
+      <button type="button" class="link" id="save" data-t="save">Картинка для сторис</button>
+      <button type="button" class="link" id="film" hidden data-t="film">Видео для сторис</button>
+      <button type="button" class="link" id="print" data-t="print">Постер А4 для печати</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h3 data-t="liveT">Живой букет к портрету</h3>
+      <p data-t="liveS">Напишите магазину, какие цвета вам понравились, и спросите букет в той же гамме. Фото магазину не уходит.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others">
+  <h2 data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../nebo/"><img src="../nebo/img/home-1.webp?v=1" alt="" width="1000" height="1240" loading="lazy"><span data-t="mSky">Небо этого дня</span></a>
+    <a href="../otkrytka/"><img src="../otkrytka/img/home-1.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mCard">Объёмная открытка</span></a>
+    <a href="../kolco/"><img src="../kolco/img/home-1.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mRing">Кольцо в розах</span></a>
+    <a href="../shar/"><img src="../shar/img/home-2.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mShar">Цветы под стеклом</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="city">Тараз</span></p><p data-t="foot">Фото мы не сохраняем: портрет хранится только в самой ссылке. Примеры на этой странице: Вермеер, «Девушка с жемчужной серёжкой», и Леонардо, «Мона Лиза».</p></footer>
+<script type="module" src="portret.js?v=1"></script>
+</body>
+</html>
