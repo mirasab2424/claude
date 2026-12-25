@@ -13,15 +13,21 @@ class Quiz extends Game
     public function start(): void
     {
         $this->g['rounds'] = 10;
-        $this->g['q'] = array_map(function ($q) {
-            $keys = array_keys($q['o']);
-            shuffle($keys);
-            return ['q' => $q['q'], 'o' => array_map(fn ($k) => $q['o'][$k], $keys), 'a' => array_search(0, $keys, true), 'n' => $q['n'] ?? ''];
-        }, $this->pick(static::SET, 10));
+        $this->g['q'] = $this->mix($this->pick(static::SET, 10));
         $this->next();
     }
 
-    private function next(): void
+    /** Перемешивает варианты: в наборах верный всегда первый. */
+    protected function mix(array $set): array
+    {
+        return array_map(function ($q) {
+            $keys = array_keys($q['o']);
+            shuffle($keys);
+            return ['q' => $q['q'], 'o' => array_map(fn ($k) => $q['o'][$k], $keys), 'a' => array_search(0, $keys, true), 'n' => $q['n'] ?? ''];
+        }, $set);
+    }
+
+    protected function next(): void
     {
         $this->g['round']++;
         $this->g['ans'] = $this->g['gain'] = [];
@@ -37,7 +43,7 @@ class Quiz extends Game
     {
         $this->must($id);
         $i = $d['i'] ?? null;
-        if (!is_int($i) || $i < 0 || $i > 3) {
+        if (!is_int($i) || $i < 0 || $i >= count($this->q()['o'])) {
             throw new Oops('Выберите один из вариантов.');
         }
         if (isset($this->g['ans'][$id])) {

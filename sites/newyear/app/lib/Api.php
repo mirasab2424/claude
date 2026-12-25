@@ -131,7 +131,7 @@ final class Api
                     if ($s['stage'] === 'game') {
                         return false;
                     }
-                    Room::start($s, self::str($d, 'game'));
+                    Room::start($s, self::str($d, 'game'), $d['pack'] ?? null);
                     return true;
                 case 'next':
                     if ($s['stage'] !== 'game' || ($d['seq'] ?? 0) !== $s['g']['seq']) {
@@ -144,6 +144,12 @@ final class Api
                     return true;
                 case 'lobby':
                     Room::lobby($s);
+                    return true;
+                case 'evening':
+                    if ($s['stage'] === 'game') {
+                        return false;
+                    }
+                    Room::evening($s);
                     return true;
                 case 'pace':
                     $s['pace'] = ($d['pace'] ?? 1) > 1 ? 1.6 : 1;

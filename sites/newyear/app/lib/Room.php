@@ -24,13 +24,14 @@ final class Room
         'emoji' => [Games\Emoji::class, 2],
         'me' => [Games\Me::class, 3],
         'count' => [Games\Count::class, 2],
+        'own' => [Games\Own::class, 3],
         'clock' => [Games\Clock::class, 2],
     ];
 
     public static function fresh(): array
     {
         return ['rev' => 1, 'seq' => 0, 'players' => [], 'host' => null, 'stage' => 'lobby', 'game' => null, 'deadline' => 0,
-            'total' => 0, 'paused' => 0, 'pace' => 1, 'used' => [], 'g' => null, 'final' => null, 'played' => []];
+            'total' => 0, 'paused' => 0, 'pace' => 1, 'used' => [], 'g' => null, 'final' => null, 'played' => [], 'log' => []];
     }
 
     public static function now(): int
@@ -115,7 +116,7 @@ final class Room
         return new $class($s);
     }
 
-    public static function start(array &$s, string $game): void
+    public static function start(array &$s, string $game, mixed $pack = null): void
     {
         if (!isset(self::GAMES[$game])) {
             throw new Oops('Такой игры нет.');
@@ -124,6 +125,9 @@ final class Room
         $min = self::GAMES[$game][1];
         if (count($ids) < $min) {
             throw new Oops("Для этой игры нужно минимум $min " . ($min < 5 ? 'игрока' : 'игроков') . '.');
+        }
+        if ($game === 'own') {
+            $s['pack'] = Games\Own::pack($pack);
         }
         shuffle($ids);
         $s['stage'] = 'game';
@@ -139,6 +143,36 @@ final class Room
         $s['stage'] = 'lobby';
         $s['game'] = $s['g'] = $s['final'] = null;
         $s['deadline'] = $s['paused'] = 0;
+        unset($s['pack']);
+    }
+
+    /** Итоги вечера: каждому — звание за игру, где он выступил лучше всего. Звания не повторяются. */
+    public static function evening(array &$s): void
+    {
+        $log = $s['log'] ?? [];
+        if (!$log) {
+            throw new Oops('Сначала сыграйте хотя бы одну игру.');
+        }
+        usort($log, fn ($a, $b) => $a[2] <=> $b[2]);
+        $title = [];
+        foreach ($log as [$game, $id, $place]) {
+            if ($place <= 3 && !isset($title[$id]) && !in_array($game, $title, true)) {
+                $title[$id] = $game;
+            }
+        }
+        $rows = [];
+        foreach ($s['players'] as $id => $p) {
+            if (!$p['gone']) {
+                $rows[] = ['id' => (string) $id, 'stars' => $p['stars'], 'title' => $title[$id] ?? null];
+            }
+        }
+        usort($rows, fn ($a, $b) => $b['stars'] <=> $a['stars']);
+        foreach ($rows as $i => $r) {
+            $rows[$i]['place'] = $i && $rows[$i - 1]['stars'] === $r['stars'] ? $rows[$i - 1]['place'] : $i + 1;
+        }
+        self::lobby($s);
+        $s['stage'] = 'evening';
+        $s['final'] = ['rows' => $rows, 'games' => count($s['played'])];
     }
 
     public static function pause(array &$s): void

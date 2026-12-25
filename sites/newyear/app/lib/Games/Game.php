@@ -138,6 +138,7 @@ abstract class Game
             }
             $stars = [1 => 5, 2 => 3, 3 => 2][$place] ?? 1;
             $this->s['players'][$id]['stars'] += $stars;
+            $this->s['log'][] = [$this->s['game'], (string) $id, $place];
             $rows[] = ['id' => (string) $id, 'score' => $n, 'place' => $place, 'stars' => $stars];
         }
         $this->s['final'] = ['game' => $this->s['game'], 'rows' => $rows] + $extra;

@@ -297,3 +297,12 @@ dialog h2 { margin: 0 0 12px; } dialog .btn.ghost { background: #cfe3df; color: 
   :root { --txt: InterS, sans-serif; }
   .mobile { display: none; } .bar > * { margin-right: 12px; } .menu i { margin-bottom: 4px; } .invite .qr { margin-right: 24px; } .who .toy { margin-right: 6px; } .codeform input { margin-right: 8px; }
 }
+
+/* выбор игры, своя викторина, итоги вечера */
+.lucky { width: 100%; margin-top: 14px; }
+.moods { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .moods button { background: var(--spruce); color: var(--snow); border: 0; border-radius: 12px; padding: 10px 14px; min-height: 44px; font-weight: 700; } .moods button[aria-pressed=true] { background: var(--star); color: var(--ink); }
+.lobby > .btn { width: 100%; margin-top: 18px; } .rules > .btn { width: 100%; margin-top: 12px; }
+.famline { background: var(--spruce); border-radius: var(--r); padding: 22px; display: grid; gap: 18px; } .famline > div { display: flex; gap: 18px; align-items: flex-start; } .famline .ico { width: 64px; height: 64px; flex: none; background: #a8553a; border-radius: 16px; padding: 7px; } .famline h2 { margin: 0 0 6px; } .famline p { max-width: 38em; } .famline .btn { justify-self: start; }
+.family > .btn { width: 100%; margin-top: 16px; } .family h2 { margin-top: 30px; } .family .lead { margin-bottom: 18px; } .famform.famform { gap: 10px; } .famform .okey { box-shadow: 0 0 0 4px var(--star); }
+.famlist { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; } .famlist li { background: var(--spruce); border-radius: 14px; padding: 14px 16px; display: grid; gap: 6px; overflow-wrap: anywhere; } .famlist span { color: var(--star); font-weight: 700; } .famlist div { display: flex; gap: 8px; margin-top: 4px; }
+.evening .podium small { display: block; font-size: 15px; font-weight: 600; margin-top: 2px; } .evening > .btn { width: 100%; margin-top: 14px; } .tv .evening .podium small { font-size: .62em; }
