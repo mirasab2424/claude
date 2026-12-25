@@ -23,8 +23,6 @@ final class Room
         'number' => [Games\Number::class, 2],
         'emoji' => [Games\Emoji::class, 2],
         'me' => [Games\Me::class, 3],
-        'count' => [Games\Count::class, 2],
-        'grab' => [Games\Grab::class, 2],
         'own' => [Games\Own::class, 3],
         'clock' => [Games\Clock::class, 2],
     ];

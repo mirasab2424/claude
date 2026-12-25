@@ -177,47 +177,11 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
     s.textContent = hide ? '' : sec > 90 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : sec + ' с';
     b.parentNode.classList.toggle('hot', !v.paused && sec <= 10 && v.need > 0 && !hide); b.parentNode.style.visibility = hide ? 'hidden' : '';
     if (sec !== lastSec) { lastSec = sec; if (sec <= 5 && sec > 0 && v.need > 0 && !v.paused && !hide && (tv || v.wait)) FX.play('tick'); }
-    if (hide) v.game === 'grab' ? grab() : hands(); if (v.game === 'count' && v.phase === 'ask') peek();
+    if (hide) hands();
     const f = $('form[data-auto]');
     if (f && v.wait && !v.paused && ms < 350 && !autosent.has(seq)) { autosent.add(seq); submit(f, true); }
   }
   setInterval(tick, 200);
-
-  /* «Сколько игрушек?»: отсчёт, четыре секунды картинка, потом поле ответа. */
-  function peek() {
-    const t = now() - v.d.t0, f = $('[data-field]'), cd = $('[data-cd]'), form = $('[data-late]'); if (!f || !cd) return;
-    f.classList.toggle('hid', v.paused > 0 || t < 0 || t >= v.d.show); cd.textContent = !v.paused && t < 0 ? Math.ceil(-t / 1000) : ''; cd.hidden = t >= 0;
-    f.hidden = t >= v.d.show || t < 0;
-    if (form && form.classList.contains('late') && t >= v.d.show) { form.classList.remove('late'); if (!v.mine) form.querySelector('input').focus(); }
-  }
-
-  /* «Поймай мандарин»: все телефоны показывают одно и то же по общим часам, результат уходит одним запросом в конце. */
-  let catchd = { k: '' };
-  function grab() {
-    cancelAnimationFrame(raf);
-    const box = $('[data-arena]'), key = seq, d = v.d; if (!box) return;
-    if (catchd.k !== key) catchd = { k: key, hits: [], miss: 0, used: -1, sent: false };
-    const loop = () => {
-      if (!v || seq !== key || v.phase !== 'run' || !box.isConnected) return;
-      const t = now() - d.t0, i = Math.floor(t / d.step), num = $('[data-num]', box), shown = box.querySelector('.pop');
-      if (t < 0) num.textContent = Math.min(5, Math.ceil(-t / 1000)); else if (num.textContent) num.textContent = '';
-      if (t >= 0 && i < d.toys.length && box.dataset.i !== String(i)) {
-        box.dataset.i = i; if (shown) shown.remove();
-        if (catchd.used !== i) {
-          const [k, x, y] = d.toys[i], b = document.createElement('button'); b.type = 'button'; b.className = 'pop'; b.style.left = x + '%'; b.style.top = y + '%'; b.innerHTML = toySvg(k); b.setAttribute('aria-label', TOYS[k][0]);
-          const hit = (e) => {
-            e.preventDefault(); if (catchd.used === i || !v.playing) return; catchd.used = i;
-            if (k === 0) { catchd.hits.push(Math.max(0, Math.min(d.step, Math.round(now() - d.t0 - i * d.step)))); FX.play('ok'); FX.buzz(40); b.classList.add('got'); } else { catchd.miss++; FX.play('bad'); FX.buzz([60, 40, 60]); b.classList.add('oops'); }
-            const n = $('[data-note]'); if (n) n.textContent = `Поймано: ${catchd.hits.length}${catchd.miss ? `, ошибок: ${catchd.miss}` : ''}`;
-          };
-          b.addEventListener('pointerdown', hit); b.addEventListener('click', hit); box.append(b);
-        }
-      }
-      if (i >= d.toys.length) { if (shown) shown.remove(); if (v.playing && !v.mine && !catchd.sent) { catchd.sent = true; const c = catchd; act({ hits: c.hits, miss: c.miss }, true).then((r) => { if (!r) setTimeout(() => { c.sent = false; }, 900); }); } return; }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-  }
 
   /* «Внутренние часы»: три секунды видно, дальше считаем сами. */
   let raf = 0;
@@ -308,7 +272,7 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
     clear('home'); const s = saved();
     const card = (k, g, href) => html`<${raw(href ? `a href="${href}" data-go` : `button type="button" data-info="${k}"`)} class="card" style="--c:${g.c}">${raw(icon(g.i || k))}<b>${g.t}</b><span>${g.s}</span><small>${href ? g.tag : `от ${g.min} игроков · ${g.time}`}</small></${raw(href ? 'a' : 'button')}>`;
     root.innerHTML = String(html`<section class="hero"><div class="wrap"><p class="logo">${raw(toySvg(0))}Мандарин</p>
-      <h1>Новогодние игры для своих</h1><p class="lead">От 4 до 8 человек, от первоклассника до бабушки. Каждый играет со своего телефона, ничего устанавливать не нужно.</p>
+      <h1>Новогодние игры для своих</h1><p class="lead">Для компании от 4 до 8 человек. Каждый играет со своего телефона, ничего устанавливать не нужно.</p>
       ${s ? html`<a class="btn big" href="/r/${s.code}" data-go>Вернуться в комнату ${s.code}</a>` : ''}
       <div class="enter-row"><a class="btn big ${s ? 'ghost' : ''}" href="/new" data-go>Создать комнату</a><form class="codeform"><input inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Код" aria-label="Код комнаты" autocomplete="off"><button class="btn big snow">Войти</button></form></div>
       <a class="cdline" href="/midnight" data-go><span data-cd></span></a></div><div class="mobile" aria-hidden="true">${[8, 1, 0, 2, 6, 5].map((i, k) => html`<i style="--h:${[70, 30, 150, 330, 190, 60][k]}px;--k:${k}">${raw(toySvg(i))}</i>`)}</div>${raw(hills)}</section>
@@ -316,7 +280,7 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
       <section><h2>Каждый со своим телефоном</h2><div class="cards">${Object.entries(GAMES).filter(([k]) => k !== 'own').map(([k, g]) => card(k, g))}</div></section>
       <section class="famline"><div>${raw(icon('santa'))}<div><h2>Тайный Санта</h2><p>Жеребьёвка перед праздником: кто кому готовит подарок. Каждый получает свою ссылку и видит только одно имя.</p></div></div><a class="btn big" href="/santa" data-go>Провести жеребьёвку</a></section>
       <section class="famline"><div>${raw(icon('own'))}<div><h2>Викторина про вашу семью</h2><p>Как познакомились бабушка с дедушкой? Кто боялся пылесоса? Напишите вопросы заранее, а на празднике сыграйте всей комнатой.</p></div></div><a class="btn big" href="/family" data-go>${Family.list().length ? 'Мои вопросы: ' + Family.list().length : 'Написать вопросы'}</a></section>
-      <section><h2>Один телефон на всех</h2><p class="hint">Комната не нужна: откройте и передавайте по кругу. Подойдут и малышам.</p><div class="cards">${Object.entries(SOLO).map(([k, g]) => card(k, g, '/play/' + k))}</div></section>
+      <section><h2>Один телефон на всех</h2><p class="hint">Комната не нужна: откройте и передавайте по кругу.</p><div class="cards">${Object.entries(SOLO).map(([k, g]) => card(k, g, '/play/' + k))}</div></section>
       <section class="plan"><h2>Готовый план на вечер</h2><dl><div><dt>Пока все собираются</dt><dd>«Внутренние часы» и «Кто из нас?» — правила на одну минуту</dd></div><div><dt>После горячего</dt><dd>«Каляки-маляки» или «Верю — не верю»</dd></div><div><dt>Когда разошлись</dt><dd>«Похищение Деда Мороза», «Шпион», «Крокодил» командами</dd></div><div><dt>Без пяти двенадцать</dt><dd><a href="/midnight" data-go>Отсчёт с боем часов и салютом</a> на телевизоре</dd></div><div><dt>После полуночи</dt><dd>«Чей это ответ?», мандариновые предсказания и «Итоги вечера» с картинкой на память</dd></div></dl></section></div>`);
     const cd = () => { const el = $('[data-cd]'); if (!el) return; const n = Math.ceil((new Date(2027, 0, 1) - Date.now()) / 1000); if (n <= 0) { el.textContent = 'С Новым 2027 годом!'; return; } const p = left(n); el.textContent = `До Нового года ${p.d ? `${p.d} ${plural(p.d, 'день', 'дня', 'дней')} ` : ''}${[p.h, p.m, p.s].map((x) => String(x).padStart(2, '0')).join(':')}`; };
     cd(); stopHome = setInterval(cd, 1000);

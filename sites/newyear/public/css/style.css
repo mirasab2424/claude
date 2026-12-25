@@ -207,12 +207,8 @@ details { display: grid; } summary { cursor: pointer; padding: 10px 0; font-weig
 .page:nth-child(even) .bubble { border-radius: 20px 6px 20px 20px; }
 .stick { position: sticky; bottom: 92px; background: var(--night); border-radius: 12px; padding: 10px 14px; }
 
-/* сколько игрушек / правда о себе / смайлики */
+/* правда о себе / смайлики */
 .g-emoji .q { font-size: clamp(44px, 15vw, 76px); letter-spacing: .08em; text-align: center; padding: 14px 0; } .tv .g-emoji .q { font-size: 9vw; }
-.lookfor .toy { display: inline-block; width: 2em; vertical-align: middle; }
-.field { position: relative; width: 100%; padding-top: 72%; background: var(--spruce); border-radius: 22px; overflow: hidden; } .field i { position: absolute; width: 13%; } .field.hid i { visibility: hidden; }
-.field.done i { opacity: .22; } .field.done .hit { opacity: 1; } .late { visibility: hidden; } .g-count [data-cd] { text-align: center; font-size: 96px; }
-.g-count [hidden] { display: none; } .tv .field { width: 84vh; padding-top: 58vh; margin: auto; } .tv .field.done { width: 50vh; padding-top: 34vh; }
 .topics { display: grid; gap: 8px; } .topics label { display: flex; align-items: center; gap: 12px; background: var(--spruce); border-radius: 14px; padding: 12px 14px; font-weight: 700; line-height: 1.25; } .topics input { width: 24px; height: 24px; flex: none; accent-color: var(--orange); margin: 0; }
 .g-me form textarea { min-height: 0; height: 56px; } .g-me form textarea:first-of-type { box-shadow: 0 0 0 4px var(--star); }
 
@@ -312,6 +308,3 @@ dialog h2 { margin: 0 0 12px; } dialog .btn.ghost { background: #cfe3df; color: 
 .gifts h2 { margin: 24px 0 6px; } .gifts .addname { margin: 18px 0 12px; } .gifts > .btn { width: 100%; margin-top: 22px; }
 select { font: inherit; font-weight: 600; color: var(--ink); background: var(--white); border: 0; border-radius: 14px; padding: 12px; min-height: 48px; width: 100%; min-width: 0; } .pairform { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; } .pairform .btn { grid-column: 1 / -1; }
 .giftlist { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 10px; } .giftlist li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--spruce); border-radius: 14px; padding: 10px 10px 10px 16px; font-size: 20px; overflow-wrap: anywhere; } .solo .note { font-size: 20px; }
-.arena { padding-top: 100%; touch-action: none; user-select: none; -webkit-user-select: none; } .arena .huge { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 110px; } .pop { position: absolute; width: 24%; padding: 0; border: 0; background: none; transform: translate(-50%, -50%); animation: pop .12s ease-out; } .pop.got { transition: .25s; transform: translate(-50%, -50%) scale(1.6); opacity: 0; } .pop.oops { opacity: .25; } @keyframes pop { from { transform: translate(-50%, -50%) scale(.3); } }
-.tv .arena { padding-top: 58vh; } .tv .pop { width: 15vh; }
-.g-grab .rows span { white-space: nowrap; } .g-grab .rows span > .toy { display: inline-block; width: 1.5em; vertical-align: -.35em; }

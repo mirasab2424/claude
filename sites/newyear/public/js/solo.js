@@ -8,8 +8,8 @@ const Solo = (() => {
 
   /* Крокодил / Кто я?: слово, минута, счёт команд. */
   function words(root, head) {
-    const st = { teams: ['Мандарины', 'Снежинки'], score: [0, 0], turn: 0, sec: 60, mode: head ? 'heroes' : 'easy', how: 'show' };
-    const modes = head ? [] : [['easy', 'Простые', 'для малышей'], ['hard', 'Сложные', 'для взрослых'], ['phrases', 'Сценки', 'целая ситуация']];
+    const st = { teams: ['Мандарины', 'Снежинки'], score: [0, 0], turn: 0, sec: 60, mode: head ? 'heroes' : 'hard', how: 'show' };
+    const modes = head ? [] : [['hard', 'Сложные', 'слова с подвохом'], ['phrases', 'Сценки', 'целая ситуация'], ['easy', 'Простые', 'для разминки']];
     const setup = () => {
       stop();
       root.innerHTML = String(html`${top(head ? 'Кто я?' : 'Крокодил')}<main class="solo">

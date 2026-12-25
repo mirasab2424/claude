@@ -14,7 +14,7 @@ header('Cache-Control: no-cache');
 <title>Мандарин — новогодние игры для своих</title>
 <meta name="description" content="Семейные новогодние игры на 4–8 человек: каждый играет со своего телефона, а общий экран можно вывести на телевизор.">
 <meta property="og:title" content="Мандарин — новогодние игры для своих">
-<meta property="og:description" content="23 игры на вечер для компании от 4 до 8 человек. Заходите с телефона по коду комнаты.">
+<meta property="og:description" content="21 игра на вечер для компании от 4 до 8 человек. Заходите с телефона по коду комнаты.">
 <meta name="theme-color" content="#0f2d2b">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/dela-gothic-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>

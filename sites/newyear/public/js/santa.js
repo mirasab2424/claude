@@ -36,7 +36,7 @@ const Gifts = (() => {
     const done = () => {
       root.innerHTML = String(html`${head()}<main class="join gifts"><h1>Жеребьёвка готова</h1><p class="lead">Отправьте каждому его ссылку. Чужие не открывайте, иначе сюрприза не будет.</p>
         <ul class="giftlist">${s.links.map((l, i) => html`<li class="${l.sent ? 'sent' : ''}"><b>${l.who}</b><button type="button" class="btn small ${l.sent ? 'ghost' : ''}" data-send="${i}">${l.sent ? 'Ещё раз' : 'Отправить'}</button></li>`)}</ul>
-        <p class="hint">Нет телефона у бабушки или ребёнка? Нажмите «Отправить» и откройте ссылку вместе с ними. Ссылки работают 45 дней.</p><button type="button" class="btn big ghost" data-reset>Новая жеребьёвка</button></main>`);
+        <p class="hint">Нет телефона у кого-то из гостей? Нажмите «Отправить» и откройте ссылку вместе с ними. Ссылки работают 45 дней.</p><button type="button" class="btn big ghost" data-reset>Новая жеребьёвка</button></main>`);
     };
     const draw = () => (s.links ? done() : setup());
     draw();
