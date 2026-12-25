@@ -270,7 +270,7 @@ if (fromHash()) $('#builder').scrollIntoView();
 addEventListener('hashchange', () => { const s = fromHash(); if (s) { load(s); changed(); } });
 
 try {
-  const [{ startHero }, { startBouquet }] = await Promise.all([import('./scenes.js?v=10'), import('./bouquet.js?v=5')]);
+  const [{ startHero }, { startBouquet }] = await Promise.all([import('./scenes.js?v=11'), import('./bouquet.js?v=5')]);
   startHero($('#hero'), () => $('.hero').classList.add('live')).catch((e) => { console.warn('3D-логотип недоступен:', e); $('.hero').classList.add('flat'); });
   view = startBouquet($('#bouquet'));
   draw(); $('#try').hidden = false; $('#try').onclick = async () => { const { open } = await import('./primerka.js?v=1'); open({ cut: view.cutout, lang }); };

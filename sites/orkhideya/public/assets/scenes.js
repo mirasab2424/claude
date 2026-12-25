@@ -13,7 +13,7 @@ function loop(canvas, stage, tick) {
     raf = requestAnimationFrame(frame);
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }).observe(canvas);
+  new IntersectionObserver((list) => { visible = list.at(-1).isIntersecting; /* событий может прийти несколько сразу, верно последнее */ if (visible) kick(); }).observe(canvas);
   document.addEventListener('visibilitychange', kick);
   return { invalidate: () => { dirty = true; kick(); } };
 }
