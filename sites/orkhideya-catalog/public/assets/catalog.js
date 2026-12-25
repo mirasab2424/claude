@@ -141,13 +141,21 @@ $('#copy').onclick = async () => {
 export const orderCustom = (code) => openWa(compose([], [{ code, n: 1 }]));
 export const waContact = () => waLink(t('greet'));
 
+/** Корзина из браузера: только то, что есть в продаже и читается. */
+function readCart() {
+  cart = Object.fromEntries(Object.entries(store.get('ork-cart', {})).filter(([id, n]) => byId.get(id)?.available && Number.isInteger(n) && n > 0 && n < 100));
+  const saved = store.get('ork-custom', []);
+  custom = (Array.isArray(saved) ? saved : []).filter((c) => c && typeof c.code === 'string' && Number.isInteger(c.n) && c.n > 0 && c.n < 100 && !studio.describe(c.code).empty).slice(0, 20).map((c) => ({ code: c.code, n: c.n, pic: /^data:image\/jpeg;base64,/.test(c.pic) ? c.pic : '' }));
+}
 /** studio: { load(spec), describe(code) → { lines, url } } — конструктор из app.js */
 export function initShop(data, shopData, studioApi) {
   ({ items, stock } = data); shop = shopData; studio = studioApi;
   byId = new Map(items.map((x) => [x.id, x])); wa = String(shop.contacts.whatsapp || '').replace(/\D/g, '').replace(/^8(?=\d{10}$)/, '7');
-  cart = Object.fromEntries(Object.entries(store.get('ork-cart', {})).filter(([id, n]) => byId.get(id)?.available && Number.isInteger(n) && n > 0 && n < 100));
-  const saved = store.get('ork-custom', []);
-  custom = (Array.isArray(saved) ? saved : []).filter((c) => c && typeof c.code === 'string' && Number.isInteger(c.n) && c.n > 0 && c.n < 100 && !studio.describe(c.code).empty).slice(0, 20).map((c) => ({ code: c.code, n: c.n, pic: /^data:image\/jpeg;base64,/.test(c.pic) ? c.pic : '' }));
+  readCart();
+  // корзину поменяли в другой вкладке: берём её состояние, иначе следующая запись отсюда сотрёт чужой товар
+  const sync = () => { readCart(); marks(); if ($('#cart').open) cartView(); };
+  addEventListener('storage', (e) => { if (e.key === null || e.key === 'ork-cart' || e.key === 'ork-custom') sync(); });
+  addEventListener('pageshow', (e) => { if (e.persisted && (store.get('ork-cart') || store.get('ork-custom'))) sync(); });
   $('#q').addEventListener('input', (e) => { F.q = e.target.value; list(); });
   $('#reset').onclick = () => { Object.assign(F, { cat: 'all', occasion: '', color: '', q: '' }); $('#q').value = ''; controls(); list(); };
   addEventListener('hashchange', route);

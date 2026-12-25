@@ -1,5 +1,5 @@
 // «Орхидея»: язык, 3D-конструктор, сведения о магазине. Каталог и корзина — catalog.js. 3D грузится отдельно, без него страница работает.
-import { initShop, addCustom, shopLang, orderCustom, waContact } from './catalog.js?v=7';
+import { initShop, addCustom, shopLang, orderCustom, waContact } from './catalog.js?v=8';
 
 const KZ = {
   search: 'Каталогтан іздеу', navCat: 'Каталог', cart: 'Себет', none: 'Бұл шарттар бойынша гүлдесте жоқ.', reset: 'Сүзгілерді тазалау', fName: 'Атыңыз', fPhone: 'Телефон', fWhen: 'Гүлдесте қашан керек', fNote: 'Ашықхат мәтіні, мекенжай немесе тілек', demo: 'Демо-нұсқа. 2ГИС белгісі бар суреттер дүкеннің парақшасынан, қалғандары мысал үшін алынған (Unsplash). Ассортимент пен бағаны және байланыс деректерін дүкен әлі растаған жоқ.', 
@@ -203,7 +203,8 @@ $('#demo').hidden = !shop.demo;
 let view = null;
 const start = { flowers: [{ type: 'rose', color: 'pink', count: 5 }, { type: 'peony', color: 'white', count: 3 }, { type: 'orchid', color: 'magenta', count: 1 }], greens: ['eucalyptus'], wrap: 'kraft' };
 const first = shop.start && known(shop.start) ? shop.start : known(start) ? start : { flowers: [{ type: Object.keys(COLORS)[0], color: Object.keys(Object.values(COLORS)[0])[0], count: 7 }], greens: [], wrap: '' };
-const fromHash = () => (location.hash.startsWith('#b=') ? decode(decodeURIComponent(location.hash.slice(3))) : null);
+/** Букет из адреса. Ссылку, испорченную при пересылке, пропускаем: сайт откроется как обычно. */
+const fromHash = () => { if (!location.hash.startsWith('#b=')) return null; try { const s = decode(decodeURIComponent(location.hash.slice(3))); return s.flowers.some((f) => Object.hasOwn(COLORS, f.type) && Object.hasOwn(COLORS[f.type], f.color) && +f.count >= 1) ? s : null; } catch { return null; } };
 load(fromHash() || first); if (!fullTotal()) load(first);
 /** Название и ссылка для букета из корзины: временно разбираем код, не трогая текущий букет. */
 function describe(code) {

@@ -37,6 +37,9 @@ final class Auth
         if (!ctype_digit($till) || (int) $till <= time() || !hash_equals($this->sign("$till.$rnd"), $sig)) {
             return false;
         }
+        if (isset($this->closed()[$rnd])) { // из этого входа уже вышли
+            return false;
+        }
         if ((int) $till < time() + self::DAYS * 43200) { // прошла половина срока: продлеваем
             $this->remember($rnd);
         }
@@ -98,8 +101,27 @@ final class Auth
         $this->cookie("$v." . $this->sign($v), time() + self::DAYS * 86400);
     }
 
+    /** Закрытые входы: номер входа → до какого времени помнить. Нечитаемый файл не должен запереть магазин снаружи. */
+    private function closed(): array
+    {
+        try {
+            return $this->store->secret('closed');
+        } catch (RuntimeException) {
+            return [];
+        }
+    }
+
+    /** Выход закрывает именно этот вход: его cookie больше не подойдёт, другие устройства остаются. */
     public function logout(): void
     {
+        $rnd = $this->parts()[1];
+        if ($this->check()) {
+            $this->store->locked(function () use ($rnd) {
+                $all = array_filter($this->closed(), fn ($till) => $till > time());
+                $all[$rnd] = time() + (self::DAYS + 1) * 86400;
+                $this->store->putSecret('closed', $all);
+            });
+        }
         $this->cookie('', 1);
     }
 
