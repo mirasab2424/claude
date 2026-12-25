@@ -6,8 +6,10 @@ use NY\Oops;
 use NY\Room;
 
 /** Викторина: четыре варианта, быстрый верный ответ дороже. */
-final class Quiz extends Game
+class Quiz extends Game
 {
+    protected const SET = 'quiz';
+
     public function start(): void
     {
         $this->g['rounds'] = 10;
@@ -15,7 +17,7 @@ final class Quiz extends Game
             $keys = array_keys($q['o']);
             shuffle($keys);
             return ['q' => $q['q'], 'o' => array_map(fn ($k) => $q['o'][$k], $keys), 'a' => array_search(0, $keys, true), 'n' => $q['n'] ?? ''];
-        }, $this->pick('quiz', 10));
+        }, $this->pick(static::SET, 10));
         $this->next();
     }
 

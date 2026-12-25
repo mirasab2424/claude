@@ -21,6 +21,9 @@ final class Room
         'year' => [Games\Year::class, 3],
         'quiz' => [Games\Quiz::class, 2],
         'number' => [Games\Number::class, 2],
+        'emoji' => [Games\Emoji::class, 2],
+        'me' => [Games\Me::class, 3],
+        'count' => [Games\Count::class, 2],
         'clock' => [Games\Clock::class, 2],
     ];
 

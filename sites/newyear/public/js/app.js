@@ -104,8 +104,8 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
   const fit = () => { const m = tv && $('main'); if (!m) return; m.style.zoom = 1; for (let z = .94; z > .4 && m.scrollHeight > m.clientHeight + 3; z -= .06) m.style.zoom = z; if (m.scrollHeight > m.clientHeight + 3) m.style.alignContent = 'start'; };
   addEventListener('resize', () => fit());
   /* Недописанный текст переживает перерисовку экрана. */
-  const keep = () => { const f = $('form[data-send]'); if (f && seq) drafts[seq] = [...f.querySelectorAll('textarea,input')].map((x) => x.value); };
-  const restore = () => { const f = $('form[data-send]'), d = drafts[seq]; if (f && d) f.querySelectorAll('textarea,input').forEach((x, i) => { if (d[i]) x.value = d[i]; }); };
+  const keep = () => { const f = $('form[data-send]'); if (f && seq) drafts[seq] = [...f.querySelectorAll('textarea,input')].map((x) => x.type === 'radio' ? x.checked : x.value); };
+  const restore = () => { const f = $('form[data-send]'), d = drafts[seq]; if (f && d) f.querySelectorAll('textarea,input').forEach((x, i) => { if (x.type === 'radio') x.checked = d[i]; else if (d[i]) x.value = d[i]; }); };
 
   function progress() {
     const el = $('[data-prog]'); if (el) el.textContent = v.need ? `${v.done} из ${v.need}` : '';
@@ -157,11 +157,19 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
     s.textContent = hide ? '' : sec > 90 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : sec + ' с';
     b.parentNode.classList.toggle('hot', !v.paused && sec <= 10 && v.need > 0 && !hide); b.parentNode.style.visibility = hide ? 'hidden' : '';
     if (sec !== lastSec) { lastSec = sec; if (sec <= 5 && sec > 0 && v.need > 0 && !v.paused && !hide && (tv || v.wait)) FX.play('tick'); }
-    if (hide) hands();
+    if (hide) hands(); if (v.game === 'count' && v.phase === 'ask') peek();
     const f = $('form[data-auto]');
     if (f && v.wait && !v.paused && ms < 350 && !autosent.has(seq)) { autosent.add(seq); submit(f, true); }
   }
   setInterval(tick, 200);
+
+  /* «Сколько игрушек?»: отсчёт, четыре секунды картинка, потом поле ответа. */
+  function peek() {
+    const t = now() - v.d.t0, f = $('[data-field]'), cd = $('[data-cd]'), form = $('[data-late]'); if (!f || !cd) return;
+    f.classList.toggle('hid', v.paused > 0 || t < 0 || t >= v.d.show); cd.textContent = !v.paused && t < 0 ? Math.ceil(-t / 1000) : ''; cd.hidden = t >= 0;
+    f.hidden = t >= v.d.show || t < 0;
+    if (form && form.classList.contains('late') && t >= v.d.show) { form.classList.remove('late'); if (!v.mine) form.querySelector('input').focus(); }
+  }
 
   /* «Внутренние часы»: три секунды видно, дальше считаем сами. */
   let raf = 0;
@@ -184,6 +192,7 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
     const kind = f.dataset.send, val = [...f.querySelectorAll('textarea,input')].map((x) => x.value.trim()); let d;
     if (kind === 'pic') { const lines = Draw.lines(v.code + v.game + v.seq); if (!lines.length) { if (!auto) toast('Нарисуйте хотя бы одну линию.'); return; } d = { pic: lines }; }
     else if (kind === 'n') { const n = val[0].replace(/\s/g, ''); if (!/^\d{1,12}$/.test(n)) { if (!auto) toast('Нужно целое число без букв.'); return; } d = { n: +n }; }
+    else if (kind === 'me') { const r = f.querySelector('[name=k]:checked'), x = [...f.querySelectorAll('textarea')].map((e) => e.value.trim()); if (x.some((e) => !e)) { if (!auto) toast('Заполните правду и две выдумки.'); return; } d = { k: +r.value, t: x }; }
     else if (kind === 'qs') { if (!val.some(Boolean)) { if (!auto) toast('Напишите хоть что-нибудь.'); return; } d = { t: val, auto }; }
     else { if (!val[0]) { if (!auto) toast('Напишите хоть что-нибудь.'); return; } d = { t: val[0] }; }
     keep(); document.activeElement?.blur();

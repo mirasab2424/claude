@@ -10,6 +10,9 @@ const GAMES = {
   year: { t: 'Чей это ответ?', min: 3, time: '15 мин', tag: 'По душам', c: '#4b9e5f', s: 'Угадайте, кто что написал о своём годе', r: ['Все честно отвечают на один вопрос', 'Ответы читаем без имён', 'Угадали автора — очко вам, нет — очко автору'] },
   quiz: { t: 'Новогодняя викторина', min: 2, time: '6 мин', tag: 'Знания', c: '#c8542b', s: '10 вопросов про праздник, кино и сказки', r: ['Четыре варианта, один верный', 'Чем быстрее ответ, тем больше очков', 'Удобно играть с ребёнком вдвоём с одного телефона'] },
   number: { t: 'Плюс-минус', min: 2, time: '7 мин', tag: 'Знания', c: '#38768f', s: 'Сколько весил новогодний шар? Кто ближе?', r: ['Ответ — всегда число', 'Точно знать не нужно: очки получают трое ближайших', 'Попали в точку — ещё 2 очка'] },
+  me: { t: 'Знаете ли вы меня?', min: 3, time: '12 мин', tag: 'По душам', c: '#c2557a', s: 'Одна правда о себе и две выдумки', r: ['Выберите тему, напишите правду о себе и две выдумки', 'Остальные ищут, где правда', 'Угадали — очко и вам, и автору: хорошо, когда вас знают'] },
+  emoji: { t: 'Смайлики', min: 2, time: '5 мин', tag: 'Для всех возрастов', c: '#6f8f2f', s: 'Угадайте сказку или фильм по картинкам', r: ['На экране ряд смайликов', 'Выберите, какая сказка, фильм или блюдо зашифрованы', 'Чем быстрее, тем больше очков'] },
+  count: { t: 'Сколько игрушек?', min: 2, time: '5 мин', tag: 'Для всех возрастов', c: '#2f8fd0', s: 'Картинка мелькнёт на четыре секунды. Считайте!', r: ['Телефон скажет, какую игрушку считать', 'Картинка видна всего четыре секунды', 'Чем ближе ваше число, тем больше очков. Подойдёт всем, кто умеет считать'] },
   clock: { t: 'Внутренние часы', min: 2, time: '3 мин', tag: 'Для всех возрастов', c: '#7c6a2e', s: 'Нажмите «Стоп» ровно на двенадцатой секунде', r: ['Часы идут три секунды, потом прячутся', 'Считайте про себя и жмите «Стоп»', 'Очки получают трое самых точных. Читать не нужно, играют и малыши'] },
 };
 const SOLO = {
@@ -39,9 +42,29 @@ const secs = (ms) => (ms / 1000).toFixed(2).replace('.', ',');
 
 /* Каждая функция возвращает разметку главной части экрана. v.me === null — телевизор. */
 const R = {
+  emoji: (v) => R.quiz(v),
+  count(v) {
+    const d = v.d, end = v.phase === 'reveal', toy = raw(toySvg(d.kind));
+    const field = (cls = '') => html`<div class="field ${cls}" data-field aria-hidden="true">${d.items.map(([k, x, y, dx, dy, a]) => html`<i class="${k === d.kind ? 'hit' : ''}" style="left:${(x + .5) / 7 * 100}%;top:${(y + .5) / 5 * 100}%;transform:translate(-50%,-50%) translate(${dx}%,${dy}%) rotate(${a}deg)">${raw(toySvg(k))}</i>`)}</div>`;
+    if (end) return html`<h1 class="q sm">Правильно: <mark>${d.a}</mark></h1>${field('done')}<ol class="rows">${Object.entries(d.ans).sort((a, b) => Math.abs(a[1] - d.a) - Math.abs(b[1] - d.a)).map(([id, n]) => html`<li>${who(v, id)}<span>${fmt(n)}</span>${plus(d.gain[id])}</li>`)}</ol>`;
+    return html`<h1 class="q sm lookfor">Сколько здесь таких игрушек? ${toy}</h1>${field('hid')}<p class="huge name" data-cd></p>
+      ${v.playing ? html`<form data-send="n" data-auto class="numform late" data-late><input name="n" inputmode="numeric" pattern="[0-9 ]*" maxlength="3" autocomplete="off" placeholder="Сколько?" aria-label="Сколько было игрушек" value="${d.my ?? ''}"><span>шт.</span><button class="btn big">${v.mine ? 'Изменить' : 'Ответить'}</button></form>${sent(v, 'Записали')}` : ''}`;
+  },
+  me(v) {
+    const d = v.d;
+    if (v.phase === 'write') {
+      if (!v.playing) return html`<h1 class="q">Пишем правду и выдумки о себе</h1>${waitTv(v, 'Одна правда и две неправды. Чем правдоподобнее, тем интереснее.')}`;
+      const m = d.my || { k: 0, t: ['', '', ''] };
+      return html`<h1 class="q sm">Выберите тему о себе</h1><form data-send="me" data-auto><div class="topics">${d.topics.map((t, i) => html`<label><input type="radio" name="k" value="${i}" ${m.k === i ? raw('checked') : ''}><span>${t}</span></label>`)}</div>
+        ${['Правда', 'Выдумка', 'Ещё одна выдумка'].map((p, i) => area('t', p, 50, m.t[i]))}<button class="btn big">${v.mine ? 'Заменить' : 'Готово'}</button></form>${sent(v)}`;
+    }
+    const own = d.by === v.me, end = v.phase === 'reveal';
+    return html`<p class="author">${who(v, d.by, 'bigw')}</p><h1 class="q sm">${d.q}</h1><div class="opts ${end ? 'reveal' : ''}">${d.o.map((o, i) => html`<button type="button" class="opt ${end ? (i === d.a ? 'right' : 'wrong') : ''}" data-act='${JSON.stringify({ i })}' aria-pressed="${d.my === i}" ${end || own || !v.playing ? raw('disabled') : ''}><b>${o}</b>${end && by(d.votes, i).length ? html`<span class="believed">${minis(v, by(d.votes, i))}</span>` : ''}</button>`)}</div>
+      ${own && !end ? html`<p class="hint">Это о вас. Не выдайте правду лицом!</p>` : ''}${end ? html`<p class="verdict ${by(d.votes, d.a).length ? 'good' : ''}">${by(d.votes, d.a).length ? `Знают: ${by(d.votes, d.a).length}. Столько же очков автору` : 'Никто не угадал!'}</p>` : sent(v, 'Выбор сделан', 'Можно передумать.')}`;
+  },
   quiz(v) {
     const d = v.d, rev = v.phase === 'reveal';
-    return html`<h1 class="q">${d.q}</h1><div class="opts four">${d.o.map((o, i) => html`<button type="button" class="opt o${i} ${rev ? (i === d.a ? 'right' : 'wrong') : ''}" data-act='${JSON.stringify({ i })}' aria-pressed="${d.my === i}" ${rev || d.my !== null || !v.playing ? raw('disabled') : ''}><b>${o}</b>${rev ? minis(v, by(d.ans, i)) : ''}</button>`)}</div>
+    return html`<h1 class="q">${d.q}</h1><div class="opts four ${d.o.some((o) => o.split(' ').some((w) => w.length > 13)) ? 'long' : ''}">${d.o.map((o, i) => html`<button type="button" class="opt o${i} ${rev ? (i === d.a ? 'right' : 'wrong') : ''}" data-act='${JSON.stringify({ i })}' aria-pressed="${d.my === i}" ${rev || d.my !== null || !v.playing ? raw('disabled') : ''}><b>${o}</b>${rev ? minis(v, by(d.ans, i)) : ''}</button>`)}</div>
       ${rev ? html`${d.n ? html`<p class="note">${d.n}</p>` : ''}${v.playing ? html`<p class="verdict ${d.my === d.a ? 'good' : ''}">${d.my === d.a ? `Верно! +${d.gain[v.me]}` : d.my === null ? 'Не успели' : 'Мимо'}</p>` : ''}` : sent(v)}`;
   },
   number(v) {

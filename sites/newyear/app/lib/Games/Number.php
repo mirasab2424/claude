@@ -5,7 +5,7 @@ namespace NY\Games;
 use NY\Oops;
 
 /** «Плюс-минус»: ответ — число, очки тем, кто ближе всех. */
-final class Number extends Game
+class Number extends Game
 {
     public function start(): void
     {
@@ -14,7 +14,7 @@ final class Number extends Game
         $this->next();
     }
 
-    private function next(): void
+    protected function next(): void
     {
         $this->g['round']++;
         $this->g['ans'] = $this->g['gain'] = [];

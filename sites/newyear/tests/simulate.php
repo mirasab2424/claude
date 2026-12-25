@@ -13,8 +13,10 @@ function answer(array $v, string $id, array $ids): array
     $others = array_values(array_diff($ids, [$id]));
     $t = 'ответ ' . random_int(1, 9999);
     return match ($v['game'] . ':' . $v['phase']) {
-        'quiz:ask' => ['i' => random_int(0, 3)],
-        'number:ask' => ['n' => random_int(0, 3000)],
+        'me:write' => ['k' => random_int(0, 2), 't' => ["а$t", "б$t", "в$t"]],
+        'me:guess' => ['i' => random_int(0, 2)],
+        'quiz:ask', 'emoji:ask' => ['i' => random_int(0, 3)],
+        'number:ask', 'count:ask' => ['n' => random_int(0, 3000)],
         'clock:run' => ['ms' => $d['target'] + random_int(-900, 900)],
         'who:vote' => ['p' => $ids[array_rand($ids)]],
         'bluff:write', 'doodle:write', 'year:write', 'phone:write', 'quip:write2' => ['t' => $t],
