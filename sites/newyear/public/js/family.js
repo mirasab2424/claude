@@ -5,13 +5,10 @@ const Family = (() => {
   const good = (x) => x && typeof x.q === 'string' && x.q.trim() && Array.isArray(x.o) && x.o.length > 1 && x.o.length < 5 && x.o.every((o) => typeof o === 'string' && o.trim());
   const store = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, MAX))); return true; } catch (e) { return false; } };
   const IDEAS = ['Где познакомились бабушка и дедушка?', 'Какое первое слово сказал(а) …?', 'Чего в детстве боялся папа?', 'Какое блюдо мама однажды сожгла?', 'Как звали нашего первого питомца?', 'Что … просил(а) у Деда Мороза в пять лет?', 'Куда мы ездили летом 2019 года?', 'Кто в семье громче всех храпит?', 'Какую оценку … прятал(а) в портфеле?', 'Сколько лет нашей ёлке?', 'Какую песню дедушка поёт в машине?', 'Что тётя забыла в поезде?', 'Кем работала прабабушка?', 'Какое прозвище было у … в школе?', 'Какой фильм мама видела больше десяти раз?'];
-  const pack = (a) => btoa(Array.from(new TextEncoder().encode(JSON.stringify(a.map((x) => [x.q, ...x.o]))), (c) => String.fromCharCode(c)).join("")).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const unpack = (s) => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))).map((x) => ({ q: String(x[0]).slice(0, 140), o: x.slice(1, 5).map((o) => String(o).slice(0, 60)) })).filter(good); } catch (e) { return []; } };
 
   function page(root, ui) {
     let edit = -1, idea = Math.floor(Math.random() * IDEAS.length), draft = null;
-    const got = location.hash.startsWith('#v=') ? unpack(location.hash.slice(3)) : [];
-    if (location.hash) history.replaceState(null, '', '/family');
+    let got = [];
     const merge = () => { const a = list(), have = new Set(a.map((x) => x.q)); const add = got.filter((x) => !have.has(x.q)); store([...a, ...add]); ui.toast(a.length + add.length > MAX ? `Поместились первые ${MAX} вопросов` : `Добавлено вопросов: ${add.length}`); draw(); };
     const draw = () => {
       const a = list(), x = draft || a[edit] || { q: '', o: ['', '', '', ''] }, need = Math.max(0, 3 - a.length); draft = null;
@@ -22,12 +19,16 @@ const Family = (() => {
         <button class="btn big">${edit < 0 ? 'Добавить вопрос' : 'Сохранить'}</button>${edit < 0 ? '' : html`<button type="button" class="btn ghost" data-cancel>Не менять</button>`}</form>
         <h2>${a.length ? `Готово: ${a.length} из ${MAX}` : 'Пока пусто'}</h2>${need ? html`<p class="hint">Для игры нужно ещё ${need} ${plural(need, 'вопрос', 'вопроса', 'вопросов')}. Лучше всего 8–12.</p>` : ''}
         <ol class="famlist">${a.map((y, i) => html`<li><b>${y.q}</b><span>${y.o[0]}</span><div><button type="button" class="btn small ghost" data-edit="${i}">Изменить</button><button type="button" class="btn small ghost" data-del="${i}">Удалить</button></div></li>`)}</ol>
-        ${a.length ? html`<button type="button" class="btn big ghost" data-send-link>Перенести на другой телефон</button>` : ''}
+        ${a.length ? html`<button type="button" class="btn big ghost" data-send-link>Перенести на другой телефон</button><p class="hint">Получится ссылка на 45 дней. По ней вопросы с ответами увидит любой, кому вы её отправите.</p>` : ''}
         ${ui.room ? html`<a class="btn big" href="/r/${ui.room}" data-go>Вернуться в комнату ${ui.room}</a>` : a.length > 2 ? html`<a class="btn big" href="/new" data-go>Создать комнату</a>` : ''}</main>`);
     };
     const read = () => { const o = [...root.querySelectorAll('[name=o]')].map((i) => i.value.trim()); return { q: root.querySelector('[name=q]').value.trim(), o }; };
     draw();
-    if (got.length) { ui.ask(html`<h2>Вам прислали вопросы: ${got.length}</h2><p>Добавить их в викторину на этом телефоне? Ответы лучше не подсматривать, если вы не ведущий.</p><div class="two"><button class="btn big ghost" data-close>Нет</button><button class="btn big" data-merge>Добавить</button></div>`); ui.dlg.querySelector('[data-merge]').onclick = () => { ui.dlg.close(); merge(); }; }
+    if (ui.pack) ui.api({ pack: ui.pack }).then((r) => {
+      history.replaceState(null, '', '/family'); got = (r.pack || []).filter(good);
+      if (!got.length) return ui.toast('Ссылка устарела. Попросите прислать новую.');
+      ui.ask(html`<h2>Вам прислали вопросы: ${got.length}</h2><p>Добавить их в викторину на этом телефоне? Ответы лучше не подсматривать, если вы не ведущий.</p><div class="two"><button class="btn big ghost" data-close>Нет</button><button class="btn big" data-merge>Добавить</button></div>`); ui.dlg.querySelector('[data-merge]').onclick = () => { ui.dlg.close(); merge(); };
+    }).catch(() => ui.toast('Нет связи. Обновите страницу.'));
     root.onsubmit = (e) => {
       e.preventDefault(); const x = read(), a = list();
       if (!x.q) return ui.toast('Напишите вопрос.'); if (!x.o[0]) return ui.toast('Напишите верный ответ в поле с жёлтой рамкой.');
@@ -47,7 +48,8 @@ const Family = (() => {
         const i = +d.del, a = list(); ui.ask(html`<h2>Удалить вопрос?</h2><p>${a[i].q}</p><div class="two"><button class="btn big ghost" data-close>Оставить</button><button class="btn big" data-yes>Удалить</button></div>`);
         ui.dlg.querySelector('[data-yes]').onclick = () => { ui.dlg.close(); const n = list(); n.splice(i, 1); store(n); draft = edit < 0 ? read() : null; edit = -1; draw(); };
       }
-      if ('sendLink' in d) { const url = location.origin + '/family#v=' + pack(list()); try { if (navigator.share) await navigator.share({ title: 'Своя викторина', url }); else { await navigator.clipboard.writeText(url); ui.toast('Ссылка скопирована. Откройте её на другом телефоне.'); } } catch (x) { if (x.name !== 'AbortError') ui.toast('Не получилось поделиться ссылкой.'); } }
+      if ('sendLink' in d) { let url; try { const r = await ui.api({ a: 'pack', pack: list() }); if (r.error) return ui.toast(r.error); url = location.origin + '/family/' + r.id; } catch (x) { return ui.toast('Нет связи. Попробуйте ещё раз.'); }
+        try { if (navigator.share) await navigator.share({ title: 'Своя викторина', url }); else { await navigator.clipboard.writeText(url); ui.toast('Ссылка скопирована. Откройте её на другом телефоне.'); } } catch (x) { if (x.name !== 'AbortError') ui.ask(html`<h2>Ссылка на вопросы</h2><p>Откройте её на другом телефоне:</p><p><b style="overflow-wrap:anywhere">${url}</b></p><button class="btn big" data-close>Готово</button>`); } }
     };
   }
 

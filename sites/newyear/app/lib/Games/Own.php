@@ -23,7 +23,7 @@ final class Own extends Quiz
     }
 
     /** Набор пришёл из браузера ведущего: проверяем всё. Первый вариант — правильный. */
-    public static function pack(mixed $raw): array
+    public static function pack(mixed $raw, int $min = self::MIN): array
     {
         $out = [];
         foreach (is_array($raw) ? array_slice($raw, 0, self::MAX) : [] as $x) {
@@ -35,7 +35,7 @@ final class Own extends Quiz
                 $out[] = ['q' => $q, 'o' => $o];
             }
         }
-        if (count($out) < self::MIN) {
+        if (count($out) < $min) {
             throw new Oops('Для своей викторины нужно минимум три готовых вопроса.');
         }
         return $out;

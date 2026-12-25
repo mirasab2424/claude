@@ -23,6 +23,8 @@ final class Api
                 header('Cache-Control: private, max-age=86400');
                 echo $pic ?? '[]';
                 return;
+            } elseif (isset($_GET['pack'])) {
+                $out = ['pack' => $this->db->pack(self::str($_GET, 'pack')) ?? []];
             } else {
                 $out = $this->poll();
             }
@@ -77,6 +79,9 @@ final class Api
         $code = self::str($d, 'code');
         $token = self::str($d, 't');
 
+        if ($a === 'pack') {
+            return ['id' => $this->db->savePack(Games\Own::pack($d['pack'] ?? null, 1))];
+        }
         if ($a === 'create') {
             $s = Room::fresh();
             $id = null;

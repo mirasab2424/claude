@@ -110,6 +110,30 @@ final class Store
         return $q->fetchColumn() ?: null;
     }
 
+    /** Свои вопросы для переноса на другой телефон: живут 45 дней по случайному адресу. */
+    public function savePack(array $pack): string
+    {
+        $this->pdo->exec('CREATE TABLE IF NOT EXISTS packs (id TEXT PRIMARY KEY, data TEXT NOT NULL, created INTEGER NOT NULL)');
+        $this->pdo->prepare('DELETE FROM packs WHERE created < ?')->execute([time() - 45 * 86400]);
+        if ((int) $this->pdo->query('SELECT COUNT(*) FROM packs')->fetchColumn() >= 1000) {
+            throw new Oops('Ссылок уже слишком много. Попробуйте позже.');
+        }
+        $id = bin2hex(random_bytes(8));
+        $this->pdo->prepare('INSERT INTO packs (id, data, created) VALUES (?, ?, ?)')->execute([$id, json_encode($pack, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), time()]);
+        return $id;
+    }
+
+    public function pack(string $id): ?array
+    {
+        if (!$this->pdo->query("SELECT 1 FROM sqlite_master WHERE name = 'packs'")->fetchColumn()) {
+            return null;
+        }
+        $q = $this->pdo->prepare('SELECT data FROM packs WHERE id = ?');
+        $q->execute([$id]);
+        $row = $q->fetchColumn();
+        return $row ? json_decode($row, true) : null;
+    }
+
     /** Примерный счётчик запросов за день (пишем каждый 25-й), чтобы не упереться в лимиты бесплатного хостинга. */
     public function hits(): int
     {

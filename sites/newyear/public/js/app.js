@@ -331,7 +331,7 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
     if (m) return s && s.code === m[2] ? watch(m[2], false, s) : join(m[2]);
     if (p === '/new') return join(null);
     if (p === '/tv') return tvPage();
-    if (p === '/family') { clear('joinroot'); return Family.page(root, { toast, ask, dlg, room: s?.code }); }
+    const fam = p.match(/^\/family(?:\/([0-9a-f]{16}))?$/); if (fam) { clear('joinroot'); return Family.page(root, { pack: fam[1], api, toast, ask, dlg, room: s?.code }); }
     if (p === '/midnight') { clear(''); return Solo.run('midnight', root); }
     const g = p.match(/^\/play\/(\w+)$/); if (g && SOLO[g[1]]) { clear(''); return Solo.run(g[1], root); }
     if (p !== '/') history.replaceState(null, '', '/');
