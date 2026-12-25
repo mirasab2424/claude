@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - main
+      - claude/sharp-babbage-t64qnn
       - claude/happy-cray-craphx
     paths:
       - 'sites/newyear/**'
