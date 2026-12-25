@@ -45,6 +45,7 @@ jobs:
           for f in public/js/*.js; do node --check "$f"; done
           php tests/simulate.php 20
           php tests/gifts.php
+          php tests/content.php
           mkdir -p dist
           cp -r public/. dist/
           # Браузеры телевизоров бывают старыми: переводим синтаксис для Chromium 63+
