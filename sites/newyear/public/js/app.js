@@ -15,7 +15,7 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
 (() => {
   const root = document.getElementById('app'), dlg = document.getElementById('dlg'), toastEl = document.getElementById('toast');
   const $ = (q, el = root) => el.querySelector(q);
-  let v = null, tv = false, sess = null, offset = 0, slow = 1, timer = null, key = '', seq = null, busy = false, fails = 0, stopHome = null, moved = Date.now();
+  let v = null, tv = false, sess = null, offset = 0, slow = 1, timer = null, key = '', seq = null, busy = false, fails = 0, step = '', stopHome = null, moved = Date.now();
   const drafts = {}, autosent = new Set();
 
   const toast = (t) => { toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('on'), 3800); };
@@ -56,7 +56,7 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
   /* Когда спросить сервер снова. Пишущему телефону новости не нужны, поэтому он почти молчит — бережём бесплатный хостинг. */
   function plan() {
     clearTimeout(timer); if (!v || document.hidden) return;
-    let ms = (tv ? 2000 : v.stage !== 'game' ? 2600 : v.wait ? 6500 : 2500) * slow;
+    let ms = (tv ? 2000 : v.stage !== 'game' ? 2600 : v.wait ? 6500 : DUELS.includes(v.game) ? 1500 : 2500) * slow;
     if (v.deadline && !v.paused) { const due = v.deadline + 1600 + Math.random() * 350 - now(); if (due < ms) ms = Math.max(due, 700); }
     if (Date.now() - moved > 900000) ms = Math.max(ms, 12000); // четверть часа тишины: все за столом
     if (fails) ms = Math.min(15000, 2500 * 2 ** fails);
@@ -79,11 +79,11 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
   function room() {
     const k = JSON.stringify([v.stage, v.seq, v.mine, v.paused > 0, isHost(), v.d, v.final, v.stage === 'game' ? 0 : [v.players, v.pace, v.host, v.played], v.stage === 'game' && v.players.map((p) => p.gone)]);
     if (k !== key) {
-      const fresh = seq !== v.stage + v.seq; keep(); key = k;
+      const fresh = seq !== v.stage + v.seq, flow = fresh && v.stage === 'game' && step === v.game + v.phase + v.round && /turn/.test(v.phase); step = v.game + v.phase + v.round; keep(); key = k;
       const y = scrollY;
       root.className = tv ? 'tv' : 'roomroot'; root.onclick = root.oninput = root.onsubmit = null;
       root.innerHTML = String(v.stage === 'lobby' ? lobby() : v.stage === 'evening' ? evening() : v.stage === 'final' ? final() : game());
-      if (fresh) { scrollTo(0, 0); $('main')?.classList.add('enter'); if (seq !== null) cue(); seq = v.stage + v.seq; if (dlg.open && dlg.dataset.k !== 'keep') dlg.close(); } else scrollTo(0, y);
+      if (fresh) { if (flow) { scrollTo(0, y); FX.play('ok'); if (v.wait) FX.buzz(40); } else { scrollTo(0, 0); $('main')?.classList.add('enter'); if (seq !== null) cue(); } seq = v.stage + v.seq; if (dlg.open && dlg.dataset.k !== 'keep') dlg.close(); } else scrollTo(0, y);
       mount();
     }
     progress(); tick();
@@ -122,7 +122,7 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
       <ul>${ps.map((p, i) => html`<li style="--i:${i}">${raw(toySvg(p.toy))}<b>${p.name}</b><small>${p.id === v.host ? 'ведущий' : ''}${p.stars ? html` ★ ${p.stars}` : ''}</small></li>`)}${Array.from({ length: Math.max(0, slots - ps.length) }, (_, i) => html`<li class="empty" style="--i:${ps.length + i}"><i></i></li>`)}</ul></div>`;
   }
   let mood = '';
-  const fits = (k) => here().length >= GAMES[k].min && (!mood || MOODS[mood][1].includes(k)) && (k !== 'own' || Family.ready());
+  const fits = (k) => !whyNot(GAMES[k], here().length) && (!mood || MOODS[mood][1].includes(k)) && (k !== 'own' || Family.ready());
   function lucky(not) {
     let a = Object.keys(GAMES).filter((k) => fits(k) && k !== not); const fresh = a.filter((k) => !v.played.includes(k)); if (fresh.length) a = fresh;
     if (!a.length) return toast(here().length < 3 ? 'Подождите, пока зайдут остальные.' : 'Здесь больше не из чего выбирать. Возьмите другую тему.');
@@ -141,22 +141,22 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
       ${tv ? '' : html`<button type="button" class="btn big" data-card>Сохранить картинку на память</button>${isHost() ? html`<button type="button" class="btn big ghost" data-cmd="lobby">Играть дальше</button>` : ''}`}</main>`;
   }
   function lobby() {
-    const n = here().length;
+    const n = here().length, list = Object.entries(GAMES).filter(([k]) => !mood || MOODS[mood][1].includes(k)).sort((a, b) => (n === 2 && !mood ? DUO.includes(b[0]) - DUO.includes(a[0]) : 0) || !!whyNot(a[1], n) - !!whyNot(b[1], n));
     const invite = html`<section class="invite"><div class="qr" role="img" aria-label="QR-код для входа"></div><div><p>Заходите с телефона:</p><p class="addr">${location.host}</p><p class="code" aria-label="Код комнаты">${v.code}</p>${tv ? '' : html`<button type="button" class="btn small" data-share>Отправить ссылку</button>`}</div></section>`;
     if (tv) return html`<main class="lobby"><div class="tvlogo">Мандарин</div>${branch()}${invite}<p class="hint">${n ? (v.host ? `Игру выбирает ${P(v, v.host).name} на своём телефоне` : '') : 'Первый, кто зайдёт, станет ведущим'}</p></main>`;
     return html`${bar()}<main class="lobby">${branch()}${n < 4 || !v.played.length ? invite : ''}
-      ${isHost() ? html`<h2>${v.played.length ? 'Что дальше?' : 'Выберите игру'}</h2>${n < 4 ? html`<p class="hint">Сейчас ${n} ${plural(n, 'игрок', 'игрока', 'игроков')}. Веселее всего от 4 до 8.</p>` : ''}
+      ${isHost() ? html`<h2>${v.played.length ? 'Что дальше?' : 'Выберите игру'}</h2>${n < 4 ? html`<p class="hint">Сейчас ${n} ${plural(n, 'игрок', 'игрока', 'игроков')}. ${n === 2 ? 'Игры для двоих — первыми в списке.' : 'Чем больше, тем больше игр.'}</p>` : ''}
       <button type="button" class="btn big lucky" data-lucky>Выбрать за нас</button><div class="moods" role="group" aria-label="Какие игры показать">${[['', 'Все'], ...Object.entries(MOODS).map(([k, m]) => [k, m[0]])].map(([k, t]) => html`<button type="button" data-mood="${k}" aria-pressed="${k === mood}">${t}</button>`)}</div>
-      <div class="cards">${Object.entries(GAMES).filter(([k]) => !mood || MOODS[mood][1].includes(k)).map(([k, g]) => html`<button type="button" class="card" style="--c:${g.c}" data-game="${k}" ${n < g.min ? raw('aria-disabled="true"') : ''}>${raw(icon(k))}<b>${g.t}</b><span>${g.s}</span><small>${n < g.min ? `нужно от ${g.min} игроков` : g.time}${v.played.includes(k) ? ' · уже играли' : ''}</small></button>`)}</div>${v.played.length ? html`<button type="button" class="btn big ghost" data-cmd="evening">Подвести итоги вечера</button>` : ''}`
+      <div class="cards">${list.map(([k, g]) => html`<button type="button" class="card" style="--c:${g.c}" data-game="${k}" ${whyNot(g, n) ? raw('aria-disabled="true"') : ''}>${raw(icon(k))}<b>${g.t}</b><span>${g.s}</span><small>${whyNot(g, n) || g.time}${v.played.includes(k) ? ' · уже играли' : ''}</small></button>`)}</div>${v.played.length ? html`<button type="button" class="btn big ghost" data-cmd="evening">Подвести итоги вечера</button>` : ''}`
         : html`<p class="hint big">${v.host ? `Игру выбирает ${P(v, v.host).name}. Можно подсказывать вслух.` : ''}</p>`}</main>`;
   }
   function final() {
     const f = v.final, g = GAMES[f.game], total = here().slice().sort((a, b) => b.stars - a.stars);
     const win = f.rows.filter((r) => r.place === 1);
-    return html`${tv ? '' : bar()}<main class="final"><p class="hint">${g.t}</p>${f.win ? html`<h1>${f.win === 'grinch' ? 'Гринч победил!' : 'Праздник спасён!'}</h1><ul class="pairs">${Object.entries(f.roles).map(([id, r]) => html`<li>${who(v, id, 'mini')} <span>${ROLES[r][0]}</span></li>`)}</ul>` : html`<h1>${win.length > 3 ? 'Победила дружба' : win.map((r) => P(v, r.id).name).join(' и ') + (win.length > 1 ? ' побеждают!' : ' побеждает!')}</h1>`}
+    return html`${tv ? '' : bar()}<main class="final"><p class="hint">${g.t}</p>${f.win ? html`<h1>${f.win === 'grinch' ? 'Гринч победил!' : 'Праздник спасён!'}</h1><ul class="pairs">${Object.entries(f.roles).map(([id, r]) => html`<li>${who(v, id, 'mini')} <span>${ROLES[r][0]}</span></li>`)}</ul>` : html`<h1>${f.of ? `Совпали ${f.together} из ${f.of}` : f.rows.length === 2 && win.length === 2 ? 'Ничья!' : win.length > 3 ? 'Победила дружба' : win.map((r) => P(v, r.id).name).join(' и ') + (win.length > 1 ? ' побеждают!' : ' побеждает!')}</h1>${f.of ? html`<p class="lead">${f.together > 6 ? 'Вы читаете мысли друг друга!' : f.together > 3 ? 'Отличная команда: думаете похоже.' : 'Противоположности притягиваются!'}</p>` : ''}`}
       <ol class="podium">${f.rows.map((r) => html`<li class="p${r.place} ${r.id === v.me ? 'me' : ''}"><i>${r.place}</i>${who(v, r.id)}<span>${fmt(r.score)}</span><em>+${r.stars} ★</em></li>`)}</ol>
       ${f.author ? html`<p class="hint">Вопросы написал(а) ${P(v, f.author).name}: +${f.authorStars} ★</p>` : ''}${v.played.length > 1 ? html`<h2>Звёзды за вечер</h2><p class="tally">${total.map((p) => html`<span>${p.name} <b>★ ${p.stars}</b></span>`)}</p>` : ''}
-      ${tv ? '' : isHost() ? html`<div class="two"><button type="button" class="btn big ghost" data-game="${f.game}" ${here().length < g.min ? raw('disabled') : ''}>Ещё раз</button><button type="button" class="btn big" data-cmd="lobby">Другая игра</button></div>` : html`<p class="hint">Следующую игру выбирает ${P(v, v.host).name}</p>`}</main>`;
+      ${tv ? '' : isHost() ? html`<div class="two"><button type="button" class="btn big ghost" data-game="${f.game}" ${whyNot(g, here().length) ? raw('disabled') : ''}>Ещё раз</button><button type="button" class="btn big" data-cmd="lobby">Другая игра</button></div>` : html`<p class="hint">Следующую игру выбирает ${P(v, v.host).name}</p>`}</main>`;
   }
   function game() {
     const inGame = v.playing || tv;
@@ -164,7 +164,7 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
     return html`${bar()}<div class="time" aria-hidden="true"><i data-bar></i></div><div class="stat"><span data-sec></span><span data-prog></span></div>
       ${v.paused ? html`<p class="pause">Пауза</p>` : ''}
       <main class="play g-${v.game} ph-${v.phase}">${!inGame && !(v.game === 'own' && v.d.author === v.me) ? html`<p class="hint">Игра уже идёт. Смотрите вместе со всеми, в следующей вы участвуете.</p>` : ''}${R[v.game](v)}</main>
-      ${tv ? side : isHost() ? html`<footer class="host">${v.phase !== 'run' ? html`<button type="button" class="btn small ghost" data-cmd="pause">${v.paused ? 'Продолжить' : 'Пауза'}</button>` : ''}<button type="button" class="btn small" data-cmd="next">Дальше</button></footer>` : ''}`;
+      ${tv ? side : isHost() ? html`<footer class="host">${v.phase !== 'run' ? html`<button type="button" class="btn small ghost" data-cmd="pause">${v.paused ? 'Продолжить' : 'Пауза'}</button>` : ''}${v.phase === 'turn' ? '' : html`<button type="button" class="btn small" data-cmd="next">Дальше</button>`}</footer>` : ''}`;
   }
 
   let lastSec = null;
@@ -204,6 +204,7 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
     const kind = f.dataset.send, val = [...f.querySelectorAll('textarea,input')].map((x) => x.value.trim()); let d;
     if (kind === 'pic') { const lines = Draw.lines(v.code + v.game + v.seq); if (!lines.length) { if (!auto) toast('Нарисуйте хотя бы одну линию.'); return; } d = { pic: lines }; }
     else if (kind === 'n') { const n = val[0].replace(/\s/g, ''); if (!/^\d{1,12}$/.test(n)) { if (!auto) toast('Нужно целое число без букв.'); return; } d = { n: +n }; }
+    else if (kind === 'safe') { if (!/^\d{4}$/.test(val[0]) || new Set(val[0]).size < 4) { if (!auto) toast('Нужны четыре разные цифры.'); return; } d = { t: val[0] }; }
     else if (kind === 'me') { const r = f.querySelector('[name=k]:checked'), x = [...f.querySelectorAll('textarea')].map((e) => e.value.trim()); if (x.some((e) => !e)) { if (!auto) toast('Заполните правду и две выдумки.'); return; } d = { k: +r.value, t: x }; }
     else if (kind === 'qs') { if (!val.some(Boolean)) { if (!auto) toast('Напишите хоть что-нибудь.'); return; } d = { t: val, auto }; }
     else { if (!val[0]) { if (!auto) toast('Напишите хоть что-нибудь.'); return; } d = { t: val[0] }; }
@@ -216,7 +217,7 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
 
   function gameCard(k, dice = false) {
     const g = GAMES[k], n = here().length;
-    ask(html`<div class="rules" style="--c:${g.c}">${raw(icon(k))}<h2>${g.t}</h2><p class="meta">от ${g.min} до 8 игроков · ${g.time}</p><ol>${g.r.map((r) => html`<li>${r}</li>`)}</ol><div class="two"><button class="btn big ghost" data-close>Назад</button><button class="btn big" data-start="${k}" ${n < g.min ? raw('disabled') : ''}>${n < g.min ? `Нужно ${g.min}` : 'Играем'}</button></div>${dice ? html`<button class="btn ghost" data-lucky="${k}">Другую игру</button>` : k === 'own' ? html`<a class="btn ghost" href="/family" data-go>Мои вопросы: ${Family.list().length}</a>` : ''}</div>`, 'keep');
+    ask(html`<div class="rules" style="--c:${g.c}">${raw(icon(k))}<h2>${g.t}</h2><p class="meta">${forWhom(g)} · ${g.time}</p><ol>${g.r.map((r) => html`<li>${r}</li>`)}</ol><div class="two"><button class="btn big ghost" data-close>Назад</button><button class="btn big" data-start="${k}" ${whyNot(g, n) ? raw('disabled') : ''}>${n < g.min ? `Нужно ${g.min}` : whyNot(g, n) ? 'Только вдвоём' : 'Играем'}</button></div>${dice ? html`<button class="btn ghost" data-lucky="${k}">Другую игру</button>` : k === 'own' ? html`<a class="btn ghost" href="/family" data-go>Мои вопросы: ${Family.list().length}</a>` : ''}</div>`, 'keep');
   }
   function menu() {
     const h = isHost();
@@ -235,7 +236,7 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
     const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
     if (d.toy) { root.querySelectorAll('[data-toy]').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
     if ('fullscreen' in d) { document.documentElement.requestFullscreen?.().catch(() => {}); b.remove(); return; }
-    if (d.info) { const g = GAMES[d.info]; ask(html`<div class="rules" style="--c:${g.c}">${raw(icon(d.info))}<h2>${g.t}</h2><p class="meta">от ${g.min} до 8 игроков · ${g.time}</p><ol>${g.r.map((r) => html`<li>${r}</li>`)}</ol><div class="two"><button class="btn big ghost" data-close>Закрыть</button><a class="btn big" href="/new" data-go>Создать комнату</a></div></div>`); return; }
+    if (d.info) { const g = GAMES[d.info]; ask(html`<div class="rules" style="--c:${g.c}">${raw(icon(d.info))}<h2>${g.t}</h2><p class="meta">${forWhom(g)} · ${g.time}</p><ol>${g.r.map((r) => html`<li>${r}</li>`)}</ol><div class="two"><button class="btn big ghost" data-close>Закрыть</button><a class="btn big" href="/new" data-go>Создать комнату</a></div></div>`); return; }
     if (!v) return;
     if ('menu' in d) return menu(); if ('share' in d) return share();
     if ('sound' in d) { FX.sound = !FX.sound; menu(); return; }
@@ -270,14 +271,15 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
   const clear = (cls) => { root.onclick = root.oninput = root.onsubmit = null; root.className = cls; clearInterval(stopHome); };
   function home() {
     clear('home'); const s = saved();
-    const card = (k, g, href) => html`<${raw(href ? `a href="${href}" data-go` : `button type="button" data-info="${k}"`)} class="card" style="--c:${g.c}">${raw(icon(g.i || k))}<b>${g.t}</b><span>${g.s}</span><small>${href ? g.tag : `от ${g.min} игроков · ${g.time}`}</small></${raw(href ? 'a' : 'button')}>`;
+    const card = (k, g, href) => html`<${raw(href ? `a href="${href}" data-go` : `button type="button" data-info="${k}"`)} class="card" style="--c:${g.c}">${raw(icon(g.i || k))}<b>${g.t}</b><span>${g.s}</span><small>${href ? g.tag : `${g.max === 2 ? 'для двоих' : `от ${g.min} игроков`} · ${g.time}`}</small></${raw(href ? 'a' : 'button')}>`;
     root.innerHTML = String(html`<section class="hero"><div class="wrap"><p class="logo">${raw(toySvg(0))}Мандарин</p>
-      <h1>Новогодние игры для своих</h1><p class="lead">Для компании от 4 до 8 человек. Каждый играет со своего телефона, ничего устанавливать не нужно.</p>
+      <h1>Новогодние игры для своих</h1><p class="lead">Для двоих и для компании до 8 человек. Каждый играет со своего телефона, ничего устанавливать не нужно.</p>
       ${s ? html`<a class="btn big" href="/r/${s.code}" data-go>Вернуться в комнату ${s.code}</a>` : ''}
       <div class="enter-row"><a class="btn big ${s ? 'ghost' : ''}" href="/new" data-go>Создать комнату</a><form class="codeform"><input inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Код" aria-label="Код комнаты" autocomplete="off"><button class="btn big snow">Войти</button></form></div>
       <a class="cdline" href="/midnight" data-go><span data-cd></span></a></div><div class="mobile" aria-hidden="true">${[8, 1, 0, 2, 6, 5].map((i, k) => html`<i style="--h:${[70, 30, 150, 330, 190, 60][k]}px;--k:${k}">${raw(toySvg(i))}</i>`)}</div>${raw(hills)}</section>
       <div class="wrap body"><section class="how"><h2>Как играть</h2><ol><li><b>Один создаёт комнату</b> и становится ведущим.</li><li><b>Остальные заходят</b> по QR-коду или четырём цифрам.</li><li><b>Есть телевизор или ноутбук?</b> Откройте на нём <a href="/tv" data-go>${location.host}/tv</a>: там будут вопросы, рисунки и счёт. Без него тоже всё работает.</li></ol></section>
-      <section><h2>Каждый со своим телефоном</h2><div class="cards">${Object.entries(GAMES).filter(([k]) => k !== 'own').map(([k, g]) => card(k, g))}</div></section>
+      <section><h2>Для двоих</h2><p class="hint">Каждый со своим телефоном. Вдвоём играются ещё викторина, «Смайлики», «Плюс-минус» и «Внутренние часы».</p><div class="cards">${DUO.map((k) => card(k, GAMES[k]))}</div></section>
+      <section><h2>Для компании</h2><div class="cards">${Object.entries(GAMES).filter(([k]) => k !== 'own' && !DUO.includes(k)).map(([k, g]) => card(k, g))}</div></section>
       <section class="famline"><div>${raw(icon('santa'))}<div><h2>Тайный Санта</h2><p>Жеребьёвка перед праздником: кто кому готовит подарок. Каждый получает свою ссылку и видит только одно имя.</p></div></div><a class="btn big" href="/santa" data-go>Провести жеребьёвку</a></section>
       <section class="famline"><div>${raw(icon('own'))}<div><h2>Викторина про вашу семью</h2><p>Как познакомились бабушка с дедушкой? Кто боялся пылесоса? Напишите вопросы заранее, а на празднике сыграйте всей комнатой.</p></div></div><a class="btn big" href="/family" data-go>${Family.list().length ? 'Мои вопросы: ' + Family.list().length : 'Написать вопросы'}</a></section>
       <section><h2>Один телефон на всех</h2><p class="hint">Комната не нужна: откройте и передавайте по кругу.</p><div class="cards">${Object.entries(SOLO).map(([k, g]) => card(k, g, '/play/' + k))}</div></section>

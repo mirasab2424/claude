@@ -25,7 +25,15 @@ final class Room
         'me' => [Games\Me::class, 3],
         'own' => [Games\Own::class, 3],
         'clock' => [Games\Clock::class, 2],
+        'know' => [Games\Know::class, 2],
+        'sync' => [Games\Sync::class, 2],
+        'ships' => [Games\Ships::class, 2],
+        'four' => [Games\Four::class, 2],
+        'safe' => [Games\Safe::class, 2],
+        'word' => [Games\Word::class, 2],
     ];
+    /** Игры ровно для двоих. */
+    public const DUELS = ['ships', 'four', 'safe', 'word'];
 
     public static function fresh(): array
     {
@@ -124,6 +132,9 @@ final class Room
         $min = self::GAMES[$game][1];
         if (count($ids) < $min) {
             throw new Oops("Для этой игры нужно минимум $min " . ($min < 5 ? 'игрока' : 'игроков') . '.');
+        }
+        if (in_array($game, self::DUELS, true) && count($ids) > 2) {
+            throw new Oops('Эта игра только для двоих. Создайте для неё отдельную комнату.');
         }
         if ($game === 'own') {
             $s['pack'] = Games\Own::pack($pack);

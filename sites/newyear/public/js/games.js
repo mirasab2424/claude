@@ -14,7 +14,17 @@ const GAMES = {
   emoji: { t: 'Смайлики', min: 2, time: '5 мин', tag: 'Разогрев', c: '#6f8f2f', s: 'Угадайте фильм или сериал по картинкам', r: ['На экране ряд смайликов', 'Выберите, какой фильм, сериал или блюдо зашифрованы', 'Чем быстрее, тем больше очков'] },
   own: { t: 'Своя викторина', min: 3, time: '1 мин на вопрос', tag: 'По душам', c: '#a8553a', s: 'Вопросы про вашу семью, которые вы напишете сами', r: ['Ведущий заранее пишет вопросы и варианты ответов', 'На игре он читает их вслух и рассказывает истории, а остальные отвечают', 'Чем быстрее верный ответ, тем больше очков. Ведущему — три звезды за труд'] },
   clock: { t: 'Внутренние часы', min: 2, time: '3 мин', tag: 'Разогрев', c: '#7c6a2e', s: 'Нажмите «Стоп» ровно на двенадцатой секунде', r: ['Часы идут три секунды, потом прячутся', 'Считайте про себя и жмите «Стоп»', 'Очки получают трое самых точных'] },
+  ships: { t: 'Морской бой', min: 2, max: 2, time: '10 мин', tag: 'Дуэль', c: '#2f7fb8', s: 'Тот самый, только без тетрадки в клетку', r: ['Телефон сам расставит корабли. Не нравится — перемешайте', 'Стреляйте по очереди. Попали — стреляйте ещё раз', 'Кто первым потопит весь флот, тот и победил'] },
+  four: { t: 'Четыре в ряд', min: 2, max: 2, time: '6 мин', tag: 'Дуэль', c: '#d7263d', s: 'Бросайте игрушки в столбики и мешайте сопернику', r: ['По очереди выбирайте столбик: игрушка упадёт вниз', 'Соберите четыре подряд: в строку, в столбик или наискосок', 'Играем до двух побед'] },
+  safe: { t: 'Взломай сейф', min: 2, max: 2, time: '8 мин', tag: 'Логика', c: '#4a6b8a', s: 'Кто первым угадает чужой код из четырёх цифр?', r: ['Каждый прячет в сейф код из четырёх разных цифр', 'Называйте догадку. Телефон скажет, сколько цифр на месте, а сколько есть, но не там', 'Кто раньше открыл чужой сейф, тот и победил'] },
+  word: { t: 'Спаси снеговика', min: 2, max: 2, time: '10 мин', tag: 'Слова', c: '#2aa6a0', s: 'Загадайте друг другу слова и откройте их по буквам', r: ['Напишите слово, которое будет отгадывать соперник', 'Открывайте своё по буквам. С каждой ошибкой снеговик тает', 'Чем больше от него осталось, тем больше очков. Три раунда'] },
+  know: { t: 'Как ты меня знаешь?', min: 2, time: '6 мин', tag: 'По душам', c: '#c2557a', s: 'Один выбирает о себе, другой угадывает', r: ['На экране вопрос об одном из вас: любимое утро, отпуск, страхи', 'Он отвечает честно, а остальные угадывают его ответ', 'Угадали — очко. Потом меняетесь'] },
+  sync: { t: 'Одна мысль на двоих', min: 2, time: '4 мин', tag: 'Вместе', c: '#8a63d2', s: 'Совпадёт ли ваш выбор, если не сговариваться?', r: ['Шесть вариантов, верного нет', 'Выберите тот, который, по-вашему, выберет и другой. Молча!', 'Совпали — очко обоим. Вдвоём вы одна команда'] },
 };
+/* Для двоих: первые идут ходами, поэтому телефон, который ждёт, спрашивает сервер чаще. */
+const DUELS = ['ships', 'four', 'safe', 'word'], DUO = [...DUELS, 'know', 'sync'];
+const whyNot = (g, n) => n < g.min ? `нужно от ${g.min} игроков` : n > (g.max || 8) ? 'только для двоих' : '';
+const forWhom = (g) => g.max === 2 ? 'для двоих' : `от ${g.min} до 8 игроков`;
 const SOLO = {
   krokodil: { t: 'Крокодил', time: 'сколько захотите', tag: 'Команды', c: '#4b9e5f', i: 'words', s: 'Показываем или объясняем слова на время' },
   ktoya: { t: 'Кто я?', time: '1 минута на ход', tag: 'Команды', c: '#d99a00', i: 'head', s: 'Телефон на лбу, остальные подсказывают' },
@@ -46,18 +56,69 @@ const secs = (ms) => (ms / 1000).toFixed(2).replace('.', ',');
 /* Каждая функция возвращает разметку главной части экрана. v.me === null — телевизор. */
 /* Быстрый выбор в комнате: каким играм подходит какое настроение. */
 const MOODS = {
+  duo: ['Вдвоём', [...DUO, 'quiz', 'emoji', 'number', 'clock']],
   fast: ['Быстрые', ['clock', 'emoji', 'who', 'quiz', 'number']],
   draw: ['Рисуем', ['doodle', 'phone']],
   sly: ['Хитрим', ['bluff', 'spy', 'santa', 'me']],
-  soul: ['По душам', ['year', 'me', 'who', 'own']],
-  mind: ['Знания', ['quiz', 'number', 'emoji', 'own']],
+  soul: ['По душам', ['year', 'know', 'me', 'who', 'own']],
+  mind: ['Знания', ['quiz', 'number', 'emoji', 'own', 'safe']],
 };
 /* Звания для итогов вечера. */
-const TITLES = { who: 'Знаток своих', bluff: 'Король выдумок', doodle: 'Художник года', phone: 'Мастер связи', quip: 'Главный шутник', spy: 'Агент 00-Мандарин', santa: 'Гроза Гринчей', year: 'Чтец душ', quiz: 'Ходячая энциклопедия', number: 'Точный глаз', me: 'Человек-загадка', emoji: 'Переводчик со смайликов', own: 'Хранитель семейных историй', clock: 'Живые куранты' };
+const TITLES = { who: 'Знаток своих', bluff: 'Король выдумок', doodle: 'Художник года', phone: 'Мастер связи', quip: 'Главный шутник', spy: 'Агент 00-Мандарин', santa: 'Гроза Гринчей', year: 'Чтец душ', quiz: 'Ходячая энциклопедия', number: 'Точный глаз', me: 'Человек-загадка', emoji: 'Переводчик со смайликов', own: 'Хранитель семейных историй', clock: 'Живые куранты', ships: 'Адмирал', four: 'Гроссмейстер', safe: 'Мастер замков', word: 'Спаситель снеговиков', know: 'Знаток душ', sync: 'Мастер телепатии' };
 const SPARE = ['Душа компании', 'Мастер хорошего настроения', 'Главный по мандаринам', 'Лучший болельщик', 'Хранитель оливье', 'Повелитель гирлянд', 'Самый загадочный гость', 'Капитан хлопушек'];
 const titleOf = (r, rows) => TITLES[r.title] || SPARE[rows.filter((x) => !TITLES[x.title]).indexOf(r) % SPARE.length];
 
+const SEA = { '.': 'неизвестно', o: 'мимо', x: 'ранен', '#': 'потоплен', s: 'ваш корабль' };
+const sea = (v, id, can = false) => html`<div class="sea" role="group" aria-label="Поле: ${P(v, id).name}">${[...v.d.maps[id]].map((c, i) => { const cls = `c ${{ '.': '', o: 'miss', x: 'hit', '#': 'sunk', s: 'ship' }[c]} ${v.d.last && v.d.last.c === i && v.d.last.by !== id ? 'last' : ''}`, name = 'АБВГДЕЖЗ'[i % 8] + (Math.floor(i / 8) + 1); return can && c === '.' ? html`<button type="button" class="${cls}" data-act='${JSON.stringify({ c: i })}' aria-label="${name}"></button>` : html`<i class="${cls}" role="img" aria-label="${name}: ${SEA[c]}"></i>`; })}</div>`;
+const snowman = (n, ok) => { const k = n / 7; return `<svg class="melt" viewBox="0 0 160 170" role="img" aria-label="Снеговик: осталось попыток ${n}"><ellipse cx="80" cy="156" rx="${34 + (1 - k) * 42}" ry="${7 + (1 - k) * 5}" fill="#8fd0e8"/><g transform="translate(80 156) scale(${1 + (1 - k) * .25} ${.12 + k * .88}) translate(-80 -156)"><circle cx="80" cy="122" r="36" fill="#fff"/><circle cx="80" cy="66" r="27" fill="#fff"/><path d="M56 88q24 12 48 0l3 9q-27 13-54 0Z" fill="#e8486a"/><circle cx="71" cy="60" r="3.5" fill="#12302e"/><circle cx="89" cy="60" r="3.5" fill="#12302e"/><path d="M80 66l24 6-24 4Z" fill="#ff8a1f"/><path d="${ok || n > 4 ? 'M70 78q10 8 20 0' : n > 2 ? 'M71 81h18' : 'M70 84q10-8 20 0'}" stroke="#12302e" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M58 42h44v6H58ZM66 18h28v26H66Z" fill="#2f6b4c"/><circle cx="80" cy="114" r="3.5" fill="#12302e"/><circle cx="80" cy="130" r="3.5" fill="#12302e"/></g></svg>`; };
+const tries = (v, id) => { const l = v.d.log[id]; return l.length ? html`<ol class="tries">${l.map((x, i) => html`<li><i>${i + 1}</i><b>${x[0]}</b><span><em>${x[1]}</em> на месте</span><span><em>${x[2]}</em> не там</span></li>`)}</ol>` : html`<p class="hint">Попыток пока нет</p>`; };
 const R = {
+  ships(v) {
+    const d = v.d, mine = v.playing, foe = v.order.find((x) => x !== v.me), one = (id) => html`<section class="side1">${who(v, id)}${sea(v, id)}</section>`;
+    if (v.phase === 'place') return mine ? html`<h1 class="q sm">Ваш флот. Сопернику не показывайте!</h1>${sea(v, v.me)}${v.mine ? sent(v, 'Флот готов') : html`<div class="two"><button type="button" class="btn big ghost" data-act='{"mix":1}'>Перемешать</button><button type="button" class="btn big" data-act="{}">В бой</button></div>`}` : html`<h1 class="q">Флот выходит в море</h1>${waitTv(v, 'Соперники расставляют корабли на телефонах')}`;
+    const l = d.last, say = l ? html`<p class="hint shot">${l.by === v.me ? 'Ваш выстрел' : P(v, l.by).name + ' стреляет'}: <b>${{ miss: 'мимо', hit: 'ранен!', sunk: 'потоплен!' }[l.r]}</b></p>` : html`<p class="hint shot">Попали — стреляете ещё раз</p>`;
+    if (v.phase === 'end') return html`<h1 class="q">Весь флот соперника на дне!</h1><p class="author">Победа: ${who(v, d.turn, 'bigw')}</p><div class="seas">${v.order.map(one)}</div>`;
+    const my = d.turn === v.me;
+    if (!mine) return html`<h1 class="q sm">Стреляет ${P(v, d.turn).name}</h1>${say}<div class="seas">${v.order.map(one)}</div>`;
+    return html`<h1 class="q sm">${my ? html`<mark>Ваш ход:</mark> выберите клетку` : `Стреляет ${P(v, d.turn).name}`}</h1>${say}<div class="phoneboard ${my ? '' : 'idle'}">${sea(v, foe, my)}</div><section class="own"><p class="hint">Ваш флот</p>${sea(v, v.me)}</section>`;
+  },
+  four(v) {
+    const d = v.d, my = v.phase === 'turn' && d.turn === v.me;
+    const cell = (i) => { const c = d.map[i]; return html`<i class="slot ${c === '.' ? '' : 'p' + c} ${d.line.includes(i) ? 'win' : ''} ${d.last === i ? 'last' : ''}">${c === '.' ? '' : raw(toySvg(P(v, v.order[c]).toy))}</i>`; };
+    return html`<h1 class="q sm">${v.phase === 'reveal' ? (d.win ? `Четыре в ряд! Раунд за игроком ${P(v, d.win).name}` : 'Поле заполнено. Ничья в раунде') : my ? html`<mark>Ваш ход:</mark> выберите столбик` : `Ходит ${P(v, d.turn).name}`}</h1>
+      <div class="rack ${my ? 'my' : ''}">${[0, 1, 2, 3, 4, 5, 6].map((c) => { const col = [5, 4, 3, 2, 1, 0].map((r) => cell(r * 7 + c)); return my && d.map[35 + c] === '.' ? html`<button type="button" class="col" data-act='${JSON.stringify({ c })}' aria-label="Столбик ${c + 1}">${col}</button>` : html`<div class="col">${col}</div>`; })}</div>
+      <p class="tally2">${v.order.map((id, i) => html`<span class="p${i}">${who(v, id)} <b>${v.score[id]}</b></span>`)}</p>`;
+  },
+  safe(v) {
+    const d = v.d, foe = v.order.find((x) => x !== v.me), code = v.playing && d.code[v.me];
+    const form = (b) => html`<form data-send="safe" data-auto class="numform"><input name="t" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="Четыре разные цифры" value="${v.phase === 'set' ? (v.mine ? code : '') : d.my || ''}"><button class="btn big">${v.mine ? 'Заменить' : b}</button></form>`;
+    if (v.phase === 'set') return v.playing ? html`<h1 class="q sm">Придумайте код для своего сейфа</h1><p class="hint">Четыре разные цифры. Не успеете — код придумает телефон.</p>${form('Закрыть сейф')}${sent(v, 'Сейф закрыт')}` : html`<h1 class="q">Прячем коды в сейфы</h1>${waitTv(v, 'Четыре разные цифры. Соперник не должен видеть!')}`;
+    const both = html`<div class="seas">${v.order.map((id) => html`<section class="side1">${who(v, id)}${v.phase === 'reveal' ? html`<p class="hint">Свой код: <b class="pin">${d.code[id]}</b></p>` : ''}<p class="hint">Догадки:</p>${tries(v, id)}</section>`)}</div>`;
+    if (v.phase === 'reveal') { const w = v.order.filter((x) => v.score[x]); return html`<h1 class="q">${w.length > 1 ? 'Оба сейфа открыты одновременно!' : w.length ? html`Сейф открыт! Победа: ${P(v, w[0]).name}` : 'Сейфы устояли'}</h1>${both}`; }
+    if (!v.playing) return html`<h1 class="q sm">Кто первым откроет сейф?</h1>${both}`;
+    return html`<h1 class="q sm">Какой код у игрока ${P(v, foe).name}?</h1>${form('Проверить')}${sent(v, 'Догадка принята')}${tries(v, v.me)}<details><summary>Как взламывают ваш сейф (код ${code})</summary>${tries(v, foe)}</details>`;
+  },
+  word(v) {
+    const d = v.d;
+    if (v.phase === 'write') return v.playing ? html`<h1 class="q sm">Загадайте слово для соперника</h1><p class="hint">Существительное, от 4 до 10 русских букв. Имена не берём.</p><form data-send="t" data-auto><input name="t" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Например: снежинка" aria-label="Слово для соперника" value="${d.my || ''}"><button class="btn big">${v.mine ? 'Заменить' : 'Загадать'}</button></form>${sent(v, 'Слово спрятано')}` : html`<h1 class="q">Загадываем слова друг другу</h1>${waitTv(v, 'Соперник не должен видеть!')}`;
+    const mask = (s) => html`<p class="mask" style="--l:${s.mask.length}">${s.mask.map((c) => html`<b class="${c && !s.used.includes(c) ? 'lost' : ''}">${c || raw('&nbsp;')}</b>`)}</p>`;
+    const one = (id) => { const s = d.side[id]; return html`<section class="side1">${who(v, id)}${raw(snowman(s.lives, s.ok))}${mask(s)}${v.phase === 'reveal' ? html`<p class="verdict ${s.ok ? 'good' : ''}">${s.ok ? `Снеговик спасён: +${s.gain}` : 'Не открыто'}</p>` : ''}</section>`; };
+    if (v.phase === 'reveal' || !v.playing) return html`<h1 class="q sm">${v.phase === 'reveal' ? 'Вот какие были слова' : 'Буква за буквой'}</h1><div class="seas">${v.order.map(one)}</div>`;
+    const s = d.side[v.me], f = d.side[v.order.find((x) => x !== v.me)];
+    return html`<div class="wordtop">${raw(snowman(s.lives, s.ok))}<p class="hint">${s.ok ? 'Слово открыто, снеговик спасён!' : s.lives ? html`Можно ошибиться ещё <b>${s.lives}</b> ${plural(s.lives, 'раз', 'раза', 'раз')}` : 'Снеговик растаял. Слово покажем в конце раунда.'}</p></div>${mask(s)}
+      ${v.mine ? sent(v, 'Вы закончили') : html`<div class="abc">${[...'абвгдежзийклмнопрстуфхцчшщъыьэюя'].map((c) => html`<button type="button" data-act='${JSON.stringify({ t: c })}' class="${s.used.includes(c) ? (s.mask.includes(c) ? 'yes' : 'no') : ''}" ${s.used.includes(c) ? raw('disabled') : ''}>${c}</button>`)}</div>`}<p class="hint">У соперника открыто ${f.mask.filter(Boolean).length} из ${f.mask.length}, попыток осталось: ${f.lives}</p>`;
+  },
+  know(v) {
+    const d = v.d, rev = v.phase === 'reveal', own = d.by === v.me, n = rev ? Object.keys(d.gain).length : 0;
+    return html`<p class="author">${who(v, d.by, 'bigw')}</p><h1 class="q sm">${d.q}</h1><p class="hint">${rev ? '' : own ? 'Это о вас. Выберите честно и молча.' : `Что выберет ${P(v, d.by).name}?`}</p>
+      <div class="opts ${rev ? 'reveal' : ''}">${d.o.map((o, i) => html`<button type="button" class="opt ${rev ? (i === d.a ? 'right' : 'wrong') : ''}" data-act='${JSON.stringify({ i })}' aria-pressed="${d.my === i}" ${rev || !v.playing ? raw('disabled') : ''}><b>${o}</b>${rev && by(d.ans, i).length ? minis(v, by(d.ans, i).filter((x) => x !== d.by)) : ''}</button>`)}</div>
+      ${rev ? html`<p class="verdict ${n ? 'good' : ''}">${d.a === null ? 'Ответа не было, раунд без очков' : n ? (v.order.length === 2 ? 'Угадано! Вы хорошо знакомы' : `Угадали: ${n}`) : 'Вот это новость! Есть о чём поговорить'}</p>` : sent(v, 'Выбор сделан', 'Можно передумать.')}`;
+  },
+  sync(v) {
+    const d = v.d, rev = v.phase === 'reveal', cnt = rev ? d.six.map((_, i) => by(d.ans, i).length) : [], ok = Math.max(0, ...cnt) > 1;
+    return html`<h1 class="q">${d.q}</h1><div class="opts six">${d.six.map((o, i) => html`<button type="button" class="opt ${rev ? (cnt[i] > 1 ? 'right' : cnt[i] ? 'chosen' : 'wrong') : ''}" data-act='${JSON.stringify({ i })}' aria-pressed="${d.my === i}" ${rev || !v.playing ? raw('disabled') : ''}><b>${o}</b>${rev && cnt[i] ? minis(v, by(d.ans, i)) : ''}</button>`)}</div>
+      ${rev ? html`<p class="verdict ${ok ? 'good' : ''}">${ok ? 'Совпали!' : 'Мысли разошлись'}</p>` : v.mine ? sent(v, 'Выбор сделан', 'Можно передумать.') : html`<p class="hint">Не сговаривайтесь и не подглядывайте!</p>`}`;
+  },
   own: (v) => html`${v.d.author === v.me ? html`<p class="hint">Вы автор: читайте вслух. ${v.phase === 'reveal' ? 'Самое время для истории!' : 'Ответ не выдавайте.'}</p>` : ''}${R.quiz(v)}`,
   emoji: (v) => R.quiz(v),
   me(v) {

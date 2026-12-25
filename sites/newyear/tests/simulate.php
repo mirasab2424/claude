@@ -18,6 +18,14 @@ function answer(array $v, string $id, array $ids): array
         'quiz:ask', 'emoji:ask', 'own:ask' => ['i' => array_rand($d['o'])],
         'number:ask' => ['n' => random_int(0, 3000)],
         'clock:run' => ['ms' => $d['target'] + random_int(-900, 900)],
+        'know:ask' => ['i' => array_rand($d['o'])],
+        'sync:ask' => ['i' => array_rand($d['six'])],
+        'ships:place' => [],
+        'ships:turn' => ['c' => ($a = array_values(array_filter(range(0, 63), fn ($c) => $d['maps'][$others[0]][$c] === '.')))[array_rand($a)]],
+        'four:turn' => ['c' => ($a = array_values(array_filter(range(0, 6), fn ($c) => $d['map'][35 + $c] === '.')))[array_rand($a)]],
+        'safe:set', 'safe:ask' => ['t' => ($a = range(0, 9)) && shuffle($a) ? implode('', array_slice($a, 0, 4)) : ''],
+        'word:write' => ['t' => ['снежинка', 'Ёлка', 'мандарин'][random_int(0, 2)]],
+        'word:play' => ['t' => ($a = array_values(array_diff(mb_str_split('абвгдежзийклмнопрстуфхцчшщъыьэюя'), $d['side'][$id]['used'])))[array_rand($a)]],
         'who:vote' => ['p' => $ids[array_rand($ids)]],
         'bluff:write', 'doodle:write', 'year:write', 'phone:write', 'quip:write2' => ['t' => $t],
         'doodle:draw', 'phone:draw' => ['pic' => 'x'],
@@ -38,7 +46,7 @@ function answer(array $v, string $id, array $ids): array
 $times = (int) ($argv[1] ?? 40);
 $stat = [];
 foreach (Room::GAMES as $game => [, $min]) {
-    for ($n = $min; $n <= 8; $n++) {
+    for ($n = $min; $n <= (in_array($game, Room::DUELS, true) ? 2 : 8); $n++) {
         for ($k = 0; $k < $times; $k++) {
             $s = Room::fresh();
             $s['code'] = '1234';
@@ -64,6 +72,18 @@ foreach (Room::GAMES as $game => [, $min]) {
                     throw new Exception('ТВ видит шпиона');
                 }
                 foreach ($ids as $id) {
+                    $d = Room::view($s, $id)['d'];
+                    foreach (array_diff($ids, [$id]) as $x) {
+                        if (($game === 'ships' && $s['g']['phase'] !== 'end' && str_contains($d['maps'][$x], 's')) || ($game === 'safe' && $s['g']['phase'] !== 'reveal' && isset(((array) $d['code'])[$x]))) {
+                            throw new Exception("$game: соперник видит секрет");
+                        }
+                    }
+                    for ($more = 0; $game === 'word' && $mode === 0 && $s['g']['phase'] === 'play' && $more < 40 && !in_array($id, $s['g']['done'], true); $more++) {
+                        Room::game($s)->act($id, answer(Room::view($s, $id), $id, $ids));
+                    }
+                    if ($s['g']['seq'] !== $seq) {
+                        break;
+                    }
                     if ($mode === 2 || ($mode === 1 && random_int(0, 2) === 0)) {
                         continue;
                     }
