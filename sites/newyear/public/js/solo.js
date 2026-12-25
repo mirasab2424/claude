@@ -98,6 +98,68 @@ const Solo = (() => {
     });
   }
 
+  /* Хлопушка: называем слова по теме и передаём телефон. У кого хлопнуло, тот проиграл раунд. */
+  function popper(root) {
+    const intro = () => {
+      stop(); const topic = deal('topics', TOPICS);
+      root.innerHTML = String(html`${top('Хлопушка')}<main class="solo mid"><p class="lead">Назовите слово по теме и сразу передайте телефон соседу. Повторять нельзя. У кого хлопнет, тот выполняет фант.</p><p class="hint">Тема</p><p class="huge name">${topic}</p><div class="two"><button class="btn big ghost" data-new>Другая тема</button><button class="btn big" data-start>Поджечь</button></div></main>`);
+      root.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; 'start' in b.dataset ? burn(topic) : 'new' in b.dataset && intro(); };
+    };
+    const burn = (topic) => {
+      const t0 = Date.now(), len = 18000 + Math.random() * 32000; let t; root.onclick = null;
+      root.innerHTML = String(html`<main class="solo mid popper"><p class="lead">${topic}</p>${raw('<svg viewBox="0 0 120 170" aria-hidden="true"><g class="shake"><path d="M36 60h48l-8 100H44Z" fill="#d7263d"/><path d="M38 82h44l-2 18H40Z" fill="#ffd23f"/><path d="M42 124h36l-1 14H43Z" fill="#ffd23f"/><path d="M34 52h52v12H34Z" fill="#fff"/><path d="M60 52c0-16 14-14 12-30" stroke="#dff1f5" stroke-width="4" fill="none"/><circle class="spark" cx="72" cy="18" r="9" fill="#ff8a1f"/></g></svg>')}<p class="lead">Назвали? Передавайте!</p></main>`);
+      const beat = () => { const p = (Date.now() - t0) / len; if (p >= 1) return bang(topic); FX.play('tick'); root.querySelector('.popper').style.setProperty('--sp', (.5 - .36 * p) + 's'); t = setTimeout(beat, 900 - 620 * p); };
+      stop = () => clearTimeout(t); beat();
+    };
+    const bang = () => {
+      stop(); FX.play('boom'); FX.buzz([200, 80, 300]); FX.salute(5, true); const task = deal('fanty1', FANTY.filter((f) => !f.includes('{n}')));
+      root.innerHTML = String(html`${top('Хлопушка')}<main class="solo mid"><p class="huge">Бах!</p><p class="lead">Телефон в руках? Ваш фант:</p><p class="task">${task}</p><button class="btn big" data-again disabled>Следующая тема</button></main>`);
+      const b = root.querySelector('[data-again]'), t = setTimeout(() => { b.disabled = false; }, 1500); stop = () => clearTimeout(t); // телефон ещё передают: случайное нажатие не считаем
+      root.onclick = (e) => { if (e.target.closest('[data-again]')) intro(); };
+    };
+    intro();
+  }
+
+  /* Назови три: семь секунд на ответ, решают остальные. */
+  function three(root) {
+    people(root, 'Назови три', 'Запишите всех за столом. На ответ всего семь секунд, верно или нет — решают остальные.', 2, (list) => {
+      const sc = Object.fromEntries(list.map((n) => [n, 0])), rounds = 5; let i = 0;
+      const turn = () => {
+        stop();
+        if (i >= list.length * rounds) {
+          const best = Math.max(...Object.values(sc)), win = list.filter((n) => sc[n] === best); FX.play('win'); FX.salute(8, true);
+          root.innerHTML = String(html`${top('Назови три')}<main class="solo mid"><h1>${win.length > 2 ? 'Победила дружба' : win.join(' и ')}</h1><p class="tally">${[...list].sort((a, b) => sc[b] - sc[a]).map((n) => html`<span>${n} <b>${sc[n]}</b></span>`)}</p><button class="btn big" data-again>Ещё раз</button></main>`);
+          root.onclick = (e) => { if (e.target.closest('[data-again]')) { i = 0; list.forEach((n) => { sc[n] = 0; }); turn(); } }; return;
+        }
+        const who = list[i % list.length];
+        root.innerHTML = String(html`${top('Назови три')}<main class="solo mid"><p class="hint">Круг ${Math.floor(i / list.length) + 1} из ${rounds}</p><p class="huge name">${who}</p><p class="lead">Телефон держит сосед и читает вслух. Готовы?</p><button class="btn big" data-start>Читать задание</button><p class="tally">${list.map((n) => html`<span>${n} <b>${sc[n]}</b></span>`)}</p></main>`);
+        root.onclick = (e) => { if (e.target.closest('[data-start]')) run(who); };
+      };
+      const run = (who) => {
+        const task = deal('three', THREE); let end = 0, last = null;
+        root.innerHTML = String(html`${top(who)}<main class="solo mid"><p class="lead">${who}, назови…</p><p class="huge name">${task}</p><p class="huge" data-left>7</p><div class="two" data-btns><button class="btn big ghost" data-no>Не успел(а)</button><button class="btn big" data-yes>Засчитать</button></div></main>`);
+        // две секунды, чтобы прочитать задание вслух
+        const t = setInterval(() => { end = end || Date.now() + 9000; const s = Math.ceil((end - Date.now()) / 1000), el = root.querySelector('[data-left]'); if (s === last) return; last = s; el.textContent = s > 7 ? '…' : Math.max(0, s); if (s > 0 && s <= 7) FX.play('tick'); if (s <= 0) { FX.play('bad'); FX.buzz(200); el.textContent = 'Стоп!'; clearInterval(t); } }, 100); stop = () => clearInterval(t);
+        root.onclick = (e) => { const b = e.target.closest('main button'); if (!b) return; if ('yes' in b.dataset) { sc[who]++; FX.play('ok'); } i++; turn(); };
+      };
+      turn();
+    });
+  }
+
+  /* Или — или: без счёта, повод поговорить. */
+  function either(root) {
+    const show = () => {
+      let pair = deal('either', EITHER);
+      root.innerHTML = String(html`${top('Или — или')}<main class="solo mid eitherbox"><p class="lead" data-cap>На счёт три все показывают: вверх или вниз</p><p class="half a">${pair[0]}</p><b class="or">или</b><p class="half b">${pair[1]}</p><button class="btn big" data-go3>Раз, два, три!</button></main>`);
+      root.onclick = (e) => {
+        const b = e.target.closest('main button'); if (!b) return; if ('next' in b.dataset) return show();
+        b.disabled = true; let n = 3; const cap = root.querySelector('[data-cap]'), go = () => { if (n) { b.textContent = n--; FX.play('tick'); return; } clearInterval(t); FX.play('reveal'); FX.buzz(80); cap.textContent = 'Кто в меньшинстве — объясняет свой выбор'; b.disabled = false; b.textContent = 'Дальше'; delete b.dataset.go3; b.dataset.next = ''; };
+        const t = setInterval(go, 700); stop = () => clearInterval(t); go();
+      };
+    };
+    show();
+  }
+
   function luck(root) {
     people(root, 'Предсказания', 'Каждый выбирает мандарин и чистит его. Внутри — предсказание на 2027 год.', 1, (list) => {
       let i = 0;
@@ -140,8 +202,13 @@ const Solo = (() => {
     const t = setInterval(tick, 100); stop = () => clearInterval(t); tick();
   }
 
+  /* Экран не гаснет, пока открыта игра. */
+  let live = false, lock = null;
+  const awake = () => { navigator.wakeLock?.request('screen').then((l) => { if (live) lock = l; else l.release(); }).catch(() => {}); };
+  document.addEventListener('visibilitychange', () => { if (live && !document.hidden) awake(); });
+
   return {
-    run(name, root) { stop(); stop = () => {}; root.onclick = root.oninput = root.onsubmit = null; root.className = 'soloroot'; ({ krokodil: () => words(root, false), ktoya: () => words(root, true), fanty: () => fanty(root), luck: () => luck(root), midnight: () => midnight(root) })[name](); },
-    stop() { stop(); stop = () => {}; },
+    run(name, root) { live = true; awake(); stop(); stop = () => {}; root.onclick = root.oninput = root.onsubmit = null; root.className = 'soloroot'; ({ krokodil: () => words(root, false), ktoya: () => words(root, true), fanty: () => fanty(root), luck: () => luck(root), hlopushka: () => popper(root), tri: () => three(root), ili: () => either(root), midnight: () => midnight(root) })[name](); },
+    stop() { live = false; lock?.release().catch(() => {}); lock = null; stop(); stop = () => {}; },
   };
 })();

@@ -36,6 +36,9 @@ const ICONS = {
   words: '<path d="M4 34c8-10 20-14 34-13l5-7 6 8 11 4-3 8-10 1-24 4 24 3v6l-22 5C15 55 6 46 4 34Z" fill="#4fae6a"/><circle cx="43" cy="22" r="3" fill="#12302e"/><path d="m27 38 3 5 3-5 3 5 3-5" fill="#fff"/>',
   head: '<path d="M12 8h40v18H12Z" fill="#ffd23f"/><path d="M20 17h24" stroke="#12302e" stroke-width="4" stroke-linecap="round"/><path d="M16 30h32c2 18-5 28-16 28S14 48 16 30Z" fill="#fff"/><circle cx="25" cy="38" r="2.8" fill="#12302e"/><circle cx="39" cy="38" r="2.8" fill="#12302e"/><circle cx="32" cy="48" r="3.5" fill="#d7263d"/>',
   fanty: '<path d="M22 22h20v20H22Z" fill="#d7263d"/><path d="m22 24-15-8 4 15-4 15 15-8ZM42 24l15-8-4 15 4 15-15-8Z" fill="#ffd23f"/><path d="M27 26l10 12M27 34l6 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  pop: '<path d="m8 56 15-34 20 20Z" fill="#ffd23f"/><path d="m15 41 9 10M21 27l17 18" stroke="#d7263d" stroke-width="5"/><path d="M34 22c-3-6 1-10 5-13M42 31c7 2 10-2 14-5M38 26l12-14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="52" cy="40" r="4" fill="#4fae6a"/><circle cx="24" cy="10" r="4" fill="#e8486a"/>',
+  three: '<circle cx="32" cy="35" r="22" fill="#fff"/><path d="M27 6h10v6H27Z" fill="#ffd23f"/><path d="M25 27c3-6 14-5 13 2 0 4-4 5-7 5 4 0 8 2 8 6 0 8-12 8-15 2" stroke="#d7263d" stroke-width="5" fill="none" stroke-linecap="round"/>',
+  either: '<path d="M6 12h24v40H6Z" fill="#ffd23f"/><path d="M34 12h24v40H34Z" fill="#fff"/><path d="m18 42V24m-7 7 7-8 7 8M46 22v18m-7-7 7 8 7-8" stroke="#12302e" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   luck: '<circle cx="32" cy="38" r="20" fill="#ff8a1f"/><path d="M32 20c-8 6-10 26 0 38 10-12 8-32 0-38Z" fill="#ffc27a"/><path d="M32 20c3-9 10-11 18-9-2 9-10 12-18 9Z" fill="#4fae6a"/>',
 };
 const icon = (k) => `<svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${ICONS[k] || ICONS.quiz}</svg>`;
