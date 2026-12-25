@@ -38,3 +38,5 @@ __pycache__/
 !/sites/smartway/public/uploads/.htaccess
 /sites/kostobe/app/vendor
 /sites/kostobe/app/storage
+/sites/newyear/app/storage
+/sites/newyear/dist

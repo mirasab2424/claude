@@ -1,0 +1,64 @@
+name: Deploy New Year games
+
+# Новогодние игры «Мандарин» → new-year.page.gd (тот же FTP-аккаунт InfinityFree).
+# Чистый PHP без Composer: sites/newyear/public → htdocs, sites/newyear/app → htdocs/app (закрыта .htaccess).
+# Комнаты (app/storage) живут на сервере и деплоем не трогаются.
+
+on:
+  push:
+    branches:
+      - main
+      - claude/happy-cray-craphx
+    paths:
+      - 'sites/newyear/**'
+      - '.github/workflows/deploy-newyear.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-newyear
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_SECRETS: ${{ secrets.FTP_PASSWORD != '' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: Test and build
+        working-directory: sites/newyear
+        run: |
+          find app public -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+          for f in public/js/*.js; do node --check "$f"; done
+          php tests/simulate.php 20
+          mkdir -p dist
+          cp -r public/. dist/
+          cp -r app dist/app && rm -rf dist/app/storage
+
+      - name: Upload by FTP
+        if: env.HAS_SECRETS == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /new-year.page.gd/htdocs/
+          local-dir: sites/newyear/dist/
+          protocol: ftp
+          timeout: 600000
+          exclude: |
+            **/.git*
+            **/.git*/**
+            app/storage/**

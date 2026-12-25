@@ -16,6 +16,7 @@ on:
       - '.github/workflows/backup.yml'
       - '.github/backup/**'
       - '.github/workflows/deploy-miras.yml'
+      - '.github/workflows/deploy-newyear.yml'
   workflow_dispatch:
     inputs:
       with_vendor:

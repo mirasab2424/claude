@@ -72,6 +72,12 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 `zamery.html` (лист замеров → JSON для обновления `measurements.json`). В 3D: прогулка, линейка, «Вечер», примерка пола,
 `?cam=…&layers=…` (ссылка на вид), `?room=id`. Ввод посетителя на сайте не меняет данные — только его браузер.
 
+## Пятый проект: новогодние игры «Мандарин» (`sites/newyear/`)
+Семейные игры на 4–8 человек → new-year.page.gd (тот же FTP-аккаунт). Чистый PHP + SQLite, без Composer: комнаты по коду,
+каждый со своего телефона, общий экран `/tv`. Правила — `app/lib/Games/*` (фазы с таймером), экраны — `public/js/games.js`,
+вопросы — `app/content/*.php` (факты только настоящие, тексты семейные, без алкоголя). Секреты ролей отдаёт только `view()`.
+Опрос сервера редкий из-за лимитов хостинга. Проверка: `php sites/newyear/tests/simulate.php`. Деплой `deploy-newyear.yml`.
+
 ## Команды
 - `php artisan migrate:fresh --seed`: база с демо-данными, админ `admin@example.com` / `password`.
 - `php artisan test`: тесты в `tests/Feature`.
@@ -86,6 +92,7 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 | Трекер (to-do-miras.page.gd) | `deploy.yml` | сам, при пуше в `main` или `claude/sharp-babbage-t64qnn` (кроме `sites/**`) |
 | SMART WAY | `deploy-smartway.yml` | сам, при пуше, если менялась `sites/smartway/**` |
 | Kostobe | `deploy-kostobe.yml` | сам, при пуше, если менялась `sites/kostobe/**` |
+| Новогодние игры (new-year.page.gd) | `deploy-newyear.yml` | сам, при пуше, если менялась `sites/newyear/**` |
 | Наш дом (miras.page.gd) | `deploy-miras.yml` | только вручную: Actions → Run workflow (`clean_slate` = false) |
 
 - Пуш в `main` = выкладка на рабочий сайт. Пушим только проверенное: перед пушем `php artisan test`

@@ -1,0 +1,147 @@
+/* Игры на одном телефоне: работают без комнаты и без интернета после загрузки. */
+const Solo = (() => {
+  const mix = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const decks = {};
+  const deal = (k, list) => { if (!decks[k]?.length) decks[k] = mix(list); return decks[k].pop(); };
+  let stop = () => {};
+  const top = (t) => html`<header class="bar"><a class="back" href="/" data-go aria-label="На главную">←</a><b>${t}</b></header>`;
+
+  /* Крокодил / Кто я?: слово, минута, счёт команд. */
+  function words(root, head) {
+    const st = { teams: ['Мандарины', 'Снежинки'], score: [0, 0], turn: 0, sec: 60, mode: head ? 'heroes' : 'easy', how: 'show' };
+    const modes = head ? [] : [['easy', 'Простые', 'для малышей'], ['hard', 'Сложные', 'для взрослых'], ['phrases', 'Сценки', 'целая ситуация']];
+    const setup = () => {
+      stop();
+      root.innerHTML = String(html`${top(head ? 'Кто я?' : 'Крокодил')}<main class="solo">
+        <h1>${head ? 'Кто я?' : 'Крокодил'}</h1>
+        <p class="lead">${head ? 'Приложите телефон ко лбу экраном к остальным. Они подсказывают, не называя слово. Верный ответ — сосед нажимает «Угадано».' : 'Возьмите телефон, посмотрите слово и покажите или объясните его своей команде. Время хода: 60 секунд.'}</p>
+        ${head ? '' : html`<div class="seg" role="group" aria-label="Слова">${modes.map(([k, n, s]) => html`<button type="button" data-mode="${k}" aria-pressed="${st.mode === k}"><b>${n}</b><small>${s}</small></button>`)}</div>
+        <div class="seg" role="group" aria-label="Как играть"><button type="button" data-how="show" aria-pressed="${st.how === 'show'}"><b>Показывать</b><small>молча, жестами</small></button><button type="button" data-how="say" aria-pressed="${st.how === 'say'}"><b>Объяснять</b><small>без однокоренных</small></button></div>`}
+        <div class="teams">${st.teams.map((t, i) => html`<label class="team${st.turn === i ? ' now' : ''}"><input data-team="${i}" value="${t}" maxlength="16" aria-label="Команда ${i + 1}"><output>${st.score[i]}</output></label>`)}</div>
+        <button class="btn big" data-start>Ход команды «${st.teams[st.turn]}»</button>
+        ${st.teams.length < 4 ? html`<button class="btn ghost" data-more>Добавить команду</button>` : ''}
+      </main>`);
+      root.onclick = (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.mode) { st.mode = b.dataset.mode; setup(); }
+        if (b.dataset.how) { st.how = b.dataset.how; setup(); }
+        if ('more' in b.dataset) { st.teams.push(['Ёлки', 'Снеговики'][st.teams.length - 2]); st.score.push(0); setup(); }
+        if ('start' in b.dataset) ready();
+      };
+      root.oninput = (e) => { if (e.target.dataset.team) { st.teams[e.target.dataset.team] = e.target.value || 'Команда ' + (+e.target.dataset.team + 1); root.querySelector('[data-start]').textContent = `Ход команды «${st.teams[st.turn]}»`; } };
+    };
+    const ready = () => {
+      let n = 3; root.oninput = null; root.onclick = null;
+      const show = () => { root.innerHTML = String(html`<main class="solo mid"><p class="lead">${head ? 'Телефон ко лбу!' : 'Экран видит только ведущий'}</p><p class="huge">${n}</p></main>`); FX.play('tick'); };
+      show(); const t = setInterval(() => { if (--n) show(); else { clearInterval(t); play(); } }, 1000); stop = () => clearInterval(t);
+    };
+    const play = () => {
+      const end = Date.now() + st.sec * 1000, got = []; let word;
+      root.innerHTML = String(html`<main class="wordplay${head ? ' head' : ''}"><div class="wtop"><span data-left></span><span data-got>0</span></div><p class="word" data-word></p>
+        <div class="two"><button class="btn big ghost" data-skip>Пропустить</button><button class="btn big" data-ok>Угадано</button></div></main>`);
+      const next = () => { word = deal(st.mode, WORDS[st.mode]); const w = root.querySelector('[data-word]'); w.textContent = word; w.classList.toggle('long', word.length > 11); };
+      next();
+      root.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const ok = 'ok' in b.dataset; got.push([word, ok]); if (ok) { FX.play('ok'); FX.buzz(); } root.querySelector('[data-got]').textContent = got.filter((g) => g[1]).length; next(); };
+      const tick = () => { const s = Math.ceil((end - Date.now()) / 1000), el = root.querySelector('[data-left]'); if (el && el.textContent !== s + ' с') { el.textContent = s + ' с'; if (s <= 5 && s > 0) FX.play('tick'); } if (s <= 0) { stop(); done(got); } };
+      const t = setInterval(tick, 200); stop = () => clearInterval(t); tick();
+    };
+    const done = (got) => {
+      FX.play('reveal'); FX.buzz(200);
+      const n = () => got.filter((g) => g[1]).length;
+      const draw = () => {
+        root.innerHTML = String(html`${top('Время вышло')}<main class="solo"><h1>${n()} ${plural(n(), 'слово', 'слова', 'слов')}</h1><p class="lead">Команда «${st.teams[st.turn]}». Нажмите на слово, если засчитали неверно.</p>
+          <ul class="wlist">${got.map(([w, ok], i) => html`<li><button type="button" data-flip="${i}" class="${ok ? 'yes' : 'no'}">${ok ? '✓' : '–'} ${w}</button></li>`)}</ul><button class="btn big" data-save>Записать и передать ход</button></main>`);
+      };
+      draw();
+      root.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.flip) { got[b.dataset.flip][1] = !got[b.dataset.flip][1]; draw(); } if ('save' in b.dataset) { st.score[st.turn] += n(); st.turn = (st.turn + 1) % st.teams.length; setup(); } };
+    };
+    setup();
+  }
+
+  const names = () => { try { return JSON.parse(localStorage.getItem('ny.names')) || []; } catch (e) { return []; } };
+  /* Список имён за столом — общий для фантов и предсказаний. */
+  function people(root, title, lead, min, go) {
+    let list = names();
+    const draw = (focus) => {
+      root.innerHTML = String(html`${top(title)}<main class="solo"><h1>${title}</h1><p class="lead">${lead}</p>
+        <form class="addname"><input maxlength="14" placeholder="Имя" aria-label="Имя" autocomplete="off"><button class="btn">Добавить</button></form>
+        <ul class="chips">${list.map((n, i) => html`<li><button type="button" data-del="${i}" aria-label="Убрать: ${n}">${n} <span>×</span></button></li>`)}</ul>
+        <button class="btn big" data-go2 ${list.length < min ? raw('disabled') : ''}>${list.length < min ? `Добавьте ещё ${min - list.length}` : 'Начать'}</button></main>`);
+      if (focus) root.querySelector('input').focus();
+    };
+    draw();
+    root.onsubmit = (e) => { e.preventDefault(); const v = root.querySelector('input').value.trim(); if (v && !list.includes(v) && list.length < 12) { list.push(v); localStorage.setItem('ny.names', JSON.stringify(list)); } draw(true); };
+    root.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.del) { list.splice(b.dataset.del, 1); localStorage.setItem('ny.names', JSON.stringify(list)); draw(); } if ('go2' in b.dataset) { root.onsubmit = null; go(list); } };
+  }
+
+  function fanty(root) {
+    people(root, 'Фанты', 'Запишите всех за столом. Телефон выберет, кому выполнять задание.', 3, (list) => {
+      const sc = Object.fromEntries(list.map((n) => [n, 0])); let last = null, queue = [], busy = false;
+      const spin = () => {
+        if (busy) return; busy = true;
+        if (!queue.length) { queue = mix(list); if (queue[queue.length - 1] === last && queue.length > 1) queue.reverse(); }
+        const who = last = queue.pop();
+        const task = deal('fanty', FANTY).replaceAll('{n}', mix(list.filter((n) => n !== who))[0]);
+        let i = 0;
+        root.innerHTML = String(html`${top('Фанты')}<main class="solo mid"><p class="lead">Задание получает…</p><p class="huge name" data-n></p></main>`);
+        const el = root.querySelector('[data-n]');
+        const t = setInterval(() => {
+          if (++i < 14) { el.textContent = list[i % list.length]; FX.play('tick'); return; }
+          clearInterval(t); busy = false; FX.play('reveal');
+          root.innerHTML = String(html`${top('Фанты')}<main class="solo mid"><p class="huge name">${who}</p><p class="task">${task}</p>
+            <div class="two"><button class="btn big ghost" data-no>Не вышло</button><button class="btn big" data-yes>Выполнено</button></div>
+            <p class="tally">${list.map((n) => html`<span>${n} <b>${sc[n]}</b></span>`)}</p></main>`);
+          root.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if ('yes' in b.dataset) { sc[who]++; FX.salute(2); } spin(); };
+        }, 90); stop = () => clearInterval(t);
+      };
+      spin();
+    });
+  }
+
+  function luck(root) {
+    people(root, 'Предсказания', 'Каждый выбирает мандарин и чистит его. Внутри — предсказание на 2027 год.', 1, (list) => {
+      let i = 0;
+      const pick = () => {
+        if (i >= list.length) { root.innerHTML = String(html`${top('Предсказания')}<main class="solo mid"><h1>Всё сбудется</h1><p class="lead">Мандарины кончились. Хорошего 2027 года!</p><button class="btn big" data-again>Ещё круг</button></main>`); FX.salute(8, true); root.onclick = (e) => { if (e.target.closest('[data-again]')) { i = 0; pick(); } }; return; }
+        root.innerHTML = String(html`${top('Предсказания')}<main class="solo mid"><p class="huge name">${list[i]}</p><p class="lead">Выберите мандарин</p><div class="crate">${Array.from({ length: 9 }, (_, k) => html`<button type="button" data-m aria-label="Мандарин ${k + 1}">${raw(toySvg(0))}</button>`)}</div></main>`);
+        root.onclick = (e) => {
+          const m = e.target.closest('[data-m]'); if (!m) return; root.onclick = null; m.classList.add('peel'); FX.play('ok');
+          const t = setTimeout(() => {
+            FX.play('reveal');
+            root.innerHTML = String(html`${top('Предсказания')}<main class="solo mid"><p class="huge name">${list[i]}</p><p class="task">${deal('luck', LUCK)}</p><button class="btn big" data-next>${i + 1 < list.length ? 'Передать телефон: ' + list[i + 1] : 'Готово'}</button></main>`);
+            root.onclick = (ev) => { if (ev.target.closest('[data-next]')) { i++; pick(); } };
+          }, FX.calm ? 50 : 700); stop = () => clearTimeout(t);
+        };
+      };
+      pick();
+    });
+  }
+
+  /* Полночь: отсчёт на весь экран. ?test=20 — проверить за 20 секунд. */
+  function midnight(root) {
+    const test = +new URLSearchParams(location.search).get('test') || 0, t0 = Date.now();
+    const goal = test ? t0 + test * 1000 : +new Date(2027, 0, 1);
+    root.innerHTML = String(html`<main class="midnight"><a class="back" href="/" data-go aria-label="На главную">←</a><p class="lead" data-cap>До Нового года</p><p class="cd" data-cd></p><p class="lead" data-sub>Откройте этот экран на телевизоре и нажмите на него один раз, чтобы включился звук боя часов.</p></main>`);
+    let last = null, over = false;
+    const tick = () => {
+      const cd = root.querySelector('[data-cd]'); if (!cd) return;
+      const s = Math.ceil((goal - Date.now()) / 1000);
+      if (s === last) return; last = s;
+      if (s > 0) {
+        const p = left(s); cd.textContent = s <= 60 ? s : (p.d ? p.d + ' д ' : '') + [p.h, p.m, p.s].map((x) => String(x).padStart(2, '0')).join(':');
+        cd.classList.toggle('last', s <= 60);
+        if (s <= 60) { root.querySelector('[data-cap]').textContent = 'Наливайте компот!'; root.querySelector('[data-sub]').textContent = ''; }
+        if (s <= 12) FX.play('bell'); 
+      } else {
+        if (!over) { over = true; root.querySelector('.midnight').classList.add('yay'); cd.textContent = '2027'; root.querySelector('[data-cap]').textContent = 'С Новым годом!'; root.querySelector('[data-sub]').textContent = 'Обнимите того, кто рядом.'; FX.play('win'); }
+        if (s > -90 && s % 3 === 0) FX.salute(5, true);
+      }
+    };
+    const t = setInterval(tick, 100); stop = () => clearInterval(t); tick();
+  }
+
+  return {
+    run(name, root) { stop(); stop = () => {}; root.onclick = root.oninput = root.onsubmit = null; root.className = 'soloroot'; ({ krokodil: () => words(root, false), ktoya: () => words(root, true), fanty: () => fanty(root), luck: () => luck(root), midnight: () => midnight(root) })[name](); },
+    stop() { stop(); stop = () => {}; },
+  };
+})();
