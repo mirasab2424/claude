@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Билет на свидание — «Орхидея», Тараз</title>
+<meta name="description" content="Пригласите на ужин, в кино, на прогулку или в поездку красивым билетом. Получатель отрывает корешок и отвечает в WhatsApp.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3d0d24">
+<meta property="og:title" content="Вам билет на свидание">
+<meta property="og:description" content="Откройте: внутри день, время и место. Если придёте, оторвите корешок.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/bilet/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=7">
+<link rel="stylesheet" href="bilet.css?v=1">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'play' : 'make';</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../slova/" data-t="navWords">Слова к букету</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene" aria-label="Билет">
+    <div class="stand"><article class="ticket" id="ticket">
+      <div class="main"><img class="flo" id="flo" alt=""><div class="mid" id="mid">
+        <p class="cap" id="t-head"></p><h2 id="t-title"></h2>
+        <svg class="horn" id="horn" viewBox="-1.6 -.55 3.2 1.05" aria-hidden="true"><path/></svg>
+        <p class="when" id="t-when"></p><p class="day" id="t-day"></p><dl id="t-rows"></dl><p class="words" id="t-text"></p>
+      </div></div>
+      <div class="stub" id="stub"><p class="cap" id="t-stub"></p><p class="fromto" id="t-from"></p></div>
+    </article></div>
+    <div class="bar">
+      <p class="say" id="hint" aria-live="polite"></p>
+      <div class="do"><button type="button" class="btn" id="tear" data-t="tear">Оторвать корешок</button><button type="button" class="btn" id="yes" data-t="yes">Приду</button><button type="button" class="btn ghost" id="cal" data-t="cal">В календарь</button><button type="button" class="link" id="other" data-t="other">Давай в другой день</button><span id="thanks"></span><button type="button" class="link" id="own" data-t="own">Сделать свой билет</button><button type="button" class="link" id="back" data-t="back">Вернуться к сборке</button></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h1 data-t="h1">Билет на свидание</h1>
+    <p class="lead" data-t="lead">Позовите на ужин, в кино или просто погулять. Человек оторвёт корешок и ответит вам в WhatsApp.</p>
+    <label class="note"><span data-t="name">Кому</span><input id="name" type="text" maxlength="18" autocomplete="off" autocapitalize="words"></label>
+    <fieldset><legend data-t="kind">Куда зовёте</legend><div class="chips" id="kinds"></div></fieldset>
+    <label class="note" id="title-box"><span data-t="title">Своё название</span><input id="title" type="text" maxlength="28" autocomplete="off"></label>
+    <div class="duo"><label class="note"><span data-t="date">День</span><input id="date" type="date"></label><label class="note"><span data-t="time">Время</span><input id="time" type="time"></label></div>
+    <label class="note"><span data-t="place">Где встречаемся</span><input id="place" type="text" maxlength="60" autocomplete="off"></label>
+    <label class="note"><span data-t="wear">Что надеть</span><input id="wear" type="text" maxlength="60" autocomplete="off"></label>
+    <label class="note"><span data-t="text">Пара слов</span><textarea id="text" rows="3" maxlength="140"></textarea></label>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <fieldset><legend data-t="style">Оформление</legend><div class="chips" id="look"></div></fieldset>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="try" data-t="try">Посмотреть, как увидят</button>
+    </div>
+    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="story" data-t="story">Картинка для сторис</button></div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h2 class="h3" data-t="liveT">Живые цветы к встрече</h2>
+      <p data-t="liveS">Напишите магазину день, время и какие цветы нравятся.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others" aria-labelledby="others-h">
+  <h2 id="others-h" data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../romashka/"><img src="../pics/povod/rom-white.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mRom">Ромашка с причинами</span></a>
+    <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
+    <a href="../pazl/"><img src="../pics/povod/paz-wine.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mPaz">Пазл с посланием</span></a>
+    <a href="../slova/"><img src="../slova/img/home-1.webp?v=1" alt="" width="1400" height="1050" loading="lazy"><span data-t="mWrd">Слова к букету</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Это личное приглашение, а не входной билет: столик и места закажите сами. Имя, место и слова хранятся только в самой ссылке.</p></footer>
+<script type="module" src="bilet.js?v=1"></script>
+</body>
+</html>

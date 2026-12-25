@@ -62,10 +62,10 @@ void main(){ float y=(v.y-uHor)/(1.-uHor); vec3 c=mix(uB,uA,smoothstep(0.,.75,y)
     if (was !== open + up || up > 0 || rain > 0 || stale++ > 30) { stale = 0; pose(small && !held); } fall(); twinkle();
   }
   const draw = () => renderer.render(scene, camera), busy = () => abs(open - goal) + abs(up - upGoal) > 0.001 || up > 0 || (rain > 0 && rain < 16);
-  function tick(now) { raf = 0; if (held || document.hidden || !box) return; const dt = min(0.12, (now - last) / 1000 || 0.016); frameCost += (now - last - frameCost) * 0.04; last = now; if (frameCost > 34 && dpr > 1 && frameCost < 200) { dpr = max(1, dpr * 0.85); frameCost = 20; renderer.setPixelRatio(dpr); size(); } step(dt); place(); draw(); if (!calm || busy() || drag) kick(); }
+  let shown = true; function tick(now) { raf = 0; if (held || document.hidden || !shown || !box) return; const dt = min(0.12, (now - last) / 1000 || 0.016); frameCost += (now - last - frameCost) * 0.04; last = now; if (frameCost > 34 && dpr > 1 && frameCost < 200) { dpr = max(1, dpr * 0.85); frameCost = 20; renderer.setPixelRatio(dpr); size(); } step(dt); place(); draw(); if (!calm || busy() || drag) kick(); }
   function kick() { if (!raf && !held) { if (calm && !busy()) last = performance.now() - 16; raf = requestAnimationFrame(tick); } }
   function size() { if (held) return; const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); place(); kick(); }
-  new ResizeObserver(size).observe(canvas); document.addEventListener('visibilitychange', () => { last = performance.now(); kick(); });
+  new ResizeObserver(size).observe(canvas); document.addEventListener('visibilitychange', () => { last = performance.now(); kick(); }); new IntersectionObserver((l) => { shown = l.at(-1).isIntersecting; if (shown) { last = performance.now(); kick(); } }).observe(canvas); // вне экрана не рисуем
 
   /* ---------- пальцы: крутить; короткое нажатие отдаём странице ---------- */
   let ontap = null; canvas.addEventListener('pointerdown', (e) => { if (!box) return; drag = { x: e.clientX, y: e.clientY, far: 0 }; idle = 0; vYaw = 0; try { canvas.setPointerCapture(e.pointerId); } catch {} kick(); });

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Газета в честь человека — «Орхидея», Тараз</title>
+<meta name="description" content="Первая полоса праздничной газеты, где главная новость — близкий человек. Отправляется ссылкой или печатается на листе А4 и А3.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3d0d24">
+<meta property="og:title" content="О вас написали в газете">
+<meta property="og:description" content="Разверните свежий выпуск: главная новость сегодня вы.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/gazeta/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=7">
+<link rel="stylesheet" href="gazeta.css?v=1">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'play' : 'make';</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navNebo">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene" aria-label="Газета">
+    <div class="desk" id="desk"><canvas id="c" role="img"></canvas></div>
+    <div class="fold" id="fold" aria-hidden="true"><div class="half up"><canvas></canvas></div><div class="half down"><canvas></canvas><i></i></div></div>
+    <div class="cover" id="cover"><h2 id="cover-h"></h2><p data-t="coverS">Свежий выпуск, и главная новость сегодня вы.</p><button type="button" class="btn" id="open" data-t="open">Развернуть газету</button></div>
+    <div class="read" id="read" tabindex="-1"><article class="sheet" id="sheet"></article><div class="after"><span id="thanks"></span><button type="button" class="btn ghost" id="keep" data-t="keep">Сохранить картинку</button><button type="button" class="link" id="again" data-t="again">Сложить и развернуть</button><button type="button" class="link" id="own" data-t="own">Сделать свою</button><button type="button" class="link" id="back" data-t="back">Вернуться к сборке</button></div><p class="status" id="said" role="status"></p></div>
+  </section>
+
+  <section class="panel">
+    <h1 data-t="h1">Газета в честь человека</h1>
+    <p class="lead" data-t="lead">Праздничный выпуск, где главная новость — близкий человек. Возьмите готовые заметки или напишите свои.</p>
+    <label class="note"><span data-t="name">О ком газета</span><input id="name" type="text" maxlength="24" autocomplete="off" autocapitalize="words"></label>
+    <fieldset><legend data-t="topic">Повод</legend><div class="chips" id="topic"></div></fieldset>
+    <fieldset><legend data-t="title">Название</legend><div class="chips" id="title"></div></fieldset>
+    <label class="note"><span data-t="date">Дата выпуска</span><input id="date" type="date" min="2000-01-01" max="2099-12-31"></label>
+    <div class="notes" id="notes"></div>
+    <button type="button" class="link" id="more" data-t="more">Добавить заметку</button>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <fieldset><legend data-t="style">Бумага</legend><div class="chips" id="look"></div></fieldset>
+    <fieldset><legend data-t="pic">Букет на полосе</legend><div class="pics" id="pic"></div></fieldset>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="try" data-t="try">Посмотреть, как увидят</button>
+    </div>
+    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="story" data-t="story">Картинка для сторис</button></div>
+    <div class="live">
+      <h2 class="h3" data-t="printT">Напечатать на бумаге</h2>
+      <p data-t="printS">Для печати и картинки можно взять своё фото вместо букета. Оно остаётся на вашем устройстве, в ссылку не попадает.</p>
+      <div class="more"><label class="link file"><input type="file" id="photo" accept="image/*"><span data-t="photo">Выбрать фото</span></label><button type="button" class="link" id="nophoto" data-t="nophoto" hidden>Вернуть букет</button><button type="button" class="link" data-print="a4" data-t="a4">Лист А4</button><button type="button" class="link" data-print="a3" data-t="a3">Лист А3</button></div>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h2 class="h3" data-t="liveT">Живые цветы к газете</h2>
+      <p data-t="liveS">Вложите распечатанный выпуск в букет. Напишите магазину, какие цветы нравятся.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others" aria-labelledby="others-h">
+  <h2 id="others-h" data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../pazl/"><img src="../pics/povod/paz-wine.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mPaz">Пазл с посланием</span></a>
+    <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
+    <a href="../romashka/"><img src="../pics/povod/rom-white.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mRom">Ромашка с причинами</span></a>
+    <a href="../slova/"><img src="../slova/img/home-1.webp?v=1" alt="" width="1400" height="1050" loading="lazy"><span data-t="mWrd">Слова к букету</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Имя и слова хранятся только в самой ссылке. Открыть её сможет любой, кому вы её отправите.</p></footer>
+<script type="module" src="gazeta.js?v=1"></script>
+</body>
+</html>

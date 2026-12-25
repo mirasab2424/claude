@@ -1,0 +1,9 @@
+// Картинки раздела «Мелодия имени»: node tools/melodiya_shots.cjs
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'); const pub = path.join(__dirname, '../public'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const LIST = [['melodiya/img/share.jpg', 1200, 630, 'cream', 'Аружан'], ['melodiya/img/home-1.webp', 1400, 1050, 'cream', 'Аружан'], ['pics/povod/mel-cream.webp', 400, 500, 'cream', 'Анна'], ['pics/povod/mel-wine.webp', 400, 500, 'wine', 'Дана']];
+(async () => {
+  const s = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; fs.readFile(path.join(pub, u), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(u)] || 'application/octet-stream' }); r.end(d); }); }); await new Promise((ok) => s.listen(0, ok));
+  const b = await chromium.launch(), p = await b.newPage(); await p.goto(`http://localhost:${s.address().port}/melodiya/`); fs.mkdirSync(path.join(pub, 'melodiya/img'), { recursive: true });
+  for (const [f, w, h, style, name] of LIST) { const u = await p.evaluate(async ([w, h, style, name, jpg]) => { const { picture } = await import('/melodiya/sheet.js?v=1'), k = w < 600 ? 2 : 1, c = await picture(style, w * k, h * k, { name, sub: '', text: '', from: '' }), o = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w, h); return o.toDataURL(jpg ? 'image/jpeg' : 'image/webp', 0.86); }, [w, h, style, name, f.endsWith('jpg')]); fs.writeFileSync(path.join(pub, f), Buffer.from(u.split(',')[1], 'base64')); console.log(f); }
+  await b.close(); s.close();
+})();

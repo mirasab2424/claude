@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Благодарность в рамке — «Орхидея», Тараз</title>
+<meta name="description" content="Лист А4 с цветочной рамкой и вашими словами: учителю, маме, врачу, тренеру. Напечатайте или отправьте ссылкой.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3d0d24">
+<meta property="og:title" content="Вам спасибо">
+<meta property="og:description" content="Развяжите ленту и прочтите, за что.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/gramota/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=7">
+<link rel="stylesheet" href="gramota.css?v=2">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navNebo">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene" aria-label="Благодарность в рамке">
+    <div class="stand"><div class="roll" id="roll">
+      <div class="rod" aria-hidden="true"></div>
+      <div class="view"><canvas id="c" role="img" width="620" height="877"></canvas></div>
+      <div class="rod low" aria-hidden="true"></div>
+      <svg class="bow" viewBox="0 0 200 170" aria-hidden="true"><defs><linearGradient id="rb" x1="0" x2="1"><stop stop-color="var(--r2)"/><stop offset=".45" stop-color="var(--r1)"/><stop offset="1" stop-color="var(--r2)"/></linearGradient><linearGradient id="rl" x1="0" x2="1" y1="0" y2="1"><stop stop-color="var(--r1)"/><stop offset=".6" stop-color="var(--r1)"/><stop offset="1" stop-color="var(--r2)"/></linearGradient></defs><rect x="90" y="8" width="20" height="104" fill="url(#rb)"/><path d="M96 66C84 96 74 124 52 152l15 1 8 13c18-26 28-62 31-98z" fill="url(#rl)"/><path d="M104 66c12 30 22 58 44 86l-15 1-8 13c-18-26-28-62-31-98z" fill="var(--r2)"/><path d="M99 60C76 20 34 8 18 26 4 44 20 82 48 82c24 0 42-10 51-22z" fill="url(#rl)"/><path d="M97 61C78 48 48 38 36 47c-7 9 8 22 24 22 16 0 28-4 37-8z" fill="var(--r2)"/><path d="M101 60c23-40 65-52 81-34 14 18-2 56-30 56-24 0-42-10-51-22z" fill="url(#rl)"/><path d="M103 61c19-13 49-23 61-14 7 9-8 22-24 22-16 0-28-4-37-8z" fill="var(--r2)"/><rect x="86" y="45" width="28" height="31" rx="9" fill="url(#rb)"/></svg>
+    </div></div>
+    <div class="bar">
+      <h2 id="hello"></h2><p id="read"></p>
+      <div class="do"><button type="button" class="btn" id="open" data-t="open">Развязать ленту</button><span id="thanks"></span><button type="button" class="link" id="keep" data-t="pic">Сохранить картинку</button><button type="button" class="link" id="own" data-t="own">Сделать свою</button><button type="button" class="link" id="back" data-t="back">Вернуться к сборке</button></div>
+      <p class="status" id="said" role="status"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h1 data-t="h1">Благодарность в рамке</h1>
+    <p class="lead" data-t="lead">Лист с живой рамкой из цветов и вашими словами. Повесьте на стену или отправьте ссылкой: у получателя он будет свёрнут и перевязан лентой.</p>
+    <fieldset><legend data-t="who">Кому спасибо</legend><div class="chips" id="who"></div></fieldset>
+    <label class="note"><span data-t="name">Имя</span><input id="name" type="text" maxlength="40" autocomplete="off" autocapitalize="words"></label>
+    <label class="note"><span data-t="text">За что</span><textarea id="text" rows="4" maxlength="300"></textarea></label>
+    <button type="button" class="link" id="more" data-t="more">Другие слова</button>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="40" autocomplete="name"></label>
+    <label class="note"><span data-t="date">Дата, если нужна</span><input id="date" type="date" min="2000-01-02" max="2099-12-31"></label>
+    <fieldset><legend data-t="style">Оформление</legend><div class="chips" id="look"></div></fieldset>
+    <fieldset><legend data-t="side">Лист</legend><div class="chips" id="side"></div></fieldset>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="try" data-t="try">Посмотреть, как увидят</button>
+    </div>
+    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="print" data-t="print">Напечатать А4</button><button type="button" class="link" id="save" data-t="save">Сохранить лист А4</button><button type="button" class="link" id="story" data-t="story">Картинка для сторис</button></div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h2 class="h3" data-t="liveT">Живые цветы к словам</h2>
+      <p data-t="liveS">Подарите лист вместе с букетом. Напишите магазину, какие цветы нравятся.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others" aria-labelledby="others-h">
+  <h2 id="others-h" data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../pazl/"><img src="../pics/povod/paz-wine.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mPaz">Пазл с посланием</span></a>
+    <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
+    <a href="../romashka/"><img src="../pics/povod/rom-white.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mRom">Ромашка с причинами</span></a>
+    <a href="../slova/"><img src="../slova/img/home-1.webp?v=1" alt="" width="1400" height="1050" loading="lazy"><span data-t="mWrd">Слова к букету</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Имя и слова хранятся только в самой ссылке. Открыть её сможет любой, кому вы её отправите.</p></footer>
+<script type="module" src="gramota.js?v=3"></script>
+</body>
+</html>

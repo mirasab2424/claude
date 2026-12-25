@@ -1,7 +1,7 @@
 // «Атлас цветов»: выбрать цветок, повернуть, узнать, сколько он простоит и чего боится. Адрес ?f=rose&c=red ведёт сразу к нужному.
 import { FACTS, NAMES, FILTERS, wilt, lastDay, pick } from './facts.js?v=1';
 import { FLOWERS } from '../assets/blooms.js?v=5';
-import { createScene } from './scene.js?v=2';
+import { createScene } from './scene.js?v=3';
 
 const UI = {
   ru: { title: document.title, filter: { all: 'Все', long: 'Стоят долго', cat: 'Можно при кошке', spring: 'Весенние', autumn: 'Осенние' }, near: 'Рассмотреть ближе', far: 'Показать целиком', prev: 'Предыдущий цветок', next: 'Следующий цветок', day: 'День в вазе', tone: 'Оттенок', of: (n) => `${n}. Можно повернуть пальцем или стрелками.`, days: (a, b) => `${a}–${b} дней`, dry: 'Несколько месяцев',

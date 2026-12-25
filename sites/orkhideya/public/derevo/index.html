@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Семейное дерево — «Орхидея», Тараз</title>
+<meta name="description" content="Имена всей семьи на цветущем дереве: у каждого свой цветок. Отправьте ссылкой или напечатайте на А4.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8f0de">
+<meta property="og:title" content="Для вас семейное дерево">
+<meta property="og:description" content="Откройте: для каждого имени раскроется свой цветок.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/derevo/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=7">
+<link rel="stylesheet" href="derevo.css?v=2">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
+<link rel="modulepreload" href="tree.js?v=1"><link rel="modulepreload" href="codec.js?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navNebo">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene">
+    <div class="wood"><canvas id="c" role="img"></canvas><ul class="sr" id="names"></ul></div>
+    <div class="say">
+      <div id="begin"><p id="b-title"></p><button type="button" class="btn" id="open" data-t="open">Пусть расцветёт</button></div>
+      <p id="gen" role="status"></p>
+      <div id="end"><h2 id="t-name"></h2><p id="last"></p><p id="by"></p><div class="acts" id="end-acts"></div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h1 data-t="who">Семейное дерево</h1>
+    <p class="lead" data-t="lead">Впишите имена близких. Для каждого на дереве раскроется свой цветок, одно имя за другим.</p>
+    <label class="note"><span data-t="title">Название дерева</span><input id="title" type="text" maxlength="30" autocomplete="off"></label>
+    <fieldset><legend data-t="fam">Имена через запятую</legend>
+      <label class="note"><span data-t="g0">Бабушки и дедушки</span><input id="g0" type="text" maxlength="200" autocomplete="off" autocapitalize="words"></label>
+      <label class="note"><span data-t="g1">Родители</span><input id="g1" type="text" maxlength="200" autocomplete="off" autocapitalize="words"></label>
+      <label class="note"><span data-t="g2">Дети</span><input id="g2" type="text" maxlength="200" autocomplete="off" autocapitalize="words"></label>
+      <label class="note"><span data-t="g3">Внуки</span><input id="g3" type="text" maxlength="200" autocomplete="off" autocapitalize="words"></label>
+      <p class="tip" id="count"></p></fieldset>
+    <label class="note"><span data-t="text">Слова под деревом</span><textarea id="text" rows="3" maxlength="180"></textarea></label>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <fieldset><legend data-t="style">Оформление</legend><div class="chips" id="style"></div></fieldset>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="try" data-t="try">Посмотреть, как увидят</button>
+    </div>
+    <div class="more"><button type="button" class="link" id="mix" data-t="mix">Другие цветы</button><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="save" data-t="save">Картинка для сторис</button><button type="button" class="link" id="print" data-t="print">Лист А4 для печати</button></div>
+    <p class="status" id="status" role="status"></p>
+  </section>
+</main>
+
+<section class="others" id="others" aria-labelledby="others-h">
+  <h2 id="others-h" data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../pazl/"><img src="../pics/povod/paz-wine.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mPaz">Пазл с посланием</span></a>
+    <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
+    <a href="../rostok/"><img src="../pics/povod/ros-mother.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mRos">Цветок, который растёт</span></a>
+    <a href="../slova/"><img src="../slova/img/home-1.webp?v=1" alt="" width="1400" height="1050" loading="lazy"><span data-t="mWrd">Слова к букету</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Имена и слова хранятся только в самой ссылке. Открыть её сможет любой, кому вы её отправите.</p></footer>
+<script type="module" src="derevo.js?v=3"></script>
+</body>
+</html>

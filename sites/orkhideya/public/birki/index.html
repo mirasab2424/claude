@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru" data-mode="make">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бирки и карточки рассадки — «Орхидея», Тараз</title>
+<meta name="description" content="Бирки к подаркам, круглые наклейки и именные карточки на стол с цветами. Вставьте список имён и распечатайте на листах А4.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ddd8">
+<meta property="og:title" content="Бирки и карточки рассадки">
+<meta property="og:description" content="Вставьте список имён, выберите цветы и распечатайте на обычном листе А4.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/birki/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=7">
+<link rel="stylesheet" href="birki.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navNebo">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene" aria-label="Лист А4">
+    <div class="leaf"><canvas id="c" role="img" width="1050" height="1485"></canvas></div>
+    <div class="nav" id="nav" hidden><button type="button" class="turn" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><span id="num" aria-live="polite"></span><button type="button" class="turn" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
+  </section>
+
+  <section class="panel">
+    <h1 data-t="h1">Бирки и карточки рассадки</h1>
+    <p class="lead" data-t="lead">Вставьте список имён, выберите цветы и распечатайте на обычном листе А4. Пунктир покажет, где резать.</p>
+    <fieldset><legend data-t="type">Что печатаем</legend><div class="chips" id="type"></div></fieldset>
+    <p class="tip" id="size"></p>
+    <label class="note"><span data-t="names">Имена, по одному на строке</span><textarea id="names" rows="7" autocomplete="off" spellcheck="false" aria-describedby="count hint"></textarea></label>
+    <p class="tip"><span id="count" role="status"></span> <span id="hint" data-t="hint">После точки с запятой можно дописать подпись: «Асель; стол 3».</span></p>
+    <label class="tick"><input type="checkbox" id="fill"><span data-t="fill">Повторить имена, чтобы занять лист целиком</span></label>
+    <label class="note"><span data-t="line">Общая строка сверху</span><input id="line" type="text" maxlength="60" autocomplete="off"></label>
+    <label class="note"><span data-t="from">Строка внизу</span><input id="from" type="text" maxlength="60" autocomplete="off"></label>
+    <fieldset><legend data-t="style">Цветы</legend><div class="chips" id="style"></div></fieldset>
+    <div class="acts">
+      <button type="button" class="btn" id="print" data-t="print">Напечатать</button>
+      <button type="button" class="btn ghost" id="save" data-t="save">Скачать этот лист, PNG</button>
+    </div>
+    <div class="more"><button type="button" class="link" id="all" data-t="all" hidden>Скачать все листы</button></div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h2 class="h3" data-t="liveT">Цветы к празднику</h2>
+      <p data-t="liveS">Напишите магазину, сколько букетов или композиций нужно. Список имён в сообщение не попадёт.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others" aria-labelledby="others-h">
+  <h2 id="others-h" data-t="others">Ещё для праздника</h2>
+  <div>
+    <a href="../toi/"><img src="../toi/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mToi">Приглашение на той</span></a>
+    <a href="../slova/"><img src="../slova/img/home-1.webp?v=1" alt="" width="1400" height="1050" loading="lazy"><span data-t="mWrd">Слова к букету</span></a>
+    <a href="../kalendar/"><img src="../pics/povod/cal-emerald.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mCal">Календарь с датами</span></a>
+    <a href="../panno/"><img src="../panno/img/t-arch.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mPan">Панно с именем</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Имена остаются в этой вкладке: мы их не получаем и не сохраняем.</p></footer>
+<div id="print-area" aria-hidden="true"></div>
+<script type="module" src="birki.js?v=1"></script>
+</body>
+</html>

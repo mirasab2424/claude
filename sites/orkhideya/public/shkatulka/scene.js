@@ -59,10 +59,10 @@ void main(){ float y=(v.y-uHor)/(1.-uHor); vec3 c=mix(uB,uA,smoothstep(0.,.75,y)
     if (was !== open || v || wound !== windTo || stale++ > 30) { stale = 0; pose(small && !held); }
   }
   const draw = () => renderer.render(scene, camera), busy = () => abs(open - goal) > 0.001 || speed() > 0 || wound < windTo;
-  let held = false; function tick(now) { raf = 0; if (held || document.hidden || !box) return; const dt = min(0.12, (now - last) / 1000 || 0.016); frameCost += (now - last - frameCost) * 0.04; last = now; if (frameCost > 34 && dpr > 1 && frameCost < 200) { dpr = max(1, dpr * 0.85); frameCost = 20; renderer.setPixelRatio(dpr); size(); } step(dt); place(); draw(); if (!calm || busy() || drag) kick(); }
+  let held = false; let shown = true; function tick(now) { raf = 0; if (held || document.hidden || !shown || !box) return; const dt = min(0.12, (now - last) / 1000 || 0.016); frameCost += (now - last - frameCost) * 0.04; last = now; if (frameCost > 34 && dpr > 1 && frameCost < 200) { dpr = max(1, dpr * 0.85); frameCost = 20; renderer.setPixelRatio(dpr); size(); } step(dt); place(); draw(); if (!calm || busy() || drag) kick(); }
   function kick() { if (!raf && !held) { if (calm && !busy()) last = performance.now() - 16; raf = requestAnimationFrame(tick); } }
   function size() { if (held) return; const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); place(); kick(); }
-  new ResizeObserver(size).observe(canvas); document.addEventListener('visibilitychange', () => { last = performance.now(); kick(); });
+  new ResizeObserver(size).observe(canvas); document.addEventListener('visibilitychange', () => { last = performance.now(); kick(); }); new IntersectionObserver((l) => { shown = l.at(-1).isIntersecting; if (shown) { last = performance.now(); kick(); } }).observe(canvas); // вне экрана не рисуем
 
   /* ---------- пальцы: вращать шкатулку, а за ключ — заводить ---------- */
   const atKey = (e) => { const b = canvas.getBoundingClientRect(), q = box.userData.key.clone().project(camera); return hypot((q.x / 2 + 0.5) * b.width + b.left - e.clientX, (0.5 - q.y / 2) * b.height + b.top - e.clientY) < 46; }; let onkey = null;

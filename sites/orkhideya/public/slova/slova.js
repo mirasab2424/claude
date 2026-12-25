@@ -1,5 +1,5 @@
 // «Слова к букету»: готовый текст по поводу, своя правка, открытка А6 и заявка в магазин. Без сервера.
-import { WHY, WORDS, STYLE_OF } from './words.js?v=1';
+import { WHY, WORDS, STYLE_OF } from './words.js?v=2';
 import { leaf } from './leaf.js?v=1';
 import { give } from '../assets/video.js?v=1';
 

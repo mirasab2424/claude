@@ -15,10 +15,10 @@
 <link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css?v=18">
 <link rel="stylesheet" href="../imya/imya.css?v=6">
-<link rel="stylesheet" href="pismo.css?v=1">
+<link rel="stylesheet" href="pismo.css?v=2">
 <script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
-<link rel="modulepreload" href="scene.js?v=1"><link rel="modulepreload" href="../assets/blooms.js?v=5">
+<link rel="modulepreload" href="scene.js?v=2"><link rel="modulepreload" href="../assets/blooms.js?v=5">
 </head>
 <body>
 <header class="top">
@@ -59,7 +59,7 @@
       <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
       <button type="button" class="btn ghost" id="try" data-t="try">Посмотреть, как увидят</button>
     </div>
-    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button></div>
+    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="qr" data-t="qr">Карточка с QR в букет</button></div>
     <p class="status" id="status" role="status"></p>
     <div class="live">
       <h2 class="h3" data-t="liveT">Живые цветы к письму</h2>
@@ -80,6 +80,6 @@
 </section>
 
 <footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Имя и слова хранятся только в самой ссылке. Открыть её сможет любой, кому вы её отправите.</p></footer>
-<script type="module" src="pismo.js?v=1"></script>
+<script type="module" src="pismo.js?v=2"></script>
 </body>
 </html>

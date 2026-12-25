@@ -1,0 +1,9 @@
+// Проверка ссылок и мелодии «Мелодии имени»
+import assert from 'node:assert/strict'; import { STYLES, VOICES, TEMPOS, encode, decode, notesOf, nameOf } from '../public/melodiya/codec.js'; import { tune, SCALE } from '../public/melodiya/music.js'; import { layout, LOOK } from '../public/melodiya/sheet.js';
+assert.deepEqual(STYLES.slice(0, 4), ['cream', 'wine', 'sky', 'sage']); assert.deepEqual(VOICES.slice(0, 3), ['piano', 'harp', 'box']); assert.deepEqual(TEMPOS.slice(0, 3), ['slow', 'calm', 'light']);
+let n = 0; for (const style of STYLES) for (const voice of VOICES) for (const tempo of TEMPOS) { const st = { style, voice, tempo, name: 'Нұргүл', from: 'Дана', text: 'Рақмет' }; assert.deepEqual(decode(encode(st)), st); n++; }
+for (const k of ['', 'AA', '%%%', null, encode({ name: '' }), encode({ name: '😀 -' })]) assert.equal(decode(k), null);
+assert.equal(nameOf('  Әсел 😀 7!'), 'Әсел'); assert.equal(notesOf('әғқңөұүһі ӘҒҚҢӨҰҮҺІ').filter(Boolean).length, 15); assert.equal([...nameOf('а'.repeat(40))].length, 16);
+assert.deepEqual(notesOf('Аружан').map((x) => x.step), notesOf('АРУЖАН').map((x) => x.step)); assert.equal(notesOf('Аружан').map((x) => x.step).join(''), '245525'); // мелодия имени не должна меняться
+const pent = new Set([0, 2, 4, 7, 9]); for (const name of ['Аружан', 'Ая', 'Мария-Луиза', 'Я', 'Alexandra Smith']) { const t = tune(name, 'calm'); assert(t.notes.every((q) => pent.has(q.m % 12))); assert.equal(t.notes.filter((q) => q.i !== undefined).length, notesOf(name).filter(Boolean).length * 2); for (const [w, h] of [[330, 240], [800, 200], [900, 500]]) for (const q of layout(name, w, h).notes) assert(q.x > 0 && q.x + q.size / 2 <= w + 1 && q.y - q.size / 2 > -2 && q.label < h, name + w); }
+for (const s of STYLES) assert.equal(LOOK[s].heads.length, SCALE.length); console.log('ok', n);

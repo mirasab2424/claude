@@ -135,7 +135,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('clic
 if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);
 setLang(lang); if (given) letter(); else mode('make'); if (given) srok.gate({ lang, name: title(), from: st.from });
 try {
-  const [{ createScene }, fonts] = await Promise.all([import('./scene.js?v=1'), fetch('../panno/fonts.json?v=2').then((r) => r.json())]); view = await createScene($('#c'), fonts, { calm });
+  const [{ createScene }, fonts] = await Promise.all([import('./scene.js?v=2'), fetch('../panno/fonts.json?v=2').then((r) => r.json())]); view = await createScene($('#c'), fonts, { calm });
   view.onball((i) => { const m = html.dataset.mode; if (m === 'make') { at = i === at ? -1 : i; view.focus(at); } else if (m === 'open' && (!$('#find').hidden || !$('#card').hidden)) { if (i >= 0 && i !== at) pick(i); else if (at >= 0) hunt(); } });
   view.set(look()); if (html.dataset.mode === 'closed') { view.all(false); view.room(0.2, true); } new ResizeObserver(fit).observe($('#scene')); fit(); html.classList.add('live3d'); $('#film').hidden = !video.mime || calm; $('#fold').hidden = false;
 } catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = html.dataset.mode !== 'make'; $('#save').hidden = $('#film').hidden = $('#qr').hidden = $('#fold').hidden = true; }

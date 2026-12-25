@@ -1,0 +1,17 @@
+@font-face{font-family:Corm;src:url(../vendor/cormorant-infant-cyrillic-500-italic.woff2) format("woff2");font-style:italic;font-weight:500;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Corm;src:url(../vendor/cormorant-infant-cyrillic-ext-500-italic.woff2) format("woff2");font-style:italic;font-weight:500;font-display:swap;unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F}
+@font-face{font-family:Corm;src:url(../vendor/cormorant-infant-latin-500-italic.woff2) format("woff2");font-style:italic;font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+/* «Бирки и карточки рассадки». Основа страницы — imya/imya.css */
+.scene{--ink:var(--plum);--veil:#eadfe4;--sky:linear-gradient(#efe4e8,#dccbd3);pointer-events:auto}[data-style=emerald] .scene{--sky:linear-gradient(#dfe7e0,#c3d1c7)}[data-style=ivory] .scene{--sky:linear-gradient(#e9e2d4,#d8cdb8)}[data-style=sky] .scene{--sky:linear-gradient(#d3dfed,#b9cadf)}
+.leaf{flex:1;min-height:0;margin:24px 24px 10px;display:grid;place-items:center;container-type:size}.scene canvas#c{position:static;display:block;width:min(100cqw,calc(100cqh * 210 / 297));height:auto;border-radius:2px;box-shadow:0 18px 50px #3a0d2c38;background:#fff;touch-action:auto;cursor:default}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;font-size:16px;padding:0 16px 18px}.nav span{min-width:8em;text-align:center}.turn{width:46px;height:46px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 50%,transparent);background:none;color:inherit;display:grid;place-items:center;cursor:pointer}.turn:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 14%,transparent)}.turn:disabled{opacity:.35;cursor:default}.turn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.panel h1{font:400 clamp(28px,3vw,40px)/1.12 Yeseva,Georgia,serif;margin:0 0 10px;overflow-wrap:break-word}.panel .lead{margin:0 0 20px;font-size:17px;line-height:1.5}.tip{margin:-6px 0 18px;font-size:15px;line-height:1.45;color:#5d4456}#size{margin-top:10px}#names{line-height:1.55}
+.chips i{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--c);border:1px solid #0003;margin-right:9px;vertical-align:-2px}
+.tick{display:flex;align-items:center;gap:12px;min-height:48px;margin:0 0 18px;font-size:16px;line-height:1.4;cursor:pointer}.tick input{width:22px;height:22px;flex:none;accent-color:var(--plum)}
+.live .h3{font:400 24px/1.2 Yeseva,Georgia,serif;margin:0}#print-area{display:none}
+@media (max-width:860px){.scene{height:min(calc(100svh - 64px),540px);min-height:0}.leaf{margin:16px 16px 8px}.nav{padding-bottom:12px}}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{margin:0!important;padding:0!important;background:#fff!important}body>:not(#print-area){display:none!important}
+  #print-area{display:block}#print-area img{display:block;width:210mm;height:296.8mm;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#print-area img:last-child{break-after:auto}
+}

@@ -34,3 +34,11 @@ export async function picture(style, w) {
   g.textAlign = 'center'; g.fillStyle = L.ink; let y = 1490; if (w.days) { fitFont(g, w.days, 940, 66, 'Yeseva, Georgia, serif'); g.fillText(w.days, 540, y); } y += 66; g.font = 'italic 500 42px Corm, Georgia, serif'; for (const t of wrap(g, w.text, 860).slice(0, 5)) { g.fillText(t, 540, y); y += 50; } g.fillStyle = L.soft; g.font = '28px Golos, sans-serif'; if (w.from) g.fillText(w.from, 540, y + 6);
   if (logo.naturalWidth) { const h = 76, q = h * logo.naturalWidth / logo.naturalHeight; g.drawImage(logo, 540 - q / 2, 1822, q, h); } return c;
 }
+/** Ветвь с цветами поперёк картинки любого размера: для карточки в букет. */
+export async function wreath(style, n, w, h) {
+  if (!atlas) { const i = new Image(); i.src = here('../portret/img/heads.webp?v=1'); await i.decode(); atlas = i; }
+  const L = LOOK[style], c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d'), bg = g.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, w * 0.8); L.bg.forEach((q, i) => bg.addColorStop([0, 0.55, 1][i], q)); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  const step = w * 0.64 / (n - 1), size = Math.min(w * 0.25, step * 1.25), k = w / 620, b = branch({ x0: h / 2, amp: h * 0.13, y0: w * 0.18, step, n, end: w, k }), at = (p) => [p.y, h - p.x];
+  g.strokeStyle = L.stem; g.lineWidth = w * 0.0075; g.lineCap = g.lineJoin = 'round'; g.save(); g.translate(0, h); g.rotate(-Math.PI / 2); g.stroke(new Path2D(b.d)); for (const l of b.leaves) { g.save(); g.translate(l.x, l.y); g.rotate(l.a * Math.PI / 180); g.scale(l.s, l.s * l.flip); g.fillStyle = L.leaf[0]; g.fill(new Path2D(LEAF)); g.strokeStyle = '#0002'; g.lineWidth = 1; g.stroke(new Path2D(VEIN)); g.restore(); } g.restore();
+  b.flowers.forEach((f, i) => { const q = L.heads[i], [x, y] = at(f); g.save(); g.shadowColor = '#0005'; g.shadowBlur = w * 0.02; g.shadowOffsetY = w * 0.008; g.drawImage(atlas, (q % COLS) * CELL, Math.floor(q / COLS) * CELL, CELL, CELL, x - size / 2, y - size / 2, size, size); g.restore(); }); return c;
+}

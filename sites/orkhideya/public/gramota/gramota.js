@@ -1,0 +1,58 @@
+// «Благодарность в рамке»: личное спасибо на листе А4. Лист рисует sheet.js, слова — words.js.
+import { LISTS, LIMIT, cut, encode, decode } from './codec.js?v=1';
+import { A4, COLORS, day, draw, story } from './sheet.js?v=1';
+import { WHO, WORDS } from './words.js?v=1';
+import { thanks } from '../assets/spasibo.js?v=1';
+import { keep } from '../assets/moi.js?v=1';
+const $ = (s) => document.querySelector(s), el = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c.filter(Boolean)); return e; };
+const html = document.documentElement, query = new URLSearchParams(location.search), store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* закрытый режим */ } } };
+const RU = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((e) => [e.dataset.t, e.textContent]));
+const KZ = { navName: 'Есімнен гүл шоғы', navNebo: 'Осы күннің аспаны', navContacts: 'Байланыс', open: 'Таспаны шешу', pic: 'Суретті сақтау', own: 'Өзімдікін жасау', back: 'Құрастыруға оралу', h1: 'Гүл жиектегі алғыс', lead: 'Гүлдермен көмкерілген, өз сөзіңіз жазылған парақ. Қабырғаға іліңіз немесе сілтемемен жіберіңіз: алушыға ол оралып, таспамен байланған күйде келеді.', who: 'Кімге алғыс айтасыз', name: 'Есімі', text: 'Не үшін', more: 'Басқа сөздер', from: 'Кімнен', date: 'Күні, қажет болса', style: 'Безендіру', side: 'Парақ', send: 'WhatsApp-қа жіберу', try: 'Қалай көрінетінін қарау', copy: 'Сілтемені көшіру', print: 'А4 басып шығару', save: 'А4 парағын сақтау', story: 'Сториске арналған сурет', liveT: 'Сөзге қоса тірі гүлдер', liveS: 'Парақты гүл шоғымен бірге сыйлаңыз. Қандай гүлдер ұнайтынын дүкенге жазыңыз.', order: 'Дүкенге жазу', others: 'Тағы сыйлықтар', mPaz: 'Хаты бар пазл', mNebo: 'Осы күннің аспаны', mRom: 'Себептер гүлі', mWrd: 'Гүлдестеге арналған сөз', town: 'Тараз', foot: 'Есім мен сөздер тек сілтеменің өзінде сақталады. Оны сілтеме жіберілген кез келген адам аша алады.' };
+const UI = {
+  ru: { title: 'Благодарность в рамке — «Орхидея», Тараз', scene: 'Благодарность в рамке', hello: (n) => `${n}, это вам`, who: ['Учителю', 'Маме', 'Врачу', 'Тренеру', 'Коллеге', 'Бабушке'], sample: ['Айгуль Сериковна', 'Мама', 'Марат Ахметович', 'Ерлан Болатович', 'Дана', 'Бабушка'], style: { ivory: 'Айвори', powder: 'Пудровый', wine: 'Винный', emerald: 'Изумрудный', sky: 'Небесный' }, side: { tall: 'Книжный', wide: 'Альбомный' }, thx: 'Спасибо,', noName: 'Напишите имя.', noText: 'Напишите, за что спасибо.', copied: 'Ссылка скопирована.', manual: 'Скопируйте ссылку сами:', making: 'Готовим лист.', saved: 'Картинка сохранена.', printed: 'В окне печати выберите А4 и поля «Нет».', fail: 'Не получилось. Попробуйте ещё раз.', broken: 'Эта ссылка повреждена. Попросите прислать её ещё раз.', wa: (n, u) => `${n}, это вам. Развяжите ленту и прочтите.\n${u}`, shop: 'Здравствуйте! Хочу букет вместе с благодарностью. Подскажите, что есть в наличии и сколько стоит.' },
+  kz: { title: 'Гүл жиектегі алғыс — «Орхидея», Тараз', scene: 'Гүл жиектегі алғыс', hello: (n) => `${n}, бұл сізге`, who: ['Ұстазға', 'Анама', 'Дәрігерге', 'Жаттықтырушыға', 'Әріптеске', 'Әжеме'], sample: ['Айгүл Серікқызы', 'Анашым', 'Марат Ахметұлы', 'Ерлан Болатұлы', 'Дана', 'Әжетай'], style: { ivory: 'Піл сүйегі', powder: 'Опа түсті', wine: 'Шарап түсті', emerald: 'Зүмірет', sky: 'Көгілдір' }, side: { tall: 'Тік', wide: 'Көлденең' }, thx: 'Рақмет,', noName: 'Есімін жазыңыз.', noText: 'Не үшін алғыс айтатыныңызды жазыңыз.', copied: 'Сілтеме көшірілді.', manual: 'Сілтемені өзіңіз көшіріңіз:', making: 'Парақ дайындалуда.', saved: 'Сурет сақталды.', printed: 'Басып шығару терезесінде А4 пен «Жиексіз» дегенді таңдаңыз.', fail: 'Болмады. Қайталап көріңіз.', broken: 'Бұл сілтеме бүлінген. Қайта жіберуін сұраңыз.', wa: (n, u) => `${n}, бұл сізге. Таспаны шешіп, оқыңыз.\n${u}`, shop: 'Сәлеметсіз бе! Алғыс парағымен бірге гүл шоғын алғым келеді. Қандай гүлдер бар және бағасы қанша екенін айтыңызшы.' },
+};
+let lang = query.get('lang') || store.get('lang') || 'ru'; if (!Object.hasOwn(UI, lang)) lang = 'ru'; const T = () => UI[lang];
+const given = decode(query.get('k')), now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; let base = given ? 'gift' : 'make', who = 0, turn = 0, own = false;
+const pick = () => WORDS[lang][WHO[who]][turn], st = given || { style: 'ivory', side: 'tall', name: '', from: store.get('imya-from') || '', text: pick(), date: today };
+const shown = () => ({ ...st, name: cut(st.name, LIMIT.name) || T().sample[who], from: cut(st.from, LIMIT.from), text: cut(st.text, LIMIT.text) || pick() }), go = (url) => { const a = el('a', { href: url, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); }, status = (t) => { for (const q of ['#status', '#said']) $(q).textContent = t; };
+let phone = ''; const shop = fetch('../data/shop.json').then((r) => r.json()).then((d) => { phone = String(d.contacts.whatsapp || '').replace(/\D/g, ''); }).catch(() => {});
+
+let run = 0, late = 0;
+async function paint() {
+  const n = ++run, s = shown(), c = $('#c'), box = $('#roll'); html.dataset.style = s.style; box.style.setProperty('--ar', A4[s.side][0] / A4[s.side][1]); box.style.setProperty('--paper', COLORS[s.style][0]); $('#hello').textContent = T().hello(s.name); c.setAttribute('aria-label', [T().thx, s.name + '.', s.text, s.from, day(s.date, lang)].filter(Boolean).join(' '));
+  const css = box.clientWidth || 400, W = Math.min(1800, Math.max(600, Math.round(css * Math.min(2, devicePixelRatio || 1) * 1.15))); try { const im = await draw(W, s, lang); if (n !== run) return; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); const small = im.px * css / W < 13; $('#read').textContent = small ? s.text : ''; $('#read').hidden = !small; html.classList.add('ready'); } catch (e) { console.warn('лист:', e.message); if (n === run) { $('#read').hidden = false; $('#read').textContent = s.text; html.classList.add('ready'); } }
+}
+const soon = () => { clearTimeout(late); late = setTimeout(paint, 140); }; addEventListener('resize', soon);
+
+const row = (box, keys, cur, label, on) => $(box).replaceChildren(...keys.map((k, i) => { const b = el('button', { type: 'button', onclick: () => { on(k); $(box).children[i]?.focus({ preventScroll: true }); } }, ...label(k)); b.setAttribute('aria-pressed', String(k === cur)); return b; }));
+const fields = () => { for (const k of ['name', 'from', 'text', 'date']) $('#' + k).value = st[k]; $('#name').placeholder = T().sample[who]; };
+function ui() {
+  row('#who', WHO.map((_, i) => i), own ? -1 : who, (i) => [T().who[i]], (i) => { who = i; turn = 0; own = false; st.text = pick(); fields(); ui(); paint(); });
+  row('#look', LISTS.style, st.style, (k) => { const i = el('i'); i.style.setProperty('--c', COLORS[k][0]); return [i, T().style[k]]; }, (k) => { st.style = k; ui(); paint(); });
+  row('#side', LISTS.side, st.side, (k) => [T().side[k]], (k) => { st.side = k; ui(); paint(); });
+}
+for (const k of ['name', 'from', 'text', 'date']) $('#' + k).oninput = (e) => { st[k] = e.target.value; if (k === 'text' && !own) { own = true; ui(); } if (k === 'from') store.set('imya-from', st.from); soon(); };
+$('#more').onclick = () => { turn = (turn + 1) % 3; own = false; st.text = pick(); fields(); ui(); paint(); };
+const ready = () => { for (const [k, m] of [['name', T().noName], ['text', T().noText]]) if (!cut(st[k], LIMIT[k])) { status(m); $('#' + k).focus(); return false; } status(''); return true; };
+const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode(st)}${lang === 'kz' ? '&lang=kz' : ''}`; return keep('gramota', st.name.trim(), u.href); };
+$('#send').onclick = () => { if (ready()) go('https://wa.me/?text=' + encodeURIComponent(T().wa(cut(st.name, LIMIT.name), link()))); };
+$('#copy').onclick = async () => { if (!ready()) return; const u = link(); try { await navigator.clipboard.writeText(u); status(T().copied); } catch { status(T().manual); const ta = el('textarea', { value: u, rows: 3, readOnly: true, ariaLabel: T().manual }); ta.style.cssText = 'display:block;width:100%;margin-top:8px'; $('#status').append(ta); ta.select(); } };
+const blobOf = (c) => new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('пустая картинка'))), 'image/png'));
+async function busy(b, job) { if (base === 'make' && !ready()) return; b.disabled = true; status(T().making); try { status(await job()); } catch (e) { console.warn('файл:', e.message); status(T().fail); } b.disabled = false; }
+const give = async (c, name) => { const a = el('a', { href: URL.createObjectURL(await blobOf(c)), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); return T().saved; };
+const full = () => draw(A4[st.side][0], shown(), lang);
+$('#save').onclick = (e) => busy(e.currentTarget, async () => give(await full(), 'spasibo-a4.png')); $('#keep').onclick = (e) => busy(e.currentTarget, async () => give(await full(), 'spasibo.png')); $('#story').onclick = (e) => busy(e.currentTarget, async () => give(await story(shown(), lang), 'spasibo-story.png'));
+$('#print').onclick = (e) => busy(e.currentTarget, async () => { $('#paper')?.remove(); $('#page')?.remove(); const im = el('img', { id: 'paper', alt: '', src: URL.createObjectURL(await blobOf(await full())) }); await im.decode(); document.body.append(im); document.head.append(el('style', { id: 'page', textContent: `@page{size:A4 ${st.side === 'tall' ? 'portrait' : 'landscape'};margin:0}` })); html.classList.add('printing'); addEventListener('afterprint', () => { html.classList.remove('printing'); URL.revokeObjectURL(im.src); im.remove(); $('#page')?.remove(); }, { once: true }); print(); return T().printed; });
+$('#order').onclick = async () => { await shop; go(`https://wa.me/${phone}?text=${encodeURIComponent(T().shop)}`); };
+const mode = (m) => { html.dataset.mode = m; $('#thanks').hidden = $('#own').hidden = base !== 'gift'; $('#back').hidden = base === 'gift'; status(''); paint(); };
+$('#open').onclick = () => { mode('open'); (base === 'gift' ? $('#thanks button') : $('#back')).focus({ preventScroll: true }); };
+$('#try').onclick = () => { mode('closed'); $('#open').focus({ preventScroll: true }); }; $('#back').onclick = () => { mode('make'); $('#try').focus(); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && base === 'make' && html.dataset.mode !== 'make') $('#back').click(); });
+$('#own').onclick = () => { base = 'make'; who = turn = 0; own = false; Object.assign(st, { name: '', from: store.get('imya-from') || '', text: pick(), date: today }); history.replaceState(null, '', location.pathname + (lang === 'kz' ? '?lang=kz' : '')); fields(); ui(); mode('make'); scrollTo(0, 0); };
+function setLang(l) {
+  lang = l; if (base === 'make' && !own) st.text = pick(); store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; }); document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  $('#scene').setAttribute('aria-label', T().scene); $('#thanks').replaceChildren(thanks(l, 'btn')); fields(); ui(); paint();
+}
+document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+setLang(lang); mode(given ? 'closed' : 'make'); if (!given && query.get('k')) status(T().broken);

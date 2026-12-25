@@ -14,3 +14,9 @@ export async function sheet(st, t) {
   });
   g.strokeStyle = '#8a8a8a'; g.lineWidth = 2; g.setLineDash([16, 12]); st.lines.forEach((_, i) => g.strokeRect(x0 + (i % 2) * cw, y0 + (i >> 1) * ch, cw, ch)); return c;
 }
+/** Картинка для карточки в букет: купон с цветами и именем на фоне оформления. */
+export async function front(st, t, w, h) {
+  const [paper, ink, gold] = COLORS[st.style], c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d'), [top] = await Promise.all([pic(`t-${st.style}`), document.fonts.load('60px Yeseva', st.name + t.cover), document.fonts.load('500 36px Golos', t.cover)]);
+  g.fillStyle = paper; g.fillRect(0, 0, w, h); const fh = Math.min(h * 0.62, w * top.height / top.width), fw = fh * top.width / top.height; g.drawImage(top, (w - fw) / 2, 0, fw, fh); g.strokeStyle = gold; g.lineWidth = w * 0.003; g.setLineDash([w * 0.014, w * 0.01]); g.beginPath(); g.moveTo(w * 0.06, h * 0.93); g.lineTo(w * 0.94, h * 0.93); g.stroke();
+  const fit = (s, y, max) => { const f = Math.min(1, max / g.measureText(s).width); g.save(); g.translate(w / 2, y); g.scale(f, f); g.fillText(s, 0, 0); g.restore(); }; g.textAlign = 'center'; g.fillStyle = ink; g.font = `${w * 0.075}px Yeseva`; fit(t.cover, h * 0.74, w * 0.8); g.fillStyle = gold; g.font = `500 ${w * 0.03}px Golos`; fit(`${t.coupon}: ${st.lines.length}`, h * 0.84, w * 0.7); return c;
+}

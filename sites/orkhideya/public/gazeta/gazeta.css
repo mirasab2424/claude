@@ -1,0 +1,41 @@
+/* «Газета в честь человека». Общее — в ../imya/imya.css */
+[data-style=cream]{--sky:radial-gradient(110% 80% at 50% 45%,#7a5438,#3a2413 70%);--veil:#33200f}
+[data-style=rose]{--sky:radial-gradient(110% 80% at 50% 45%,#8a3353,#3d0d24 75%);--veil:#3d0d24}
+[data-style=mint]{--sky:radial-gradient(110% 80% at 50% 45%,#35675a,#12302a 75%);--veil:#12302a}
+[data-style=sky]{--sky:radial-gradient(110% 80% at 50% 45%,#3f5f93,#152645 75%);--veil:#152645}
+[data-style=wine]{--sky:radial-gradient(110% 80% at 50% 45%,#f4dfe0,#d2a5b0 80%);--veil:#fff;--ink:#3d0d24}
+html{--ink:#fff}
+.desk{position:absolute;inset:24px;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center}.scene .desk canvas{position:static;inset:auto;width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:1000/1414;box-shadow:0 24px 60px #0006;cursor:auto;touch-action:auto}
+.fold,.scene .cover,.read{display:none}
+/* сложенная газета: нижняя половина загнута назад и опускается вокруг середины */
+.fold{position:absolute;left:50%;top:50%;width:var(--w);height:calc(var(--w)*1.414);margin:calc(var(--w)*-.707) 0 0 calc(var(--w)/-2);perspective:1800px;transform:translateY(calc(var(--w)*.2)) rotate(-3deg);transition:transform 1.3s cubic-bezier(.3,.1,.2,1),opacity .5s}
+.half{position:absolute;left:0;right:0;height:50%;box-shadow:0 18px 50px #0006}.half.up{top:0;overflow:hidden;z-index:2}.half.down{top:50%;transform-origin:50% 0;transform:rotateX(178deg);transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.3,.1,.2,1)}
+.scene .half canvas{position:absolute;left:0;top:0;width:100%;height:100%;backface-visibility:hidden;cursor:auto;touch-action:auto}
+.half i{position:absolute;inset:0;background:linear-gradient(#0000,#0003),var(--paper);transform:rotateX(180deg);backface-visibility:hidden}
+.half.up::after{content:"";position:absolute;inset:auto 0 0;height:8%;background:linear-gradient(#0000,#0002)}
+html:not([data-mode=make]) .desk{display:none}
+[data-mode=play] .fold{display:block}[data-mode=play] .fold.open{transform:none}.fold.open .down{transform:rotateX(0)}
+[data-mode=play] .cover{display:block;padding-bottom:max(24px,4vh);z-index:3}.cover h2{font-size:clamp(26px,4vw,44px);overflow-wrap:anywhere;text-wrap:balance}.cover p{margin:8px 0 14px;font-size:18px}
+[data-mode=play] .cover[hidden]{display:none}
+/* чтение: настоящая страница, на телефоне в одну колонку */
+[data-mode=read] .read{display:block;position:absolute;inset:0;overflow:auto;padding:clamp(12px,3vh,36px) 12px 40px;outline:0;animation:show .5s}@keyframes show{from{opacity:0}}
+.sheet{max-width:980px;margin:0 auto;padding:clamp(18px,3.2vw,48px);background:var(--paper);color:var(--type);box-shadow:0 24px 60px #0006}
+.sheet .line{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 16px;padding-bottom:8px;border-bottom:1.5px solid;font-size:14px;font-weight:500}
+.sheet h2{font:400 clamp(24px,var(--fs),92px)/1.1 Yeseva,Georgia,serif;text-align:center;padding:14px 0 16px;overflow-wrap:anywhere;border-bottom:4px solid}
+.sheet .kind{text-align:center;color:var(--gold);font-size:14px;font-weight:500;padding:7px 0;margin-top:3px;border:solid var(--type);border-width:1.5px 0}
+.sheet h3{font:400 24px/1.15 Yeseva,Georgia,serif;overflow-wrap:anywhere}.sheet p{font-size:17px;line-height:1.5;overflow-wrap:anywhere}
+.sheet .lead1{display:grid;gap:18px;padding:22px 0}.sheet .lead1 h3{font-size:clamp(30px,5vw,58px);text-align:center;text-wrap:balance}.sheet .lead1 img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:var(--tint)}.sheet .lead1 p{font-size:clamp(18px,2vw,23px)}
+.sheet .cols{display:grid;border-top:1.5px solid}.sheet .cols section{padding:18px 0}.sheet .cols section+section{border-top:1.5px solid}.sheet .cols p{margin-top:8px}
+.sheet .by{border-top:1.5px solid;padding-top:12px;text-align:center;font-size:14px;font-weight:500}
+@media (min-width:700px){.sheet .lead1{grid-template-columns:1.15fr 1fr;gap:24px 30px}.sheet .lead1 h3{grid-column:1/-1}.sheet .cols{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 40px;padding:20px 0}.sheet .cols section{padding:0;position:relative}.sheet .cols section+section{border:0}.sheet .cols section+section::before{content:"";position:absolute;left:-20px;top:0;bottom:0;border-left:1.5px solid}}
+.after{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;padding:24px 0 0}.read .status{text-align:center;color:inherit}
+/* сборка */
+.notes{display:grid;gap:18px;margin-top:22px}.notes fieldset{margin:0}.notes input,.notes textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;background:#fff;font:inherit;color:inherit}.notes textarea{margin-top:8px;resize:vertical;min-height:92px}.notes .link{padding-block:8px;margin-right:18px}
+.note input[type=date]{min-width:0;appearance:none}
+.pics{display:flex;flex-wrap:wrap;gap:8px}.pics button{width:66px;height:66px;padding:3px;border:2px solid var(--line);border-radius:14px;background:#fff}.pics button[aria-pressed=true]{border-color:var(--plum)}.pics img{display:block;width:100%;height:100%;object-fit:contain}
+.file{position:relative;cursor:pointer}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.file:focus-within{outline:3px solid var(--plum);outline-offset:3px}
+.others h2{font-size:clamp(26px,3vw,38px)}
+@media (max-width:899px){.scene:not(:fullscreen){min-height:0}}
+@media (prefers-reduced-motion:reduce){.fold,.half.down{transition:none}[data-mode=read] .read{animation:none}}
+@media (max-height:480px){.fold{transform:translateY(calc(var(--w)*-.08)) rotate(-3deg)}[data-mode=play] .cover{padding-bottom:12px}.cover p{margin:4px 0 8px}}
+@media (max-width:860px){.desk{inset:14px}}

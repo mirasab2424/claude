@@ -1,0 +1,15 @@
+// Картинки «Газеты»: node tools/gazeta_shots.cjs → gazeta/img/home-1.webp, share.jpg и pics/povod/gaz-*.webp. Нужны playwright и python3 с Pillow.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process'), pub = path.join(__dirname, '../public'), TYPE = { '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const N = { style: 'cream', topic: 'birthday', title: 'today', pic: 'blush', date: '2027-05-16', name: 'Аружан', from: 'Дана', notes: [null, null, null] };
+// файл, ширина, высота, фон, газеты: [ширина, x и y центра, поворот, отличия]
+const S = [['gazeta/img/home-1.webp', 1400, 1050, ['#7a5438', '#3a2413'], [[690, 1010, 610, 0.09, { style: 'rose', topic: 'love', pic: 'orchid', name: 'Дана' }], [760, 510, 590, -0.05, {}]]], ['gazeta/img/share.jpg', 1200, 630, ['#7a5438', '#3a2413'], [[760, 600, 560, -0.04, {}]]], ['pics/povod/gaz-cream.webp', 400, 500, ['#7a5438', '#3a2413'], [[330, 200, 258, -0.04, {}]]]];
+(async () => {
+  const srv = http.createServer((q, s) => { const u = q.url.split('?')[0]; if (u === '/lab') { s.writeHead(200, { 'content-type': 'text/html' }); return s.end('<link rel="stylesheet" href="/assets/style.css">'); } fs.readFile(path.join(pub, path.normalize(u)), (e, b) => { s.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(u)] || 'application/octet-stream' }); s.end(b); }); }); await new Promise((ok) => srv.listen(0, ok));
+  const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', (e) => console.error(e.message)); await p.goto(`http://localhost:${srv.address().port}/lab`);
+  for (const [file, W, H, bg, at] of S) {
+    const u = await p.evaluate(async ([W, H, bg, at, N]) => { const { page } = await import('/gazeta/page.js?v=1'), { issue } = await import('/gazeta/texts.js?v=1'), k = 2, c = Object.assign(document.createElement('canvas'), { width: W * k, height: H * k }), g = c.getContext('2d'), G = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * 0.75); g.scale(k, k); bg.forEach((q, i) => G.addColorStop(i, q)); g.fillStyle = G; g.fillRect(0, 0, W, H);
+      for (const [w, x, y, a, o] of at) { const st = { ...N, ...o }, h = w * 1.414, i = Object.assign(document.createElement('canvas'), { width: w * k, height: Math.floor(h * k) }); await page(i.getContext('2d'), 0, 0, w * k, st, issue(st, 'ru')); g.save(); g.translate(x, y); g.rotate(a); g.shadowColor = '#000a'; g.shadowBlur = 80; g.shadowOffsetY = 30; g.drawImage(i, -w / 2, -h / 2, w, h); g.restore(); } return c.toDataURL('image/png'); }, [W, H, bg, at, N]);
+    const t = path.join(os.tmpdir(), 'gazeta.png'); fs.writeFileSync(t, Buffer.from(u.split(',')[1], 'base64')); execFileSync('python3', ['-c', "from PIL import Image;import sys;Image.open(sys.argv[1]).convert('RGB').resize((int(sys.argv[3]),int(sys.argv[4])),1).save(sys.argv[2],quality=86)", t, path.join(pub, file), W, H]); console.log(file);
+  }
+  await b.close(); srv.close();
+})().catch((e) => { console.error(e.message); process.exit(1); });

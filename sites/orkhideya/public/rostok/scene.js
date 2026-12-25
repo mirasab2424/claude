@@ -66,10 +66,10 @@ void main(){ vec2 p=vec2((v.x-.5)*uW,v.y-uHor)/uZ; p.x+=uYaw*.55; vec3 c=mix(uB,
     U.uT.value = T % 2000;
   }
   const draw = () => renderer.render(scene, camera), busy = () => g !== goal || pour >= 0 || T - fall < 11;
-  let held = false; function tick(now) { raf = 0; if (held || document.hidden) return; const dt = min(0.1, (now - last) / 1000 || 0.016); frameCost += (now - last - frameCost) * 0.04; last = now; if (frameCost > 34 && dpr > 1 && frameCost < 200) { dpr = max(1, dpr * 0.85); frameCost = 20; renderer.setPixelRatio(dpr); size(); } step(dt); place(); draw(); if (!calm || busy() || drag) kick(); }
+  let held = false; let shown = true; function tick(now) { raf = 0; if (held || document.hidden || !shown) return; const dt = min(0.1, (now - last) / 1000 || 0.016); frameCost += (now - last - frameCost) * 0.04; last = now; if (frameCost > 34 && dpr > 1 && frameCost < 200) { dpr = max(1, dpr * 0.85); frameCost = 20; renderer.setPixelRatio(dpr); size(); } step(dt); place(); draw(); if (!calm || busy() || drag) kick(); }
   function kick() { if (!raf && !held) { if (calm && !busy()) last = performance.now() - 16; raf = requestAnimationFrame(tick); } }
   function size() { if (held) return; const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); place(); kick(); }
-  new ResizeObserver(size).observe(canvas); document.addEventListener('visibilitychange', () => { last = performance.now(); kick(); });
+  new ResizeObserver(size).observe(canvas); document.addEventListener('visibilitychange', () => { last = performance.now(); kick(); }); new IntersectionObserver((l) => { shown = l.at(-1).isIntersecting; if (shown) { last = performance.now(); kick(); } }).observe(canvas); // вне экрана не рисуем
   canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; idle = 0; vYaw = 0; try { canvas.setPointerCapture(e.pointerId); } catch {} kick(); });
   canvas.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved += abs(dx) + abs(dy); drag.x = e.clientX; drag.y = e.clientY; idle = 0; vYaw = dx * 0.2; yaw = clamp(yaw + dx * 0.004, -0.62, 0.62); pitch = clamp(pitch + dy * 0.003, 0.02, 0.6); kick(); });
   canvas.addEventListener('pointerup', () => { if (drag && drag.moved < 9) ontap?.(); drag = null; kick(); }); canvas.addEventListener('pointercancel', () => { drag = null; });

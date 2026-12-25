@@ -80,10 +80,10 @@ void main(){ float on=vO.x,sd=vO.y; if(on<.01) discard; if(uHalo>.5){ vec2 q=(v-
   }
   function puff(i) { if (life[i] <= 0.02) return; life[i] = 0; power[i] = 0; const p = cake.userData.flames[i].p, n = puffs.length % N; puffs.push(i); sPos.setXYZ(n, p.x, p.y, p.z); sT.setXY(n, U.uT.value, (i * 0.37) % 1); sPos.needsUpdate = sT.needsUpdate = true; SG.instanceCount = min(N, puffs.length); onpuff?.(p.x / 2); }
   const draw = () => renderer.render(scene, camera);
-  let held = false; function tick(now) { raf = 0; if (held || document.hidden) return; const dt = min(0.12, (now - last) / 1000 || 0.016); frameCost += (now - last - frameCost) * 0.04; last = now; if (frameCost > 34 && dpr > 1 && frameCost < 200) { dpr = max(1, dpr * 0.85); frameCost = 20; renderer.setPixelRatio(dpr); size(); } step(dt); place(); draw(); if (!calm || busy || drag || abs(light - goal) > 0.004) kick(); }
+  let held = false; let shown = true; function tick(now) { raf = 0; if (held || document.hidden || !shown) return; const dt = min(0.12, (now - last) / 1000 || 0.016); frameCost += (now - last - frameCost) * 0.04; last = now; if (frameCost > 34 && dpr > 1 && frameCost < 200) { dpr = max(1, dpr * 0.85); frameCost = 20; renderer.setPixelRatio(dpr); size(); } step(dt); place(); draw(); if (!calm || busy || drag || abs(light - goal) > 0.004) kick(); }
   function kick() { if (!raf && !held) { if (calm && !busy) last = performance.now() - 16; raf = requestAnimationFrame(tick); } }
   function size() { if (held) return; const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); place(); kick(); }
-  new ResizeObserver(size).observe(canvas); document.addEventListener('visibilitychange', () => { last = performance.now(); kick(); });
+  new ResizeObserver(size).observe(canvas); document.addEventListener('visibilitychange', () => { last = performance.now(); kick(); }); new IntersectionObserver((l) => { shown = l.at(-1).isIntersecting; if (shown) { last = performance.now(); kick(); } }).observe(canvas); // вне экрана не рисуем
 
   /* ---------- пальцы: вращать, а при зажжённых свечах — смахивать пламя ---------- */
   const near = (x, y, r) => { const b = canvas.getBoundingClientRect(); return cake.userData.flames.map((f, i) => { const q = f.p.clone().setY(f.p.y + 0.12).project(camera); return [hypot((q.x / 2 + 0.5) * b.width + b.left - x, (0.5 - q.y / 2) * b.height + b.top - y), i]; }).filter(([d, i]) => d < r && life[i] > 0.02).sort((a, b2) => a[0] - b2[0]).map((x2) => x2[1]); };

@@ -11,7 +11,7 @@
 .talk h2{font-size:clamp(30px,4vw,54px);line-height:1.1;margin:0;overflow-wrap:anywhere}.talk p{margin:8px 0 0;font-size:17px;line-height:1.45;text-wrap:balance}
 .bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px;margin-top:16px}.scene .link{color:var(--ink)}
 [data-mode=make] :is(.bar,.sound),html:not([data-mode=read]) .sheet,[data-mode=read] .talk{display:none}
-.sound{background:color-mix(in srgb,var(--veil) 45%,transparent);color:#fff}
+.sound{z-index:4;background:color-mix(in srgb,var(--veil) 45%,transparent);color:#fff}
 /* развёрнутый свиток */
 .sheet{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:70px 18px 22px;overflow:auto;background:color-mix(in srgb,var(--veil) 46%,transparent);outline:0}
 .roll{position:relative;flex:none;width:min(620px,100%);padding:16px 0;animation:none;filter:drop-shadow(0 18px 26px #0006)}
@@ -26,3 +26,5 @@
 @media (max-height:480px){.sheet{padding-top:14px}.talk::before{inset:-20px 0 0}.talk h2{font-size:26px}.talk p{font-size:15px;margin-top:2px}.talk{padding-bottom:12px}.talk .bar{margin-top:6px}}
 @media (prefers-reduced-motion:reduce){.unroll .leaf{animation:none}}
 .live .h3{font:600 20px/1.3 Golos,sans-serif;margin:0}
+/* телефон боком: бутылка слева, слова справа */
+@media (max-height:480px) and (min-aspect-ratio:1){html:not([data-mode=make]) .frame{margin:8px 40% 8px 8px}html:not([data-mode=make],[data-mode=read]) .talk{position:absolute;right:0;top:0;bottom:0;width:42%;display:flex;flex-direction:column;justify-content:center;padding:56px 24px 12px 8px}html:not([data-mode=make]) .talk::before{inset:0;background:linear-gradient(90deg,#0000,color-mix(in srgb,var(--veil) 82%,transparent) 75%)}}

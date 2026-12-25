@@ -13,6 +13,18 @@ function petal([c0, c1, c2], w, L, R, low) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('surf', new THREE.Float32BufferAttribute(S, 4)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
 
+/** Дальние цветы стоят на месте: склеиваем их по материалу, чтобы вызовов отрисовки было в несколько раз меньше. */
+function weld(group) {
+  const by = new Map(); for (const m of [...group.children]) { m.updateMatrix(); const k = m.material.uuid + Math.round(m.position.x / 2.2); if (!by.has(k)) by.set(k, []); by.get(k).push(m); } // полосами: что за краем экрана, не рисуется
+  group.clear();
+  for (const list of by.values()) {
+    const mat = list[0].material;
+    const keys = Object.keys(list[0].geometry.attributes), all = Object.fromEntries(keys.map((k) => [k, []])), idx = []; let base = 0;
+    for (const m of list) { const g = m.geometry.clone().applyMatrix4(m.matrix), n = g.attributes.position.count; for (const k of keys) { const a = g.attributes[k].array; for (let i = 0; i < a.length; i++) all[k].push(a[i]); } if (g.index) for (const i of g.index.array) idx.push(i + base); else for (let i = 0; i < n; i++) idx.push(i + base); base += n; g.dispose(); }
+    const g = new THREE.BufferGeometry(); for (const k of keys) g.setAttribute(k, new THREE.Float32BufferAttribute(all[k], list[0].geometry.attributes[k].itemSize)); g.setIndex(idx); const o = new THREE.Mesh(g, mat); o.receiveShadow = list[0].receiveShadow; o.castShadow = list[0].castShadow; group.add(o);
+  }
+}
+
 export function createScene(canvas, { calm = false, box = () => null, onpick = () => {} } = {}) {
   const stage = makeStage(canvas, { fov: 24, shadow: 2048, key: 2.05 }), { scene, camera } = stage, key = scene.children.find((x) => x.isDirectionalLight && x.castShadow); key.position.set(-3.2, 5.2, 7.5); key.target.position.set(0, 0, 0); scene.add(key.target); Object.assign(key.shadow.camera, { left: -1.7, right: 1.7, top: 1.7, bottom: -1.7 }); key.shadow.camera.updateProjectionMatrix(); scene.fog = new THREE.Fog('#f7dde8', 9, 19);
   const world = new THREE.Group(), head = new THREE.Group(), top = new THREE.Group(), under = new THREE.Group(), loose = new THREE.Group(); scene.add(world, loose); world.add(head); head.add(under, top); const mesh = (g, m) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; return x; };
@@ -25,6 +37,7 @@ export function createScene(canvas, { calm = false, box = () => null, onpick = (
   for (const [t, L, r, s] of [[0.62, 1.35, 0.5, 5], [0.55, 1.5, PI - 0.55, 9], [0.42, 1.7, 0.35, 12]]) { const m = mesh(fern(9, L, s), greenMaterial); curve.getPoint(t, m.position); m.rotation.set(0, 0, r); if (r > 1.5) m.rotation.set(PI, 0, -r); world.add(m); }
   const field = new THREE.Group(), far = geometry('camomile', 'white', 0), R0 = rng(41), stemF = new THREE.MeshStandardMaterial({ color: '#547d43', roughness: 0.7 }); scene.add(field);
   for (let i = 0; i < 26; i++) { const z = -2.6 - R0() * 7.5, x = (R0() - 0.5) * (7 + abs(z) * 1.1), y = -1.75 - R0() * 1.2 + abs(z) * 0.13, m = new THREE.Mesh(far, petalMaterial), s = 0.42 + R0() * 0.3; m.position.set(x, y, z); m.scale.setScalar(s); m.rotation.set(0.35 + R0() * 0.75, R0() * 6, (R0() - 0.5) * 0.7); const q = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.022, 4, 6).translate(0, -2, 0), stemF); q.position.copy(m.position); q.rotation.z = (R0() - 0.5) * 0.16; field.add(m, q); }
+  weld(field);
 
   let list = [], fly = [], hover = -1, T = 0, last = 0, raf = 0, seen = true, dirty = true, grow = 1, tone = '', count = 0, look = { x: 0, y: 0 }, aim = { x: 0, y: 0 }; const old = [];
   function build(name, n) {
@@ -47,19 +60,21 @@ export function createScene(canvas, { calm = false, box = () => null, onpick = (
     for (const q of fly) { q.t += dt; const t = q.t, a = min(1, t * 1.6); q.c.position.set(q.p.x + q.v.x * (1 - exp(-t * 1.6)) + sin(t * 2.6 + q.s) * 0.22 * a * t * 0.6, q.p.y + q.v.y * t * exp(-t * 1.4) - 0.62 * t * t / (1 + t * 0.32), q.p.z + q.v.z * (1 - exp(-t * 1.8))); q.c.quaternion.copy(q.q).premultiply(one.setFromAxisAngle(ax.set(sin(q.s), 0.7, cos(q.s)).normalize(), q.k * (t * 1.3 + 0.5 * sin(t * 3 + q.s)) * a)); if (q.c.position.y < -4) loose.remove(q.c); } fly = fly.filter((q) => q.c.parent);
   }
   function draw(ts) {
-    raf = 0; if (cine) return; const dt = min(0.05, (ts - last) / 1000 || 0.016), live = !calm || dirty || grow < 1; last = ts; dirty = false; step(dt);
-    if (live) { pose(); place(); stage.render(); } if (seen && (!calm || dirty || grow < 1)) raf = requestAnimationFrame(draw);
+    raf = 0; if (cine || !seen || document.hidden) return; if (!calm) ease(ts - last); const dt = min(0.05, (ts - last) / 1000 || 0.016), live = !calm || dirty || grow < 1; last = ts; dirty = false; step(dt);
+    if (live) { pose(); place(); if (fly.length || grow < 1 || calm || ++beat % 3 === 0) stage.renderer.shadowMap.needsUpdate = true; stage.render(); } if (seen && (!calm || dirty || grow < 1)) raf = requestAnimationFrame(draw);
   }
+  let beat = 2; stage.renderer.shadowMap.autoUpdate = false; // цветок лишь чуть покачивается: тени хватает каждого третьего кадра
+  let frames = 0, spent = 0; const ease = (ms) => { const r = stage.renderer, q = r.getPixelRatio(); if (q <= 1 || ms > 400 || ms <= 0) return; spent += ms; if (++frames < 40) return; if (spent / frames > 30) { r.setPixelRatio(max(1, q - 0.4)); stage.resize(); dirty = true; } frames = spent = 0; }; // на медленном телефоне снижаем чёткость
   const kick = () => { dirty = true; if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(draw); } };
 
   /* ---------- палец и мышь ---------- */
   const ray = new THREE.Raycaster(), pt = new THREE.Vector2(); let enabled = false, down = null; const hit = (e) => { const r = canvas.getBoundingClientRect(); pt.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); ray.setFromCamera(pt, camera); const h = ray.intersectObjects([...left().map((p) => p.m), disc.parent ? base : null].filter(Boolean), false)[0]; return h && h.object !== base ? h.object.userData.i : -1; };
   canvas.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); aim = { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: 1 - ((e.clientY - r.top) / r.height) * 2 }; if (enabled && !down) { hover = hit(e); canvas.style.cursor = hover >= 0 ? 'grab' : 'default'; } else if (down && down.i >= 0 && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 26) { const i = down.i; down = null; onpick(i); } kick(); });
   canvas.addEventListener('pointerdown', (e) => { if (!enabled) return; const i = hit(e); down = { x: e.clientX, y: e.clientY, i }; hover = i; if (i >= 0) canvas.setPointerCapture(e.pointerId); kick(); }); canvas.addEventListener('pointerup', () => { if (down && down.i >= 0) { const i = down.i; down = null; onpick(i); } down = null; hover = -1; kick(); }); canvas.addEventListener('pointercancel', () => { down = null; hover = -1; kick(); }); canvas.addEventListener('pointerleave', () => { aim = { x: 0, y: 0 }; hover = -1; kick(); });
-  new IntersectionObserver((list) => { seen = list.at(-1).isIntersecting; if (seen) kick(); }).observe(canvas); document.addEventListener('visibilitychange', () => { seen = !document.hidden; if (seen) kick(); }); new ResizeObserver(() => { if (!cine) stage.resize(); kick(); }).observe(canvas); stage.resize();
+  new IntersectionObserver((list) => { seen = list.at(-1).isIntersecting; if (seen) kick(); }).observe(canvas); document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); }); new ResizeObserver(() => { if (!cine) stage.resize(); kick(); }).observe(canvas); stage.resize();
   return { set(st, n) { build(st.tone, n); scene.fog.color.set(FOG[st.scene]); kick(); }, pull, reset, play(v) { enabled = v; canvas.style.cursor = 'default'; }, left: () => left().map((p) => p.m.userData.i), kick,
     /** Съёмка ролика w×h: next(dt) двигает время и отдаёт холст, done возвращает экран. */
-    film(w, h, area) { const r = stage.renderer, was = r.getPixelRatio(); cine = { w, h, box: area }; hover = -1; look = { x: 0, y: 0 }; aim = { x: 0, y: 0 }; T = 0; r.setPixelRatio(1); r.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); reset(true); return { next(dt) { while (dt > 0) { step(min(dt, 0.033)); dt -= 0.033; } pose(); place(); stage.render(); return canvas; }, done() { cine = null; r.setPixelRatio(was); stage.resize(); reset(false); } }; },
+    film(w, h, area) { const r = stage.renderer, was = r.getPixelRatio(); cine = { w, h, box: area }; hover = -1; look = { x: 0, y: 0 }; aim = { x: 0, y: 0 }; T = 0; r.setPixelRatio(1); r.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); reset(true); return { next(dt) { while (dt > 0) { step(min(dt, 0.033)); dt -= 0.033; } pose(); place(); stage.renderer.shadowMap.needsUpdate = true; stage.render(); return canvas; }, done() { cine = null; r.setPixelRatio(was); stage.resize(); reset(false); } }; },
     /** Кадр для картинки: без мыши и ветра. off — какие лепестки уже сняты. */
-    still(off = []) { list.forEach((p, i) => { p.on = p.m.visible = !off.includes(i); p.up = 0; p.h.rotation.z = 0; p.h.scale.setScalar(1); }); grow = 1; T = 0; look = { x: 0, y: 0 }; aim = { x: 0, y: 0 }; pose(); place(); stage.render(); return canvas; } };
+    still(off = []) { list.forEach((p, i) => { p.on = p.m.visible = !off.includes(i); p.up = 0; p.h.rotation.z = 0; p.h.scale.setScalar(1); }); grow = 1; T = 0; look = { x: 0, y: 0 }; aim = { x: 0, y: 0 }; pose(); place(); stage.renderer.shadowMap.needsUpdate = true; stage.render(); return canvas; } };
 }

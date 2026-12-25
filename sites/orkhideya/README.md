@@ -111,6 +111,42 @@ python3 -m http.server 8098 -d sites/orkhideya/public
 - Без 3D подарок тоже читается: кнопка «Снять лепесток» работает сама по себе.
 - Картинки — `node tools/romashka_shots.cjs`, проверка — `node tools/check_romashka.mjs`.
 
+## «Письмо в бутылке» (`public/pismo/`)
+
+3D-бутылка на берегу, свиток с письмом; `?k=…`; сцена — `scene.js`, картинки — `tools/pismo_shots.cjs`, проверка — `node tools/check_pismo.mjs`.
+
+## «Книжка обещаний» (`public/kupony/`)
+
+Отрывные купоны, оторванные помнит браузер получателя; `?k=…`; лист А4 — `sheet.js`, картинки — `tools/kupony_shots.cjs`, проверка — `node tools/check_kupony.mjs`.
+
+## «Наша история» (`public/istoriya/`)
+
+Ветвь с датами, на каждой раскрывается цветок; `?k=…`; рисование — `branch.js`, картинки — `tools/istoriya_shots.cjs`, проверка — `node tools/check_istoriya.mjs`.
+
+## «Семейное дерево» (`public/derevo/`)
+
+Имена близких по поколениям на цветущем дереве; `?k=…`; рисование — `tree.js`, картинки — `tools/derevo_shots.cjs`, проверка — `node tools/check_derevo.mjs`.
+
+## «Газета в честь человека» (`public/gazeta/`)
+
+Праздничная полоса с именем; `?k=…`; порядок заметок в `texts.js` тоже не менять; своё фото только в печать, не в ссылку; полоса — `page.js`, картинки — `tools/gazeta_shots.cjs`, проверка — `node tools/check_gazeta.mjs`.
+
+## «Благодарность в рамке» (`public/gramota/`)
+
+Лист А4 с цветочной рамкой, без гербов и печатей; `?k=…`; лист — `sheet.js`, тексты — `words.js`, картинки — `tools/gramota_shots.cjs`, проверка — `node tools/check_gramota.mjs`.
+
+## «Билет на свидание» (`public/bilet/`)
+
+Отрывной корешок, ответ в WhatsApp, `.ics`; `?k=…`; холст — `picture.js`, картинки — `tools/bilet_shots.cjs`, проверка — `node tools/check_bilet.mjs`.
+
+## «Мелодия имени» (`public/melodiya/`)
+
+Буква = нота, вместо нот цветы; `?k=…`; порядок `ALPHABET` в `codec.js` не менять; звук — `music.js`, картинки — `tools/melodiya_shots.cjs`, проверка — `node tools/check_melodiya.mjs`.
+
+## «Бирки и карточки рассадки» (`public/birki/`)
+
+Печать по списку имён, имена не покидают браузер; адрес `?type=place`; лист — `sheet.js`, раскладка — `grid.js`, картинки — `tools/birki_shots.cjs`, проверка — `node tools/check_birki.mjs`.
+
 ## «Слова к букету» (`public/slova/`)
 
 Десять поводов, по пять готовых текстов на русском и казахском. Текст можно поправить, подписать, сохранить картинкой или напечатать открыткой А6 (105×148 мм, 300 точек на дюйм), отправить магазину вместе с заказом или перенести в конструктор букета.
