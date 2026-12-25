@@ -44,6 +44,7 @@ jobs:
           find app public -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
           for f in public/js/*.js; do node --check "$f"; done
           php tests/simulate.php 20
+          php tests/gifts.php
           mkdir -p dist
           cp -r public/. dist/
           # Браузеры телевизоров бывают старыми: переводим синтаксис для Chromium 63+

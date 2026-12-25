@@ -26,7 +26,7 @@ header('Cache-Control: no-cache');
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
 <noscript><p class="boot">Для игр нужен включённый JavaScript.</p></noscript>
-<?php foreach (['qrcode', 'art', 'fx', 'draw', 'words', 'solo', 'games', 'family', 'app'] as $f): ?>
+<?php foreach (['qrcode', 'art', 'fx', 'draw', 'words', 'solo', 'games', 'family', 'santa', 'app'] as $f): ?>
 <script src="<?= $v("js/$f.js") ?>" defer></script>
 <?php endforeach ?>
 </body>

@@ -25,7 +25,7 @@ const Family = (() => {
     const read = () => { const o = [...root.querySelectorAll('[name=o]')].map((i) => i.value.trim()); return { q: root.querySelector('[name=q]').value.trim(), o }; };
     draw();
     if (ui.pack) ui.api({ pack: ui.pack }).then((r) => {
-      history.replaceState(null, '', '/family'); got = (r.pack || []).filter(good);
+      history.replaceState(null, '', '/family'); got = (Array.isArray(r.pack) ? r.pack : []).filter(good);
       if (!got.length) return ui.toast('Ссылка устарела. Попросите прислать новую.');
       ui.ask(html`<h2>Вам прислали вопросы: ${got.length}</h2><p>Добавить их в викторину на этом телефоне? Ответы лучше не подсматривать, если вы не ведущий.</p><div class="two"><button class="btn big ghost" data-close>Нет</button><button class="btn big" data-merge>Добавить</button></div>`); ui.dlg.querySelector('[data-merge]').onclick = () => { ui.dlg.close(); merge(); };
     }).catch(() => ui.toast('Нет связи. Обновите страницу.'));

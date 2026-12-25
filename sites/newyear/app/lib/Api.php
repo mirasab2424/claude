@@ -82,6 +82,16 @@ final class Api
         if ($a === 'pack') {
             return ['id' => $this->db->savePack(Games\Own::pack($d['pack'] ?? null, 1))];
         }
+        if ($a === 'gifts') {
+            $note = Room::text($d['note'] ?? '', 140);
+            $links = [];
+            foreach (Gifts::draw($d['names'] ?? null, $d['apart'] ?? null) as $who => $to) {
+                $links[] = ['who' => (string) $who, 'id' => $this->db->savePack(['who' => (string) $who, 'to' => $to, 'note' => $note])];
+            }
+            // Порядок жеребьёвки выдал бы, кто кому дарит.
+            usort($links, fn ($x, $y) => strcmp($x['who'], $y['who']));
+            return ['links' => $links];
+        }
         if ($a === 'create') {
             $s = Room::fresh();
             $id = null;

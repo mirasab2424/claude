@@ -110,7 +110,7 @@ final class Store
         return $q->fetchColumn() ?: null;
     }
 
-    /** Свои вопросы для переноса на другой телефон: живут 45 дней по случайному адресу. */
+    /** Свои вопросы для переноса на другой телефон и записки «Тайного Санты»: живут 45 дней по случайному адресу. */
     public function savePack(array $pack): string
     {
         $this->pdo->exec('CREATE TABLE IF NOT EXISTS packs (id TEXT PRIMARY KEY, data TEXT NOT NULL, created INTEGER NOT NULL)');
