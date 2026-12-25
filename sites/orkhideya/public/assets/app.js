@@ -94,7 +94,7 @@ const $ = (s) => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* приватный режим */ } } };
 let lang = new URLSearchParams(location.search).get('lang') || store.get('lang') || 'ru';
-if (!UI[lang]) lang = 'ru';
+if (!Object.hasOwn(UI, lang)) lang = 'ru';
 const name = (k) => N[k][lang === 'kz' ? 1 : 0];
 const t = (k) => UI[lang][k];
 
@@ -197,7 +197,7 @@ function summary() {
   const plain = el('button', { className: 'btn ghost', type: 'button', textContent: t('copy'), disabled: !n, onclick: () => copy(message(), t('copied')) });
   send.disabled = !n;
   const share = el('button', { className: 'btn ghost', type: 'button', textContent: t('link'), disabled: !n, onclick: () => copy(shareUrl(), t('linked')) });
-  $('#acts').replaceChildren(send, plain, share);
+  $('#acts').replaceChildren(send, plain, share); $('#try').disabled = !n;
 }
 function changed(focus) {
   rows(); chips(); summary();
@@ -250,24 +250,24 @@ function setLang(l) {
   rows(); chips(); summary(); ideas(); contactBlock(); about();
   document.dispatchEvent(new CustomEvent('lang'));
 }
-document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', b.dataset.lang); history.replaceState(null, '', u); } setLang(b.dataset.lang); }));
 $('#demo').hidden = !shop.demo;
 
 /** Нижняя панель на телефоне: появляется после первого экрана, прячется, пока человек печатает. */
 {
   const dock = $('#dock'), link = $('#dock-wa'), num = digits(contacts.whatsapp).replace(/^8(?=\d{10}$)/, '7'), hi = () => { link.href = `https://wa.me/${num}?text=${encodeURIComponent(lang === 'kz' ? 'Сәлеметсіз бе! Гүлге тапсырыс бергім келеді.' : 'Здравствуйте! Хочу заказать цветы.')}`; };
   if (num) { hi(); document.addEventListener('lang', hi); } else link.remove();
-  new IntersectionObserver(([e]) => { dock.classList.toggle('up', !e.isIntersecting && e.boundingClientRect.bottom < 80); }, { rootMargin: '-80px 0px 0px' }).observe($('.hero'));
+  new IntersectionObserver((list) => { const e = list.at(-1); dock.classList.toggle('up', !e.isIntersecting && e.boundingClientRect.bottom < 80); }, { rootMargin: '-80px 0px 0px' }).observe($('.hero'));
   const typing = () => { const a = document.activeElement; dock.classList.toggle('typing', !!a?.matches('textarea,input:not([type=range],[type=checkbox])')); }; addEventListener('focusin', typing); addEventListener('focusout', () => setTimeout(typing));
 }
 
 let view = null;
 const start = { flowers: [{ type: 'rose', color: 'pink', count: 5 }, { type: 'peony', color: 'white', count: 3 }, { type: 'orchid', color: 'magenta', count: 1 }], greens: ['eucalyptus'], wrap: 'kraft' };
-const fromHash = () => (location.hash.startsWith('#b=') ? decode(decodeURIComponent(location.hash.slice(3))) : null);
+const fromHash = () => { if (!location.hash.startsWith('#b=')) return null; try { return decode(decodeURIComponent(location.hash.slice(3))); } catch { return null; /* мессенджер обрезал ссылку */ } };
 load(fromHash() || start); if (!fullTotal()) load(start);
 setLang(lang);
 if (fromHash()) $('#builder').scrollIntoView();
-addEventListener('hashchange', () => { const s = fromHash(); if (s) { load(s); changed(); } });
+addEventListener('hashchange', () => { const s = fromHash(); if (s) { const was = fullSpec(); load(s); if (!fullTotal()) load(was); changed(); } });
 
 try {
   const [{ startHero }, { startBouquet }] = await Promise.all([import('./scenes.js?v=11'), import('./bouquet.js?v=5')]);

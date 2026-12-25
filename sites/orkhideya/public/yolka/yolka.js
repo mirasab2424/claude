@@ -110,7 +110,7 @@ function hunt() {
 }
 function show(name, text, from, ...acts) { const c = $('#card'); $('#card-name').textContent = name; $('#card-text').textContent = text; $('#card-from').textContent = from; $('#card-acts').replaceChildren(...acts.filter(Boolean)); under(c); c.classList.remove('rise'); void c.offsetWidth; c.classList.add('rise'); c.focus({ preventScroll: true }); }
 /** Открыть шар: камера подлетает, под ним пожелание. */
-function pick(i) { const b = shown()[i]; if (!b) return; at = i; seen.add(i); sky.chime(); view?.focus(i); const last = seen.size >= shown().length && st.text.trim(); show(b.name, b.wish, '', last ? btn(T().letter, letterCard, 'btn') : null, shown().length > 1 || !last ? btn(T().others, () => { hunt(); $('#names').children[i]?.focus({ preventScroll: true }); }) : null); }
+function pick(i) { const b = shown()[i]; if (!b) return; at = i; seen.add(i); sky.chime(); view?.focus(i); const all = seen.size >= shown().length, last = all && st.text.trim(), end = all && !last && base === 'letter'; show(b.name, b.wish, '', last ? btn(T().letter, letterCard, 'btn') : null, shown().length > 1 || !last ? btn(T().others, () => { hunt(); $('#names').children[i]?.focus({ preventScroll: true }); }) : null, end ? btn(T().own, reply) : null, end ? thanks(lang) : null); } // письма нет — ответить можно прямо с последнего шара
 function letterCard() { at = -1; view?.focus(-1); view?.sparkle(); show('', st.text.trim(), st.from.trim() ? T().by(st.from.trim()) : '', btn(T().again, hunt, 'btn'), base === 'letter' ? btn(T().own, reply) : btn(T().back, back), base === 'letter' ? btn(T().shop, order, 'link') : null, base === 'letter' ? thanks(lang) : null); }
 $('#letter-open').onclick = letterCard;
 function letter() { step++; seen.clear(); fillCover(); music.stop(); if (view) { view.focus(-1); view.all(false); view.room(0.2, true); } mode('closed'); if (base === 'make') $('#open').focus({ preventScroll: true }); }
@@ -127,9 +127,9 @@ addEventListener('keydown', (e) => { if (e.key !== 'Escape' || html.dataset.mode
 
 /* ---------- язык и запуск ---------- */
 function setLang(l) {
-  if (!given && (!st.text.trim() || [UI.ru.text, UI.kz.text].includes(st.text))) { st.text = UI[l].text; $('#text').value = st.text; } lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
+  if (base === 'make' && (!st.text.trim() || [UI.ru.text, UI.kz.text].includes(st.text))) { st.text = UI[l].text; $('#text').value = st.text; } lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); soundUi(); drawBalls(); update(); fillCover(); if (!$('#find').hidden) hunt(); else if (!$('#card').hidden) { if (at >= 0) pick(at); else letterCard(); }
-  if (!given) srok.mount($('#from').closest('label'), l);
+  if (base === 'make') srok.mount($('#from').closest('label'), l);
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);

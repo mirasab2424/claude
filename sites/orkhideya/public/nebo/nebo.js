@@ -2,6 +2,7 @@
 import { STYLES, WREATHS, EVENTS, FLAGS, LIMIT, LISTS, READY, MIN, MAX, encode, decode } from './codec.js?v=1';
 import { CITIES, offsetOf } from './sky.js?v=1';
 import { LOOK, PLANET, load, catalog, skyOf, wreath, poster } from './poster.js?v=1';
+import { thanks } from '../assets/spasibo.js?v=1';
 import { box } from '../shar/music.js?v=5';
 import * as video from '../assets/video.js?v=1';
 import { keep } from '../assets/moi.js?v=1';
@@ -29,7 +30,7 @@ const $ = (s) => document.querySelector(s), html = document.documentElement, el 
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* приватный режим */ } } };
 const query = new URLSearchParams(location.search), code = query.get('k') || '', given = code ? decode(code, CITIES.length) : null;
 let lang = query.get('lang') || store.get('lang') || 'ru'; if (!UI[lang]) lang = 'ru'; const T = () => UI[lang], now = new Date();
-const st = { style: 'night', wreath: 'orchid', event: 'birth', city: 0, lines: true, names: true, milky: true, local: Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 22) / 6e4, offset: 300, name: (query.get('n') || '').slice(0, LIMIT.name), from: store.get('imya-from') || '', text: READY, ...(given || {}) };
+const st = { style: 'night', wreath: 'orchid', event: 'birth', city: 0, lines: true, names: true, milky: true, local: Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 22) / 6e4, offset: 300, name: [...(query.get('n') || '')].slice(0, LIMIT.name).join(''), from: store.get('imya-from') || '', text: READY, ...(given || {}) };
 if (!given) { for (const [k, l] of LISTS) if (l.includes(query.get(k))) st[k] = query.get(k); st.offset = offsetOf(st.local, CITIES[st.city][4]); }
 const shown = () => st.name.trim() || T().sample, words = () => (st.text === READY ? T().wish[st.event] : st.text).trim(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let view = null, base = 'make', phone = '', S = null, ready3 = false; const wa = fetch('../data/shop.json').then((r) => r.json()).then((s) => { phone = String(s.contacts.whatsapp || '').replace(/\D/g, ''); }).catch(() => {});
 const when = () => { const d = new Date(st.local * 6e4); return `${T().date(d.getUTCDate(), T().months.split(' ')[d.getUTCMonth()], d.getUTCFullYear())}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}`; }, num = (x) => String(x.toFixed(2)).replace('.', T().dot), place = () => { const c = CITIES[st.city]; return T().coord(c[lang === 'kz' ? 1 : 0], num(c[2]), num(c[3])); };
@@ -84,15 +85,15 @@ $('#film').onclick = async () => {
 let me = 0; const button = (cls, text, f) => el('button', { type: 'button', className: cls, textContent: text, onclick: f });
 function mode(m) { html.dataset.mode = m; delete html.dataset.view; $('#cover').hidden = m !== 'closed'; $('#card').hidden = $('#again').hidden = true; $('#fold').hidden = m !== 'make' || !view; view?.pause(m === 'make'); scrollTo(0, 0); requestAnimationFrame(fit); }
 function letter() { me++; mode('closed'); $('#cover-from').textContent = T().cover(st.from.trim()); view?.wait(); if (base === 'make') $('#open').focus({ preventScroll: true }); }
-function fillCard() { const t = T(); $('#card-name').textContent = shown(); $('#card-day').textContent = `${when()}, ${CITIES[st.city][lang === 'kz' ? 1 : 0]}`; $('#card-text').textContent = words(); $('#card-from').textContent = st.from.trim() ? t.by(st.from.trim()) : ''; $('#card-facts').textContent = facts(); $('#card-acts').replaceChildren(...(view ? [button('btn', t.map, toMap), button('btn ghost', t.around, around)] : []), ...(base === 'make' ? [button('link', t.back, back)] : [button('link', t.own, reply), button('link', t.shop, order)])); }
+function fillCard() { const t = T(); $('#card-name').textContent = shown(); $('#card-day').textContent = `${when()}, ${CITIES[st.city][lang === 'kz' ? 1 : 0]}`; $('#card-text').textContent = words(); $('#card-text').classList.toggle('long', $('#card-text').textContent.length > 90); $('#card-from').textContent = st.from.trim() ? t.by(st.from.trim()) : ''; $('#card-facts').textContent = facts(); $('#card-acts').replaceChildren(...(view ? [button('btn', t.map, toMap), button('btn ghost', t.around, around)] : []), ...(base === 'make' ? [button('link', t.back, back)] : [button('link', t.own, reply), thanks(lang), button('link', t.shop, order)])); }
 const showCard = (focus = true) => { fillCard(); const c = $('#card'); $('#again').hidden = true; delete html.dataset.view; c.hidden = false; c.classList.remove('rise'); void c.offsetWidth; c.classList.add('rise'); under(); if (focus) c.focus({ preventScroll: true }); };
-const under = () => { html.style.setProperty('--card', Math.min($('#card').offsetHeight - 24, innerHeight * 0.56) + 'px'); fit(); };
+const under = () => { html.style.setProperty('--card', Math.min($('#card').offsetHeight - 24, innerHeight * 0.66) + 'px'); fit(); };
 const aside = (text, view3) => { $('#card').hidden = true; const a = $('#again'); a.hidden = false; a.textContent = text; if (view3) delete html.dataset.view; else html.dataset.view = 'map'; a.focus({ preventScroll: true }); fit(); };
 const toMap = () => aside(T().live, false), around = () => aside(T().text, true); $('#again').onclick = () => showCard();
 async function run() { const id = ++me; if (sound) music.play('canon'); mode('open'); html.style.setProperty('--card', '230px'); if (view) { fit(); await new Promise((ok) => { view.onname(ok); requestAnimationFrame(() => { view.open(shown()); }); setTimeout(ok, calm ? 400 : 14000); }); if (id !== me || html.dataset.mode !== 'open') return; await nap(calm ? 100 : 700); if (id !== me) return; } showCard(); }
-$('#open').onclick = run; $('#preview').onclick = () => { if (named()) { say(''); letter(); } };
+$('#open').onclick = run; $('#open').disabled = true; /* пока звёзды не загрузились, открывать нечего */ $('#preview').onclick = () => { if (named()) { say(''); letter(); } };
 function back() { me++; music.stop(); mode('make'); $('#preview').focus(); }
-function reply() { me++; music.stop(); const to = st.from.trim(); Object.assign(st, { name: to.slice(0, LIMIT.name), from: store.get('imya-from') || '', text: READY, event: 'birth', local: Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 22) / 6e4 }); st.offset = offsetOf(st.local, CITIES[st.city][4]); $('#name').value = st.name; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); mode('make'); update(); if (!st.name) $('#name').focus(); }
+function reply() { me++; music.stop(); const to = st.from.trim(); Object.assign(st, { name: [...to].slice(0, LIMIT.name).join(''), from: store.get('imya-from') || '', text: READY, event: 'birth', local: Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 22) / 6e4 }); st.offset = offsetOf(st.local, CITIES[st.city][4]); $('#name').value = st.name; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); mode('make'); update(); if (!st.name) $('#name').focus(); }
 addEventListener('keydown', (e) => { const m = html.dataset.mode; if (e.key === 'Escape' && base === 'make' && m !== 'make') back(); else if (m === 'open' && view && !html.dataset.view && !/INPUT|TEXTAREA/.test(e.target.tagName)) { const k = { ArrowLeft: [-26, 0], ArrowRight: [26, 0], ArrowUp: [0, 20], ArrowDown: [0, -20] }[e.key]; if (k) { e.preventDefault(); view.look(...k); } } });
 
 /* ---------- язык и запуск ---------- */
@@ -102,7 +103,7 @@ function setLang(l) {
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 if (given) base = 'letter'; else if (code) say(UI[lang].broken); setLang(lang); mode(given ? 'closed' : 'make'); $('#cover-from').textContent = T().cover(st.from.trim());
-try { await load(); ready3 = true; update(); clearTimeout(timer); await redraw(); html.classList.add('ready'); } catch (e) { console.warn('звёзды:', e); say(T().failed); $('#cover-from').textContent = T().failed; }
+try { await load(); ready3 = true; update(); clearTimeout(timer); await redraw(); html.classList.add('ready'); $('#open').disabled = false; } catch (e) { console.warn('звёзды:', e); say(T().failed); $('#cover-from').textContent = T().failed; }
 if (ready3) try {
-  const { createSky } = await import('./scene.js?v=1'); const v = await createSky($('#c'), { calm }); v.set(st, S, catalog(), lang); view = v; view.wait(); new ResizeObserver(fit).observe($('#scene')); fit(); html.classList.add('live3d'); $('#film').hidden = !video.mime || calm; $('#fold').hidden = html.dataset.mode !== 'make'; view.pause(html.dataset.mode === 'make');
+  const { createSky } = await import('./scene.js?v=1'); const v = await createSky($('#c'), { calm }); v.set(st, S, catalog(), lang); view = v; view.wait(); new ResizeObserver(fit).observe($('#scene')); fit(); html.classList.add('live3d'); $('#film').hidden = !video.mime || calm; $('#fold').hidden = html.dataset.mode !== 'make'; view.pause(html.dataset.mode === 'make'); if (html.dataset.mode === 'open') run(); // открыли раньше, чем загрузилось 3D
 } catch (e) { console.warn('3D недоступно:', e); view = null; html.classList.add('nosky'); $('#film').hidden = $('#fold').hidden = true; }

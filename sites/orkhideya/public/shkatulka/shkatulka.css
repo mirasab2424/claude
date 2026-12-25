@@ -26,3 +26,5 @@ html:not([data-mode=make]) .shake{display:none}
 [data-scene=morning] .scene{--ink:var(--plum);--veil:#fff}[data-scene=morning] .scene .btn.ghost{border-color:var(--plum)}[data-scene=morning] .who h1{text-shadow:none}
 [data-scene=morning] .cover,[data-scene=morning] .note-card,html[data-scene=morning][data-mode=open] .note-card{color:var(--plum);background:linear-gradient(#f6e4e200,#f6e4e2c9 46%,#f6e4e2f2)}[data-scene=morning] .cover p{text-shadow:none}
 @media (max-width:360px){.things button{font-size:12px}}
+/* длинный текст мельче, чтобы не закрывать имя и сцену */
+html .note-card #card-text.long{font-size:17px;line-height:1.35}@media (min-width:900px) and (min-height:600px){html .note-card #card-text.long{font-size:22px}}

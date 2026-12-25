@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наша история — «Орхидея», Тараз</title>
+<meta name="description" content="Важные даты двоих или целой семьи на живой ветви: у каждой раскрывается цветок, а в конце видно, сколько дней вы вместе.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#430b33">
+<meta property="og:title" content="Для вас наша история">
+<meta property="og:description" content="Листайте: на каждой дате раскроется цветок.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/istoriya/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=7">
+<link rel="stylesheet" href="istoriya.css?v=1">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'play' : 'make';</script>
+<link rel="modulepreload" href="branch.js?v=1"><link rel="modulepreload" href="codec.js?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navNebo">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene">
+    <div class="tale" id="tale" tabindex="0" role="region" aria-labelledby="t-name"><div class="t-in">
+      <div class="t-top"><p id="t-sub"></p><h2 id="t-name"></h2></div>
+      <div class="road" id="road"><svg id="stem" aria-hidden="true"></svg><ol id="items"></ol></div>
+      <div class="t-end"><p id="days"></p><p id="last"></p><p id="by"></p><div class="acts" id="end-acts"></div></div>
+    </div></div>
+    <button type="button" class="btn" id="down" data-t="down">Листать историю</button>
+  </section>
+
+  <section class="panel">
+    <h1 data-t="who">Наша история</h1>
+    <p class="lead" data-t="lead">Впишите важные даты. Получатель листает живую ветвь, и на каждой дате раскрывается цветок.</p>
+    <label class="note"><span data-t="name">Чья история</span><input id="name" type="text" maxlength="36" autocomplete="off" autocapitalize="words"></label>
+    <fieldset><legend data-t="dates">Даты и события</legend><div id="evs"></div><button type="button" class="link" id="add" data-t="add">Добавить дату</button></fieldset>
+    <p class="tip" data-t="tip">От трёх до восьми дат, порядок расставится сам. В конце появится число дней с первой даты.</p>
+    <label class="note"><span data-t="text">Последние слова</span><textarea id="text" rows="3" maxlength="180"></textarea></label>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <fieldset><legend data-t="style">Оформление</legend><div class="chips" id="style"></div></fieldset>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="try" data-t="try">Посмотреть, как увидят</button>
+    </div>
+    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button><button type="button" class="link" id="save" data-t="save">Сохранить картинку</button></div>
+    <p class="status" id="status" role="status"></p>
+  </section>
+</main>
+
+<section class="others" id="others" aria-labelledby="others-h">
+  <h2 id="others-h" data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../pazl/"><img src="../pics/povod/paz-wine.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mPaz">Пазл с посланием</span></a>
+    <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
+    <a href="../rostok/"><img src="../pics/povod/ros-mother.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mRos">Цветок, который растёт</span></a>
+    <a href="../slova/"><img src="../slova/img/home-1.webp?v=1" alt="" width="1400" height="1050" loading="lazy"><span data-t="mWrd">Слова к букету</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Имена, даты и слова хранятся только в самой ссылке. Открыть её сможет любой, кому вы её отправите.</p></footer>
+<script type="module" src="istoriya.js?v=1"></script>
+</body>
+</html>

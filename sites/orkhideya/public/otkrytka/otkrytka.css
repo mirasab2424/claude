@@ -17,3 +17,6 @@ html:not([data-mode=make]) .shake{display:none}
 @media (max-width:899px){[data-mode=open] .frame{margin-top:66px}}
 @media (max-width:860px){.who h1{padding:0 44px;font-size:25px}.scene{height:min(calc(100svh - 64px),560px);min-height:440px}.who{padding-top:14px}}
 @media (max-width:480px){.things button{font-size:13px}}
+/* длинное письмо листается внутри, начало не уходит за край экрана */
+@media (max-width:899px),(max-aspect-ratio:1){#card-text{max-height:34vh;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}}
+@media (max-height:480px) and (max-width:899px){#card-text{max-height:26vh}}

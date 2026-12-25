@@ -2,6 +2,7 @@
 import { thanks } from '../assets/spasibo.js?v=1';
 import { INSIDE, GLASS, BASES, AIR, SCENES, TONES, TUNES, LIMIT, encode, decode } from './codec.js?v=4';
 import * as video from '../assets/video.js?v=1';
+import { lines } from './lines.js?v=1';
 import { box } from './music.js?v=5';
 import * as srok from '../assets/srok.js?v=1';
 import { keep } from '../assets/moi.js?v=1';
@@ -33,7 +34,7 @@ const READY = { newyear: ['spruce', 'globe', 'walnut', 'jingle'], birthday: ['ca
 /** Мелодия к случаю: меняется вместе с композицией, пока человек не выбрал свою. */
 const tuneOf = (k) => (k === 'cake' ? 'birthday' : FIT[k].air === 'snow' ? 'jingle' : 'elise'); let ownTune = false;
 const START = cold ? 'spruce' : 'rose', pick = INSIDE.includes(query.get('in')) ? query.get('in') : START;
-const st = { name: (query.get('n') || '').slice(0, LIMIT.name), from: store.get('imya-from') || '', text: '', inside: pick, glass: 'globe', base: 'walnut', tune: tuneOf(pick), ...FIT[pick], ...(given || {}) };
+const st = { name: [...(query.get('n') || '')].slice(0, LIMIT.name).join(''), from: store.get('imya-from') || '', text: '', inside: pick, glass: 'globe', base: 'walnut', tune: tuneOf(pick), ...FIT[pick], ...(given || {}) };
 const gift = !given && Object.hasOwn(READY, query.get('for') || '') ? query.get('for') : ''; if (gift) { const [inside, glass, base, tune] = READY[gift]; Object.assign(st, { inside, glass, base, tune }, FIT[inside]); st.text = T().ready[gift][1]; } // готовый подарок по ссылке с главной
 for (const [q, k, l] of [['g', 'glass', GLASS], ['b', 'base', BASES], ['a', 'air', AIR], ['s', 'scene', SCENES], ['c', 'tone', TONES]]) if (!given && l.includes(query.get(q))) st[k] = query.get(q);
 const shown = () => st.name.trim() || T().sample; let view = null, base = 'make', phone = ''; const wa = fetch('../data/shop.json').then((r) => r.json()).then((s) => { phone = String(s.contacts.whatsapp || '').replace(/\D/g, ''); }).catch(() => {});
@@ -59,7 +60,7 @@ function drawPanel() {
 }
 const look = () => ({ inside: st.inside, glass: st.glass, base: st.base, air: st.air, scene: st.scene, tone: st.tone, name: shown() });
 function update() { html.dataset.scene = st.scene; drawPanel(); view?.set(look()); }
-function fit() { view?.setFrame($('#frame').getBoundingClientRect()); }
+function fit() { const c = $('#card-text'); if (c.scrollHeight > c.clientHeight + 1) c.tabIndex = 0; else c.removeAttribute('tabindex'); /* длинный текст листается и с клавиатуры */ view?.setFrame($('#frame').getBoundingClientRect()); }
 $('#name').value = st.name; $('#from').value = st.from; $('#text').value = st.text; let typing = 0;
 $('#others').onclick = (e) => { const a = e.target.closest('a'); if (a) { const u = new URL(a.getAttribute('href'), location.href); u.search = st.name.trim() ? `?n=${encodeURIComponent(st.name.trim())}` : ''; a.href = u.href; } }; // имя переходит вместе с человеком
 $('#name').addEventListener('input', (e) => { st.name = e.target.value; clearTimeout(typing); typing = setTimeout(() => view?.set(look()), 120); });
@@ -83,8 +84,7 @@ async function layers(scale = 1) {
   const top = el('canvas', { width: W * scale, height: H * scale }), t = top.getContext('2d'); t.scale(scale, scale); await document.fonts.load('44px Golos', 'Аә'); return words(t, k, W).then(() => ({ back, top }));
 }
 async function words(g, k, W) {
-  g.fillStyle = k.ink; g.textAlign = 'center'; g.font = '500 44px Golos'; const lines = []; for (const par of (st.text.trim() || '').split('\n')) { let l = ''; for (const w of par.split(' ')) { if (g.measureText(`${l} ${w}`).width > 860 && l) { lines.push(l); l = w; } else l = l ? `${l} ${w}` : w; } if (l) lines.push(l); }
-  lines.slice(0, 4).forEach((l, i) => g.fillText(l, W / 2, 1430 + i * 60)); const im = new Image(); im.src = st.scene === 'morning' ? '../img/logo.svg?v=3' : '../img/logo-white.svg?v=3'; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, W / 2 - 150, 1690, 300, 154);
+  g.fillStyle = k.ink; g.textAlign = 'center'; lines(g, st.text, W / 2, 1430, { room: 204 }); const im = new Image(); im.src = st.scene === 'morning' ? '../img/logo.svg?v=3' : '../img/logo-white.svg?v=3'; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, W / 2 - 150, 1690, 300, 154);
 }
 const SPOT = { x: 20, y: 220, w: 1040, h: 1120 };
 async function poster() { const { back, top } = await layers(), g = back.getContext('2d'); if (view) g.drawImage(view.snapshot(1080, 1920, SPOT, 0.4), 0, 0); g.drawImage(top, 0, 0); return back; }
@@ -121,20 +121,20 @@ const reveal = async () => {
 };
 $('#open').onclick = reveal; $('#preview').onclick = () => { if (ready()) { say(''); letter(); } };
 function back() { music.stop(); view?.light(); view?.rest(); $('#card').style.visibility = ''; mode('make'); $('#preview').focus(); }
-function reply() { const to = st.from.trim(); music.stop(); Object.assign(st, { name: to.slice(0, LIMIT.name), text: '', from: store.get('imya-from') || '' }); $('#name').value = st.name; $('#text').value = ''; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); view?.rest(); mode('make'); update(); if (!st.name) $('#name').focus(); }
+function reply() { const to = st.from.trim(); music.stop(); Object.assign(st, { name: [...to].slice(0, LIMIT.name).join(''), text: '', from: store.get('imya-from') || '' }); $('#name').value = st.name; $('#text').value = ''; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); view?.light(); view?.rest(); $('#card').style.visibility = ''; mode('make'); update(); srok.mount($('#from').closest('label'), lang); if (!st.name) $('#name').focus(); }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && base === 'make' && html.dataset.mode !== 'make') back(); });
 
 /* ---------- язык и запуск ---------- */
 function setLang(l) {
-  lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
+  if (base === 'make') { const k = Object.keys(READY).find((x) => [UI.ru, UI.kz].some((u) => u.ready[x][1] === st.text)); if (k) $('#text').value = st.text = UI[l].ready[k][1]; } lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); $('#name').placeholder = T().sample; soundUi(); update(); fillCard();
-  if (!given) srok.mount($('#from').closest('label'), l);
+  if (base === 'make') srok.mount($('#from').closest('label'), l);
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);
 setLang(lang); if (given) letter(); else mode('make'); if (given) srok.gate({ lang, name: shown(), from: st.from });
 try {
   const { createScene } = await import('./scene.js?v=6'); view = await createScene($('#c'), { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
-  view.set(look()); view.onShake = () => { if (html.dataset.mode === 'closed') reveal(); else music.chime(); }; if (html.dataset.mode === 'closed') view.closed(); else if (html.dataset.mode === 'make') setTimeout(() => view.shake(0.45), 500);
+  view.set(look()); view.onShake = () => { if (html.dataset.mode !== 'closed') music.chime(); else if (!srok.locked()) reveal(); }; if (html.dataset.mode === 'closed') view.closed(); else if (html.dataset.mode === 'make') setTimeout(() => view.shake(0.45), 500);
   new ResizeObserver(fit).observe($('#scene')); fit(); html.classList.add('live3d'); $('#film').hidden = !video.mime;
 } catch (e) { console.warn('3D недоступно:', e); view = null; $('#nogl').hidden = html.dataset.mode !== 'make'; $('#save').hidden = $('#film').hidden = $('#shake').hidden = true; }

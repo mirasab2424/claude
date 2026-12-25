@@ -1,5 +1,6 @@
 // «Цветок, который растёт»: посадить, отправить ссылкой, поливать по дням. Без WebGL2 работает как календарь записок.
 import { PLANTS, TONES, POTS, SCENES, DAYS, LIMIT, LISTS, READY, encode, decode, dayOf, dateOf, stage } from './codec.js?v=1';
+import { thanks } from '../assets/spasibo.js?v=1';
 import { box } from '../shar/music.js?v=5';
 import * as video from '../assets/video.js?v=1';
 import { ics } from '../assets/srok.js?v=1';
@@ -30,7 +31,7 @@ const $ = (s) => document.querySelector(s), html = document.documentElement, el 
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* приватный режим */ } } };
 const query = new URLSearchParams(location.search), code = query.get('k') || '', given = code ? decode(code) : null, month = new Date().getMonth();
 let lang = query.get('lang') || store.get('lang') || 'ru'; if (!UI[lang]) lang = 'ru'; const T = () => UI[lang];
-const st = { plant: 'orchid', tone: 'white', pot: 'white', scene: month === 11 || month < 2 ? 'snow' : 'day', days: 7, day: dayOf() + 6, notes: Array(7).fill(READY), name: (query.get('n') || '').slice(0, LIMIT.name), from: store.get('imya-from') || '', ...(given || {}) };
+const st = { plant: 'orchid', tone: 'white', pot: 'white', scene: month === 11 || month < 2 ? 'snow' : 'day', days: 7, day: dayOf() + 6, notes: Array(7).fill(READY), name: [...(query.get('n') || '')].slice(0, LIMIT.name).join(''), from: store.get('imya-from') || '', ...(given || {}) };
 if (!given) { for (const [k, l] of LISTS) if (l.map(String).includes(query.get(k))) st[k] = k === 'days' ? +query.get(k) : query.get(k); if (!HUES[st.plant].includes(st.tone)) st.tone = HUES[st.plant][0]; st.day = dayOf() + st.days - 1; }
 const shown = () => st.name.trim() || T().sample; let view = null, base = 'make', phone = '', cur = 0, ownDay = false; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; const wa = fetch('../data/shop.json').then((r) => r.json()).then((s) => { phone = String(s.contacts.whatsapp || '').replace(/\D/g, ''); }).catch(() => {});
 /** Готовая записка дня i: последняя всегда про распустившийся цветок. */
@@ -46,7 +47,7 @@ const wake = () => { if (!sound) return; try { ac ??= new (window.AudioContext |
 function splash() { if (!sound || !ac) return; const t = ac.currentTime + 0.02, n = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), a = n.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; for (const [f, q, v] of [[1500, 0.8, 0.05], [3800, 1.2, 0.028]]) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = n; b.type = 'bandpass'; b.Q.value = q; for (let i = 0; i < 40; i++) b.frequency.setValueAtTime(f * (0.7 + Math.random() * 0.8), t + i * 0.045); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.12); g.gain.setValueAtTime(v, t + 1.5); g.gain.linearRampToValueAtTime(0, t + 1.85); s.connect(b).connect(g).connect(ac.destination); s.start(t); s.stop(t + 1.95); } }
 
 /* ---------- составление ---------- */
-const link = () => { const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, name: shown(), notes: Array.from({ length: st.days }, (_, i) => (note(i) === ready7(i) ? READY : st.notes[i])) })}${lang === 'kz' ? '&lang=kz' : ''}`; return u.href; }, mine = () => keep('rostok', shown(), link());
+const link = () => { if (!ownDay) st.day = dayOf() + st.days - 1; /* страница могла пролежать открытой до завтра */ const u = new URL('./', location.href); u.search = `?k=${encode({ ...st, name: shown(), notes: Array.from({ length: st.days }, (_, i) => (note(i) === ready7(i) ? READY : st.notes[i])) })}${lang === 'kz' ? '&lang=kz' : ''}`; return u.href; }, mine = () => keep('rostok', shown(), link());
 function drawPanel() {
   const t = T(), focus = document.activeElement?.closest?.('.chips,.things')?.id, choose = (key, k) => { st[key] = k; if (key === 'plant' && !HUES[k].includes(st.tone)) st.tone = HUES[k][0]; if (key === 'days') { cur = Math.min(cur, k - 1); if (!ownDay) st.day = dayOf() + k - 1; } update(); };
   const row = (key, list, text = (k) => t[key][k]) => $(`#${key === 'scene' ? 'where' : key}`).replaceChildren(...list.map((k) => { const b = el('button', { type: 'button', onclick: () => choose(key, k) }); if (DOT[key]) { const i = el('i'); i.style.setProperty('--c', DOT[key][k]); b.append(i); } if (key === 'plant') b.append(el('img', { src: `img/${k}.webp?v=1`, alt: '', width: 300, height: 300, loading: 'lazy' })); b.append(text(k)); b.setAttribute('aria-pressed', String(st[key] === k)); return b; }));
@@ -96,10 +97,10 @@ function remind() { const first = new Date(); first.setDate(first.getDate() + 1)
 const button = (cls, text, f) => el('button', { type: 'button', className: cls, textContent: text, onclick: f });
 function fillCover() { const t = T(), wait = base === 'letter' && now < 1; $('#cover-from').textContent = wait ? `${t.cover(st.from.trim())}. ${t.soon(human(st.day - st.days + 1))}` : seen ? t.today : t.cover(st.from.trim()); const b = $('#open'); b.textContent = wait ? t.remind : (lang === 'kz' ? KZ : RU).open; }
 function fillCard() {
-  const t = T(), last = page >= st.days, had = $('#dots').contains(document.activeElement); $('#card-name').textContent = shown(); $('#card-day').textContent = t.day(page, st.days); $('#card-text').textContent = note(page - 1).trim(); $('#card-from').textContent = st.from.trim() ? t.by(st.from.trim()) : '';
+  const t = T(), last = page >= st.days, had = $('#dots').contains(document.activeElement); $('#card-name').textContent = shown(); $('#card-day').textContent = t.day(page, st.days); $('#card-text').textContent = note(page - 1).trim(); $('#card-text').classList.toggle('long', $('#card-text').textContent.length > 90); $('#card-from').textContent = st.from.trim() ? t.by(st.from.trim()) : '';
   $('#dots').replaceChildren(...Array.from({ length: st.days }, (_, i) => { const b = button('', String(i + 1), () => turnTo(i + 1)); b.setAttribute('aria-label', t.dayBtn(i + 1)); b.disabled = i + 1 > now; if (i + 1 === page) b.setAttribute('aria-current', 'true'); return el('li', {}, b); }));
   $('#card-next').textContent = last ? '' : page === now && base === 'letter' ? t.next(human(st.day)) : '';
-  $('#card-acts').replaceChildren(...(base === 'make' ? [button('btn ghost', t.back, back)] : [...(now < st.days ? [button('btn', t.remind, remind)] : []), ...(now >= st.days ? [button('btn ghost', t.own, reply), button('link', t.shop, order)] : [])])); if (had) $('#dots [aria-current]')?.focus({ preventScroll: true });
+  $('#card-acts').replaceChildren(...(base === 'make' ? [button('btn ghost', t.back, back)] : [...(now < st.days ? [button('btn', t.remind, remind)] : []), ...(now >= st.days ? [button('btn ghost', t.own, reply), thanks(lang), button('link', t.shop, order)] : [])])); if (had) $('#dots [aria-current]')?.focus({ preventScroll: true });
 }
 /** Записка другого дня: цветок возвращается к тому росту. */
 function turnTo(i) { page = i; fillCard(); view?.growTo(grown(i), 1.6); if (i === st.days && sound) music.play('spring'); else music.stop(); requestAnimationFrame(() => under($('#card'))); }
@@ -116,7 +117,7 @@ async function run() {
 $('#open').onclick = run; $('#preview').onclick = () => { if (ready()) { say(''); letter(); } };
 function rest() { turn++; music.stop(); view?.show(1); $('#fold').hidden = !view; }
 function back() { rest(); mode('make'); $('#preview').focus(); }
-function reply() { const to = st.from.trim(); rest(); Object.assign(st, { name: to.slice(0, LIMIT.name), from: store.get('imya-from') || '', notes: Array(7).fill(READY), days: 7, day: dayOf() + 6 }); cur = 0; $('#name').value = st.name; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); mode('make'); update(); if (!st.name) $('#name').focus(); }
+function reply() { const to = st.from.trim(); rest(); Object.assign(st, { name: [...to].slice(0, LIMIT.name).join(''), from: store.get('imya-from') || '', notes: Array(7).fill(READY), days: 7, day: dayOf() + 6 }); cur = 0; $('#name').value = st.name; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); mode('make'); update(); if (!st.name) $('#name').focus(); }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && base === 'make' && html.dataset.mode !== 'make') back(); });
 /* страница могла пролежать открытой до утра */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && base === 'letter' && stage(st) !== now) letter(); });

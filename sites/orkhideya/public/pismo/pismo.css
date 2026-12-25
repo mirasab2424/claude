@@ -1,0 +1,28 @@
+/* «Письмо в бутылке». Основа страницы — imya/imya.css */
+@font-face{font-family:Corm;src:url(../vendor/cormorant-infant-cyrillic-500-italic.woff2) format("woff2");font-style:italic;font-weight:500;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Corm;src:url(../vendor/cormorant-infant-cyrillic-ext-500-italic.woff2) format("woff2");font-style:italic;font-weight:500;font-display:swap;unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F}
+@font-face{font-family:Corm;src:url(../vendor/cormorant-infant-latin-500-italic.woff2) format("woff2");font-style:italic;font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+[data-place=sunset]{--sky:linear-gradient(#54688f,#d99a86 38%,#f6cf9c 50%,#4f6a7b 52%,#d3a883 70%);--ink:#fff;--veil:#3a2430}
+[data-place=night]{--sky:linear-gradient(#070d20,#172a4a 38%,#38506f 50%,#0d1c30 52%,#5f6c80 70%);--ink:#fff;--veil:#0c1628}
+[data-place=morning]{--sky:linear-gradient(#8fb6cf,#cfe0e4 38%,#f7ead9 50%,#5f96a0 52%,#e2cdb0 70%);--ink:#fff;--veil:#2c3f48}
+.scene canvas{cursor:default;touch-action:pan-y}html:not([data-mode=make]) .scene canvas{touch-action:none}
+.frame{margin:10px 0 0}.talk{position:relative;z-index:2;padding:0 20px 26px;text-align:center;pointer-events:none;outline:0}.talk :is(.btn,.link){pointer-events:auto}
+.talk::before{content:"";position:absolute;z-index:-1;inset:-60px 0 0;background:linear-gradient(#0000,color-mix(in srgb,var(--veil) 72%,transparent) 55%,color-mix(in srgb,var(--veil) 90%,transparent))}
+.talk h2{font-size:clamp(30px,4vw,54px);line-height:1.1;margin:0;overflow-wrap:anywhere}.talk p{margin:8px 0 0;font-size:17px;line-height:1.45;text-wrap:balance}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px;margin-top:16px}.scene .link{color:var(--ink)}
+[data-mode=make] :is(.bar,.sound),html:not([data-mode=read]) .sheet,[data-mode=read] .talk{display:none}
+.sound{background:color-mix(in srgb,var(--veil) 45%,transparent);color:#fff}
+/* развёрнутый свиток */
+.sheet{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:70px 18px 22px;overflow:auto;background:color-mix(in srgb,var(--veil) 46%,transparent);outline:0}
+.roll{position:relative;flex:none;width:min(620px,100%);padding:16px 0;animation:none;filter:drop-shadow(0 18px 26px #0006)}
+.roll::before,.roll::after{content:"";position:absolute;z-index:2;left:-7px;right:-7px;height:24px;border-radius:7px/12px;background:linear-gradient(#b79a6c,#f7ebcf 32%,#ecd9b3 56%,#8f744b)}.roll::before{top:0}.roll::after{bottom:0}
+.leaf{overflow:hidden;background:radial-gradient(120% 90% at 50% 45%,#fbf3df,#f1e2c2 72%,#dcc497);color:#3d2a20;padding:clamp(30px,5vh,52px) clamp(24px,6vw,62px);text-align:left}
+.leaf h2{font-size:clamp(28px,3.4vw,42px);line-height:1.12;margin:0 0 14px;color:#6d1a33;overflow-wrap:anywhere}#body{font:italic 500 clamp(22px,2vw,27px)/1.36 Corm,Georgia,serif;margin:0;white-space:pre-line;overflow-wrap:anywhere}#by{font:italic 500 clamp(21px,1.9vw,25px)/1.3 Corm,Georgia,serif;margin:18px 0 0;text-align:right;overflow-wrap:anywhere}#by:empty{display:none}
+.unroll .leaf{animation:unroll 1.7s cubic-bezier(.3,.1,.2,1) both}@keyframes unroll{from{max-height:0;padding-block:0}to{max-height:1400px}}
+.sheet .bar{flex:none;margin:0;gap:8px 16px}
+.panel h1{font:400 clamp(28px,3vw,40px)/1.12 Yeseva,Georgia,serif;margin:0 0 10px}.panel .lead{margin:0 0 20px;font-size:17px;line-height:1.5}.tip{margin:-6px 0 18px;font-size:15px;line-height:1.45;color:#5d4456}
+.nogl3{bottom:35%}
+@media (max-width:860px){.scene{height:min(calc(100svh - 64px),460px);min-height:0}}
+@media (max-height:480px){.sheet{padding-top:14px}.talk::before{inset:-20px 0 0}.talk h2{font-size:26px}.talk p{font-size:15px;margin-top:2px}.talk{padding-bottom:12px}.talk .bar{margin-top:6px}}
+@media (prefers-reduced-motion:reduce){.unroll .leaf{animation:none}}
+.live .h3{font:600 20px/1.3 Golos,sans-serif;margin:0}

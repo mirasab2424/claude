@@ -86,7 +86,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && html.dataset.mode
 $('#sound').onclick = () => { loud = !loud; store.set('romashka-sound', loud ? '1' : '0'); $('#sound').setAttribute('aria-pressed', String(loud)); note(7); }; $('#sound').setAttribute('aria-pressed', String(loud)); if (window.self !== window.top) html.classList.add('boxed');
 
 function setLang(l) {
-  if (!given && !own && l !== lang) { const old = T(); if (st.text === old.ends[whom]) st.text = UI[l].ends[whom]; st.lines = [...UI[l].seeds[whom]]; } lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; }); document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  if (base === 'make' && !own && l !== lang) { const old = T(); if (st.text === old.ends[whom]) st.text = UI[l].ends[whom]; st.lines = [...UI[l].seeds[whom]]; } lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; }); document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   $('#name').placeholder = T().name; $('#text').placeholder = T().text; $('#sound').setAttribute('aria-label', T().sound); fields(); if (base === 'make') srok.mount($('#where').closest('fieldset'), l); ui(); show();
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));

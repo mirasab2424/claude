@@ -28,7 +28,7 @@ let lang = query.get('lang') || store.get('lang') || 'ru'; if (!UI[lang]) lang =
 /** К фигурке — подходящая мелодия, пока человек не выбрал свою. */
 const SONG = { rose: 'elise', dancer: 'elise', heart: 'canon', orchid: 'canon', sakura: 'spring', tulips: 'spring', basket: 'spring', arch: 'canon', bear: 'birthday', spruce: 'jingle', yurt: 'spring' };
 const START = { body: 'walnut', ornament: 'vine', lining: 'wine', figure: month === 11 || month === 0 ? 'spruce' : 'dancer', tone: 'red', font: 'script', scene: 'evening' };
-const st = { ...START, tune: '', name: (query.get('n') || '').slice(0, LIMIT.name), from: store.get('imya-from') || '', text: T().wish.evening, ...(given || {}) };
+const st = { ...START, tune: '', name: [...(query.get('n') || '')].slice(0, LIMIT.name).join(''), from: store.get('imya-from') || '', text: T().wish.evening, ...(given || {}) };
 if (!given) { for (const [k, l] of LISTS) if (l.includes(query.get(k))) st[k] = query.get(k); st.text = T().wish[st.scene]; } let ownTune = Boolean(st.tune); st.tune ||= SONG[st.figure];
 const shown = () => st.name.trim() || T().sample; let view = null, base = 'make', phone = ''; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; const wa = fetch('../data/shop.json').then((r) => r.json()).then((s) => { phone = String(s.contacts.whatsapp || '').replace(/\D/g, ''); }).catch(() => {});
 
@@ -103,7 +103,7 @@ $('#film').onclick = async () => {
 /* ---------- шкатулка у получателя: завести, послушать, прочитать ---------- */
 function mode(m) { html.dataset.mode = m; $('#cover').hidden = m !== 'closed'; $('#card').hidden = true; scrollTo(0, 0); requestAnimationFrame(fit); }
 function fillCard() {
-  $('#cover-from').textContent = T().cover(st.from.trim()); $('#card-name').textContent = shown(); $('#card-text').textContent = st.text.trim(); $('#card-from').textContent = st.from.trim() ? T().by(st.from.trim()) : '';
+  $('#cover-from').textContent = T().cover(st.from.trim()); $('#card-name').textContent = shown(); $('#card-text').textContent = st.text.trim(); $('#card-text').classList.toggle('long', $('#card-text').textContent.length > 90); $('#card-from').textContent = st.from.trim() ? T().by(st.from.trim()) : '';
   $('#card-acts').replaceChildren(...(view ? [el('button', { type: 'button', className: 'btn', textContent: T().more, onclick: more })] : []), ...(base === 'letter' ? [el('button', { type: 'button', className: 'btn ghost', textContent: T().own, onclick: reply }), thanks(lang), el('button', { type: 'button', className: 'link', textContent: T().shop, onclick: order })] : [el('button', { type: 'button', className: 'btn ghost', textContent: T().back, onclick: back })]));
 }
 /** «Завести ещё»: мелодия продолжается с того же места. */
@@ -119,7 +119,7 @@ const reveal = () => { if (html.dataset.mode === 'closed') run(); };
 $('#open').onclick = reveal; $('#preview').onclick = () => { if (ready()) { say(''); letter(); } };
 function rest() { turn++; view?.reset(); view?.lid(1); $('#fold').hidden = !view; foldUi(); }
 function back() { rest(); mode('make'); $('#preview').focus(); }
-function reply() { const to = st.from.trim(); rest(); Object.assign(st, { name: to.slice(0, LIMIT.name), text: T().wish[st.scene], from: store.get('imya-from') || '' }); $('#name').value = st.name; $('#text').value = st.text; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); mode('make'); update(); srok.mount($('#from').closest('label'), lang); if (!st.name) $('#name').focus(); }
+function reply() { const to = st.from.trim(); rest(); Object.assign(st, { name: [...to].slice(0, LIMIT.name).join(''), text: T().wish[st.scene], from: store.get('imya-from') || '' }); $('#name').value = st.name; $('#text').value = st.text; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); mode('make'); update(); srok.mount($('#from').closest('label'), lang); if (!st.name) $('#name').focus(); }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && base === 'make' && html.dataset.mode !== 'make') back(); });
 
 /* ---------- язык и запуск ---------- */

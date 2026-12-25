@@ -25,7 +25,7 @@ const store = { get: (k) => { try { return localStorage.getItem(k); } catch { re
 const query = new URLSearchParams(location.search), given = query.get('k') ? decode(query.get('k')) : null;
 let lang = query.get('lang') || store.get('lang') || 'ru'; if (!UI[lang]) lang = 'ru'; const T = () => UI[lang];
 const START = { jewel: 'solitaire', metal: 'gold', stone: 'diamond', cut: 'round', shape: 'square', velvet: 'wine', tone: 'red', font: 'script', scene: 'evening', tune: 'canon' };
-const st = { ...START, name: (query.get('n') || '').slice(0, LIMIT.name), from: store.get('imya-from') || '', ask: T().asks[0], text: T().wish, phone: store.get('kolco-phone') || '', ...(given || {}) };
+const st = { ...START, name: [...(query.get('n') || '')].slice(0, LIMIT.name).join(''), from: store.get('imya-from') || '', ask: T().asks[0], text: T().wish, phone: store.get('kolco-phone') || '', ...(given || {}) };
 if (!given) for (const [k, l] of LISTS) if (l.includes(query.get(k))) st[k] = query.get(k);
 const shown = () => st.name.trim() || T().sample; let view = null, base = 'make', phone = ''; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; const wa = fetch('../data/shop.json').then((r) => r.json()).then((s) => { phone = String(s.contacts.whatsapp || '').replace(/\D/g, ''); }).catch(() => {});
 

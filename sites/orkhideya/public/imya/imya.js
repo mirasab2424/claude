@@ -15,10 +15,10 @@ const UI = {
     hello: (n) => `Здравствуйте! Хочу букет из имени «${n}»:`, see: 'Посмотреть', ask: 'Подскажите, пожалуйста, наличие и цену.', poster: 'Букет из имени', broken: 'Ссылка повреждена, поэтому письмо не открылось. Можно составить новое.' },
   kz: { title: 'Есімнен гүлдесте — «Орхидея», Тараз', orkh: 'Орхидея', pal: { soft: 'Нәзік', berry: 'Жидек түсті', sunny: 'Шуақты', white: 'Ақ', sky: 'Көкшіл', coral: 'Маржан түсті', wine: 'Шарап түсті' }, sc: { evening: 'Кеш', morning: 'Таң', winter: 'Қар', garden: 'Бақ' },
     fl: { rose: 'Раушан', orchid: 'Орхидея', tulip: 'Қызғалдақ', peony: 'Пион', gerbera: 'Гербера', chrys: 'Хризантема', lily: 'Лалагүл', sprayrose: 'Бұта раушан', eustoma: 'Эустома', ranunculus: 'Ранункулюс', hydrangea: 'Гортензия', carnation: 'Қалампыргүл', alstroemeria: 'Альстромерия', anemone: 'Анемон', calla: 'Калла', sunflower: 'Күнбағыс', iris: 'Құртқашаш', camomile: 'Түймедақ' }, plus: 'Гүл саны тақ болуы үшін', gift: 'Гүл саны тақ болуы үшін орхидея қосылды.', letter: (c, f) => `${c}: ${f}`,
-    hints: [['Туған күн', 'Туған күніңізбен! Бұл жыл осы гүлдердей жарқын болсын.'], ['Жаңа жыл', 'Жаңа жылыңызбен! Барлық арманыңыз орындалсын.'], ['Рақмет', 'Сізге көп рақмет! Көмегіңіз бен мейіріміңіз үшін.'], ['Сүйемін', 'Сенің күлімдегеніңді қалаймын. Сені сүйемін.'], ['Үйлену той', 'Үйлену тойларыңызбен! Үйлеріңізден гүл үзілмесін.'], ['Анама', 'Анашым, бәрі үшін рақмет. Бұл гүлдер саған.'], ['8 Наурыз', '8 Наурыз мерекесімен! Көктем ұзақ әрі жылы болсын.'], ['Наурыз', 'Наурыз құтты болсын! Шаңырағыңызға бейбітшілік пен береке тілейміз.']],
+    hints: [['Туған күн', 'Туған күніңізбен! Бұл жыл осы гүлдердей жарқын болсын.'], ['Жаңа жыл', 'Жаңа жылыңызбен! Барлық арманыңыз орындалсын.'], ['Рақмет', 'Сізге көп рақмет! Көмегіңіз бен мейіріміңіз үшін.'], ['Сүйемін', 'Сенің күлімдегеніңді қалаймын. Сені сүйемін.'], ['Үйлену той', 'Үйлену тойларыңыз құтты болсын! Үйлеріңізден гүл үзілмесін.'], ['Анама', 'Анашым, бәрі үшін рақмет. Бұл гүлдер саған.'], ['8 Наурыз', '8 Наурыз мерекесімен! Көктем ұзақ әрі жылы болсын.'], ['Наурыз', 'Наурыз құтты болсын! Шаңырағыңызға бейбітшілік пен береке тілейміз.']],
     cover: (n) => (n ? `Сізге хат келді. Кімнен: ${n}` : 'Сізге гүлдері бар хат келді'), def: 'Есімнің әр әрпі — бір гүл', by: (n) => `Кімнен: ${n}`,
     wa: (n, u) => `${n}, бұл сізге есіміңізден жасалған гүлдесте. Конвертті ашыңыз: ${u}`, copied: 'Сілтеме көшірілді. Оны кез келген хабарламаға қойыңыз.', manual: 'Сілтемені қолмен көшіріңіз:', need: 'Есімді жазыңыз, кемінде бір әріп.', saved: 'Сурет сақталды.', filming: 'Бейне жазылып жатыр, бірнеше секунд күтіңіз. Бетті жаппаңыз.', take: 'Дайын, сақтау', filmed: 'Бейне сақталды.', noFilm: 'Бейне шықпады. Қайталап көріңіз немесе суретті сақтаңыз.',
-    back: 'Хатқа оралу', own: 'Жауап гүлдесте жинау', again: 'Қайтадан', live: 'Тірі гүлдесте алғым келеді', soundOn: 'Дыбысты өшіру', soundOff: 'Дыбысты қосу',
+    back: 'Хатқа оралу', own: 'Жауапқа гүлдесте жинау', again: 'Қайтадан', live: 'Тірі гүлдесте алғым келеді', soundOn: 'Дыбысты өшіру', soundOff: 'Дыбысты қосу',
     hello: (n) => `Сәлеметсіз бе! «${n}» есімінен гүлдесте алғым келеді:`, see: 'Қарау', ask: 'Бар-жоғын және бағасын айтып жіберіңізші.', poster: 'Есімнен гүлдесте', broken: 'Сілтеме бүлінген, сондықтан хат ашылмады. Жаңасын жазуға болады.' },
 };
 const KZ = { mBox: 'Музыкалық қобдиша', mTort: 'Шамы бар торт', mSalut: 'Есіммен отшашу', film: 'Сториске бейне', navShar: 'Гүлді шар', others: 'Тағы сыйлықтар', mShar: 'Шыны астындағы гүлдер', mCard: 'Көлемді ашықхат', mPanno: 'Есіммен панно', mPole: 'Хат жазылған дала', navAbc: 'Гүлдер әліппесі', navBuilder: 'Гүлдесте жинау', navContacts: 'Байланыс', who: 'Есімнен гүлдесте', nogl: 'Бұл браузер 3D көрсетпейді. Хатты бәрібір жазып, жіберуге болады.', open: 'Ашу', palette: 'Гүлдестенің көңіл күйі', sceneL: 'Айналасы', text: 'Бірнеше сөз', from: 'Кімнен', send: 'WhatsApp арқылы жіберу', preview: 'Қалай ашылатынын көру', copy: 'Сілтемені көшіру', save: 'Сториске сурет', qr: 'Гүлдестеге карточка', liveT: 'Тірі гүл сыйлау', order: 'Дүкеннен бағасын сұрау', abcT: 'Гүлдер әліппесі', abcS: 'Әр әріптің өз гүлі және өз нотасы бар, сондықтан әр есімнің өз гүлдестесі және өз әуені болады. Әріп саны жұп болса, біз орхидея қосамыз.', city: 'Тараз', foot: 'Хат тек сілтеменің өзінде сақталады. Сілтемесі бар кез келген адам оны оқи алады.' };
@@ -31,7 +31,7 @@ const query = new URLSearchParams(location.search), given = query.get('k') ? dec
 let lang = query.get('lang') || store.get('lang') || 'ru'; if (!UI[lang]) lang = 'ru';
 const T = () => UI[lang];
 const month = new Date().getMonth();
-const st = { name: (query.get('n') || '').slice(0, LIMIT.name), from: store.get('imya-from') || '', text: '', palette: Object.hasOwn(PALETTES, query.get('p') || '') ? query.get('p') : 'soft', scene: month === 11 || month === 0 ? 'winter' : 'evening', ...(given || {}), abc: given ? given.abc : query.get('a') === '1' ? 1 : ABC };
+const st = { name: [...(query.get('n') || '')].slice(0, LIMIT.name).join(''), from: store.get('imya-from') || '', text: '', palette: Object.hasOwn(PALETTES, query.get('p') || '') ? query.get('p') : 'soft', scene: month === 11 || month === 0 ? 'winter' : 'evening', ...(given || {}), abc: given ? given.abc : query.get('a') === '1' ? 1 : ABC };
 const shown = () => (flowersOf(st.name).length ? st.name.trim() : T().orkh), flowers = () => flowersOf(shown(), st.palette, st.abc);
 const wa = fetch('../data/shop.json').then((r) => r.json()).then((s) => String(s.contacts.whatsapp || '').replace(/\D/g, '')).catch(() => ''); let phone = ''; wa.then((x) => { phone = x; });
 let view = null, base = 'make';
@@ -171,7 +171,7 @@ $('#open').onclick = async () => {
 };
 $('#preview').onclick = () => { if (ready()) { say(''); wake(); letter(); } };
 function back() { view?.rest(); $('#card').style.visibility = ''; mode('make'); $('#preview').focus(); }
-function reply() { const to = st.from.trim(); Object.assign(st, { abc: ABC, name: flowersOf(to).length ? to.slice(0, LIMIT.name) : '', text: '', from: store.get('imya-from') || '' }); $('#name').value = st.name; $('#text').value = ''; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); view?.rest(); mode('make'); update(); if (!st.name) $('#name').focus(); }
+function reply() { const to = st.from.trim(); Object.assign(st, { abc: ABC, name: flowersOf(to).length ? [...to].slice(0, LIMIT.name).join('') : '', text: '', from: store.get('imya-from') || '' }); $('#name').value = st.name; $('#text').value = ''; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); view?.rest(); mode('make'); update(); srok.mount($('#from').closest('label'), lang); if (!st.name) $('#name').focus(); }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && base === 'make' && html.dataset.mode !== 'make') back(); });
 
 /* ---------- язык ---------- */
@@ -181,7 +181,7 @@ function setLang(l) {
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); $('#name').placeholder = T().orkh;
   $('#abc-list').replaceChildren(...Object.entries(alphabet(l === 'kz')).map(([t, cs]) => el('li', {}, el('img', { src: `img/${t}.webp?v=3`, alt: '', loading: 'lazy', width: 104, height: 114 }), el('div', {}, el('h3', { textContent: T().fl[t] }), el('p', { textContent: cs.join(' ') })))));
   soundUi(); update(); fillCard();
-  if (!given) srok.mount($('#from').closest('label'), l);
+  if (base === 'make') srok.mount($('#from').closest('label'), l);
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 

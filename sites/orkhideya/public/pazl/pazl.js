@@ -1,7 +1,7 @@
 // «Пазл с посланием»: собрать подарок, попробовать самому, отправить ссылкой. Без сервера и без 3D.
 import { LISTS, GRID, LIMIT, encode, decode, edges } from './codec.js?v=1';
 import { ready, picture, outline, TONE } from './picture.js?v=1';
-import { createGame } from './game.js?v=1';
+import { createGame } from './game.js?v=2';
 import { give } from '../assets/video.js?v=1';
 import { keep } from '../assets/moi.js?v=1';
 import * as srok from '../assets/srok.js?v=1';

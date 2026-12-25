@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Письмо в бутылке — «Орхидея», Тараз</title>
+<meta name="description" content="Стеклянная бутылка на берегу, внутри сухоцветы и свиток с вашим письмом. Отправьте её ссылкой.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d99a86">
+<meta property="og:title" content="Вам письмо в бутылке">
+<meta property="og:description" content="Вытяните пробку и прочитайте.">
+<meta property="og:image" content="https://orkhideya.likesyou.org/pismo/img/share.jpg">
+<link rel="icon" href="../img/favicon.png?v=3">
+<link rel="preload" href="../vendor/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/cormorant-infant-cyrillic-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=18">
+<link rel="stylesheet" href="../imya/imya.css?v=6">
+<link rel="stylesheet" href="pismo.css?v=1">
+<script>document.documentElement.dataset.mode = /[?&]k=/.test(location.search) ? 'closed' : 'make';</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<link rel="modulepreload" href="scene.js?v=1"><link rel="modulepreload" href="../assets/blooms.js?v=5">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/logo.svg?v=3" alt="Орхидея" width="100" height="50"></a>
+  <nav><a href="../imya/" data-t="navName">Букет из имени</a><a href="../nebo/" data-t="navNebo">Небо этого дня</a><a href="../#contacts" data-t="navContacts">Контакты</a></nav>
+  <div class="lang" role="group" aria-label="Язык / Тіл">
+    <button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kz" aria-pressed="false" lang="kk">Қаз</button>
+  </div>
+</header>
+
+<main class="maker">
+  <section class="scene" id="scene">
+    <canvas id="c" role="img"></canvas>
+    <div class="frame" id="frame"></div>
+    <p class="nogl3" id="nogl" hidden data-t="nogl">Этот браузер не показывает бутылку в 3D. Письмо всё равно можно прочитать.</p>
+    <div class="talk" id="talk" tabindex="-1">
+      <h2 id="hi"></h2><p id="how"></p>
+      <div class="bar"><button type="button" class="btn" id="pull" data-t="pull">Вытянуть пробку</button></div>
+    </div>
+    <div class="sheet" id="sheet" tabindex="-1">
+      <article class="roll" id="roll"><div class="leaf"><h2 id="to"></h2><p id="body"></p><p id="by"></p></div></article>
+      <div class="bar" id="acts"></div>
+    </div>
+    <button type="button" class="sound" id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10Z"/><path class="on" d="M16.500 9a4 4 0 0 1 0 6M18.800 6.500a8 8 0 0 1 0 11"/><path class="off" d="m17 10 4 4m0-4-4 4"/></svg></button>
+  </section>
+
+  <section class="panel">
+    <h1 data-t="who">Письмо в бутылке</h1>
+    <p class="lead" data-t="lead">Напишите письмо, и мы спрячем его в стеклянную бутылку на берегу. Получатель вытянет пробку и развернёт свиток.</p>
+    <label class="note"><span data-t="name">Кому</span><input id="name" type="text" maxlength="18" autocomplete="off" autocapitalize="words"></label>
+    <fieldset><legend data-t="whom">Подсказать слова</legend><div class="chips" id="whom"></div></fieldset>
+    <label class="note"><span data-t="text">Письмо</span><textarea id="text" rows="8" maxlength="400"></textarea></label>
+    <p class="tip" id="count"></p>
+    <label class="note"><span data-t="from">От кого</span><input id="from" type="text" maxlength="30" autocomplete="name"></label>
+    <fieldset><legend data-t="place">Берег</legend><div class="chips" id="place"></div></fieldset>
+    <fieldset><legend data-t="herbs">Сухоцветы в бутылке</legend><div class="chips" id="herbs"></div></fieldset>
+    <div class="acts">
+      <button type="button" class="btn" id="send" data-t="send">Отправить в WhatsApp</button>
+      <button type="button" class="btn ghost" id="try" data-t="try">Посмотреть, как увидят</button>
+    </div>
+    <div class="more"><button type="button" class="link" id="copy" data-t="copy">Скопировать ссылку</button></div>
+    <p class="status" id="status" role="status"></p>
+    <div class="live">
+      <h2 class="h3" data-t="liveT">Живые цветы к письму</h2>
+      <p data-t="liveS">Подарите и настоящий букет. Напишите магазину, какие цветы нравятся.</p>
+      <button type="button" class="btn ghost" id="order" data-t="order">Написать в магазин</button>
+    </div>
+  </section>
+</main>
+
+<section class="others" id="others" aria-labelledby="others-h">
+  <h2 id="others-h" data-t="others">Ещё подарки</h2>
+  <div>
+    <a href="../romashka/"><img src="../pics/povod/rom-white.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mRom">Ромашка с причинами</span></a>
+    <a href="../nebo/"><img src="../nebo/img/card.webp?v=1" alt="" width="900" height="1120" loading="lazy"><span data-t="mNebo">Небо этого дня</span></a>
+    <a href="../rostok/"><img src="../pics/povod/ros-mother.webp?v=1" alt="" width="400" height="500" loading="lazy"><span data-t="mRos">Цветок, который растёт</span></a>
+    <a href="../slova/"><img src="../slova/img/home-1.webp?v=1" alt="" width="1400" height="1050" loading="lazy"><span data-t="mWrd">Слова к букету</span></a>
+  </div>
+</section>
+
+<footer><p>Орхидея, <span data-t="town">Тараз</span></p><p data-t="foot">Имя и слова хранятся только в самой ссылке. Открыть её сможет любой, кому вы её отправите.</p></footer>
+<script type="module" src="pismo.js?v=1"></script>
+</body>
+</html>

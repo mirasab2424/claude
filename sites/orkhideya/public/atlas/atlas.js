@@ -35,13 +35,15 @@ function list() {
   $('#list').replaceChildren(...shown().map((n) => { const b = el('button', { type: 'button', title: FACTS[n][lang][0], onclick: () => go(n) }, el('img', { src: `../pics/${n}.webp?v=1`, alt: FACTS[n][lang][0], width: 112, height: 112 })); b.dataset.n = n; return b; })); marks();
 }
 const marks = () => document.querySelectorAll('#list button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.n === st.type)));
-function show(fresh = true) { if (fresh) st.day = 1; scene?.set(st.type, st.color, FACTS[st.type]); card(); marks(); const u = new URL(location.href); u.search = `?f=${st.type}&c=${st.color}${lang === 'kz' ? '&lang=kz' : ''}`; history.replaceState(null, '', u); }
+function show(fresh = true) { if (fresh) st.day = 1; scene?.set(st.type, st.color, FACTS[st.type]); card(); marks(); address(); }
+/** Адрес страницы всегда ведёт к тому же цветку, цвету и языку: его копирует кнопка. */
+function address() { const u = new URL(location.href); u.search = `?f=${st.type}&c=${st.color}${lang === 'kz' ? '&lang=kz' : ''}`; history.replaceState(null, '', u); }
 function go(n) { st.type = n; st.color = FACTS[n].color; show(); } const step = (d) => { const a = shown(), i = a.indexOf(st.type); go(a[(i + d + a.length) % a.length]); };
 $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1); $('#day').oninput = (e) => { st.day = +e.target.value; age(); }; $('#near').onclick = () => { if (scene) scene.near(!near); };
 $('#order').onclick = async () => { await wa; const a = el('a', { href: `https://wa.me/${phone}?text=${encodeURIComponent(T().ask(FACTS[st.type][lang][0].toLowerCase()))}`, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('#status').textContent = T().copied; } catch { $('#status').textContent = T().manual; } };
 
-function setLang(l) { lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; }); document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); list(); card(); }
+function setLang(l) { lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; }); document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); list(); card(); address(); }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 const area = () => { const s = $('#scene').getBoundingClientRect(); const small = innerWidth <= 860 || innerHeight <= 480, y = small ? 58 : 14; return { x: small ? 0 : s.width * 0.1, y, w: s.width * (small ? 1 : 0.9), h: s.height - y - (small ? 40 : 20) }; };
 try { scene = createScene($('#c'), { calm, box: area }); scene.onnear = (v) => { near = v; card(); }; scene.set(st.type, st.color, FACTS[st.type]); html.classList.add('live3d'); if (query.has('dev')) window.__atlas = scene; } catch (e) { console.error(e); $('.frame').replaceChildren(el('p', { className: 'nogl3', textContent: T().nogl })); }

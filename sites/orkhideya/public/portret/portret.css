@@ -18,3 +18,5 @@ html:not(.ready) .shake{visibility:hidden}
 @media (min-width:900px) and (min-aspect-ratio:1){[data-mode=open] .frame{margin:4vh 47% 4vh 4vw}.note-card{left:56%}}
 @media (max-width:900px) and (max-height:480px){[data-mode=open] .frame{margin:12px 52% 12px 12px}.note-card,html[data-mode=open] .note-card{left:50%;top:0;bottom:0;right:0;padding:20px;text-align:left;display:flex;flex-direction:column;justify-content:safe center;overflow:auto}.note-card[hidden]{display:none!important}.note-card .acts{justify-content:flex-start}[data-mode=closed] .frame{margin:10px 14px 120px}.scene{min-height:360px}}
 .close :is(.who,.note-card,.shake){visibility:hidden}
+/* длинные слова на телефоне стоя: прокручиваются под портретом, а не ложатся на него */
+@media (max-aspect-ratio:1){.note-card{max-height:62vh;overflow:auto;pointer-events:auto}}

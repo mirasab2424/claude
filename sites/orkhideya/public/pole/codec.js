@@ -61,7 +61,8 @@ export function encode({ word, from, brush, time, strokes, props = [], land = []
   const text = (s) => { const u = new TextEncoder().encode(s); return [u.length, ...u]; };
   const out = [Math.max(0, TIMES.indexOf(time)), ...wr(brush), ...text(cut(word, LIMIT.word)), ...text(cut(from, LIMIT.from))];
   let left = LIMIT.points;
-  for (const s of strokes) { const p = s.points.slice(0, Math.min(255, left)); if (!p.length) continue; left -= p.length; out.push(...wr(s.brush), p.length, ...p.flatMap(([x, z]) => [byte(x), byte(z)])); }
+  // длина линии — один байт: длиннее 255 точек делим на части, стык повторяется, чтобы не было разрыва
+  for (const s of strokes) for (let i = 0; i < s.points.length && left > 0; i += 254) { if (i && i === s.points.length - 1) break; const p = s.points.slice(i, i + Math.min(255, left)); left -= p.length; out.push(...wr(s.brush), p.length, ...p.flatMap(([x, z]) => [byte(x), byte(z)])); }
   // 64 — предметы, 65 — рельеф; номеров кистей таких нет, поэтому старые ссылки читаются как раньше
   const ps = props.slice(0, LIMIT.props); if (ps.length) { out.push(64, ps.length); for (const o of ps) out.push(D.indexOf(o.kind), byte(o.x), byte(o.z), Math.round(((((o.rot / 6.28318531) % 1) + 1) % 1) * 256) % 256, o.size | (o.brush ? 8 : 0), ...(o.brush ? wr(o.brush) : [])); }
   let dabs = LIMIT.dabs; for (const s of land) for (let i = 0; i < s.points.length && dabs > 0; i += 255) { const p = s.points.slice(i, i + Math.min(255, dabs)); dabs -= p.length; out.push(65, TOOLS.indexOf(s.tool) | (s.size << 4), p.length, ...p.flatMap(([x, z]) => [byte(x), byte(z)])); }

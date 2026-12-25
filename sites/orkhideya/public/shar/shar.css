@@ -14,3 +14,6 @@ html:not([data-mode=make]) .shake{display:none}
 @media (max-width:480px){.things button{font-size:13px}}
 #card-text.wish{font-family:Yeseva,Georgia,serif}
 @media (max-width:360px){.things button{font-size:12px}}
+/* длинное письмо листается внутри, начало не уходит за край экрана */
+@media (max-width:899px),(max-aspect-ratio:1){#card-text{max-height:34vh;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}}
+@media (max-height:480px) and (max-width:899px){#card-text{max-height:26vh}}

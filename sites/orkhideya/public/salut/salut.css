@@ -22,3 +22,6 @@ html:not([data-mode=make]) .shake{display:none}
 .live3d #card-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#card-text{margin:0 auto;font:400 clamp(21px,2.1vw,30px)/1.35 Yeseva,Georgia,serif;max-width:26em}#card-from{margin-top:8px}#card-tap{margin-top:8px;font-size:16px}#card-tap:empty{display:none}
 .note-card .acts,html[data-mode=open] .note-card .acts{justify-content:center;margin-top:18px}
 @media (max-width:860px){#card-text{font-size:21px}#card-tap{font-size:15px}}
+/* длинное письмо листается внутри, начало не уходит за край экрана */
+#card-text{max-height:34vh;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+@media (max-height:480px) and (max-width:899px){#card-text{max-height:26vh}}

@@ -1,6 +1,6 @@
 // «Приглашение на той»: конверт с печатью, внутри приглашение с календарём, картой и ответом гостя. Всё содержание едет в ссылке.
 import { STYLES, EVENTS, TUNES, LISTS, LIMIT, READY, MIN, MAX, encode, decode, digits, mapUrl } from './codec.js?v=1';
-import { EVENT, KIND, SAMPLE, TEXT, UI, KZ } from './texts.js?v=4';
+import { EVENT, KIND, SAMPLE, TEXT, UI, KZ } from './texts.js?v=5';
 import { COLORS, HORN, lines, draw, film, place } from './card.js?v=3';
 import { box } from '../shar/music.js?v=5';
 import { fold } from '../assets/daty.js?v=1';
@@ -16,8 +16,8 @@ let lang = query.get('lang') || store.get('lang') || 'ru'; if (!UI[lang]) lang =
 const soon = () => { const d = new Date(); d.setDate(d.getDate() + 60); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7)); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 18) / 6e4; };
 const fresh = () => ({ style: 'powder', event: 'wedding', tune: 'canon', local: soon(), name: '', text: READY, place: '', map: '', plan: '', note: '', phone: '', hosts: '' });
 let draft = null; try { draft = JSON.parse(store.get('toi-draft') || 'null'); } catch { /* испорченный черновик */ }
-const st = { ...fresh(), ...(given || {}) }; let guest = (query.get('g') || '').slice(0, LIMIT.guest).trim(), base = given ? 'letter' : 'make';
-if (!given) { if (draft && typeof draft === 'object') for (const k of Object.keys(st)) if (typeof draft[k] === typeof st[k]) st[k] = draft[k]; for (const [k, l] of LISTS) { if (l.includes(query.get(k))) st[k] = query.get(k); if (!l.includes(st[k])) st[k] = l[0]; } if (query.get('n')) st.name = query.get('n').slice(0, LIMIT.name); if (!(st.local >= MIN && st.local <= MAX)) st.local = soon(); }
+const st = { ...fresh(), ...(given || {}) }; let guest = [...(query.get('g') || '')].slice(0, LIMIT.guest).join('').trim(), base = given ? 'letter' : 'make';
+if (!given) { if (draft && typeof draft === 'object') for (const k of Object.keys(st)) if (typeof draft[k] === typeof st[k]) st[k] = draft[k]; for (const [k, l] of LISTS) { if (l.includes(query.get(k))) st[k] = query.get(k); if (!l.includes(st[k])) st[k] = l[0]; } if (query.get('n')) st.name = [...query.get('n')].slice(0, LIMIT.name).join(''); if (!(st.local >= MIN && st.local <= MAX)) st.local = soon(); }
 let phone = ''; const shop = fetch('../data/shop.json').then((r) => r.json()).then((s) => { phone = String(s.contacts.whatsapp || '').replace(/\D/g, ''); }).catch(() => {});
 
 /* ---------- слова и даты ---------- */
@@ -60,7 +60,7 @@ function rsvp() {
 }
 function render() {
   const t = T(), s = $('#sheet'), y = s.scrollTop, img = (k, cls, w, h) => el('img', { className: cls, src: `img/${k}-${st.style}.webp?v=1`, alt: '', width: w, height: h }); $('#scene').dataset.style = st.style; $('meta[name=theme-color]').content = COLORS[st.style][0]; size();
-  const parts = [el('section', { className: 'face' }, img('t', 'top-f', 1600, 1000), el('p', { className: 'kind', textContent: KIND[lang][st.event] }), names('names'), el('p', { className: 'day', textContent: day() }), el('p', { className: 'where', textContent: st.place.trim() ? `${hour()}, ${st.place.trim()}` : hour() })), el('section', { className: 'words' }, horn(), el('p', { textContent: words() })), month(), count()];
+  const parts = [el('section', { className: 'face' }, img('t', 'top-f', 1600, 1000), el('p', { className: 'kind', textContent: KIND[lang][st.event] }), names('names'), el('p', { className: 'day', textContent: day() }), el('p', { className: 'where', textContent: st.place.trim() ? `${hour()}, ${st.place.trim()}` : hour() })), ...(words() ? [el('section', { className: 'words' }, horn(), el('p', { textContent: words() }))] : []), month(), count()];
   if (st.place.trim()) parts.push(el('section', {}, horn(), el('h2', { textContent: t.where }), el('p', { className: 'where-t', textContent: st.place.trim() }), button('btn', t.map, () => go(mapLink())))); if (st.plan.trim()) parts.push(plan()); if (st.note.trim()) parts.push(el('section', { className: 'words' }, horn(), el('h2', { textContent: t.note }), el('p', { textContent: st.note.trim() }))); st.phone = digits(st.phone) || st.phone; if (digits(st.phone)) parts.push(rsvp());
   parts.push(el('section', { className: 'end' }, img('b', 'bot-f', 1600, 900), ...(st.hosts.trim() ? [horn(), el('p', { textContent: t.byWho }), el('p', { className: 'who-h', textContent: st.hosts.trim() })] : [horn()]), el('div', { className: 'acts' }, button('link', t.own, own), button('link', t.shop, order)))); s.replaceChildren(...parts); s.scrollTop = y;
 }

@@ -1,6 +1,6 @@
 // «Поле с посланием»: рисуем и пишем цветами, отправляем ссылкой, читаем с высоты.
 import { thanks } from '../assets/spasibo.js?v=1';
-import { BRUSHES, FLOWERS, SIZES, brushOf, TIMES, LIMIT, HEART, encode, decode, simplify, along, flower, lines, dress, FONTS, TEXT, TSIZE } from './codec.js?v=6';
+import { BRUSHES, FLOWERS, SIZES, brushOf, TIMES, LIMIT, HEART, encode, decode, simplify, along, flower, lines, dress, FONTS, TEXT, TSIZE } from './codec.js?v=7';
 import { DECOR, GROUPS, PSIZES } from './decor.js?v=2';
 import { createLand, TOOLS, RADII } from './land.js?v=1';
 import { PLACES, PLACE } from './places.js?v=1';
@@ -309,14 +309,14 @@ $('#up').onclick = async () => {
 };
 function grown() { const t = (view?.now || 0) - 9; for (const f of all()) f.born = t; }
 function back() { hush(); $('#after').style.visibility = ''; mode('make'); view?.jump(1); home(big() ? top() : rich() ? 0.72 : 1.2, true); grown(); textUi(); show(); fitMake(true); $('#next').focus(); }
-function reply() { hush(); fold(false); base = 'make'; tab = 'flowers'; wipe(); Object.assign(st, { wordBrush: 'field', from: store.get('imya-from') || '' }); $('#from').value = st.from; history = []; home(top(), true); window.history.replaceState(null, '', location.pathname); mode('make'); view?.jump(1); last = 'word'; setBrush(); show(); fitMake(); }
+function reply() { hush(); fold(false); base = 'make'; tab = 'flowers'; wipe(); Object.assign(st, { wordBrush: 'field', from: store.get('imya-from') || '' }); $('#from').value = st.from; history = []; home(top(), true); window.history.replaceState(null, '', location.pathname); mode('make'); view?.jump(1); last = 'word'; setBrush(); show(); fitMake(); srok.mount($('#from').closest('label'), lang); }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && base === 'make' && html.dataset.mode !== 'make') back(); });
 
 function setLang(l) {
   lang = l; $('#place-name').textContent = T().pl[st.place]; $('#place').title = T().placeB; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; }); document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   $('#word').placeholder = T().word; for (const [id, k] of [['heart', 'heart'], ['undo', 'undo'], ['clear', 'clear'], ['dlg-x', 'close'], ['ex-x', 'close'], ['pl-x', 'close']]) { $('#' + id).title = T()[k]; $('#' + id).setAttribute('aria-label', T()[k]); } $('#brushes').setAttribute('aria-label', T().brushes); $('#times').setAttribute('aria-label', T().timesL); $('#modes').setAttribute('aria-label', T().modes); $('#tabs').setAttribute('aria-label', T().tabs); angleUi(); $('#kinds').setAttribute('aria-label', T().kinds); $('#shades').setAttribute('aria-label', T().kinds);
   soundUi(); fold($('#tools').classList.contains('folded')); drawTools(); fill(); if (!$('#after').hidden) acts();
-  if (!given) srok.mount($('#from').closest('label'), l);
+  if (base === 'make') srok.mount($('#from').closest('label'), l);
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 

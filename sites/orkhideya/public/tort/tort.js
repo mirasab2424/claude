@@ -3,6 +3,7 @@ import { thanks } from '../assets/spasibo.js?v=1';
 import { TIERS, FINISH, CREAMS, DECOR, TONES, CANDLES, FONTS, SCENES, TUNES, LIMIT, LISTS, years, encode, decode } from './codec.js?v=1';
 import { sounds, breath, micReady } from './sound.js?v=1';
 import * as video from '../assets/video.js?v=1';
+import { lines } from '../shar/lines.js?v=1';
 import { box } from '../shar/music.js?v=5';
 import * as srok from '../assets/srok.js?v=1';
 import { keep } from '../assets/moi.js?v=1';
@@ -27,7 +28,7 @@ const store = { get: (k) => { try { return localStorage.getItem(k); } catch { re
 const query = new URLSearchParams(location.search), given = query.get('k') ? decode(query.get('k')) : null, month = new Date().getMonth();
 let lang = query.get('lang') || store.get('lang') || 'ru'; if (!UI[lang]) lang = 'ru'; const T = () => UI[lang];
 const START = { tiers: 'two', finish: 'drip', cream: 'blush', decor: 'flowers', tone: 'blush', candles: 'n5', font: 'script', scene: 'evening', tune: 'birthday' };
-const st = { ...START, name: (query.get('n') || '').slice(0, LIMIT.name), from: store.get('imya-from') || '', age: 0, text: T().wish.evening, ...(given || {}) };
+const st = { ...START, name: [...(query.get('n') || '')].slice(0, LIMIT.name).join(''), from: store.get('imya-from') || '', age: 0, text: T().wish.evening, ...(given || {}) };
 if (!given) for (const [k, l] of LISTS) if (l.includes(query.get(k))) st[k] = query.get(k);
 const shown = () => st.name.trim() || T().sample; let view = null, base = 'make', phone = ''; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; const wa = fetch('../data/shop.json').then((r) => r.json()).then((s) => { phone = String(s.contacts.whatsapp || '').replace(/\D/g, ''); }).catch(() => {});
 
@@ -51,7 +52,7 @@ function drawPanel() {
 }
 const look = () => ({ ...Object.fromEntries(LISTS.map(([k]) => [k, st[k]])), age: years(st.age), name: shown() });
 let later = 0; function update() { html.dataset.scene = st.scene; drawPanel(); clearTimeout(later); later = setTimeout(() => view?.set(look()), 20); }
-function fit() { view?.setFrame($('#frame').getBoundingClientRect()); }
+function fit() { const c = $('#card-text'); if (c.scrollHeight > c.clientHeight + 1) c.tabIndex = 0; else c.removeAttribute('tabindex'); /* длинный текст листается и с клавиатуры */ view?.setFrame($('#frame').getBoundingClientRect()); }
 
 /* ---------- свечи ---------- */
 let turn = 0, blown = null, hold = 0;
@@ -86,8 +87,7 @@ const give = (b, name, done) => video.give(b, name, { box: $('#status'), take: T
 /** Подпись и логотип для картинки и видео 1080×1920. */
 async function words(W, H, k = 1) {
   const c = el('canvas', { width: W * k, height: H * k }), g = c.getContext('2d'); g.scale(k, k); await document.fonts.load('44px Golos', 'Аә');
-  g.fillStyle = '#ffffff'; g.textAlign = 'center'; if (st.scene === 'morning') g.fillStyle = '#4a0d3a'; else { g.shadowColor = '#0a0410'; g.shadowBlur = 22 * k; } g.font = '500 44px Golos'; const lines = []; for (const par of (st.text.trim() || '').split('\n')) { let l = ''; for (const w of par.split(' ')) { if (g.measureText(`${l} ${w}`).width > 860 && l) { lines.push(l); l = w; } else l = l ? `${l} ${w}` : w; } if (l) lines.push(l); }
-  lines.slice(0, 4).forEach((l, i) => g.fillText(l, W / 2, 1500 + i * 60)); const im = new Image(); im.src = st.scene === 'morning' ? '../img/logo.svg?v=3' : '../img/logo-white.svg?v=3'; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, W / 2 - 150, 1690, 300, 154); return c;
+  g.fillStyle = '#ffffff'; g.textAlign = 'center'; if (st.scene === 'morning') g.fillStyle = '#4a0d3a'; else { g.shadowColor = '#0a0410'; g.shadowBlur = 22 * k; } lines(g, st.text, W / 2, 1500, { room: 144 }); const im = new Image(); im.src = st.scene === 'morning' ? '../img/logo.svg?v=3' : '../img/logo-white.svg?v=3'; await im.decode().catch(() => {}); if (im.naturalWidth) g.drawImage(im, W / 2 - 150, 1690, 300, 154); return c;
 }
 const SPOT = { x: 40, y: 250, w: 1000, h: 1130 };
 async function poster() { const c = el('canvas', { width: 1080, height: 1920 }), g = c.getContext('2d'); g.drawImage(view.snapshot(1080, 1920, SPOT, { fall: 4.2, light: 0.5 }), 0, 0); g.drawImage(await words(1080, 1920), 0, 0); return c; }
@@ -124,14 +124,14 @@ const reveal = () => { if (html.dataset.mode === 'closed') run(); };
 $('#open').onclick = reveal; $('#preview').onclick = () => { if (ready()) { say(''); letter(); } };
 function rest() { turn++; blown = null; micOff(); music.stop(); $('#fold').hidden = !view; view?.stop(); view?.all(true); view?.room(0.45); }
 function back() { rest(); mode('make'); $('#preview').focus(); }
-function reply() { const to = st.from.trim(); rest(); Object.assign(st, { name: to.slice(0, LIMIT.name), age: 0, text: T().wish[st.scene], from: store.get('imya-from') || '' }); $('#name').value = st.name; $('#age').value = ''; $('#text').value = st.text; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); mode('make'); update(); srok.mount($('#from').closest('label'), lang); if (!st.name) $('#name').focus(); }
+function reply() { const to = st.from.trim(); rest(); Object.assign(st, { name: [...to].slice(0, LIMIT.name).join(''), age: 0, text: T().wish[st.scene], from: store.get('imya-from') || '' }); $('#name').value = st.name; $('#age').value = ''; $('#text').value = st.text; $('#from').value = st.from; base = 'make'; history.replaceState(null, '', location.pathname); mode('make'); update(); srok.mount($('#from').closest('label'), lang); if (!st.name) $('#name').focus(); }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && base === 'make' && html.dataset.mode !== 'make') back(); });
 
 /* ---------- язык и запуск ---------- */
 function setLang(l) {
-  if (!given && auto()) { st.text = UI[l].wish[st.scene]; $('#text').value = st.text; } lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
+  if (base === 'make' && auto()) { st.text = UI[l].wish[st.scene]; $('#text').value = st.text; } lang = l; store.set('lang', l); html.lang = l === 'kz' ? 'kk' : 'ru'; document.title = T().title; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); $('#name').placeholder = T().sample; soundUi(); $('#fold').textContent = T().run; update(); fillCard();
-  if (!given) srok.mount($('#from').closest('label'), l);
+  if (base === 'make') srok.mount($('#from').closest('label'), l);
 }
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 if (given) base = 'letter'; else if (query.get('k')) say(UI[lang].broken);

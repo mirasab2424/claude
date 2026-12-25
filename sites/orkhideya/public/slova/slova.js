@@ -33,7 +33,7 @@ function ui() {
 $('#text').maxLength = LIMIT; for (const k of ['text', 'name', 'from']) { $('#' + k).value = st[k]; $('#' + k).oninput = (e) => { st[k] = e.target.value; if (k === 'from') store.set('imya-from', st.from); if (k === 'text') { own = !!st.text.trim(); ui(); } soon(); }; }
 
 /* ---------- отправить, сохранить, напечатать ---------- */
-const say = (t) => { $('#status').textContent = t; }, whole = () => [st.name.trim() && `${st.name.trim()}!`, st.text.trim(), st.from.trim()].filter(Boolean).join('\n'), ready = () => { if (st.text.trim()) return true; say(T().empty); $('#text').focus(); return false; };
+const say = (t) => { $('#status').textContent = t; }, whole = () => [st.name.trim() && st.name.trim().replace(/[^.!?,…]$/u, '$&!'), st.text.trim(), st.from.trim()].filter(Boolean).join('\n'), ready = () => { if (st.text.trim()) return true; say(T().empty); $('#text').focus(); return false; };
 const blob = async () => { const c = await leaf(1240, st); return new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.94)); };
 $('#order').onclick = async () => { if (!ready()) return; say(''); await wa; const a = el('a', { href: `https://wa.me/${phone}?text=${encodeURIComponent([T().hello, '', T().card, whole(), '', T().ask].join('\n'))}`, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
 $('#build').onclick = () => { if (!ready()) return; store.set('orkh-note', whole()); location.href = '../#builder'; };
