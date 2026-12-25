@@ -18,6 +18,7 @@ const toySvg = (i) => {
 const toyColor = (i) => (TOYS[i] || TOYS[0])[1];
 
 const ICONS = {
+  grab: '<circle cx="32" cy="37" r="21" fill="#fff"/><circle cx="32" cy="37" r="15" fill="#ff8a1f"/><path d="M32 23c2-8 8-11 16-9-2 8-8 11-16 9Z" fill="#2f6b4c"/><path d="M8 12l6 6M4 26h8M22 5l2 8" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/>',
   own: '<path d="M8 30 32 9l24 21v26H8Z" fill="#fff"/><path d="M4 31 32 6l28 25" stroke="#d7263d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 34c1-9 14-9 14-1 0 6-7 5-7 11" stroke="#12302e" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="32" cy="51" r="3.2" fill="#12302e"/>',
   me: '<circle cx="32" cy="24" r="13" fill="#fff"/><path d="M8 58c0-14 10-19 24-19s24 5 24 19Z" fill="#fff"/><circle cx="27" cy="23" r="2.2" fill="#12302e"/><circle cx="37" cy="23" r="2.2" fill="#12302e"/><path d="M27 29c3 3 7 3 10 0" stroke="#12302e" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M32 55c-6-4-8-7-6-10 2-2 5-1 6 1 1-2 4-3 6-1 2 3 0 6-6 10Z" fill="#d7263d"/>',
   emoji: '<circle cx="21" cy="23" r="14" fill="#ffd23f"/><circle cx="44" cy="42" r="14" fill="#fff"/><path d="M14 25c2 7 12 7 14 0Z" fill="#12302e"/><circle cx="16" cy="19" r="2" fill="#12302e"/><circle cx="26" cy="19" r="2" fill="#12302e"/><circle cx="39" cy="39" r="2" fill="#12302e"/><circle cx="49" cy="39" r="2" fill="#12302e"/><circle cx="44" cy="47" r="3.5" fill="#12302e"/>',

@@ -177,7 +177,7 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
     s.textContent = hide ? '' : sec > 90 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : sec + ' с';
     b.parentNode.classList.toggle('hot', !v.paused && sec <= 10 && v.need > 0 && !hide); b.parentNode.style.visibility = hide ? 'hidden' : '';
     if (sec !== lastSec) { lastSec = sec; if (sec <= 5 && sec > 0 && v.need > 0 && !v.paused && !hide && (tv || v.wait)) FX.play('tick'); }
-    if (hide) hands(); if (v.game === 'count' && v.phase === 'ask') peek();
+    if (hide) v.game === 'grab' ? grab() : hands(); if (v.game === 'count' && v.phase === 'ask') peek();
     const f = $('form[data-auto]');
     if (f && v.wait && !v.paused && ms < 350 && !autosent.has(seq)) { autosent.add(seq); submit(f, true); }
   }
@@ -189,6 +189,34 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
     f.classList.toggle('hid', v.paused > 0 || t < 0 || t >= v.d.show); cd.textContent = !v.paused && t < 0 ? Math.ceil(-t / 1000) : ''; cd.hidden = t >= 0;
     f.hidden = t >= v.d.show || t < 0;
     if (form && form.classList.contains('late') && t >= v.d.show) { form.classList.remove('late'); if (!v.mine) form.querySelector('input').focus(); }
+  }
+
+  /* «Поймай мандарин»: все телефоны показывают одно и то же по общим часам, результат уходит одним запросом в конце. */
+  let catchd = { k: '' };
+  function grab() {
+    cancelAnimationFrame(raf);
+    const box = $('[data-arena]'), key = seq, d = v.d; if (!box) return;
+    if (catchd.k !== key) catchd = { k: key, hits: [], miss: 0, used: -1, sent: false };
+    const loop = () => {
+      if (!v || seq !== key || v.phase !== 'run' || !box.isConnected) return;
+      const t = now() - d.t0, i = Math.floor(t / d.step), num = $('[data-num]', box), shown = box.querySelector('.pop');
+      if (t < 0) num.textContent = Math.min(5, Math.ceil(-t / 1000)); else if (num.textContent) num.textContent = '';
+      if (t >= 0 && i < d.toys.length && box.dataset.i !== String(i)) {
+        box.dataset.i = i; if (shown) shown.remove();
+        if (catchd.used !== i) {
+          const [k, x, y] = d.toys[i], b = document.createElement('button'); b.type = 'button'; b.className = 'pop'; b.style.left = x + '%'; b.style.top = y + '%'; b.innerHTML = toySvg(k); b.setAttribute('aria-label', TOYS[k][0]);
+          const hit = (e) => {
+            e.preventDefault(); if (catchd.used === i || !v.playing) return; catchd.used = i;
+            if (k === 0) { catchd.hits.push(Math.max(0, Math.min(d.step, Math.round(now() - d.t0 - i * d.step)))); FX.play('ok'); FX.buzz(40); b.classList.add('got'); } else { catchd.miss++; FX.play('bad'); FX.buzz([60, 40, 60]); b.classList.add('oops'); }
+            const n = $('[data-note]'); if (n) n.textContent = `Поймано: ${catchd.hits.length}${catchd.miss ? `, ошибок: ${catchd.miss}` : ''}`;
+          };
+          b.addEventListener('pointerdown', hit); b.addEventListener('click', hit); box.append(b);
+        }
+      }
+      if (i >= d.toys.length) { if (shown) shown.remove(); if (v.playing && !v.mine && !catchd.sent) { catchd.sent = true; const c = catchd; act({ hits: c.hits, miss: c.miss }, true).then((r) => { if (!r) setTimeout(() => { c.sent = false; }, 900); }); } return; }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
   }
 
   /* «Внутренние часы»: три секунды видно, дальше считаем сами. */
