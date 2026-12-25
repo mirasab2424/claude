@@ -45,6 +45,8 @@ jobs:
           php tests/simulate.php 20
           mkdir -p dist
           cp -r public/. dist/
+          # Браузеры телевизоров бывают старыми: переводим синтаксис для Chromium 63+
+          npx --yes esbuild@0.25.5 public/js/*.js public/css/style.css --target=chrome63,safari13 --outbase=public --outdir=dist --allow-overwrite --log-level=warning
           cp -r app dist/app && rm -rf dist/app/storage
 
       - name: Upload by FTP

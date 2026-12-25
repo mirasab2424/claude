@@ -9,6 +9,9 @@ var plural = (n, a, b, c) => { n = Math.abs(n) % 100; const k = n % 10; return n
 var fmt = (n) => String(n).length > 4 ? Number(n).toLocaleString('ru-RU') : String(n);
 var left = (s) => ({ d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 });
 
+// Без https телефон не даёт отключить засыпание экрана и копировать ссылку.
+if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') location.replace(location.href.replace('http:', 'https:'));
+
 (() => {
   const root = document.getElementById('app'), dlg = document.getElementById('dlg'), toastEl = document.getElementById('toast');
   const $ = (q, el = root) => el.querySelector(q);

@@ -81,7 +81,7 @@ const Solo = (() => {
         if (busy) return; busy = true;
         if (!queue.length) { queue = mix(list); if (queue[queue.length - 1] === last && queue.length > 1) queue.reverse(); }
         const who = last = queue.pop();
-        const task = deal('fanty', FANTY).replaceAll('{n}', mix(list.filter((n) => n !== who))[0]);
+        const task = deal('fanty', FANTY).split('{n}').join(mix(list.filter((n) => n !== who))[0]);
         let i = 0;
         root.innerHTML = String(html`${top('Фанты')}<main class="solo mid"><p class="lead">Задание получает…</p><p class="huge name" data-n></p></main>`);
         const el = root.querySelector('[data-n]');
