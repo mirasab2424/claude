@@ -3,7 +3,7 @@ import { initShop, addCustom, shopLang, orderCustom, waContact } from './catalog
 
 const KZ = {
   search: 'Каталогтан іздеу', navCat: 'Каталог', cart: 'Себет', none: 'Бұл шарттар бойынша гүлдесте жоқ.', reset: 'Сүзгілерді тазалау', fName: 'Атыңыз', fPhone: 'Телефон', fWhen: 'Гүлдесте қашан керек', fNote: 'Ашықхат мәтіні, мекенжай немесе тілек', demo: 'Демо-нұсқа. 2ГИС белгісі бар суреттер дүкеннің парақшасынан, қалғандары мысал үшін алынған (Unsplash). Ассортимент пен бағаны және байланыс деректерін дүкен әлі растаған жоқ.', 
-  catT: 'Гүлдестелер мен гүлдер', cta2: '3D-де жинау', startT: 'Мысалдан бастау',
+  catT: 'Гүлдестелер мен гүлдер', ext: 'Кеңейтілген нұсқа', extSub: 'Есіммен сыйлықтар мен 3D ашықхаттар', cta2: '3D-де жинау', startT: 'Мысалдан бастау',
   skip: 'Каталогқа', navAbout: 'Дүкен туралы', aTitle: '«Орхидея» гүл дүкені', aLead: 'Тараздағы гүл дүкені.', navBuilder: 'Гүлдесте жинау', navIdeas: 'Идеялар', navCare: 'Күтім', navContacts: 'Байланыс',
   lead: 'Тараздағы гүл дүкені. Дайын гүлдестені таңдаңыз немесе өзіңіз жинаңыз.', cta: 'Каталогты көру',
   drag: 'Гүлдестені кез келген жаққа айналдырыңыз', topView: 'Үстінен қарау', nogl: 'Бұл браузер 3D көрсетпейді. Гүлдерді таңдап, өтінім жіберуге бәрібір болады.',
@@ -191,7 +191,7 @@ function contactBlock() {
   $('#links').replaceChildren(...out);
 }
 function setLang(l) {
-  lang = l; store.set('lang', l); document.documentElement.lang = l === 'kz' ? 'kk' : 'ru'; document.title = t('title');
+  lang = l; store.set('lang', l); document.documentElement.lang = l === 'kz' ? 'kk' : 'ru'; document.title = t('title'); $('.more-site').href = `http://orkhideya.likesyou.org/?lang=${l}`;
   document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = (l === 'kz' ? KZ : RU)[e.dataset.t]; });
   document.querySelectorAll('[data-care]').forEach((ul) => { const v = (l === 'kz' ? KZ : RU)[ul.dataset.care]; if (v) ul.replaceChildren(...v.split('\n').filter((s) => s.trim()).map((s) => el('li', { textContent: s.trim() }))); });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
