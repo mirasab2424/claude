@@ -58,6 +58,9 @@ abstract class Game
     protected function phase(string $name, float $sec, bool $input = false): void
     {
         $ms = (int) ($sec * 1000 * ($input ? $this->s['pace'] : 1));
+        if ($this->big() && $this->g['phase'] === '') {
+            $ms += 7000; // шестьдесят телефонов узнают о начале игры не сразу
+        }
         $this->g['phase'] = $name;
         $this->g['seq'] = $this->s['seq'] = $this->s['seq'] + 1;
         $this->g['done'] = [];
@@ -93,6 +96,21 @@ abstract class Game
     protected function add(string $id, int $n): void
     {
         $this->g['score'][$id] = ($this->g['score'][$id] ?? 0) + $n;
+    }
+
+    protected function big(): bool
+    {
+        return !empty($this->s['big']);
+    }
+
+    /** Очки за место: в компании — трём лучшим, в большой комнате — лучшей половине. */
+    protected function prize(int $i): int
+    {
+        if (!$this->big()) {
+            return [3, 2, 1][$i] ?? 0;
+        }
+        $n = count($this->active());
+        return $i < max(1, $n * .1) ? 3 : ($i < $n * .3 ? 2 : ($i < $n * .5 ? 1 : 0));
     }
 
     protected function pick(string $set, int $n): array

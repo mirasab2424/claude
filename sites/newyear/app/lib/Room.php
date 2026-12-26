@@ -8,6 +8,9 @@ final class Room
     /** Запас после конца таймера: телефон успевает сам отправить недописанный ответ. */
     public const GRACE = 1500;
     public const MAX = 8;
+    /** Большая комната (класс, праздник): ведущий только ведёт, играют остальные. */
+    public const MAX_BIG = 60;
+    public const BIG = ['quiz', 'emoji', 'own', 'number', 'sync', 'clock'];
     public const TOYS = 10;
 
     public const GAMES = [
@@ -35,9 +38,9 @@ final class Room
     /** Игры ровно для двоих. */
     public const DUELS = ['ships', 'four', 'safe', 'word'];
 
-    public static function fresh(): array
+    public static function fresh(bool $big = false): array
     {
-        return ['rev' => 1, 'seq' => 0, 'players' => [], 'host' => null, 'stage' => 'lobby', 'game' => null, 'deadline' => 0,
+        return ['big' => $big, 'teams' => 0, 'rev' => 1, 'seq' => 0, 'players' => [], 'host' => null, 'stage' => 'lobby', 'game' => null, 'deadline' => 0,
             'total' => 0, 'paused' => 0, 'pace' => 1, 'used' => [], 'g' => null, 'final' => null, 'played' => [], 'log' => []];
     }
 
@@ -73,8 +76,9 @@ final class Room
             throw new Oops('Напишите имя, чтобы вас узнали.');
         }
         $here = array_filter($s['players'], fn ($p) => !$p['gone']);
-        if (count($here) >= self::MAX) {
-            throw new Oops('В комнате уже ' . self::MAX . ' игроков. Можно играть вдвоём с одного телефона.');
+        $big = !empty($s['big']);
+        if (count($here) >= ($big ? self::MAX_BIG + 1 : self::MAX)) {
+            throw new Oops('В комнате уже ' . ($big ? self::MAX_BIG : self::MAX) . ' игроков. Можно играть вдвоём с одного телефона.');
         }
         foreach ($here as $p) {
             if (mb_strtolower($p['name']) === mb_strtolower($name)) {
@@ -89,7 +93,51 @@ final class Room
         $id = 'p' . (count($s['players']) + 1);
         $s['players'][$id] = ['name' => $name, 'toy' => $toy, 'token' => bin2hex(random_bytes(16)), 'stars' => 0, 'gone' => false];
         $s['host'] ??= $id;
+        if ($big && $s['host'] !== $id) {
+            $s['players'][$id]['team'] = self::smallTeam($s, $id);
+            if ($s['stage'] === 'game') { // опоздавший ученик сразу в игре
+                $s['g']['order'][] = $id;
+                $s['g']['score'][$id] = 0;
+            }
+        }
         return $id;
+    }
+
+    /** Команда, где меньше всего игроков. */
+    private static function smallTeam(array $s, string $me): int
+    {
+        if (!$s['teams']) {
+            return 0;
+        }
+        $n = array_fill(0, $s['teams'], 0);
+        foreach ($s['players'] as $id => $p) {
+            if (!$p['gone'] && (string) $id !== $s['host'] && (string) $id !== $me && isset($p['team'], $n[$p['team']])) {
+                $n[$p['team']]++;
+            }
+        }
+        return array_search(min($n), $n, true);
+    }
+
+    public static function teams(array &$s, int $n): void
+    {
+        if (empty($s['big']) || $s['stage'] === 'game') {
+            throw new Oops('Команды выбирают до игры в большой комнате.');
+        }
+        $s['teams'] = in_array($n, [2, 3, 4], true) ? $n : 0;
+        $i = 0;
+        foreach ($s['players'] as $id => $p) {
+            if (!$p['gone'] && (string) $id !== $s['host']) {
+                $s['players'][$id]['team'] = $s['teams'] ? $i++ % $s['teams'] : 0;
+            }
+        }
+    }
+
+    public static function claim(array &$s, string $id): void
+    {
+        if (!empty($s['big']) && $s['host'] !== null) {
+            throw new Oops('В этой комнате уже есть ведущий.');
+        }
+        $s['host'] = $id;
     }
 
     public static function leave(array &$s, string $id): void
@@ -101,7 +149,7 @@ final class Room
         if ($s['host'] === $id) {
             $s['host'] = null;
             foreach ($s['players'] as $pid => $p) {
-                if (!$p['gone']) {
+                if (!$p['gone'] && empty($s['big'])) { // в классе ведущим сам собой никто не становится
                     $s['host'] = (string) $pid;
                     break;
                 }
@@ -130,6 +178,13 @@ final class Room
         }
         $ids = array_keys(array_filter($s['players'], fn ($p) => !$p['gone']));
         $min = self::GAMES[$game][1];
+        if (!empty($s['big'])) {
+            if (!in_array($game, self::BIG, true)) {
+                throw new Oops('Эта игра не для большой комнаты.');
+            }
+            $ids = array_values(array_diff(array_map('strval', $ids), [$s['host']]));
+            $min = 2;
+        }
         if (count($ids) < $min) {
             throw new Oops("Для этой игры нужно минимум $min " . ($min < 5 ? 'игрока' : 'игроков') . '.');
         }
@@ -172,7 +227,7 @@ final class Room
         }
         $rows = [];
         foreach ($s['players'] as $id => $p) {
-            if (!$p['gone']) {
+            if (!$p['gone'] && (empty($s['big']) || (string) $id !== $s['host'])) {
                 $rows[] = ['id' => (string) $id, 'stars' => $p['stars'], 'title' => $title[$id] ?? null];
             }
         }
@@ -228,9 +283,9 @@ final class Room
     {
         $players = [];
         foreach ($s['players'] as $pid => $p) {
-            $players[] = ['id' => (string) $pid, 'name' => $p['name'], 'toy' => $p['toy'], 'stars' => $p['stars'], 'gone' => $p['gone']];
+            $players[] = ['id' => (string) $pid, 'name' => $p['name'], 'toy' => $p['toy'], 'stars' => $p['stars'], 'gone' => $p['gone']] + (empty($s['teams']) ? [] : ['team' => $p['team'] ?? null]);
         }
-        $v = ['code' => $s['code'], 'rev' => $s['rev'], 'now' => self::now(), 'me' => $id, 'host' => $s['host'], 'players' => $players,
+        $v = ['big' => !empty($s['big']), 'teams' => $s['teams'] ?? 0, 'code' => $s['code'], 'rev' => $s['rev'], 'now' => self::now(), 'me' => $id, 'host' => $s['host'], 'players' => $players,
             'stage' => $s['stage'], 'game' => $s['game'], 'pace' => $s['pace'], 'played' => $s['played'],
             'deadline' => $s['deadline'], 'total' => $s['total'], 'paused' => $s['paused'], 'final' => $s['final']];
         if ($s['stage'] === 'game') {

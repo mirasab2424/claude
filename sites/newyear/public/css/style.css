@@ -335,3 +335,15 @@ select { font: inherit; font-weight: 600; color: var(--ink); background: var(--w
 .six { grid-template-columns: 1fr 1fr; } .six .opt { min-height: 74px; font-size: 18px; padding: 12px 14px; overflow-wrap: break-word; } .tv .six { grid-template-columns: repeat(3, 1fr); }
 .tv .seas { gap: 3vw; } .tv .sea { width: min(100%, 56vh); } .tv .rack { width: 64vh; } .tv .melt { width: 30vh; } .tv .tries b, .tv .pin { font-size: 1.4em; } .tv .tries span { font-size: .9em; grid-column: auto; } .tv .seas .tries li { grid-template-columns: 1.6em auto 1fr 1fr; padding: .3em .7em; } .tv .seas .mask b { font-size: 1.7em; }
 .opt.chosen { opacity: 1 !important; } .side1 .who b { white-space: nowrap; } .phoneboard .sea { width: min(100%, 48dvh); }
+
+/* большая комната */
+.gather { display: grid; gap: 12px; margin: 18px 0; } .headcount { font-size: 20px; } .headcount b { font: 900 44px/1 Dela, var(--txt); color: var(--star); }
+.crowd { display: flex; flex-wrap: wrap; gap: 6px; } .crowd li { display: inline-flex; align-items: center; gap: 4px; background: var(--spruce); border-bottom: 3px solid var(--c, var(--spruce)); border-radius: 10px; padding: 3px 10px 3px 4px; font-size: 16px; } .crowd .toy { width: 26px; }
+.bigtools { display: grid; gap: 4px; margin-bottom: 22px; }
+.heads { font-size: 16px; font-weight: 800; } .rankline { font-size: 20px; } .rankline b { color: var(--star); font-size: 1.3em; }
+.teams { display: grid; gap: 8px; margin: 14px 0; } .teams li { display: flex; justify-content: space-between; align-items: center; background: var(--c); color: var(--ink); border-radius: 14px; padding: 10px 16px; font: 900 20px/1.2 Dela, var(--txt); }
+.sidein { display: grid; gap: 1.1vh; } .tv .teams { gap: .8vh; margin: 0 0 1.4vh; } .tv .teams li { font-size: 1em; padding: .35em .7em; } .tv .final .teams { grid-template-columns: repeat(auto-fit, minmax(16vw, 1fr)); width: 100%; } .tv .final .teams li { font-size: 1.4em; }
+.tv .gather { width: 90vw; margin: 0; gap: 1vh; } .tv .crowd { justify-content: center; gap: .8vh; } .tv .crowd li { font-size: .95em; } .tv .headcount { font-size: 1.3em; text-align: center; } .tv .headcount b { font-size: 2em; }
+.hosted .opt { opacity: 1 !important; } .hosted .opt.wrong { opacity: .5 !important; }
+.tv .biglobby { grid-template-columns: 38vw minmax(0, 1fr); gap: 2vh 3vw; align-items: center; justify-items: center; } .tv .biglobby .tvlogo { grid-column: 1 / -1; } .tv .biglobby .invite { flex-direction: column; text-align: center; gap: 1vh; padding: 2.4vh 2vw; width: 100%; } .tv .biglobby .qr { width: 36vh; } .tv .biglobby .gather { width: 100%; } .tv .biglobby > .hint { grid-column: 1 / -1; }
+.tv .bigfinal .podium .p1 { grid-column: auto; font-size: 1.2em; padding-block: 8px; } .tv .biglobby .crowd li { font-size: .82em; } .tv .biglobby .crowd .toy { width: 1.3em; }

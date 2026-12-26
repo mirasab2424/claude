@@ -13,7 +13,7 @@ const Family = (() => {
     const draw = () => {
       const a = list(), x = draft || a[edit] || { q: '', o: ['', '', '', ''] }, need = Math.max(0, 3 - a.length); draft = null;
       root.innerHTML = String(html`<header class="bar"><a class="back" href="${ui.room ? '/r/' + ui.room : '/'}" data-go aria-label="Назад">←</a><b>Своя викторина</b></header><main class="join family">
-        <h1>Вопросы про вашу семью</h1><p class="lead">Пишите заранее: они хранятся в этом телефоне. С него же и запускайте игру — вы будете читать вопросы вслух.</p>
+        <h1>Свои вопросы</h1><p class="lead">Про семью, друзей или по теме урока. Пишите заранее: они хранятся в этом телефоне. С него же и запускайте игру — вы будете читать вопросы вслух.</p>
         <form class="famform"><textarea name="q" rows="2" maxlength="140" placeholder="Вопрос" aria-label="Вопрос">${x.q}</textarea><button type="button" class="btn small ghost" data-idea>Подсказать вопрос</button>
         ${['Верный ответ', 'Неверный', 'Неверный, если нужен', 'Неверный, если нужен'].map((p, i) => html`<input name="o" maxlength="60" class="${i ? '' : 'okey'}" placeholder="${p}" aria-label="${p}" value="${x.o[i] || ''}" autocomplete="off">`)}
         <button class="btn big">${edit < 0 ? 'Добавить вопрос' : 'Сохранить'}</button>${edit < 0 ? '' : html`<button type="button" class="btn ghost" data-cancel>Не менять</button>`}</form>
@@ -56,7 +56,7 @@ const Family = (() => {
   /* Картинка на память: 1080×1350, рисуем сами. */
   const img = (svg) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.includes('xmlns=') ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"')); });
   async function card(v) {
-    const W = 1080, H = 1350, c = document.createElement('canvas'), x = c.getContext('2d'), rows = v.final.rows; c.width = W; c.height = H;
+    const W = 1080, H = 1350, c = document.createElement('canvas'), x = c.getContext('2d'), rows = v.final.rows.slice(0, 8); c.width = W; c.height = H;
     const D = '900 %px Dela, Golos, sans-serif', G = '600 %px Golos, sans-serif', font = (f, n) => { x.font = f.replace('%', n); };
     x.fillStyle = '#0f2d2b'; x.fillRect(0, 0, W, H); x.fillStyle = '#ffffff';
     for (let i = 0; i < 130; i++) { x.globalAlpha = .15 + (i % 5) / 9; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, 2 + i % 4, 0, 7); x.fill(); } x.globalAlpha = 1;

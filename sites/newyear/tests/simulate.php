@@ -133,6 +133,53 @@ foreach (Room::GAMES as $game => [, $min]) {
     }
     echo "ok $game\n";
 }
+// Большая комната: 60 учеников, ведущий не играет, кто-то опаздывает и выходит.
+foreach (Room::BIG as $game) {
+    foreach ([0, 3] as $teams) {
+        $s = Room::fresh(true);
+        $s['code'] = '1234';
+        $host = Room::join($s, 'Учитель', 0);
+        for ($i = 0; $i < 58; $i++) {
+            Room::join($s, "Ученик $i", $i % 10);
+        }
+        Room::teams($s, $teams);
+        Room::start($s, $game, array_map(fn ($i) => ['q' => "В$i", 'o' => ['да', 'нет', 'может']], range(0, 5)));
+        Room::join($s, 'Опоздал', 1);
+        Room::join($s, 'Опоздал 2', 1);
+        try {
+            Room::join($s, 'Лишний', 1);
+            throw new Exception('пустили 61-го');
+        } catch (Oops) {
+        }
+        if (in_array($host, $s['g']['order'], true) || count($s['g']['order']) !== 60) {
+            throw new Exception("$game: неверный состав большой комнаты");
+        }
+        for ($step = 0; $s['stage'] === 'game' && $step < 200; $step++) {
+            $s = json_decode(json_encode($s), true);
+            $seq = $s['g']['seq'];
+            foreach (Room::game($s)->need() as $id) {
+                Room::game($s)->act($id, answer(Room::view($s, $id), $id, $s['g']['order']));
+                if ($s['stage'] !== 'game' || $s['g']['seq'] !== $seq) {
+                    break;
+                }
+            }
+            if ($step === 2) {
+                Room::leave($s, 'p5');
+            }
+            if ($s['stage'] === 'game' && $s['g']['seq'] === $seq) {
+                Room::game($s)->advance();
+            }
+        }
+        if ($s['stage'] !== 'final' || count($s['final']['rows']) !== 60) {
+            throw new Exception("$game: большая комната не дошла до финала");
+        }
+        Room::evening($s);
+        if (count($s['final']['rows']) !== 59) {
+            throw new Exception("$game: ведущий попал в итоги");
+        }
+    }
+}
+echo "ok 60\n";
 foreach ($stat as $k => $x) {
     echo str_starts_with($k, 'win') ? "$k: " . json_encode($x) . "\n" : '';
 }

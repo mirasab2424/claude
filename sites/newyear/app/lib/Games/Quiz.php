@@ -49,7 +49,13 @@ class Quiz extends Game
         if (isset($this->g['ans'][$id])) {
             throw new Oops('Ответ уже принят.');
         }
-        $left = max(0, min(1, ($this->s['deadline'] - Room::now()) / max(1, $this->s['total'])));
+        $rest = $this->s['deadline'] - Room::now();
+        $total = $this->s['total'];
+        if ($this->big()) {
+            // Вопрос приходит на телефоны с разницей в несколько секунд: первые секунды стоят одинаково.
+            $total -= $this->g['round'] === 1 ? 10000 : 6000;
+        }
+        $left = max(0, min(1, $rest / max(1, $total)));
         $this->g['ans'][$id] = $i;
         $this->g['gain'][$id] = $i === $this->q()['a'] ? 100 + 10 * (int) round($left * 10) : 0;
         $this->done($id);
@@ -66,7 +72,7 @@ class Quiz extends Game
             foreach ($this->g['gain'] as $id => $n) {
                 $this->add($id, $n);
             }
-            $this->phase('reveal', 9);
+            $this->phase('reveal', $this->big() ? 12 : 9);
         } elseif ($this->g['round'] < $this->g['rounds']) {
             $this->next();
         } else {

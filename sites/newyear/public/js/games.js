@@ -23,7 +23,13 @@ const GAMES = {
 };
 /* Для двоих: первые идут ходами, поэтому телефон, который ждёт, спрашивает сервер чаще. */
 const DUELS = ['ships', 'four', 'safe', 'word'], DUO = [...DUELS, 'know', 'sync'];
-const whyNot = (g, n) => n < g.min ? `нужно от ${g.min} игроков` : n > (g.max || 8) ? 'только для двоих' : '';
+/* Большая комната: ведущий ведёт, остальные играют. Проверка та же, что в Room::BIG. */
+const BIG = ['quiz', 'emoji', 'own', 'number', 'sync', 'clock'], TEAMS = [['Красные', '#e8486a'], ['Жёлтые', '#ffd23f'], ['Зелёные', '#5cc08a'], ['Синие', '#58a9e0']];
+const topOf = (v, rows, id, n = 10) => { if (!v.big) return rows; const a = rows.slice(0, n), me = rows.slice(n).find((r) => id(r) === v.me); return me ? [...a, me] : a; };
+/* Среднее очков на человека: команды могут быть неравными. */
+const teamRows = (v, score) => TEAMS.slice(0, v.teams).map((t, i) => { const a = v.players.filter((p) => p.team === i && p.id in score); return { t: t[0], c: t[1], i, n: a.length ? Math.round(a.reduce((s, p) => s + score[p.id], 0) / a.length * 10) / 10 : 0 }; }).sort((a, b) => b.n - a.n);
+const teamList = (v, score) => html`<ul class="teams">${teamRows(v, score).map((t) => html`<li style="--c:${t.c}"><b>${t.t}</b><span>${String(t.n).replace('.', ',')}</span></li>`)}</ul>`;
+const whyNot = (g, n) => n < g.min ? `нужно от ${g.min} игроков` : g.max && n > g.max ? 'только для двоих' : '';
 const forWhom = (g) => g.max === 2 ? 'для двоих' : `от ${g.min} до 8 игроков`;
 const SOLO = {
   krokodil: { t: 'Крокодил', time: 'сколько захотите', tag: 'Команды', c: '#4b9e5f', i: 'words', s: 'Показываем или объясняем слова на время' },
@@ -43,9 +49,10 @@ const ROLES = {
 
 const P = (v, id) => v.players.find((p) => p.id === id) || { name: '?', toy: 0 };
 const who = (v, id, cls = '') => html`<span class="who ${cls}" style="--c:${toyColor(P(v, id).toy)}">${raw(toySvg(P(v, id).toy))}<b>${P(v, id).name}</b></span>`;
-const minis = (v, ids) => html`<span class="minis">${ids.map((id) => who(v, id, 'mini'))}</span>`;
+const minis = (v, ids) => v.big ? (ids.length ? html`<span class="heads">${ids.length} ${plural(ids.length, 'человек', 'человека', 'человек')}</span>` : '') : html`<span class="minis">${ids.map((id) => who(v, id, 'mini'))}</span>`;
 const by = (votes, x) => Object.keys(votes).filter((id) => votes[id] === x);
 const plus = (n) => n ? html`<em class="plus">+${n}</em>` : '';
+const place = (v) => { const a = v.order.filter((id) => !P(v, id).gone), n = a.filter((id) => v.score[id] > v.score[v.me]).length + 1; return html`<p class="rankline">Вы на <b>${n}</b>-м месте из ${a.length}</p>`; };
 const sent = (v, t = 'Принято', edit = '') => v.mine ? html`<p class="sent">${t}. ${v.done < v.need ? 'Ждём остальных' : ''} ${raw(edit)}</p>` : '';
 const pic = (id, cls = '') => id ? html`<canvas class="pic ${cls}" data-pic="${id}"></canvas>` : html`<div class="pic lost">Рисунок потерялся</div>`;
 const area = (name, ph, max, val = '') => html`<textarea name="${name}" rows="2" maxlength="${max}" placeholder="${ph}" aria-label="${ph}" enterkeyhint="done">${val}</textarea>`;
@@ -116,8 +123,8 @@ const R = {
   },
   sync(v) {
     const d = v.d, rev = v.phase === 'reveal', cnt = rev ? d.six.map((_, i) => by(d.ans, i).length) : [], ok = Math.max(0, ...cnt) > 1;
-    return html`<h1 class="q">${d.q}</h1><div class="opts six">${d.six.map((o, i) => html`<button type="button" class="opt ${rev ? (cnt[i] > 1 ? 'right' : cnt[i] ? 'chosen' : 'wrong') : ''}" data-act='${JSON.stringify({ i })}' aria-pressed="${d.my === i}" ${rev || !v.playing ? raw('disabled') : ''}><b>${o}</b>${rev && cnt[i] ? minis(v, by(d.ans, i)) : ''}</button>`)}</div>
-      ${rev ? html`<p class="verdict ${ok ? 'good' : ''}">${ok ? 'Совпали!' : 'Мысли разошлись'}</p>` : v.mine ? sent(v, 'Выбор сделан', 'Можно передумать.') : html`<p class="hint">Не сговаривайтесь и не подглядывайте!</p>`}`;
+    return html`<h1 class="q">${d.q}</h1><div class="opts six">${d.six.map((o, i) => html`<button type="button" class="opt ${rev ? ((v.big ? cnt[i] && cnt[i] === Math.max(...cnt) : cnt[i] > 1) ? 'right' : cnt[i] ? 'chosen' : 'wrong') : ''}" data-act='${JSON.stringify({ i })}' aria-pressed="${d.my === i}" ${rev || !v.playing ? raw('disabled') : ''}><b>${o}</b>${rev && cnt[i] ? minis(v, by(d.ans, i)) : ''}</button>`)}</div>
+      ${rev ? html`<p class="verdict ${ok ? 'good' : ''}">${v.big ? (v.playing ? `С вами совпали: ${d.gain[v.me] || 0}` : 'Вот как думает большинство') : ok ? 'Совпали!' : 'Мысли разошлись'}</p>` : v.mine ? sent(v, 'Выбор сделан', 'Можно передумать.') : html`<p class="hint">Не сговаривайтесь и не подглядывайте!</p>`}`;
   },
   own: (v) => html`${v.d.author === v.me ? html`<p class="hint">Вы автор: читайте вслух. ${v.phase === 'reveal' ? 'Самое время для истории!' : 'Ответ не выдавайте.'}</p>` : ''}${R.quiz(v)}`,
   emoji: (v) => R.quiz(v),
@@ -141,7 +148,7 @@ const R = {
   number(v) {
     const d = v.d;
     if (v.phase === 'ask') return html`<h1 class="q">${d.q}</h1>${v.playing ? html`<form data-send="n" data-auto class="numform"><input name="n" inputmode="numeric" pattern="[0-9 ]*" maxlength="15" autocomplete="off" placeholder="Ваше число" aria-label="Ваше число" value="${d.my ?? ''}"><span>${d.u}</span><button class="btn big">${v.mine ? 'Изменить' : 'Ответить'}</button></form>${sent(v, 'Записали')}` : waitTv(v, 'Пишите число на телефонах. Точно знать не обязательно.')}`;
-    const rows = Object.entries(d.ans).sort((a, b) => Math.abs(a[1] - d.a) - Math.abs(b[1] - d.a));
+    const rows = topOf(v, Object.entries(d.ans).sort((a, b) => Math.abs(a[1] - d.a) - Math.abs(b[1] - d.a)), (r) => r[0]);
     return html`<h2 class="q sm">${d.q}</h2><p class="huge">${fmt(d.a)} <small>${d.u}</small></p>${d.n ? html`<p class="note">${d.n}</p>` : ''}
       <ol class="rows">${rows.map(([id, n]) => html`<li>${who(v, id)}<span>${fmt(n)}</span>${plus(d.gain[id])}</li>`)}</ol>`;
   },
@@ -150,7 +157,7 @@ const R = {
     if (v.phase === 'run') return html`<h1 class="q">Остановите часы на <mark>${secs(d.target).replace(',00', '-й')}</mark> ${t === 20.27 ? 'секунды' : 'секунде'}</h1>
       <div class="face" data-face><i class="hand" data-hand></i><b data-num></b></div>
       ${v.playing ? (d.my === null ? html`<button type="button" class="btn stop" data-stop disabled>Приготовьтесь</button>` : html`<p class="sent">Часы остановлены. Сколько вышло, узнаем вместе.</p>`) : waitTv(v, 'Считайте про себя и жмите «Стоп» на телефоне')}`;
-    const rows = Object.entries(d.ans).sort((a, b) => Math.abs(a[1] - d.target) - Math.abs(b[1] - d.target));
+    const rows = topOf(v, Object.entries(d.ans).sort((a, b) => Math.abs(a[1] - d.target) - Math.abs(b[1] - d.target)), (r) => r[0]);
     return html`<h1 class="q">Нужно было <mark>${secs(d.target)}</mark></h1><ol class="rows">${rows.map(([id, ms]) => html`<li>${who(v, id)}<span>${secs(ms)} <small>${ms >= d.target ? '+' : '−'}${secs(Math.abs(ms - d.target))}</small></span>${plus(d.gain[id])}</li>`)}</ol>${rows.length ? '' : html`<p class="note">Никто не успел остановить часы.</p>`}`;
   },
   who(v) {

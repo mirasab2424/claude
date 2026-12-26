@@ -93,7 +93,7 @@ final class Api
             return ['links' => $links];
         }
         if ($a === 'create') {
-            $s = Room::fresh();
+            $s = Room::fresh(!empty($d['big']) && empty($d['tv']));
             $id = null;
             if (empty($d['tv'])) {
                 $id = Room::join($s, self::str($d, 'name'), (int) ($d['toy'] ?? 0));
@@ -135,7 +135,7 @@ final class Api
                 return true;
             }
             if ($a === 'host') {
-                $s['host'] = $id;
+                Room::claim($s, $id);
                 return true;
             }
             if ($s['host'] !== $id) {
@@ -153,6 +153,9 @@ final class Api
                         return false; // двойное нажатие не должно проскакивать две фазы
                     }
                     Room::game($s)->advance();
+                    return true;
+                case 'teams':
+                    Room::teams($s, (int) ($d['n'] ?? 0));
                     return true;
                 case 'pause':
                     Room::pause($s);

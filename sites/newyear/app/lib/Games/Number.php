@@ -43,9 +43,9 @@ class Number extends Game
             $a = $this->g['q'][$this->g['round'] - 1]['a'];
             $diff = array_map(fn ($n) => abs($n - $a), $this->g['ans']);
             asort($diff);
-            $rank = array_values(array_unique($diff));
+            $rank = $this->big() ? array_values($diff) : array_values(array_unique($diff));
             foreach ($diff as $id => $x) {
-                $gain = [3, 2, 1][array_search($x, $rank, true)] ?? 0;
+                $gain = $this->prize(array_search($x, $rank, true));
                 $gain += $x === 0 ? 2 : 0;
                 $this->g['gain'][$id] = $gain;
                 $this->add($id, $gain);

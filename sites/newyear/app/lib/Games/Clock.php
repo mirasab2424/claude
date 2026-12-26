@@ -20,9 +20,10 @@ final class Clock extends Game
         $t = $this->g['targets'][$this->g['round']++];
         $this->g['ans'] = $this->g['gain'] = [];
         $this->g['after'] = $t + 10000;
-        // 7 секунд до старта: все телефоны успевают узнать о раунде.
-        $this->phase('run', 7 + $this->g['after'] / 1000);
-        $this->g['t0'] = Room::now() + 7000;
+        // 7 секунд до старта (в большой комнате 13): все телефоны успевают узнать о раунде.
+        $lead = $this->big() ? 13 : 7;
+        $this->phase('run', $lead + $this->g['after'] / 1000);
+        $this->g['t0'] = Room::now() + $lead * 1000;
     }
 
     public function need(): array
@@ -52,7 +53,7 @@ final class Clock extends Game
             asort($diff);
             $i = 0;
             foreach ($diff as $id => $x) {
-                $gain = ([3, 2, 1][$i++] ?? 0) + ($x <= 200 ? 2 : 0);
+                $gain = $this->prize($i++) + ($x <= 200 ? 2 : 0);
                 $this->g['gain'][$id] = $gain;
                 $this->add($id, $gain);
             }
