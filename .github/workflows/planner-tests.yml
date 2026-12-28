@@ -1,0 +1,54 @@
+name: Planner tests
+
+# Проверки «Планирования жизни» (sites/planner). Ничего не выкладывает.
+
+on:
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - 'sites/planner/**'
+      - '.github/workflows/planner-tests.yml'
+  pull_request:
+    paths:
+      - 'sites/planner/**'
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sites/planner/server
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sites/planner/web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: sites/planner/web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
