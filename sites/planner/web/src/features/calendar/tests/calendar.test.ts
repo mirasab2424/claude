@@ -55,6 +55,47 @@ it('выбрать день задаче недели — не откладыв�
   expect(store.get('tasks', task.id)).toMatchObject({ horizon: 'day', date: '2027-01-07', moved_count: 0 })
 })
 
+it('несколько выбранных задач переносит разом: каждая со своим временем, отмена общая', async () => {
+  const early = await store.createTask({ title: 'Тест: раз', date: today(), start_time: '10:00' })
+  const late = await store.createTask({ title: 'Тест: два', date: today() })
+  const other = await store.createTask({ title: 'Тест: три', date: today() })
+  const { page } = await show('?view=week')
+  await page.get('[aria-label="Выбрать несколько задач"]').trigger('click')
+  for (const name of ['раз', 'два']) await page.findAll('.cal-chip__body').find(chip => chip.text().includes(name))!.trigger('click')
+  expect(page.get('.cal-bar').text()).toContain('Выбрано: 2')
+  await page.get('.cal-bar').findAll('button').find(button => button.text() === 'Перенести')!.trigger('click')
+  await page.findAll('.cal-quick button').find(button => button.text().startsWith('Завтра'))!.trigger('click')
+  await vi.waitFor(() => expect(useToast().toast.value?.text).toBe('Перенесены 2 задачи на 7 января'))
+  expect([early, late, other].map(task => [store.get('tasks', task.id)!.date, store.get('tasks', task.id)!.start_time]))
+    .toEqual([['2027-01-07', '10:00'], ['2027-01-07', null], ['2027-01-06', null]])
+  expect(page.find('.cal-bar').exists()).toBe(false)
+
+  useToast().undo()
+  await flushPromises()
+  expect([early, late].map(task => store.get('tasks', task.id)!.date)).toEqual(['2027-01-06', '2027-01-06'])
+})
+
+it('«Все» выбирает открытые задачи дня, удаление отменяется', async () => {
+  await store.createTasks([1, 2, 3].map(n => ({ title: `Тест: импорт ${n}`, date: today() })))
+  await store.createTask({ title: 'Тест: завтра', date: addDays(today(), 1) })
+  const { page } = await show('?view=day')
+  await page.get('[aria-label="Выбрать несколько задач"]').trigger('click')
+  await page.findAll('.cal-bar button').find(button => button.text() === 'Все 3')!.trigger('click')
+  await page.get('.cal-bar [aria-label="Удалить"]').trigger('click')
+  await vi.waitFor(() => expect(useToast().toast.value?.text).toBe('Удалено: 3'))
+  expect(store.tasks.map(task => task.title)).toEqual(['Тест: завтра'])
+  useToast().undo()
+  await vi.waitFor(() => expect(store.tasks).toHaveLength(4))
+})
+
+it('длину задачи меняют и стрелками', async () => {
+  const task = await store.createTask({ title: 'Тест: длина', date: today(), start_time: '10:00', duration_min: 30 })
+  const { page } = await show('?view=day')
+  await page.get('[aria-label="Длина: Тест: длина"]').trigger('keydown', { key: 'ArrowDown' })
+  await flushPromises()
+  expect(store.get('tasks', task.id)!.duration_min).toBe(45)
+})
+
 it('испорченная настройка часов не ломает календарь', () => {
   expect(readDayHours(null)).toEqual(DEFAULT_DAY_HOURS)
   expect(readDayHours({ awake: { start: '9', end: '25:00' }, work: [{ start: '10:00', end: '12:00' }, 'x'], routine_min: 'много' }))

@@ -92,3 +92,25 @@ it('собирает несделанное за прошлые дни, свеж
   ]
   expect(overdue(tasks, WED).map(task => task.id)).toEqual(['fresh', 'old'])
 })
+
+describe('дела через полночь', () => {
+  const trip = make('trip', { date: '2027-01-05', start_time: '20:00', duration_min: 40 * 60 })
+
+  it('занимают и следующие дни', () => {
+    // Со вторника 20:00 до четверга 12:00: среда занята целиком, в четверг — утро до работы.
+    expect(dayLoad(WED, [trip], settings, before)).toMatchObject({ planned: 600, overflow: [] })
+    expect(dayLoad('2027-01-07', [trip], settings, before).planned).toBe(120)
+    expect(dayLoad('2027-01-08', [trip], settings, before).planned).toBe(0)
+    expect(findSlot(WED, 30, [trip], settings, before)).toBeNull()
+  })
+
+  it('вытесняют то, что без времени', () => {
+    expect(dayLoad(WED, [trip, make('a', { duration_min: 60 })], settings, before).overflow.map(task => task.id)).toEqual(['a'])
+  })
+
+  it('не считаются хвостом, пока идут', () => {
+    const night = make('night', { date: '2027-01-05', start_time: '23:00', duration_min: 120 })
+    expect(overdue([night], WED, 30)).toEqual([])
+    expect(overdue([night], WED, 61)).toEqual([night])
+  })
+})
