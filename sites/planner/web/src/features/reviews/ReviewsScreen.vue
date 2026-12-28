@@ -8,6 +8,7 @@ import { closePlan, duePeriods, leftovers, type ClosePlan, type Leftover } from 
 import { conclusions, enoughData, LIMITS } from './logic/conclusions'
 import { inPeriod, localDay, nextPeriod, periodLabel, periodOf, prevPeriod, type Period } from './logic/period'
 import { periodStats, type Share } from './logic/stats'
+import type { HabitStats } from './logic/habits'
 import { count, minutes } from './logic/text'
 import type { Horizon, ReviewData, ReviewLike } from './logic/types'
 
@@ -79,7 +80,7 @@ const headline = computed(() => {
 const details = computed(() => {
   const s = stats.value
   if (!s.planned.length) return 'без плана'
-  const extra = s.done.filter((t) => !s.planned.includes(t)).length
+  const extra = s.extra.length
   const ahead = s.planned.length - s.due.length
   return [
     'сделано по плану',
@@ -90,15 +91,25 @@ const details = computed(() => {
   ].filter(Boolean).join(', ')
 })
 const timeLine = computed(() => {
-  const t = stats.value.time
-  return t.tasks.length
-    ? `По плану ${minutes(t.planMin)}, на деле ${minutes(t.factMin)} (${count(t.tasks.length, 'дело', 'дела', 'дел')} с замером).`
-    : null
+  const { time: t, focus } = stats.value
+  return [
+    focus.min >= 1 ? `Записано времени: ${minutes(Math.round(focus.min))}.` : '',
+    t.tasks.length ? `Где есть и план, и замер (${count(t.tasks.length, 'дело', 'дела', 'дел')}): план ${minutes(t.planMin)}, на деле ${minutes(t.factMin)}.` : '',
+  ].filter(Boolean).join(' ')
 })
+const matchLine = computed(() => {
+  const m = stats.value.match
+  return m.planned ? `Из принятого плана дня сделано в свой день: ${m.done} из ${m.planned}.` : null
+})
+// За неделю — против цели; дольше — сколько раз и сколько недель с целью. Пропуски не показываем.
+const habitValue = (h: HabitStats) =>
+  period.value.kind === 'week'
+    ? `${h.count} из ${h.goal}`
+    : `${count(h.count, 'раз', 'раза', 'раз')}${h.weeksReached ? `, ${count(h.weeksReached, 'неделя', 'недели', 'недель')} с целью` : ''}`
 // Полоса — сделанное против запланированного; без плана полосы нет, только число.
 const shareValue = (s: Share) => {
   const main = s.planned ? `${s.plannedDone} из ${s.planned}` : String(s.done)
-  return s.spentKnown ? `${main} · ${minutes(s.spentMin)}` : main
+  return s.spentMin >= 1 ? `${main} · ${minutes(Math.round(s.spentMin))}` : main
 }
 </script>
 
@@ -133,6 +144,7 @@ const shareValue = (s: Share) => {
       <p class="hero num">{{ headline }}</p>
       <p class="muted">{{ details }}</p>
       <p v-if="timeLine" class="muted">{{ timeLine }}</p>
+      <p v-if="matchLine" class="muted">{{ matchLine }}</p>
     </div>
     <EmptyState v-else title="Здесь пока пусто" text="Итоги считаются сами. Отметьте на «Сегодня» первое сделанное дело, и здесь появятся цифры." />
 
@@ -164,7 +176,31 @@ const shareValue = (s: Share) => {
       />
     </div>
 
-    <slot name="habits" :period="period" :today="today" />
+    <div v-if="period.kind !== 'day' && stats.habits.length" class="block">
+      <h2>Привычки</h2>
+      <MeterRow
+        v-for="h in stats.habits"
+        :key="h.series"
+        :label="h.task.title"
+        :value="habitValue(h)"
+        :part="period.kind === 'week' ? Math.min(1, h.count / h.goal) : null"
+        :style="colorOf(h.task.area_id)"
+        clickable
+        @open="emit('openTask', h.task.id)"
+      />
+    </div>
+
+    <div v-if="stats.tried.length" class="block">
+      <h2>Попробовали новое</h2>
+      <ul class="plain">
+        <li v-for="t in stats.tried" :key="t.key">
+          <component :is="t.taskId ? 'button' : 'div'" class="comment" @click="t.taskId && emit('openTask', t.taskId)">
+            <span>{{ t.title }}</span>
+            <span class="muted">{{ t.outcome }}<template v-if="t.rating"> · {{ t.rating }} из 5</template></span>
+          </component>
+        </li>
+      </ul>
+    </div>
 
     <div v-if="shares.length && stats.due.length + stats.done.length >= LIMITS.group" class="block">
       <div class="row">

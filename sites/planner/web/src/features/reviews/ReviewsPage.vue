@@ -2,7 +2,9 @@
 import { computed } from 'vue'
 import { useStore } from '@/core/store'
 import { useNow, useToast, useUi } from '@/ui'
-import HabitTotals from '@/features/wishes/HabitTotals.vue'
+import { localDay } from '@/core/dates'
+import { readWishes } from '@/features/wishes/logic/wishes'
+import { readPlanned } from './planned'
 import ReviewsScreen from './ReviewsScreen.vue'
 import type { ClosePlan } from './logic/close'
 import type { ReviewData, ReviewLike } from './logic/types'
@@ -24,6 +26,13 @@ const data = computed<ReviewData>(() => {
     comments: store.comments,
     areas: store.areas,
     reviews: store.reviews,
+    logs: store.timeLogs.flatMap((l) =>
+      l.duration_sec === null ? [] : [{ task_id: l.task_id, day: localDay(l.started_at), min: l.duration_sec / 60 }]),
+    habits: store.settings.filter((s) => s.key.startsWith('habit:')).map((s) => s.key.slice('habit:'.length)),
+    ideas: readWishes(store.settings).map((w) => ({
+      ...w, visited: store.visits.filter((v) => v.place_id === w.place_id).map((v) => v.date).filter((d) => d >= w.added).sort()[0] ?? null,
+    })),
+    plans: readPlanned(store.settings),
   }
 })
 
@@ -35,7 +44,5 @@ const update = (review: ReviewLike, patch: { rating: number | null }) => void st
 </script>
 
 <template>
-  <ReviewsScreen :data="data" :now="now" @close="close" @update="update" @open-task="openTask">
-    <template #habits="{ period, today }"><HabitTotals :period="period" :today="today" /></template>
-  </ReviewsScreen>
+  <ReviewsScreen :data="data" :now="now" @close="close" @update="update" @open-task="openTask" />
 </template>
