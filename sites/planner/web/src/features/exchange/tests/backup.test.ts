@@ -5,7 +5,7 @@ import { db } from '@/core/db'
 import { defaultAreaOps, testDataOps } from '@/core/seed'
 import { allRecords, clearLocal, useStore } from '@/core/store'
 import { TABLES } from '@/core/schema'
-import { makeBackup, planRestore } from '../backup'
+import { backupAge, makeBackup, planRestore } from '../backup'
 import ExchangePanel from '../ExchangePanel.vue'
 
 const store = useStore()
@@ -55,4 +55,11 @@ it('панель открывает оба вида файлов одной кн
   const w = mount(ExchangePanel, { global: { stubs: { AppSheet: true } } })
   expect(w.find('input[type=file]').attributes('accept')).toContain('.ics')
   expect(w.text()).toContain('Скачать копию')
+})
+
+it('напоминает о новой копии только через месяц', () => {
+  const now = Date.parse('2026-12-28T10:00:00Z')
+  expect(backupAge(null, now)).toBeNull()
+  expect(backupAge('2026-12-20T10:00:00Z', now)).toMatchObject({ old: false })
+  expect(backupAge('2026-11-20T10:00:00Z', now)!.text).toContain('пора скачать новую')
 })
