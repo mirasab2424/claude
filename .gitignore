@@ -40,3 +40,9 @@ __pycache__/
 /sites/kostobe/app/storage
 /sites/newyear/app/storage
 /sites/newyear/dist
+/sites/planner/web/node_modules
+/sites/planner/web/dist
+/sites/planner/web/dev-dist
+/sites/planner/server/vendor
+/sites/planner/dist
+/sites/planner/web/dist-demo
