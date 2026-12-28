@@ -14,7 +14,7 @@ export const EXTRA_MIN = 180
 /** Доля свободного времени, которую не занимаем необязательным: день редко идёт по плану. */
 const SPARE_SHARE = 0.25
 
-const isExtra = (item: Candidate) => item.kind === 'week' || item.kind === 'idea' || item.kind === 'goal'
+const isExtra = (item: Candidate) => item.kind === 'week' || item.kind === 'habit' || item.kind === 'idea' || item.kind === 'goal'
 export const byScore = (a: Candidate, b: Candidate) => b.score - a.score || a.task.sort - b.task.sort || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
 
 interface Layout { placed: Map<string, number>; out: Candidate[]; left: number }
@@ -67,7 +67,7 @@ export function planDay(input: PlanInput): Plan {
 
   // 2. Чем можно дополнить день.
   if (isToday) flexible.push(...candidates.overdue(date).filter(item => item.key !== active?.id && !kept.has(item.key)))
-  const extras = [...candidates.week(date), ...candidates.ideas(date)].filter(item => item.task.id !== active?.id)
+  const extras = [...candidates.week(date), ...candidates.habits(date), ...candidates.ideas(date)].filter(item => item.task.id !== active?.id)
   // День выбран другой задаче: из недели выпадает то, что человек уже отложил.
   const pool = [...flexible, ...extras, ...candidates.goals(date, [...flexible, ...extras])]
     .filter(item => !(isExtra(item) && dropped.has(item.key) && !pinned.has(item.key)))
@@ -120,12 +120,13 @@ export function planDay(input: PlanInput): Plan {
 
   // 4. Важному не хватило места: смотрим, какое назначенное, но менее важное дело уступит.
   let layout = lay(fixed)
+  const weight = (one: Fixed) => candidates.make(one.task, 'own', date).score
   const released: { item: Fixed; reason: string }[] = []
   const release = (blocked: (one: Layout) => boolean, below: number, reason: string) => {
     if (!blocked(layout)) return
     const weak = fixed
       .filter(one => !one.task.repeat_of && !kept.has(one.task.id) && one.start !== null && one.start > now.minutes * Number(isToday) && RANK[one.task.importance] > below)
-      .sort((a, b) => RANK[b.task.importance] - RANK[a.task.importance] || a.duration - b.duration)
+      .sort((a, b) => RANK[b.task.importance] - RANK[a.task.importance] || weight(a) - weight(b) || a.duration - b.duration)
     const gone: Fixed[] = []
     for (const one of weak) {
       gone.push(one)
@@ -158,7 +159,8 @@ export function planDay(input: PlanInput): Plan {
     else {
       const usual = item.kind !== 'late' && item.kind !== 'clash' && !isAuto(item.task, auto) && item.preferred === start
       const shifted = item.kind === 'own' && isAuto(item.task, auto)
-      plan.items.push({ ...item, date, start: time, reason: shifted ? `Сдвинулось с ${item.task.start_time}` : usual ? `${item.reason}, в привычное время` : item.reason })
+      const back = shifted && candidates.home(item.task, date) === time
+      plan.items.push({ ...item, date, start: time, reason: back ? 'Возвращается на обычное время' : shifted ? `Сдвинулось с ${item.task.start_time}` : usual ? `${item.reason}, в привычное время` : item.reason })
     }
   }
   plan.standing.sort((a, b) => (a.start ?? '99').localeCompare(b.start ?? '99'))

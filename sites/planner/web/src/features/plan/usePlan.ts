@@ -30,8 +30,8 @@ export function usePlan(scope: Ref<Scope>, date: Ref<IsoDate>) {
   const plan = computed(() => {
     const timer = store.runningTimer
     return buildPlan({
-      scope: scope.value, date: date.value, tasks: store.tasks, logs: store.timeLogs, settings: hours.value, now: now.value, occurrences,
-      auto: memory.value.auto,
+      scope: scope.value, date: date.value, tasks: store.tasks, logs: store.timeLogs, prefs: store.settings, settings: hours.value, now: now.value, occurrences,
+      auto: memory.value.auto, home: memory.value.home,
       running: timer && { taskId: timer.task_id, elapsedMin: Math.max(0, Math.floor((clock.value.getTime() - Date.parse(timer.started_at)) / 60_000)) },
       dropped: edits.dropped, kept: edits.kept, pinned: edits.pinned,
     })
