@@ -215,6 +215,14 @@ describe('решения человека', () => {
     expect(after.items).toHaveLength(4)
   })
 
+  it('своё время: ставится точно, занятое — рядом, принятое дальше не двигается', () => {
+    const tasks = [make('a', { duration_min: 30 }), make('fixed', { start_time: '20:00', duration_min: 60 })]
+    const pin = (start: string) => plan(tasks, { pinned: new Map([['a', { date: WED, start, exact: true }]]) }).items[0]
+    expect(pin('18:40')).toMatchObject({ start: '18:40', chosen: true, reason: 'Время выбрали вы' })
+    expect(pin('20:30')).toMatchObject({ start: '21:15', reason: 'В 20:30 не помещается, это ближайшее время' })
+    expect(pin('20:30')!.chosen).toBeUndefined()
+  })
+
   it('«оставить» убирает дело из советов', () => {
     const p = plan([make('a', { duration_min: 600 })], { kept: new Set(['a']) })
     expect(p.giveUp).toEqual([])

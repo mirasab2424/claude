@@ -6,6 +6,9 @@ import type { EstimateSource } from './estimate'
 
 export type Scope = 'day' | 'week'
 
+/** exact — человек сам указал час, а не просто заменил одно дело другим. */
+export interface Pin { date: IsoDate; start: ClockTime | null; exact?: boolean }
+
 export interface PlanInput {
   scope: Scope
   /** Для недели — любой её день. */
@@ -27,8 +30,8 @@ export interface PlanInput {
   dropped?: ReadonlySet<string>
   /** «Оставить как есть»: не трогать и не советовать перенос. */
   kept?: ReadonlySet<string>
-  /** Выбранное человеком при замене: ключ кандидата → куда поставить. */
-  pinned?: ReadonlyMap<string, { date: IsoDate; start: ClockTime | null }>
+  /** Выбранное человеком: ключ кандидата → куда поставить. */
+  pinned?: ReadonlyMap<string, Pin>
 }
 
 /** habit — лишний раз ради нормы недели; late — время прошло; own — задача этого дня; idea — без даты; goal — новый шаг к цели. */
@@ -51,6 +54,8 @@ export interface Candidate {
 export interface PlanItem extends Candidate {
   date: IsoDate
   start: ClockTime | null
+  /** Час выбрал человек: после принятия планировщик его не двигает. */
+  chosen?: boolean
 }
 
 export type GiveUpAction =

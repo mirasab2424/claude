@@ -57,6 +57,11 @@ export async function applyPlan(items: PlanItem[], giveUps: GiveUp[], remember: 
     if (!item.start) return
     const key = item.step ? ops[i]!.id : autoKey(item.task)
     const { repeat_rule, start_time } = item.task
+    if (item.chosen) {
+      delete home[key]
+      delete auto[key]
+      return
+    }
     // Повтор вернулся на обычное время: оно снова назначено человеком.
     if (!item.step && home[key]?.time === item.start) {
       delete home[key]

@@ -7,7 +7,7 @@ import type { ClockTime, IsoDate } from '@/features/calendar/logic/types'
 import { occurrences } from '@/features/capture/repeat'
 import { useNow } from '@/ui'
 import { applyPlan, DAY_PLAN_KEY, readMemory } from './apply'
-import { buildPlan, type Candidate, type GiveUp, type PlanItem, type Scope } from './logic'
+import { buildPlan, type Candidate, type GiveUp, type Pin, type PlanItem, type Scope } from './logic'
 
 /** Живое предложение: пересчитывается, когда меняются задачи, время или решения человека. */
 export function usePlan(scope: Ref<Scope>, date: Ref<IsoDate>) {
@@ -17,7 +17,7 @@ export function usePlan(scope: Ref<Scope>, date: Ref<IsoDate>) {
   const now = computed(() => ({ date: localDay(clock.value), minutes: minutesOf(clock.value) }))
   const memory = computed(() => readMemory(store.setting<unknown>(DAY_PLAN_KEY, null)))
 
-  const edits = reactive({ dropped: new Set<string>(), kept: new Set<string>(), pinned: new Map<string, { date: IsoDate; start: ClockTime | null }>() })
+  const edits = reactive({ dropped: new Set<string>(), kept: new Set<string>(), pinned: new Map<string, Pin>() })
   function reset() {
     edits.dropped.clear()
     edits.kept.clear()
@@ -54,6 +54,8 @@ export function usePlan(scope: Ref<Scope>, date: Ref<IsoDate>) {
     },
     restore: (key: string) => void edits.dropped.delete(key),
     keep: (key: string) => void edits.kept.add(key),
+    /** Поставить на свой час. Если он занят, возьмём ближайший свободный. */
+    retime: (item: PlanItem, start: ClockTime) => void edits.pinned.set(item.key, { date: item.date, start, exact: true }),
     swap(item: PlanItem, other: Candidate) {
       edits.pinned.delete(item.key)
       edits.dropped.add(item.key)
