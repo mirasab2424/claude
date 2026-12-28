@@ -9,11 +9,11 @@
 .cal-top { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: center; justify-content: space-between; }
 .cal-tabs { display: flex; flex: 1 1 300px; max-width: 420px; padding: 3px; border-radius: var(--r-m); background: var(--surface-2); }
 .cal .cal-tabs button { flex: 1; min-height: var(--tap); padding: 0 var(--s2); border-radius: 11px; font-size: var(--text-s); font-weight: 550; text-align: center; color: var(--ink-2); }
-.cal .cal-tabs button[aria-pressed='true'] { background: var(--surface); color: var(--ink); }
+.cal .cal-tabs button[aria-pressed='true'] { background: var(--raised); color: var(--ink); box-shadow: 0 1px 3px #0000002e; }
 .cal-nav { display: flex; align-items: center; flex: 1 1 320px; }
 .cal-nav h2 { flex: 1; text-align: center; font-size: 1.75rem; }
 .cal-setup { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: var(--r-m); background: var(--surface-2); font-size: var(--text-s); }
-.cal-setup .btn { background: var(--surface); }
+.cal-setup .btn { background: var(--raised); }
 
 .cal-panel { display: grid; gap: var(--s2); align-content: start; padding: var(--s3); border: 1px solid transparent; border-radius: var(--r-m); background: var(--surface); }
 .cal-panel > header { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
@@ -30,7 +30,7 @@
 .cal .is-done .cal-chip__title, .cal .cal-goal__step.is-done span, .cal .cal-cell__task.is-done span, .cal .is-done.cal-monthcard__goal { text-decoration: line-through; color: var(--ink-3); }
 .cal-row { border-radius: var(--r-m); }
 .cal-row .task { padding-right: 0; }
-.cal-row__more { display: flex; flex-wrap: wrap; gap: 0 var(--s3); padding: 0 0 var(--s2) 54px; font-size: var(--text-xs); color: var(--ink-2); }
+.cal-row__more { display: flex; flex-wrap: wrap; gap: 0 var(--s3); padding: 0 0 var(--s2) 58px; font-size: var(--text-xs); color: var(--ink-2); }
 
 .cal-load { display: grid; gap: var(--s1); }
 .cal-load__track { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }

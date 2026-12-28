@@ -201,6 +201,7 @@ const shareValue = (s: Share) => {
 .switcher, .row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
 .switcher { margin-top: var(--s3); }
 h1 { font-size: var(--title-m); text-align: center; }
+@media (max-width: 480px) { h1 { font-size: 1.75rem; } .switcher { gap: 0; } }
 h1::first-letter { text-transform: uppercase; }
 .block { padding: var(--s4); border-radius: var(--r-l); background: var(--surface); display: grid; gap: var(--s3); }
 .breakdown { width: 200px; }

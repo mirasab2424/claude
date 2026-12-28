@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { arcPath, arcPoint, dayShare } from './dayArc'
 import { toMinutes, toTime } from './dates'
 import { areaVars } from './labels'
@@ -12,6 +12,7 @@ const props = withDefaults(defineProps<{ items: ArcItem[]; now: number | null; d
 })
 const emit = defineEmits<{ open: [id: string] }>()
 
+const glow = useId()
 const host = ref<HTMLElement>()
 const width = ref(360)
 let ro: ResizeObserver | undefined
@@ -40,14 +41,15 @@ const ticks = computed(() =>
 <template>
   <div ref="host" class="arc" :style="{ height: `${box.height}px` }">
     <svg :width="box.width" :height="box.height" role="group" aria-label="Задачи дня по времени">
+      <radialGradient :id="glow"><stop class="glow-in" offset="0" /><stop class="glow-out" offset="1" /></radialGradient>
       <path class="track" :d="arcPath(0, 1, box)" />
-      <path v-if="sun > 0" class="gone" :d="arcPath(0, sun, box)" />
+      <path v-if="sun > 0" class="gone" pathLength="1" :d="arcPath(0, sun, box)" />
       <g v-for="b in beads" :key="b.id" class="bead" :class="{ done: b.done }" :style="areaVars(b.color)" role="button" tabindex="0"
         :aria-label="`${b.start_time.slice(0, 5)}, ${b.title}`" @click="emit('open', b.id)" @keydown.enter="emit('open', b.id)">
         <title>{{ b.start_time.slice(0, 5) }} {{ b.title }}</title>
         <path class="hit" :d="b.path" /><path class="edge" :d="b.path" /><path class="color" :d="b.path" />
       </g>
-      <g v-if="now !== null" class="sun" :transform="`translate(${sunAt.x} ${sunAt.y})`"><circle class="halo" r="17" /><circle class="disc" r="10" /></g>
+      <g v-if="now !== null" class="sun" :transform="`translate(${sunAt.x} ${sunAt.y})`"><circle class="glow" r="96" :fill="`url(#${glow})`" /><circle class="halo" r="17" /><circle class="disc" r="10" /></g>
       <text v-for="t in ticks" :key="t.s" class="num" :x="t.p.x" :y="box.height - 1" :text-anchor="t.s ? 'end' : 'start'" :dx="t.s ? 14 : -14">{{ t.label }}</text>
     </svg>
     <div class="inside"><slot /></div>
@@ -67,7 +69,13 @@ path { fill: none; stroke-linecap: round; }
 .bead:focus-visible { outline: none; }
 .bead:focus-visible .edge { stroke: var(--focus); stroke-width: 19; }
 .done .color { stroke: var(--area-soft); }
+.gone { stroke-dasharray: 1; animation: draw 700ms var(--ease); }
 .sun { pointer-events: none; }
+.sun circle { animation: rise 500ms 250ms var(--spring) backwards; }
+.glow-in { stop-color: var(--sun); stop-opacity: 0.55; }
+.glow-out { stop-color: var(--sun); stop-opacity: 0; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes rise { from { transform: scale(0); } }
 .disc { fill: var(--sun); stroke: var(--sky-ink, var(--ink)); stroke-width: 2.5; }
 .halo { fill: var(--sun); opacity: 0.45; }
 text { fill: currentColor; font-size: 1rem; font-weight: 600; opacity: 0.8; }

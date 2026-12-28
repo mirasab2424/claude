@@ -121,13 +121,13 @@ async function move(tasks: TaskView[], to: string) {
             <h2>{{ s.title }}</h2>
             <AppButton v-if="s.key === 'overdue'" kind="quiet" small @click="move(s.tasks.filter((t) => t.status === 'open'), today)">Все на сегодня</AppButton>
           </div>
-          <ul>
-            <li v-for="t in s.tasks" :key="t.id">
+          <TransitionGroup tag="ul" name="row">
+            <li v-for="t in s.tasks" :key="t.id" class="row">
               <TaskRow :task="t" :today="today" :area="area(t)" :place="t.place_id ? places.get(t.place_id) : null" :show-date="s.key === 'overdue'" :late="isLate(t)" can-move
                 @toggle="toggle(t)" @open="openTask(t.id)" @move="move([t], addDays(today > day ? today : day, 1))" />
               <RateStrip v-if="justDone === t.id" :task-id="t.id" @close="justDone = null" />
             </li>
-          </ul>
+          </TransitionGroup>
         </section>
 
         <EmptyState v-if="empty" :title="isToday ? 'На сегодня ничего нет' : 'День свободен'" text="Запишите одно дело. Дату и остальное можно добавить потом.">
@@ -167,11 +167,12 @@ async function move(tasks: TaskView[], to: string) {
 </template>
 
 <style scoped>
-.sky { --sky-ink: light-dark(#1a181e, #fdf6f0); color: var(--sky-ink); padding: env(safe-area-inset-top) var(--gutter) var(--s3); }
-.dawn { background: linear-gradient(var(--sky-dawn), var(--sky-dawn-2)); }
-.day { background: linear-gradient(var(--sky-day), var(--sky-day-2)); }
-.evening { background: linear-gradient(var(--sky-evening), var(--sky-evening-2)); }
-.night { --sky-ink: #f6f2ff; --sun: #ffe9b8; background: linear-gradient(var(--sky-night), var(--sky-night-2)); }
+.sky { overflow: clip; border-radius: 0 0 var(--r-l) var(--r-l); transition: background-color var(--slow); --sky-ink: light-dark(#1a181e, #fdf6f0); color: var(--sky-ink); padding: env(safe-area-inset-top) var(--gutter) var(--s3); }
+.dawn { background: var(--sky-dawn) linear-gradient(var(--sky-dawn), var(--sky-dawn-2)); }
+.day { background: var(--sky-day) linear-gradient(var(--sky-day), var(--sky-day-2)); }
+.evening { background: var(--sky-evening) linear-gradient(var(--sky-evening), var(--sky-evening-2)); }
+.night { --sky-ink: #f6f2ff; --action: #f6f2ff; --on-action: #1a181e; --sun: #ffe9b8; background: var(--stars), linear-gradient(var(--sky-night), var(--sky-night-2)); background-color: var(--sky-night);
+  --stars: radial-gradient(1.5px 1.5px at 12% 22%, #fffc, #0000), radial-gradient(1px 1px at 27% 9%, #fffa, #0000), radial-gradient(1.5px 1.5px at 44% 16%, #fff9, #0000), radial-gradient(1px 1px at 63% 7%, #fffc, #0000), radial-gradient(1.5px 1.5px at 78% 19%, #fffb, #0000), radial-gradient(1px 1px at 91% 33%, #fff9, #0000), radial-gradient(1px 1px at 7% 52%, #fff8, #0000); }
 .top { display: flex; align-items: center; margin: 0 -10px; padding-top: 6px; }
 .back { min-height: var(--tap); display: inline-flex; align-items: center; padding: 0 4px; font-weight: 600; }
 button.back { text-decoration: underline; text-underline-offset: 4px; }
@@ -197,7 +198,10 @@ h1 .month { margin-top: 6px; }
 .head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: var(--s2); }
 .overdue h2 { color: var(--accent); }
 .list { display: grid; align-content: start; gap: var(--s5); }
-ul { display: grid; gap: 6px; }
+ul { position: relative; display: grid; gap: 6px; }
+.row-move, .row-enter-active, .row-leave-active { transition: transform var(--slow) var(--ease), opacity var(--fast); }
+.row-enter-from, .row-leave-to { opacity: 0; transform: translateX(24px); }
+.row-leave-active { position: absolute; inset-inline: 0; }
 .add { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 52px; padding: 0 17px; border: 1.5px dashed var(--ink-3); border-radius: var(--r-m); color: var(--ink-2); font-weight: 550; }
 .add:hover { background: var(--surface); }
 summary { min-height: var(--tap); display: flex; align-items: center; gap: var(--s2); cursor: pointer; font: 700 var(--title-s)/1 var(--font-display); }

@@ -9,7 +9,9 @@ const route = useRoute()
 <template>
   <RouterView v-if="route.meta.open" />
   <AppShell v-else>
-    <RouterView />
+    <RouterView v-slot="{ Component }">
+      <component :is="Component" :key="route.name" class="page-in" />
+    </RouterView>
     <template #overlays><CaptureHost /></template>
   </AppShell>
 </template>
