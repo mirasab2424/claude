@@ -11,6 +11,7 @@ import { readIcs, type IcsFile } from './fromIcs'
 import ImportSheet from './ImportSheet.vue'
 import RestoreSheet from './RestoreSheet.vue'
 import { exportable, toIcs } from './toIcs'
+import { icsFromZip, isZip } from './zip'
 
 const store = useStore()
 const { show } = useToast()
@@ -28,7 +29,8 @@ async function open(e: Event) {
   if (file.size > MAX_FILE) return show('Файл больше 30 МБ, такой мы не откроем')
   busy.value = true
   try {
-    const text = await file.text()
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    const text = isZip(bytes) ? (await icsFromZip(bytes)).join('\n') : new TextDecoder().decode(bytes)
     // Сначала забираем свежее с сервера, чтобы сравнивать с тем, что есть на всех устройствах.
     if (!DEMO) await syncNow()
     if (text.trimStart().startsWith('{')) backup.value = planRestore(text)
@@ -63,14 +65,14 @@ async function saveBackup() {
 <template>
   <section>
     <h2>Google и Samsung Календарь</h2>
-    <p class="hint">Перенос через файл .ics. Перед загрузкой покажем список, а тот же файл второй раз дублей не создаст.</p>
+    <p class="hint">Перенос через файл. Перед загрузкой покажем список, а тот же файл второй раз дублей не создаст.</p>
     <div class="buttons">
       <AppButton :disabled="busy" @click="input?.click()">Загрузить из файла</AppButton>
       <AppButton @click="exporting = true">Выгрузить в файл</AppButton>
     </div>
     <details>
       <summary>Где взять файл</summary>
-      <p>Google Календарь на компьютере: Настройки, «Импорт и экспорт», «Экспорт». Скачается архив, распакуйте его и выберите здесь файл .ics.</p>
+      <p>Google Календарь на компьютере: Настройки, «Импорт и экспорт», «Экспорт». Скачается архив: выберите его здесь целиком, распаковывать не нужно.</p>
       <p>Если в Samsung Календаре подключён аккаунт Google, его события есть в том же файле.</p>
     </details>
   </section>
@@ -84,7 +86,7 @@ async function saveBackup() {
     </div>
   </section>
 
-  <input ref="input" type="file" hidden accept=".ics,.json,text/calendar,application/json" @change="open" />
+  <input ref="input" type="file" hidden accept=".ics,.zip,.json,text/calendar,application/zip,application/json" @change="open" />
   <ImportSheet :file="calendar" @close="calendar = null" />
   <RestoreSheet :plan="backup" @close="backup = null" />
 
