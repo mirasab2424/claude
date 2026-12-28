@@ -288,7 +288,7 @@ watch(text, (v) => { if (v) lastAdded.value = null })
 .title { flex-basis: 100%; font-weight: 600; overflow-wrap: anywhere; }
 .chip, .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 12px; font-size: var(--text-s); font-weight: 550; }
 .chip { background: var(--accent-soft); color: var(--accent); }
-.pill { border: 1px solid var(--line); }
+.pill { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--line); }
 .ready { display: grid; gap: var(--s2); }
 h3 { display: flex; align-items: center; justify-content: space-between; margin: 0; font: 600 var(--text-s)/1.3 var(--font); color: var(--ink-2); }
 .link { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; font-size: var(--text-s); font-weight: 600; color: var(--ink-2); }
