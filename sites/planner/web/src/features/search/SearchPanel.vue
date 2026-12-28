@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarDays, ChartNoAxesColumn, Keyboard, MapPin, Lightbulb, MapPinned, Play, Plus, Settings, Sprout, Sun, CircleQuestionMark } from '@lucide/vue'
+import { CalendarDays, ChartNoAxesColumn, Keyboard, Lightbulb, MapPin, MapPinned, Play, Plus, Settings, Sun, CircleHelp, Sprout } from '@lucide/vue'
 import { computed, nextTick, onMounted, ref, watch, type Component } from 'vue'
 import { useRouter } from 'vue-router'
 import { today } from '@/core/dates'
@@ -31,16 +31,19 @@ const LIMIT = 50
 const hits = computed(() => result.value.hits.slice(0, LIMIT))
 
 const keyboard = matchMedia('(hover: hover)').matches
-const ALL: { label: string; hint: string; also: string; icon: Component; action: Action | `/${string}` }[] = [
+/** Экраны без своей клавиши. */
+const PAGES = { wishes: '/wishes', settings: '/settings', guide: '/help' }
+type Page = keyof typeof PAGES
+const ALL: { label: string; hint: string; also: string; icon: Component; action: Action | Page }[] = [
   { label: 'Новая задача', hint: 'N', also: 'добавить создать дело', icon: Plus, action: 'new' },
   { label: 'Начать следующее дело', hint: 'F', also: 'фокус таймер', icon: Play, action: 'focus' },
   { label: 'Сегодня', hint: '1', also: 'день открыть', icon: Sun, action: 'today' },
   { label: 'Календарь', hint: '2', also: 'неделя месяц открыть', icon: CalendarDays, action: 'calendar' },
   { label: 'Карта', hint: '3', also: 'места открыть', icon: MapPinned, action: 'map' },
   { label: 'Итоги', hint: '4', also: 'обзор выводы открыть', icon: ChartNoAxesColumn, action: 'reviews' },
-  { label: 'Привычки и идеи', hint: '', also: 'привычка идея попробовать желания открыть', icon: Sprout, action: '/wishes' },
-  { label: 'Настройки', hint: '', also: 'тема устройства выход открыть', icon: Settings, action: '/settings' },
-  { label: 'Помощь', hint: '', also: 'справка как подсказка открыть', icon: CircleQuestionMark, action: '/help' },
+  { label: 'Привычки и идеи', hint: '', also: 'попробовать привычка идея желания открыть', icon: Sprout, action: 'wishes' },
+  { label: 'Настройки', hint: '', also: 'тема устройства выход открыть', icon: Settings, action: 'settings' },
+  { label: 'Как всё устроено', hint: '', also: 'помощь справка подсказка', icon: CircleHelp, action: 'guide' },
   { label: 'Горячие клавиши', hint: '?', also: 'помощь подсказка', icon: Keyboard, action: 'help' },
 ]
 const COMMANDS = ALL.filter((c) => keyboard || c.action !== 'help')
@@ -96,8 +99,8 @@ async function start(task: Task) {
   await nextTick()
   void startFocus(task.id)
 }
-function run(action: Action | `/${string}`) {
-  if (action.startsWith('/')) { emit('close'); void router.push(action) } else emit('act', action as Action)
+function run(action: Action | Page) {
+  if (action in PAGES) { emit('close'); void router.push(PAGES[action as Page]) } else emit('act', action as Action)
 }
 function create() {
   emit('close')

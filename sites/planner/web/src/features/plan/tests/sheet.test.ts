@@ -100,8 +100,24 @@ it('убранная идея не возвращается при следую�
   expect((await show('2027-01-07')).text()).toContain('Идея')
 })
 
+it('сдвинутый сегодня повтор завтра возвращается на своё время', async () => {
+  const run = await store.createTask({ title: 'Бег', date: WED, start_time: '07:30', duration_min: 30, repeat_rule: 'FREQ=DAILY' })
+  await press(await show(), 'Принять: Бег')
+  await vi.waitFor(() => expect(useToast().toast.value).not.toBeNull())
+  expect(store.get('tasks', run.id)!.start_time).toBe('09:00')
+  await store.finishTask(run.id)
+  vi.setSystemTime(new Date(2027, 0, 7, 6))
+  useToast().dismiss()
+  const page = await show('2027-01-07')
+  expect(page.text()).toContain('Возвращается на обычное время')
+  await press(page, 'Принять всё')
+  await vi.waitFor(() => expect(useToast().toast.value).not.toBeNull())
+  expect(store.tasks.find(task => task.status === 'open')!.start_time).toBe('07:30')
+  expect(readMemory(store.setting(DAY_PLAN_KEY, null))).toEqual({ auto: {}, home: {}, dropped: null })
+})
+
 it('испорченная память не ломает план, устаревшая забывается', () => {
-  for (const bad of [null, 'x', { auto: [1], dropped: 5 }, { auto: { a: 3 } }]) expect(readMemory(bad)).toEqual({ auto: {}, dropped: null })
+  for (const bad of [null, 'x', { auto: [1], dropped: 5 }, { auto: { a: 3 } }]) expect(readMemory(bad)).toEqual({ auto: {}, home: {}, dropped: null })
   const tasks = [make('a', { start_time: '10:00' }), make('b', { start_time: '11:00' }), make('c', { start_time: '12:00', status: 'done' })]
   expect(pruneAuto({ a: '10:00', b: '09:00', c: '12:00', gone: '08:00' }, tasks)).toEqual({ a: '10:00' })
 })
