@@ -25,6 +25,7 @@ export const isForgotten = (log: Pick<TimeLog, 'started_at'>, now: number) => el
  * Что закрыть после обмена данными. Два таймера сразу бывают, если оба устройства были без сети: остаётся запущенный
  * последним, прежний кончается там, где начался следующий, чтобы время не посчиталось дважды.
  * Задачу закончили на другом устройстве — таймер кончается вместе с ней. Итог одинаков на любом устройстве.
+ * Больше 12 часов сами не пишем: строка остаётся открытой, сайт спросит.
  */
 export function settle(logs: readonly TimeLog[], taskOf: (id: string) => Task | undefined): { id: string; duration_sec: number }[] {
   const open = logs
@@ -37,8 +38,15 @@ export function settle(logs: readonly TimeLog[], taskOf: (id: string) => Task | 
     if (task?.deleted_at) ends.push(task.deleted_at)
     else if (task && task.status !== 'open') ends.push(task.done_at ?? task.updated_at)
     if (!ends.length) return []
-    return [{ id: log.id, duration_sec: Math.min(...ends.map((e) => between(log.started_at, e))) }]
+    const duration_sec = Math.min(...ends.map((e) => between(log.started_at, e)))
+    return duration_sec > FORGOTTEN_SEC ? [] : [{ id: log.id, duration_sec }]
   })
+}
+
+/** Открытые строки: забытая (о ней спросим) и та, что идёт на самом деле. */
+export function openRows(logs: readonly TimeLog[], now: number) {
+  const open = logs.filter((l) => l.duration_sec === null && !l.deleted_at).sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at))
+  return { forgotten: open.find((l) => isForgotten(l, now)) ?? null, running: open.find((l) => !isForgotten(l, now)) ?? null }
 }
 
 /** «4:05», от часа — «1:04:05». */
