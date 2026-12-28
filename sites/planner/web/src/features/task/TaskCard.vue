@@ -69,9 +69,10 @@ const durations = computed(() => {
   const list = [15, 30, 45, 60, 90, 120]
   const own = props.task.duration_min
   if (own && !list.includes(own)) list.push(own)
-  return [...list.sort((a, b) => a - b).map((v) => ({ value: v as number | null, label: formatDuration(v) }))]
+  const known = list.sort((a, b) => a - b).map((v) => ({ value: v as number | null, label: formatDuration(v) }))
+  return own ? [{ value: null, label: 'Не знаю' }, ...known] : known
 })
-const duration = computed({ get: () => props.task.duration_min, set: (v) => patch({ duration_min: v === props.task.duration_min ? null : (v ?? null) }) })
+const duration = computed({ get: () => props.task.duration_min, set: (v) => patch({ duration_min: v ?? null }) })
 
 /** Повтор считается от даты, поэтому без неё начинаем с сегодня, а дату ставим на первый подходящий день. */
 const repeat = computed({
