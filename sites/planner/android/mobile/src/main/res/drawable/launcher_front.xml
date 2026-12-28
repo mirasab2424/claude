@@ -1,0 +1,7 @@
+<!-- Дуга дня и галочка: тот же знак, что ведёт экран «Сегодня». -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M29,66a25,25 0 0,1 50,0" android:strokeColor="#1A181E" android:strokeAlpha="0.35" android:strokeWidth="5" android:strokeLineCap="round" />
+    <path android:pathData="M29,66a25,25 0 0,1 12.5,-21.65" android:strokeColor="#1A181E" android:strokeWidth="5" android:strokeLineCap="round" />
+    <path android:pathData="M54,33a8,8 0 1,0 0.01,0z" android:fillColor="#FFFFFF" android:strokeColor="#1A181E" android:strokeWidth="4" />
+    <path android:pathData="M44,65l7.5,7.5l14,-15.5" android:strokeColor="#1A181E" android:strokeWidth="6.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

@@ -25,6 +25,7 @@ import kz.lifeplan.mobile.sync.KeystoreVault
 import kz.lifeplan.mobile.sync.Session
 import kz.lifeplan.mobile.sync.SyncEngine
 import kz.lifeplan.mobile.sync.SyncWorker
+import kz.lifeplan.mobile.watch.WatchBridge
 import kz.lifeplan.mobile.widget.TodayWidget
 import kz.lifeplan.shared.Uuids
 import java.time.Clock
@@ -38,6 +39,7 @@ open class PlannerApp : Application() {
     val sync by lazy { SyncEngine(store, session, GateTransport(this, scope) { session.baseUrl }, deviceName()) }
     val notifications by lazy { Notifications(this) }
     val reminders by lazy { Reminders(this) }
+    val watch by lazy { WatchBridge(this) }
 
     protected open fun openDb(): PlannerDb = Room.databaseBuilder(this, PlannerDb::class.java, "planner.db").build()
 
@@ -47,10 +49,15 @@ open class PlannerApp : Application() {
             reminders.refresh()
             refreshWidgets()
             if (local) requestSync()
+            // Отдельно: часы бывают далеко, и ждать их экрану незачем.
+            scope.launch { watch.publish() }
         }
         scope.launch {
             store.load()
             reminders.refresh()
+            watch.checkWatch()
+            watch.collect()
+            watch.publish()
         }
         if (session.info.value.signedIn) SyncWorker.periodic(this)
     }
