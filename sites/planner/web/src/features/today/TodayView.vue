@@ -192,7 +192,7 @@ h1 .month { margin-top: 6px; }
 .week [aria-current] { background: var(--sky-ink); color: light-dark(#fff, #1a181e); }
 .night .week [aria-current] { color: #1a181e; }
 .week .busy::after { content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
-.week .now:not([aria-current]) b { text-decoration: underline; text-underline-offset: 3px; }
+.week .now:not([aria-current]) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent); }
 
 .cols { display: grid; gap: var(--s5); padding: var(--s5) var(--gutter) var(--s7); }
 .head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: var(--s2); }
@@ -205,9 +205,6 @@ ul { position: relative; display: grid; gap: 6px; }
 .add { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 52px; padding: 0 17px; border: 1.5px dashed var(--ink-3); border-radius: var(--r-m); color: var(--ink-2); font-weight: 550; }
 .add:hover { background: var(--surface); }
 summary { min-height: var(--tap); display: flex; align-items: center; gap: var(--s2); cursor: pointer; font: 700 var(--title-s)/1 var(--font-display); }
-summary::after { content: ''; width: 8px; height: 8px; margin-left: 4px; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); }
-[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); }
-summary::-webkit-details-marker { display: none; }
 summary .num { color: var(--ink-3); }
 .goals li { display: flex; align-items: center; padding-right: 6px; border-radius: var(--r-m); background: var(--surface); }
 .goal { flex: 1; display: grid; gap: 5px; padding: 12px 6px 12px 14px; text-align: left; }

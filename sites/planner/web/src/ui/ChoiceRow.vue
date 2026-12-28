@@ -54,7 +54,7 @@ function onKey(e: KeyboardEvent) {
   border-radius: 11px; background: var(--raised); box-shadow: 0 1px 3px #0000002e;
   transform: translateX(calc(var(--at) * (100% + 2px))); transition: transform var(--slow) var(--ease);
 }
-.segmented .choice { position: relative; flex: 1 1 0; padding: 0 6px; background: none; border-radius: 11px; }
+.segmented .choice { position: relative; flex: 1 1 0; padding: 0 6px; background: none; border-radius: 11px; color: var(--ink-2); }
 .segmented .choice[aria-checked='true'] { background: none; color: var(--ink); }
 @media (max-width: 400px) { .segmented .choice { gap: 4px; padding: 0 2px; font-size: var(--text-xs); } }
 @media (pointer: coarse) { .choice { min-height: var(--tap); } }

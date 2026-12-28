@@ -156,3 +156,10 @@
   .cal-month { grid-template-columns: 320px 1fr; gap: var(--s4); align-items: start; }
   .cal-month__goals { order: 0; }
 }
+
+/* С мышью стрелка переноса ждёт наведения и не отнимает место у названия: в узком столбце недели оно читается целиком */
+@media (hover: hover) {
+  .cal-chip { position: relative; padding-right: var(--s2); }
+  .cal .cal-chip > .icon-btn { position: absolute; right: 0; top: 50%; margin-top: calc(var(--tap) / -2); opacity: 0; background: var(--area-soft); }
+  .cal .cal-chip:hover > .icon-btn, .cal .cal-chip > .icon-btn:focus-visible { opacity: 1; }
+}

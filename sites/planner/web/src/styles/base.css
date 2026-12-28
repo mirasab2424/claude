@@ -29,11 +29,20 @@ a { color: inherit; }
   clip-path: inset(50%); white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }
 
 /* Поле ввода: рамка внутри, чтобы не выходила за край панели */
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: -2px; }
+
+/* Раскрывающийся блок: своя стрелка вместо треугольника браузера */
+summary { display: flex; align-items: center; gap: var(--s2); list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: ''; flex: none; width: 7px; height: 7px; border: solid var(--ink-2); border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-2px, -2px); transition: transform var(--fast);
+}
+[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
 
 /* Лента с прокруткой вбок: край растворяется там, где есть продолжение */
 @property --fade-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
