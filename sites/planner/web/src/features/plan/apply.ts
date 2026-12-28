@@ -2,13 +2,15 @@ import { useStore, type Op, type Undo } from '@/core/store'
 import type { Patch, Task } from '@/core/types'
 import { uuidv4 } from '@/core/uuid'
 import type { ClockTime, IsoDate } from '@/features/calendar/logic/types'
-import { autoKey, type GiveUp, type PlanItem } from './logic'
+import { autoKey, isAuto, type GiveUp, type PlanItem } from './logic'
 
 /** Память планировщика, общая для всех устройств. Ключ в таблице settings. */
 export const DAY_PLAN_KEY = 'day_plan'
 export interface PlanMemory {
   /** Время, найденное планировщиком: его можно двигать. */
   auto: Record<string, ClockTime>
+  /** Обычное время повтора до сдвига и день, когда его сдвинули. */
+  home: Record<string, { date: IsoDate; time: ClockTime }>
   /** Что просили сегодня не предлагать. */
   dropped: { date: IsoDate; keys: string[] } | null
 }
@@ -17,7 +19,8 @@ export function readMemory(value: unknown): PlanMemory {
   const raw = (value && typeof value === 'object' ? value : {}) as Partial<PlanMemory>
   const auto = raw.auto && typeof raw.auto === 'object' && !Array.isArray(raw.auto) ? raw.auto : {}
   const dropped = raw.dropped && typeof raw.dropped.date === 'string' && Array.isArray(raw.dropped.keys) ? raw.dropped : null
-  return { auto: Object.fromEntries(Object.entries(auto).filter(([, time]) => typeof time === 'string')), dropped }
+  const home = raw.home && typeof raw.home === 'object' && !Array.isArray(raw.home) ? raw.home : {}
+  return { home: Object.fromEntries(Object.entries(home).filter(([, one]) => typeof one?.date === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(one.time))), auto: Object.fromEntries(Object.entries(auto).filter(([, time]) => typeof time === 'string')), dropped }
 }
 
 /** Помним только то, что ещё верно: сделанное, удалённое и передвинутое рукой забываем. */
@@ -49,8 +52,19 @@ export async function applyPlan(items: PlanItem[], giveUps: GiveUp[], remember: 
   const memory = { ...readMemory(store.setting<unknown>(DAY_PLAN_KEY, null)), ...remember }
   const ops = items.map(placeOp)
   const auto = { ...memory.auto }
+  const home = { ...memory.home }
   items.forEach((item, i) => {
-    if (item.start) auto[item.step ? ops[i]!.id : autoKey(item.task)] = item.start
+    if (!item.start) return
+    const key = item.step ? ops[i]!.id : autoKey(item.task)
+    const { repeat_rule, start_time } = item.task
+    // Повтор вернулся на обычное время: оно снова назначено человеком.
+    if (!item.step && home[key]?.time === item.start) {
+      delete home[key]
+      delete auto[key]
+      return
+    }
+    if (!item.step && repeat_rule && start_time && !isAuto(item.task, memory.auto)) home[key] = { date: item.date, time: start_time }
+    auto[key] = item.start
   })
   for (const { task, action } of giveUps) {
     if (action.kind !== 'move') continue
@@ -61,7 +75,8 @@ export async function applyPlan(items: PlanItem[], giveUps: GiveUp[], remember: 
   for (const { task, action } of giveUps) {
     if (action.kind === 'skip' || action.kind === 'cancel') undo.push(await store.finishTask(task.id, 'skipped'))
   }
-  undo.push(await store.setSetting(DAY_PLAN_KEY, { auto: pruneAuto(auto, store.tasks), dropped: memory.dropped }))
+  const known = pruneAuto(auto, store.tasks)
+  undo.push(await store.setSetting(DAY_PLAN_KEY, { auto: known, home: Object.fromEntries(Object.entries(home).filter(([key]) => known[key])), dropped: memory.dropped }))
   return async () => {
     for (const back of undo.reverse()) await back()
   }

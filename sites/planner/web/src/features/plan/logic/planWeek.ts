@@ -77,7 +77,7 @@ export function planWeek(input: PlanInput): Plan {
   // 2. Остальные кандидаты.
   const first = days[0]!.date
   const late = first === now.date ? candidates.overdue(first).filter(item => !kept.has(item.key)) : []
-  const known = [...moved, ...late, ...candidates.week(first), ...candidates.ideas(first)]
+  const known = [...moved, ...late, ...candidates.week(first), ...candidates.habits(first), ...candidates.ideas(first)]
   const queue = [...known, ...candidates.goals(first, known)]
     .filter(item => pinned.has(item.key) || !dropped.has(item.key))
     .sort((a, b) => Number(pinned.has(b.key)) - Number(pinned.has(a.key)) || byScore(a, b))
@@ -86,10 +86,12 @@ export function planWeek(input: PlanInput): Plan {
   const weekly: GiveUp[] = []
   let extras = 0
   for (const item of queue) {
-    const extra = (item.kind === 'idea' || item.kind === 'goal') && !pinned.has(item.key)
+    const extra = (item.kind === 'habit' || item.kind === 'idea' || item.kind === 'goal') && !pinned.has(item.key)
     const pin = pinned.get(item.key)
     const fits = days.filter(day =>
       day.left >= item.duration && day.window >= item.duration
+      // Раз ради нормы имеет смысл только раньше очередного.
+      && !(item.kind === 'habit' && (day.date >= item.task.date! || (day.date === now.date && candidates.personal.habits.get(item.task.id)!.doneToday)))
       && !(item.kind === 'moved' && day.date === item.task.date)
       && !(item.step && day.roots.has(item.task.id))
       && !(extra && (extras >= EXTRA_PER_WEEK || day.extras >= EXTRA_PER_DAY || day.left - item.duration < day.free * SPARE_SHARE)))

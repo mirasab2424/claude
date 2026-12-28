@@ -47,8 +47,13 @@ it('встречает нового человека, но не того, у к�
 it('подсказка запоминается после ухода с экрана', async () => {
   syncState.lastSync = '2027-01-10T00:00:00.000Z'
   await store.setSetting(START_KEY, { finished_at: '2027-01-10T00:00:00.000Z', skipped: true })
-  await store.createTask({ title: 'дело', date: today() })
+  const task = await store.createTask({ title: 'дело', date: today() })
   const { wrapper, router } = await show()
+  await store.startTimer(task.id)
+  await flushPromises()
+  expect(wrapper.find('.hint').exists()).toBe(false)
+  await store.stopTimer()
+  await flushPromises()
   expect(wrapper.find('.hint').text()).toContain('кружок')
   await router.push('/calendar')
   await flushPromises()
