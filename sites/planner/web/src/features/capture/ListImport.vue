@@ -7,7 +7,7 @@ import { addDays } from './day'
 import { parseList } from './importText'
 import { summary } from './labels'
 import { entriesToOps, plain } from './save'
-import { enrich, pastTitles } from './suggest'
+import { enrich, openGoals, pastTitles, type Enriched } from './suggest'
 
 /** Список задач из текста. Сначала предпросмотр, добавление — одним шагом и с отменой. */
 const props = defineProps<{ prefill: Readonly<CapturePrefill> }>()
@@ -33,15 +33,21 @@ const undatedOptions = computed(() => {
 const past = computed(() => pastTitles(store.tasks))
 const existing = computed(() => new Set(store.tasks.map((t) => `${plain(t.title)}|${t.date ?? ''}`)))
 const result = computed(() => parseList(text.value, { now: now.value, areas: store.areas, defaults: { areaId: props.prefill.area_id ?? null } }))
+const known = computed(() => ({ areas: store.areas, places: store.places, goals: openGoals(store.tasks, today.value) }))
+/** Найденные место и цель. Вложенная строка уже связана со строкой над ней. */
+const linksOf = (t: Enriched, nested: boolean) => [
+  !props.prefill.place_id && !t.place && store.places.find((p) => p.id === t.placeId)?.name,
+  !props.prefill.parent_id && !nested && known.value.goals.filter((g) => g.id === t.parentId).map((g) => `к цели «${g.title}»`)[0],
+].filter(Boolean).join(' · ')
 const rows = computed(() => {
   const seen = new Set<string>()
   return result.value.items.map((item) => {
-    const task = enrich(item.task, past.value, store.tasks)
+    const task = enrich(item.task, past.value, known.value)
     if (!task.date && undated.value && task.horizon === 'day') task.date = undated.value
     const key = `${plain(task.title)}|${task.date ?? ''}`
     const twin = existing.value.has(key) || seen.has(key)
     seen.add(key)
-    return { ...item, task, twin, area: store.areas.find((a) => a.id === task.areaId) }
+    return { ...item, task, twin, area: store.areas.find((a) => a.id === task.areaId), links: linksOf(task, item.parent !== null) }
   })
 })
 /** Что переключили руками; иначе берём всё, кроме уже существующих. */
@@ -57,7 +63,7 @@ async function save() {
   const { ops } = entriesToOps(picked.value.map((r) => ({
     task: r.task, done: r.done, comment: r.comment,
     parent: r.parent === null ? null : (index.get(r.parent) ?? null),
-    extra: { parent_id: props.prefill.parent_id ?? null, place_id: props.prefill.place_id ?? null },
+    extra: { parent_id: props.prefill.parent_id ?? r.task.parentId, place_id: props.prefill.place_id ?? r.task.placeId },
   })), store, today.value)
   const n = picked.value.length
   const undo = await store.commit(ops)
@@ -91,7 +97,7 @@ async function copyGuide() {
               <strong>{{ r.task.title }}</strong>
               <small>
                 <b v-if="r.area || r.task.newArea" :style="areaVars(r.area?.color)">{{ r.area?.name ?? `${r.task.newArea}, новый тип` }}</b>
-                {{ summary(r.task, today) }}<template v-if="r.done"> · сделано</template>
+                {{ summary(r.task, today) }}<template v-if="r.links"> · {{ r.links }}</template><template v-if="r.done"> · сделано</template>
               </small>
               <small v-if="r.task.notes" class="note">{{ r.task.notes }}</small>
               <small v-if="r.twin" class="twin">Такая задача уже есть</small>
