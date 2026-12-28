@@ -72,6 +72,7 @@ class SyncService
         $row = DB::table($table)->where('user_id', $userId)->where('id', $id)->first();
         $times = $row ? json_decode($row->field_times, true) : [];
         $set = [];
+        $lost = false;
         foreach (Schema::writable($table) as $name => $field) {
             if (! isset($edits[$name])) {
                 continue;
@@ -84,9 +85,13 @@ class SyncService
             if (! $row || $at > ($times[$name] ?? '')) {
                 $set[$name] = $clean;
                 $times[$name] = $at;
+            } elseif (json_encode(Schema::toJson($field, $clean)) !== json_encode(Schema::toJson($field, $row->$name))) {
+                $lost = true;
             }
         }
-        if ($row && ! $set) {
+        // Правка проиграла более новой, а та могла прийти на это устройство раньше и быть пропущена, пока поле ждало
+        // отправки. Новая ревизия вернёт ему запись, иначе устройство навсегда осталось бы со своим значением.
+        if ($row && ! $set && ! $lost) {
             return null;
         }
 

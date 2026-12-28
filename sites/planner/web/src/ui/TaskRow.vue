@@ -94,6 +94,8 @@ const open = () => { if (!swiped) emit('open') }
 .swiping .task { transition: none; }
 .main { flex: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 4px; text-align: left; border-radius: var(--r-s); }
 .title { overflow-wrap: anywhere; line-height: 1.3; font-weight: 500; }
+.main:active { background: var(--surface-2); }
+.main { transition: background var(--fast); }
 .must .title { font-weight: 650; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--ink-2); font-size: var(--text-xs); }
 .meta:empty { display: none; }

@@ -12,7 +12,14 @@ export interface Dirty {
   table: TableName
   id: string
   fields: Record<string, string>
+  /** Сервер не принял: правка хранится, но не отправляется, пока запись не изменят. */
+  held?: { code: string; message: string }
+  /** Уже отправляли целиком после ответа missing. */
+  full?: boolean
 }
+
+/** Время для полей, которые человек не заполнял (значения по умолчанию, копия повтора): любая настоящая правка новее. */
+export const WEAK_TIME = '1970-01-01T00:00:00.000Z'
 
 export const DEMO = import.meta.env.MODE === 'demo'
 export const keyOf = (table: TableName, id: string) => `${table}:${id}`
