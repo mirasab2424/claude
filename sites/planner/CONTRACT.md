@@ -69,6 +69,7 @@ InfinityFree, бесплатный тариф. Проверено по фору�
 - `day_hours`: `{awake: {start, end}, work: [Пн … Вс: {start, end} или null], routine_min}`, время `HH:MM`. Читать через
   `features/calendar/dayHours.ts`. Рабочие часы человека в репозиторий не попадают.
 - `start`: `{finished_at, skipped}` — знакомство пройдено или пропущено. `hint:<имя>`: `true` — подсказка уже показана.
+- `last_backup`: время последней скачанной копии (UTC).
 - `wish:<uuid>`: идея «Хочу попробовать» — `{title, note, area_id, added, task_id, answer: habit|goal|no|null}`. `task_id` — первый шаг,
   обычная задача на день; состояние идеи вычисляется из неё (`features/wishes/logic/wishes.ts`).
 - `habit:<series_id>`: повторяющаяся задача показана как привычка — `{added}`. Цель недели берётся из `repeat_rule`,

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useStore } from '@/core/store'
 import { useNow, useToast, useUi } from '@/ui'
+import HabitTotals from '@/features/wishes/HabitTotals.vue'
 import ReviewsScreen from './ReviewsScreen.vue'
 import type { ClosePlan } from './logic/close'
 import type { ReviewData, ReviewLike } from './logic/types'
@@ -34,5 +35,7 @@ const update = (review: ReviewLike, patch: { rating: number | null }) => void st
 </script>
 
 <template>
-  <ReviewsScreen :data="data" :now="now" @close="close" @update="update" @open-task="openTask" />
+  <ReviewsScreen :data="data" :now="now" @close="close" @update="update" @open-task="openTask">
+    <template #habits="{ period, today }"><HabitTotals :period="period" :today="today" /></template>
+  </ReviewsScreen>
 </template>

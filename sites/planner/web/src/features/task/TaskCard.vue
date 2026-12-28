@@ -11,6 +11,7 @@ import type { Area, Patch, Task } from '@/core/types'
 import { RouterLink } from 'vue-router'
 import RepeatPicker from '@/features/capture/RepeatPicker.vue'
 import { firstOccurrence } from '@/features/capture/repeat'
+import GoogleLink from '@/features/exchange/GoogleLink.vue'
 import PlacePicker from '@/features/map/PlacePicker.vue'
 import PastComments from '@/features/reviews/PastComments.vue'
 import AreaEditor from './AreaEditor.vue'
@@ -186,6 +187,7 @@ onBeforeUnmount(() => { addNote(); addComment() })
       <template v-if="task.start_time"><h3>Напомнить</h3><ChoiceRow v-model="remind" :options="REMIND" label="Напомнить" /></template>
       <h3>Повтор</h3>
       <RepeatPicker v-model="repeat" :start="task.date" />
+      <GoogleLink :task="task" />
     </section>
 
     <p v-if="spent !== null" class="info"><Timer :size="16" aria-hidden="true" />Потрачено {{ formatDuration(spent) }}</p>

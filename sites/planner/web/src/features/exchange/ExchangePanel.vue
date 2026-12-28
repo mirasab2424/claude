@@ -5,7 +5,7 @@ import { DEMO } from '@/core/db'
 import { useStore } from '@/core/store'
 import { syncNow } from '@/core/sync'
 import { AppButton, AppSheet, plural, useToast } from '@/ui'
-import { makeBackup, planRestore, type RestorePlan } from './backup'
+import { LAST_BACKUP, backupAge, makeBackup, planRestore, type RestorePlan } from './backup'
 import { MAX_FILE, saveFile } from './files'
 import { readIcs, type IcsFile } from './fromIcs'
 import ImportSheet from './ImportSheet.vue'
@@ -51,11 +51,13 @@ function saveCalendar() {
   exporting.value = false
 }
 
+const last = computed(() => backupAge(store.setting<unknown>(LAST_BACKUP, null)))
 async function saveBackup() {
   busy.value = true
   try {
     if (!DEMO) await syncNow()
     saveFile(`planner-${localDay()}.json`, 'application/json', JSON.stringify(makeBackup(), null, 2))
+    await store.setSetting(LAST_BACKUP, new Date().toISOString())
   } finally {
     busy.value = false
   }
@@ -80,6 +82,7 @@ async function saveBackup() {
   <section>
     <h2>Копия всех данных</h2>
     <p class="hint">Один файл со всеми задачами, местами, выводами и настройками. Храните его у себя: в нём всё личное.</p>
+    <p v-if="last">{{ last.text }}</p>
     <div class="buttons">
       <AppButton :disabled="busy" @click="saveBackup">Скачать копию</AppButton>
       <AppButton :disabled="busy" @click="input?.click()">Вернуть из копии</AppButton>
