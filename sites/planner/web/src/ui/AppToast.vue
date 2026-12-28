@@ -16,7 +16,7 @@ const { toast, undo } = useToast()
 </template>
 
 <style scoped>
-.wrap { position: fixed; z-index: 60; left: 0; right: 0; bottom: calc(var(--tabbar) + 14px + env(safe-area-inset-bottom)); display: grid; place-items: center; padding: 0 var(--s4); pointer-events: none; }
+.wrap { position: fixed; z-index: 60; left: 0; right: 0; bottom: calc(var(--tabbar) + var(--dock) + 14px + env(safe-area-inset-bottom)); display: grid; place-items: center; padding: 0 var(--s4); pointer-events: none; }
 .toast { display: flex; align-items: center; gap: var(--s3); min-height: 48px; padding: 0 6px 0 18px; border-radius: var(--r-m); background: var(--action); color: var(--on-action); box-shadow: var(--shadow-pop); pointer-events: auto; }
 .toast span { padding: 10px 12px 10px 0; }
 button { min-height: var(--tap); padding: 0 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

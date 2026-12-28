@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Plus, Settings } from '@lucide/vue'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Play, Plus, Search, Settings, Sprout } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useStore } from '@/core/store'
 import { useDayHours } from '@/features/calendar/dayHours'
+import { TestStrip, useStart } from '@/features/start'
+import { useFocus } from '@/features/focus/useFocus'
+import { useSearch } from '@/features/search/useSearch'
+import { PlanButton } from '@/features/plan'
 import RateStrip from '@/features/task/RateStrip.vue'
 import {
   addDays, AppButton, areaVars, DayArc, EmptyState, formatDuration, fromKey, HORIZONS, IconButton, monthGenitive, plural, relativeDay,
@@ -13,8 +17,11 @@ import { buildDay, pickNext } from './dayPlan'
 
 const store = useStore()
 const { openTask, openCapture } = useUi()
+const { startFocus } = useFocus()
+const { openSearch } = useSearch()
 const toast = useToast()
 const { hours } = useDayHours()
+const { isNew } = useStart()
 const now = useNow()
 const route = useRoute()
 const router = useRouter()
@@ -91,6 +98,8 @@ async function move(tasks: TaskView[], to: string) {
         <button v-if="!isToday" type="button" class="back" @click="go(today)">К сегодня</button>
         <span v-else class="back">Сегодня</span>
         <IconButton label="Следующий день" @click="go(addDays(day, 1))"><ChevronRight :size="22" /></IconButton>
+        <RouterLink to="/wishes" class="gear seeds" aria-label="Привычки и идеи"><Sprout :size="21" /></RouterLink>
+        <IconButton label="Поиск" class="find" @click="openSearch()"><Search :size="21" /></IconButton>
         <RouterLink to="/settings" class="gear" aria-label="Настройки"><Settings :size="21" /></RouterLink>
       </div>
       <div class="stage">
@@ -101,7 +110,10 @@ async function move(tasks: TaskView[], to: string) {
           <template v-if="next">
             <p>{{ nextLabel }}</p>
             <button type="button" class="next-title" @click="openTask(next.task.id)">{{ next.task.title }}</button>
-            <AppButton kind="primary" @click="toggle(next.task)"><template #icon><Check :size="18" /></template>Сделано</AppButton>
+            <div class="next-acts">
+              <AppButton class="start" @click="startFocus(next.task.id)"><template #icon><Play :size="18" /></template>{{ store.runningTimer?.task_id === next.task.id ? 'К таймеру' : 'Начать' }}</AppButton>
+              <AppButton kind="primary" @click="toggle(next.task)"><template #icon><Check :size="18" /></template>Сделано</AppButton>
+            </div>
           </template>
           <p class="sum">{{ summary }}</p>
         </div>
@@ -116,23 +128,27 @@ async function move(tasks: TaskView[], to: string) {
 
     <div class="cols">
       <div class="list">
+        <TestStrip />
+        <PlanButton v-if="store.tasks.length" :date="day" />
         <section v-for="s in sections" :key="s.key" :class="s.key">
           <div class="head">
             <h2>{{ s.title }}</h2>
             <AppButton v-if="s.key === 'overdue'" kind="quiet" small @click="move(s.tasks.filter((t) => t.status === 'open'), today)">Все на сегодня</AppButton>
           </div>
-          <ul>
-            <li v-for="t in s.tasks" :key="t.id">
+          <TransitionGroup tag="ul" name="row">
+            <li v-for="t in s.tasks" :key="t.id" class="row">
               <TaskRow :task="t" :today="today" :area="area(t)" :place="t.place_id ? places.get(t.place_id) : null" :show-date="s.key === 'overdue'" :late="isLate(t)" can-move
                 @toggle="toggle(t)" @open="openTask(t.id)" @move="move([t], addDays(today > day ? today : day, 1))" />
               <RateStrip v-if="justDone === t.id" :task-id="t.id" @close="justDone = null" />
             </li>
-          </ul>
+          </TransitionGroup>
         </section>
 
-        <EmptyState v-if="empty" :title="isToday ? 'На сегодня ничего нет' : 'День свободен'" text="Запишите одно дело. Дату и остальное можно добавить потом.">
+        <EmptyState v-if="empty" :title="isNew ? 'Начните с одного дела' : isToday ? 'На сегодня ничего нет' : 'День свободен'"
+          :text="isNew ? 'Напишите, как сказали бы вслух: «завтра в 18:30 зал на час». Дата и время поймутся сами.' : 'Запишите одно дело. Дату и остальное можно добавить потом.'">
           <AppButton kind="primary" @click="openCapture({ date: day })"><template #icon><Plus :size="18" /></template>Добавить дело</AppButton>
-          <AppButton @click="router.push('/calendar')">Открыть календарь</AppButton>
+          <AppButton v-if="isNew" @click="router.push('/help')">Как всё устроено</AppButton>
+          <AppButton v-else @click="router.push('/calendar')">Открыть календарь</AppButton>
         </EmptyState>
         <button v-else type="button" class="add" @click="openCapture({ date: day })"><Plus :size="20" aria-hidden="true" />Добавить на {{ isToday ? 'сегодня' : 'этот день' }}</button>
 
@@ -167,15 +183,17 @@ async function move(tasks: TaskView[], to: string) {
 </template>
 
 <style scoped>
-.sky { --sky-ink: light-dark(#1a181e, #fdf6f0); color: var(--sky-ink); padding: env(safe-area-inset-top) var(--gutter) var(--s3); }
-.dawn { background: linear-gradient(var(--sky-dawn), var(--sky-dawn-2)); }
-.day { background: linear-gradient(var(--sky-day), var(--sky-day-2)); }
-.evening { background: linear-gradient(var(--sky-evening), var(--sky-evening-2)); }
-.night { --sky-ink: #f6f2ff; --sun: #ffe9b8; background: linear-gradient(var(--sky-night), var(--sky-night-2)); }
+.sky { overflow: clip; border-radius: 0 0 var(--r-l) var(--r-l); transition: background-color var(--slow); --sky-ink: light-dark(#1a181e, #fdf6f0); color: var(--sky-ink); padding: env(safe-area-inset-top) var(--gutter) var(--s3); }
+.dawn { background: var(--sky-dawn) linear-gradient(var(--sky-dawn), var(--sky-dawn-2)); }
+.day { background: var(--sky-day) linear-gradient(var(--sky-day), var(--sky-day-2)); }
+.evening { background: var(--sky-evening) linear-gradient(var(--sky-evening), var(--sky-evening-2)); }
+.night { --sky-ink: #f6f2ff; --action: #f6f2ff; --on-action: #1a181e; --sun: #ffe9b8; background: var(--stars), linear-gradient(var(--sky-night), var(--sky-night-2)); background-color: var(--sky-night);
+  --stars: radial-gradient(1.5px 1.5px at 12% 22%, #fffc, #0000), radial-gradient(1px 1px at 27% 9%, #fffa, #0000), radial-gradient(1.5px 1.5px at 44% 16%, #fff9, #0000), radial-gradient(1px 1px at 63% 7%, #fffc, #0000), radial-gradient(1.5px 1.5px at 78% 19%, #fffb, #0000), radial-gradient(1px 1px at 91% 33%, #fff9, #0000), radial-gradient(1px 1px at 7% 52%, #fff8, #0000); }
 .top { display: flex; align-items: center; margin: 0 -10px; padding-top: 6px; }
 .back { min-height: var(--tap); display: inline-flex; align-items: center; padding: 0 4px; font-weight: 600; }
 button.back { text-decoration: underline; text-underline-offset: 4px; }
-.gear { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-left: auto; }
+.gear { display: grid; place-items: center; width: var(--tap); height: var(--tap); }
+.seeds { margin-left: auto; }
 .dayarc { width: 100%; max-width: 560px; margin: 0 auto; }
 h1 { display: grid; justify-items: center; font-size: 1.5rem; font-weight: 600; }
 h1 .day { background: none; font-size: 5.5rem; font-weight: 800; line-height: 0.82; letter-spacing: -0.02em; }
@@ -183,7 +201,8 @@ h1 .month { margin-top: 6px; }
 .next { display: grid; justify-items: center; gap: 6px; margin-top: var(--s4); text-align: center; }
 .next p { font-size: var(--text-s); font-weight: 550; }
 .next-title { font: 700 2rem/1.02 var(--font-display); text-wrap: balance; overflow-wrap: anywhere; border-radius: var(--r-s); }
-.next .btn { margin: 6px 0; }
+.next-acts { display: flex; gap: var(--s2); margin: 6px 0; }
+.start { background: color-mix(in srgb, var(--sky-ink) 12%, transparent); }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 560px; margin: var(--s3) auto 0; }
 .week button { position: relative; display: grid; justify-items: center; align-content: center; height: 56px; border-radius: var(--r-m); font-size: var(--text-xs); }
 .week b { font-size: 1.375rem; line-height: 1; }
@@ -191,19 +210,19 @@ h1 .month { margin-top: 6px; }
 .week [aria-current] { background: var(--sky-ink); color: light-dark(#fff, #1a181e); }
 .night .week [aria-current] { color: #1a181e; }
 .week .busy::after { content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
-.week .now:not([aria-current]) b { text-decoration: underline; text-underline-offset: 3px; }
+.week .now:not([aria-current]) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent); }
 
 .cols { display: grid; gap: var(--s5); padding: var(--s5) var(--gutter) var(--s7); }
 .head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: var(--s2); }
 .overdue h2 { color: var(--accent); }
 .list { display: grid; align-content: start; gap: var(--s5); }
-ul { display: grid; gap: 6px; }
+ul { position: relative; display: grid; gap: 6px; }
+.row-move, .row-enter-active, .row-leave-active { transition: transform var(--slow) var(--ease), opacity var(--fast); }
+.row-enter-from, .row-leave-to { opacity: 0; transform: translateX(24px); }
+.row-leave-active { position: absolute; inset-inline: 0; }
 .add { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 52px; padding: 0 17px; border: 1.5px dashed var(--ink-3); border-radius: var(--r-m); color: var(--ink-2); font-weight: 550; }
 .add:hover { background: var(--surface); }
 summary { min-height: var(--tap); display: flex; align-items: center; gap: var(--s2); cursor: pointer; font: 700 var(--title-s)/1 var(--font-display); }
-summary::after { content: ''; width: 8px; height: 8px; margin-left: 4px; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); }
-[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); }
-summary::-webkit-details-marker { display: none; }
 summary .num { color: var(--ink-3); }
 .goals li { display: flex; align-items: center; padding-right: 6px; border-radius: var(--r-m); background: var(--surface); }
 .goal { flex: 1; display: grid; gap: 5px; padding: 12px 6px 12px 14px; text-align: left; }
@@ -215,7 +234,7 @@ summary .num { color: var(--ink-3); }
 .more { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: var(--ink-2); font-size: var(--text-s); font-weight: 550; }
 
 @media (min-width: 900px) {
-  .gear { display: none; }
+  .gear, .find { display: none; }
   .sky { padding-bottom: var(--s4); }
   .stage { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: var(--s6); align-items: center; max-width: 1120px; margin: 0 auto; }
   .next { justify-items: start; text-align: left; margin: 0; }

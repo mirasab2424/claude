@@ -48,6 +48,19 @@ class SyncTest extends TestCase
         $this->assertSame(2, $second['changes']['tasks'][0]['number']);
     }
 
+    public function test_device_whose_edit_lost_gets_the_winning_record_back(): void
+    {
+        $token = $this->account();
+        $id = (string) Str::uuid();
+        $this->sync($token, $this->task($id, ['title' => 'а'], 0));
+        $seen = $this->sync($token, $this->task($id, ['title' => 'новее'], 20))['cursor'];
+        // Курсор уже дальше победившей правки, но устройство должно узнать, что его значение не принято.
+        $lost = $this->sync($token, $this->task($id, ['title' => 'старее'], 10), $seen);
+        $this->assertSame('новее', $lost['changes']['tasks'][0]['title']);
+        // Повтор уже принятой правки ничего не меняет и никому не рассылается.
+        $this->assertSame([], $this->sync($token, $this->task($id, ['title' => 'новее'], 20), $lost['cursor'])['changes']);
+    }
+
     public function test_fields_merge_separately_and_the_later_edit_wins(): void
     {
         $token = $this->account();
@@ -135,6 +148,8 @@ class SyncTest extends TestCase
         $data = $this->sync($token)['changes'];
         $this->assertTrue(collect($data['tasks'])->every(fn ($t) => $t['is_test']));
 
+        $this->assertContains('Тест: гончарный круг', array_column(array_column($data['settings'], 'value'), 'title'));
+
         $mine = (string) Str::uuid();
         $comment = (string) Str::uuid();
         $soon = Time::format(now()->addSecond());
@@ -147,7 +162,7 @@ class SyncTest extends TestCase
         $this->assertSame([$mine], array_column($left['tasks'], 'id'));
         $this->assertNull($left['tasks'][0]['place_id']);
         $this->assertNull($left['tasks'][0]['parent_id']);
-        $this->assertSame([], [...$left['places'], ...$left['task_comments'], ...$left['visits'], ...$left['time_logs']]);
+        $this->assertSame([], [...$left['places'], ...$left['task_comments'], ...$left['visits'], ...$left['time_logs'], ...$left['settings']]);
         $this->assertCount(7, $left['areas']);
 
         // Загрузить снова после стирания тоже можно.

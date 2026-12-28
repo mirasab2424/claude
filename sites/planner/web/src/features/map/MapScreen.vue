@@ -254,7 +254,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
     <div class="panel">
       <template v-if="panel.kind === 'list'">
         <div class="filters">
-          <div class="chips" role="group" :aria-label="t.period">
+          <div class="chips fade-x" role="group" :aria-label="t.period">
             <button
               v-for="p in PERIODS" :key="p" type="button" class="chip"
               :aria-pressed="period === p" @click="period = p"
@@ -264,7 +264,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
             <label>{{ t.from }} <input v-model="custom.from" type="date"></label>
             <label>{{ t.to }} <input v-model="custom.to" type="date"></label>
           </div>
-          <div v-if="data.areas.length" class="chips" role="group" :aria-label="t.type">
+          <div v-if="data.areas.length" class="chips fade-x" role="group" :aria-label="t.type">
             <button type="button" class="chip" :aria-pressed="!areaIds.length" @click="areaIds = []">{{ t.allTypes }}</button>
             <button
               v-for="a in data.areas" :key="a.id" type="button" class="chip"
@@ -306,10 +306,11 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
       <template v-else-if="panel.kind === 'choose'">
         <header>
           <IconButton :label="t.back" @click="panel = { kind: 'list' }"><ArrowLeft :size="22" /></IconButton>
-          <h2>{{ panel.reason ? t.chooseManual : t.chooseNear }}</h2>
+          <h2>{{ panel.reason ? (panel.places.length ? t.chooseManual : t.showOnMap) : t.chooseNear }}</h2>
         </header>
         <div class="body">
           <p v-if="panel.reason" class="muted" role="status">{{ t.geo[panel.reason] }}</p>
+          <p v-if="!panel.at" class="muted">{{ t.centerHint }}</p>
           <ul>
             <li v-for="p in panel.places" :key="p.id">
               <button type="button" class="row" @click="mark(p, today)">
@@ -405,7 +406,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
 <style scoped>
 .map-screen {
   display: grid; grid-template-rows: minmax(160px, 40%) minmax(0, 1fr);
-  height: calc(100dvh - var(--tabbar) - env(safe-area-inset-bottom)); background: var(--surface);
+  height: calc(100dvh - var(--tabbar) - var(--dock) - env(safe-area-inset-bottom)); background: var(--surface);
 }
 .canvas { position: relative; isolation: isolate; }
 .offline {

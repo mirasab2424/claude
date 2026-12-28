@@ -51,7 +51,7 @@ class Starter
                 $plain = ['title', 'importance', 'start_time', 'duration_min', 'remind_min', 'repeat_rule', 'notes', 'status', 'moved_count'];
                 $out['tasks'][] = $mark + [
                     'id' => $id, 'horizon' => $horizon, 'date' => $date, 'sort' => $sort, 'done_at' => $done,
-                    'area_id' => $area($t['area'] ?? null), 'parent_id' => $test($t['parent'] ?? null), 'place_id' => $test($t['place'] ?? null),
+                    'area_id' => $area($t['area'] ?? null), 'parent_id' => $test($t['parent'] ?? null), 'series_id' => $test($t['series'] ?? null), 'place_id' => $test($t['place'] ?? null),
                 ] + array_intersect_key($t, array_flip($plain)) + ['status' => 'open', 'moved_count' => 0, 'notes' => '', 'start_time' => null];
                 if ($done && isset($t['spent_min'])) {
                     $out['time_logs'][] = $mark + [
@@ -65,6 +65,17 @@ class Starter
             }
             foreach ($data['visits'] as $v) {
                 $out['visits'][] = $mark + ['id' => $test($v['key']), 'place_id' => $test($v['place']), 'date' => $day($v['day']), 'note' => $v['note']];
+            }
+            $setting = function (string $key, array $value) use (&$out, $mark) {
+                $out['settings'][] = $mark + ['id' => Schema::uuid("setting:$key"), 'key' => $key, 'value' => $value];
+            };
+            foreach ($data['habits'] as $key) {
+                $setting('habit:'.$test($key), ['added' => $today]);
+            }
+            foreach ($data['wishes'] as $w) {
+                $setting('wish:'.$test("wish:{$w['key']}"), [
+                    'title' => $w['title'], 'note' => '', 'area_id' => $area($w['area']), 'added' => $today, 'task_id' => $test($w['task'] ?? null), 'answer' => null,
+                ]);
             }
             $this->push($userId, $out);
 

@@ -11,6 +11,7 @@ import type { Area, Patch, Task } from '@/core/types'
 import { RouterLink } from 'vue-router'
 import RepeatPicker from '@/features/capture/RepeatPicker.vue'
 import { firstOccurrence } from '@/features/capture/repeat'
+import GoogleLink from '@/features/exchange/GoogleLink.vue'
 import PlacePicker from '@/features/map/PlacePicker.vue'
 import PastComments from '@/features/reviews/PastComments.vue'
 import AreaEditor from './AreaEditor.vue'
@@ -68,9 +69,10 @@ const durations = computed(() => {
   const list = [15, 30, 45, 60, 90, 120]
   const own = props.task.duration_min
   if (own && !list.includes(own)) list.push(own)
-  return [...list.sort((a, b) => a - b).map((v) => ({ value: v as number | null, label: formatDuration(v) }))]
+  const known = list.sort((a, b) => a - b).map((v) => ({ value: v as number | null, label: formatDuration(v) }))
+  return own ? [{ value: null, label: 'Не знаю' }, ...known] : known
 })
-const duration = computed({ get: () => props.task.duration_min, set: (v) => patch({ duration_min: v === props.task.duration_min ? null : (v ?? null) }) })
+const duration = computed({ get: () => props.task.duration_min, set: (v) => patch({ duration_min: v ?? null }) })
 
 /** Повтор считается от даты, поэтому без неё начинаем с сегодня, а дату ставим на первый подходящий день. */
 const repeat = computed({
@@ -185,6 +187,7 @@ onBeforeUnmount(() => { addNote(); addComment() })
       <template v-if="task.start_time"><h3>Напомнить</h3><ChoiceRow v-model="remind" :options="REMIND" label="Напомнить" /></template>
       <h3>Повтор</h3>
       <RepeatPicker v-model="repeat" :start="task.date" />
+      <GoogleLink :task="task" />
     </section>
 
     <p v-if="spent !== null" class="info"><Timer :size="16" aria-hidden="true" />Потрачено {{ formatDuration(spent) }}</p>
