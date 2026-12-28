@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Check, MapPin, Plus, Repeat, Timer, Trash2, X } from '@lucide/vue'
+import { ArrowRight, Check, MapPin, Plus, Timer, Trash2, X } from '@lucide/vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   addDays, AppButton, areaIcon, areaVars, AutoText, ChoiceRow, formatDuration, fromKey, HORIZONS, IconButton, ImportancePicker, RatingPicker,
@@ -9,6 +9,8 @@ import { periodStart } from '@/core/dates'
 import { useStore } from '@/core/store'
 import type { Area, Patch, Task } from '@/core/types'
 import { RouterLink } from 'vue-router'
+import RepeatPicker from '@/features/capture/RepeatPicker.vue'
+import { firstOccurrence } from '@/features/capture/repeat'
 import PlacePicker from '@/features/map/PlacePicker.vue'
 import PastComments from '@/features/reviews/PastComments.vue'
 import AreaEditor from './AreaEditor.vue'
@@ -61,7 +63,7 @@ const dateOptions = computed(() => {
 })
 const date = computed({ get: () => props.task.date, set: (v) => setDate(v ?? null) })
 /** У цели хранится первый день её периода (CONTRACT §3). */
-const setDate = (v: string | null) => patch(v ? { date: periodStart(props.task.horizon, v) } : { date: null, start_time: null })
+const setDate = (v: string | null) => patch(v ? { date: periodStart(props.task.horizon, v) } : { date: null, start_time: null, repeat_rule: null })
 const durations = computed(() => {
   const list = [15, 30, 45, 60, 90, 120]
   const own = props.task.duration_min
@@ -70,6 +72,14 @@ const durations = computed(() => {
 })
 const duration = computed({ get: () => props.task.duration_min, set: (v) => patch({ duration_min: v === props.task.duration_min ? null : (v ?? null) }) })
 
+/** Повтор считается от даты, поэтому без неё начинаем с сегодня, а дату ставим на первый подходящий день. */
+const repeat = computed({
+  get: () => props.task.repeat_rule,
+  set: (rule) => {
+    const from = props.task.date ?? today.value
+    patch(rule ? { repeat_rule: rule, date: firstOccurrence(rule, from, from) ?? from } : { repeat_rule: null })
+  },
+})
 const REMIND: { value: number | null; label: string }[] = [
   { value: null, label: 'Нет' }, { value: 0, label: 'В начале' }, { value: 10, label: 'За 10 мин' }, { value: 30, label: 'За 30 мин' }, { value: 60, label: 'За час' },
 ]
@@ -85,7 +95,7 @@ const horizon = computed({
     patch({
       horizon: v,
       date: props.task.date && periodStart(v, props.task.date),
-      ...(v === 'day' ? {} : { start_time: null, remind_min: null }),
+      ...(v === 'day' ? {} : { start_time: null, remind_min: null, repeat_rule: null }),
       ...(keep ? {} : { parent_id: null }),
     })
   },
@@ -173,7 +183,8 @@ onBeforeUnmount(() => { addNote(); addComment() })
       <h3>Сколько займёт</h3>
       <ChoiceRow v-model="duration" :options="durations" label="Сколько займёт" />
       <template v-if="task.start_time"><h3>Напомнить</h3><ChoiceRow v-model="remind" :options="REMIND" label="Напомнить" /></template>
-      <p v-if="task.repeat_rule" class="info"><Repeat :size="16" aria-hidden="true" />Повторяется</p>
+      <h3>Повтор</h3>
+      <RepeatPicker v-model="repeat" :start="task.date" />
     </section>
 
     <p v-if="spent !== null" class="info"><Timer :size="16" aria-hidden="true" />Потрачено {{ formatDuration(spent) }}</p>
