@@ -1,0 +1,21 @@
+[
+  {"rule": "FREQ=DAILY", "date": "2026-12-28", "after": "2026-12-28", "next": "2026-12-29"},
+  {"rule": "FREQ=DAILY;INTERVAL=3", "date": "2026-12-28", "after": "2026-12-28", "next": "2026-12-31"},
+  {"rule": "FREQ=DAILY;INTERVAL=3", "date": "2026-12-28", "after": "2027-01-02", "next": "2027-01-03"},
+  {"rule": "FREQ=DAILY", "date": "2026-12-20", "after": "2026-12-28", "next": "2026-12-29"},
+  {"rule": "FREQ=WEEKLY;BYDAY=TU,TH", "date": "2026-12-29", "after": "2026-12-29", "next": "2026-12-31"},
+  {"rule": "FREQ=WEEKLY;BYDAY=TU,TH", "date": "2026-12-31", "after": "2026-12-31", "next": "2027-01-05"},
+  {"rule": "FREQ=WEEKLY", "date": "2026-12-30", "after": "2026-12-30", "next": "2027-01-06"},
+  {"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=SA", "date": "2027-01-02", "after": "2027-01-02", "next": "2027-01-16"},
+  {"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,SA", "date": "2026-12-28", "after": "2026-12-28", "next": "2027-01-02"},
+  {"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,SA", "date": "2026-12-28", "after": "2027-01-02", "next": "2027-01-11"},
+  {"rule": "FREQ=MONTHLY;BYMONTHDAY=31", "date": "2027-01-31", "after": "2027-01-31", "next": "2027-02-28"},
+  {"rule": "FREQ=MONTHLY;BYMONTHDAY=31", "date": "2027-02-28", "after": "2027-02-28", "next": "2027-03-31"},
+  {"rule": "FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=15", "date": "2026-12-15", "after": "2026-12-28", "next": "2027-03-15"},
+  {"rule": "FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=29", "date": "2027-02-28", "after": "2027-02-28", "next": "2028-02-29"},
+  {"rule": "FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=5", "date": "2026-05-05", "after": "2026-12-28", "next": "2027-05-05"},
+  {"rule": "FREQ=WEEKLY;BYDAY=TU;UNTIL=20270105", "date": "2026-12-29", "after": "2026-12-29", "next": "2027-01-05"},
+  {"rule": "FREQ=WEEKLY;BYDAY=TU;UNTIL=20270105", "date": "2027-01-05", "after": "2027-01-05", "next": null},
+  {"rule": "FREQ=DAILY;INTERVAL=0", "date": "2027-01-05", "after": "2027-01-05", "next": null},
+  {"rule": "что-то", "date": "2027-01-05", "after": "2027-01-05", "next": null}
+]

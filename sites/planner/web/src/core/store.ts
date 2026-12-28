@@ -208,6 +208,9 @@ const actions = {
     commit([{ table: 'settings', id: uuidv5(`setting:${key}`), patch: { key, value, deleted_at: null } }]),
 }
 
+export const allTestRecords = () =>
+  TABLES.flatMap((table) => [...mapOf(table).values()].filter((r) => r.is_test && !r.deleted_at).map((r) => ({ table, id: r.id })))
+
 function stopOp(id: string): Op {
   const log = maps.time_logs.get(id)!
   const sec = Math.max(0, Math.round((Date.now() - Date.parse(log.started_at)) / 1000))
@@ -238,7 +241,7 @@ const store = reactive({
   reviews: live('reviews'),
   templates: live('templates'),
   runningTimer: computed(() => [...maps.time_logs.values()].find((l) => l.duration_sec === null && !l.deleted_at) ?? null),
-  hasTestData: computed(() => TABLES.some((t) => [...mapOf(t).values()].some((r) => r.is_test && !r.deleted_at))),
+  hasTestData: computed(() => allTestRecords().length > 0),
   ...getters,
   ...actions,
 })

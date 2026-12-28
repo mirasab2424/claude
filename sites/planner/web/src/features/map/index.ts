@@ -1,1 +1,1 @@
-export { default } from './MapView.vue'
+export { default } from './MapPage.vue'

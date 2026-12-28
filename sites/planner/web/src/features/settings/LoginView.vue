@@ -3,6 +3,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '@/core/api'
 import { login, setup } from '@/core/session'
+import { AppButton } from '@/ui'
 
 const router = useRouter()
 const first = ref(false)
@@ -38,18 +39,19 @@ async function submit() {
     <form @submit.prevent="submit">
       <p v-if="first">Первый вход: создайте свой аккаунт.</p>
       <label v-if="first">Код установки<input v-model="form.code" required autocomplete="off" /></label>
-      <label v-if="first">Имя<input v-model="form.name" required autocomplete="name" /></label>
+      <label v-if="first">Как вас зовут<input v-model="form.name" required autocomplete="name" /></label>
       <label>Логин<input v-model="form.login" required autocomplete="username" autocapitalize="none" /></label>
-      <label>Пароль<input v-model="form.password" type="password" required :minlength="first ? 10 : undefined" :autocomplete="first ? 'new-password' : 'current-password'" /></label>
+      <label>{{ first ? 'Пароль, от 10 знаков' : 'Пароль' }}<input v-model="form.password" type="password" required :minlength="first ? 10 : undefined" :autocomplete="first ? 'new-password' : 'current-password'" /></label>
       <p v-if="error" role="alert">{{ error }}</p>
-      <button :disabled="busy">{{ first ? 'Создать аккаунт' : 'Войти' }}</button>
+      <AppButton type="submit" kind="primary" :disabled="busy">{{ first ? 'Создать аккаунт' : 'Войти' }}</AppButton>
     </form>
   </main>
 </template>
 
 <style scoped>
-.login { max-width: 22rem; margin: 12vh auto 0; padding: 1.5rem; }
-form, label { display: grid; gap: 0.5rem; }
-form { gap: 1rem; }
-input, button { font: inherit; padding: 0.75rem; min-height: 3rem; box-sizing: border-box; }
+.login { max-width: 24rem; margin: 0 auto; padding: 14vh var(--s4) var(--s6); display: grid; gap: var(--s5); }
+form { display: grid; gap: var(--s4); }
+label { display: grid; gap: 6px; font-size: var(--text-s); font-weight: 550; }
+input { min-height: 50px; padding: 0 14px; border: 0; border-radius: var(--r-m); background: var(--surface-2); font-size: 1rem; }
+[role='alert'] { color: var(--accent); }
 </style>
