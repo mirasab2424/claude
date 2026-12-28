@@ -1,8 +1,8 @@
 import { inject, type ComputedRef, type InjectionKey } from 'vue'
 import type { Area } from '@/core/types'
-import type { Period } from './logic/dates'
 import type { DaySettings, Moment } from './logic/freeTime'
 import type { GoalTree } from './logic/goals'
+import type { DropTarget } from './logic/move'
 import type { CalendarTask, ClockTime, Horizon, IsoDate } from './logic/types'
 
 /** Заготовка новой задачи: что уже понятно по месту, где нажали «+». */
@@ -21,12 +21,15 @@ export interface CalendarContext {
   now: ComputedRef<Moment>
   areaOf: (task: CalendarTask) => Area | undefined
   go: (view: Horizon, date: IsoDate) => void
-  open: (task: CalendarTask) => void
+  /** Касание открывает карточку, а в режиме выбора или с Ctrl — выбирает задачу. */
+  open: (task: CalendarTask, event?: MouseEvent) => void
+  isPicked: (task: CalendarTask) => boolean
   toggle: (task: CalendarTask) => void
   add: (draft: NewTask) => void
   askMove: (task: CalendarTask) => void
   /** Переносит сразу несколько задач; отмена возвращает все. */
-  moveAll: (items: { task: CalendarTask; period: Period }[], message: string) => void
+  moveAll: (tasks: CalendarTask[], target: DropTarget) => void
+  resize: (task: CalendarTask, minutes: number) => void
 }
 
 export const CALENDAR: InjectionKey<CalendarContext> = Symbol('calendar')

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { periodOf } from '../logic/dates'
-import { layoutDay, moveTask, snapMinutes } from '../logic/move'
+import { layoutDay, moveTask, resizeTo, snapMinutes } from '../logic/move'
 import { make } from './make'
 
 const day = periodOf('day', '2027-01-08')
@@ -85,4 +85,11 @@ describe('шкала дня', () => {
     expect(layoutDay([night], '2027-01-08').items).toEqual([])
     expect(layoutDay([at('x', '23:55', 5)], DAY).items[0]).toMatchObject({ end: 1440 })
   })
+})
+
+it('длина тянется по 15 минут, не короче 15 и не дальше полуночи', () => {
+  expect(resizeTo(600, 672)).toBe(75)
+  expect(resizeTo(600, 500)).toBe(15)
+  expect(resizeTo(1400, 2000)).toBe(30)
+  expect(resizeTo(1435, 1440)).toBe(15)
 })

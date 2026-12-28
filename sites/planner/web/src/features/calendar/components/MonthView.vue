@@ -6,7 +6,7 @@ import { useCalendar } from '../context'
 import { contains, dayAndMonth, dayNumber, monthGrid, periodOf, toMinutes, weekNumber, WEEKDAYS_SHORT } from '../logic/dates'
 import { continuing, dayLoad } from '../logic/freeTime'
 import { tasksOf } from '../logic/goals'
-import { isEveryday } from '../logic/repeats'
+import { everydayIn } from '../logic/repeats'
 import type { IsoDate } from '../logic/types'
 import { useDrag } from '../useDrag'
 import GoalRow from './GoalRow.vue'
@@ -19,10 +19,11 @@ const SHOWN = 3
 const month = computed(() => periodOf('month', props.date))
 const goals = computed(() => tasksOf(month.value, calendar.tasks.value))
 const today = computed(() => calendar.now.value.date)
+const everyday = computed(() => everydayIn(calendar.tasks.value))
 function cellOf(date: IsoDate) {
   const own = tasksOf(periodOf('day', date), calendar.tasks.value)
   const tails = continuing(date, calendar.tasks.value, toMinutes(calendar.settings.value.awake.start))
-  const tasks = [...tails, ...own.filter(task => !isEveryday(task))]
+  const tasks = [...tails, ...own.filter(task => !everyday.value(task))]
   return { total: own.length + tails.length, everyday: own.length + tails.length - tasks.length, shown: tasks.slice(0, SHOWN), more: Math.max(0, tasks.length - SHOWN) }
 }
 const weeks = computed(() => monthGrid(props.date).map(days => ({
@@ -70,9 +71,9 @@ const weeks = computed(() => monthGrid(props.date).map(days => ({
           </button>
           <button
             v-for="task in day.shown" :key="task.id" type="button" class="cal-cell__task"
-            :class="[`cal-chip--${task.importance}`, { 'is-done': task.status === 'done', 'is-dragged': drag.state.task?.id === task.id }]"
+            :class="[`cal-chip--${task.importance}`, { 'is-done': task.status === 'done', 'is-dragged': drag.state.task?.id === task.id, 'is-picked': calendar.isPicked(task) }]"
             :style="areaVars(calendar.areaOf(task)?.color)" :aria-label="task.title"
-            @pointerdown="drag.start($event, task)" @click="calendar.open(task)"
+            @pointerdown="drag.start($event, task)" @click="calendar.open(task, $event)"
           ><span>{{ task.title }}</span></button>
           <small v-if="day.more">ещё {{ day.more }}</small>
           <small v-if="day.everyday" class="cal-cell__everyday"><Repeat :size="12" aria-hidden="true" />{{ day.everyday }}</small>

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { addDays, daysOf, periodOf } from '../logic/dates'
-import { isEveryday, withRepeats, type Occurrences } from '../logic/repeats'
+import { everydayIn, withRepeats, type Occurrences } from '../logic/repeats'
 import { make } from './make'
 
 const daily: Occurrences = (_rule, _start, from, to) => daysOf({ horizon: 'week', from, to })
@@ -26,7 +26,13 @@ it('повторяющаяся цель недели появляется оди
 })
 
 it('отличает ежедневное от редкого', () => {
-  const is = (repeat_rule: string | null) => isEveryday(make('a', { repeat_rule }))
+  const is = (repeat_rule: string | null) => everydayIn([])(make('a', { repeat_rule }))
   expect([is('FREQ=DAILY'), is('FREQ=DAILY;INTERVAL=1'), is('FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR')]).toEqual([true, true, true])
   expect([is('FREQ=DAILY;INTERVAL=3'), is('FREQ=WEEKLY;BYDAY=TU,TH'), is('FREQ=DAILY;INTERVAL=10'), is(null)]).toEqual([false, false, false, false])
+})
+
+it('отметку привычки без правила узнаёт по серии', () => {
+  const mark = make('mark', { status: 'done', series_id: 'first' })
+  expect(everydayIn([make('first', { repeat_rule: 'FREQ=DAILY' }), mark])(mark)).toBe(true)
+  expect(everydayIn([make('first', { repeat_rule: 'FREQ=WEEKLY;BYDAY=MO' }), mark])(mark)).toBe(false)
 })

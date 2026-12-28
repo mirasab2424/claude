@@ -22,8 +22,14 @@ export function withRepeats(tasks: CalendarTask[], period: Period, today: IsoDat
 }
 
 /** Дело почти на каждый день: в месяце оно заслонило бы всё остальное, поэтому показываем только число. */
-export function isEveryday(task: CalendarTask): boolean {
+function isEveryday(task: CalendarTask): boolean {
   const rule = task.repeat_rule
   if (!rule || /INTERVAL=(?!1(;|$))/.test(rule)) return false
   return /FREQ=DAILY/.test(rule) || (/BYDAY=([^;]+)/.exec(rule)?.[1]?.split(',').length ?? 0) >= 5
+}
+
+/** Проверка для всего списка: отметка привычки задним числом хранится без правила, её выдаёт общая серия. */
+export function everydayIn(tasks: CalendarTask[]): (task: CalendarTask) => boolean {
+  const series = new Set(tasks.filter(isEveryday).map(task => task.series_id ?? task.repeat_of ?? task.id))
+  return task => isEveryday(task) || (task.series_id !== null && series.has(task.series_id))
 }

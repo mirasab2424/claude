@@ -25,13 +25,13 @@ const meta = computed(() => [
 <template>
   <div
     class="cal-chip"
-    :class="[`cal-chip--${task.importance}`, { 'is-done': task.status === 'done', 'is-repeat': task.repeat_of, 'is-dragged': drag.state.task?.id === task.id }]"
+    :class="[`cal-chip--${task.importance}`, { 'is-done': task.status === 'done', 'is-repeat': task.repeat_of, 'is-dragged': drag.state.task?.id === task.id, 'is-picked': calendar.isPicked(task) }]"
     :style="areaVars(area?.color)"
     @pointerdown="!continued && drag.start($event, task)"
   >
     <span v-if="task.repeat_of" class="cal-chip__repeat"><Repeat :size="18" aria-label="Повтор" /></span>
     <TaskCheck v-else :importance="task.importance" :status="task.status" :title="task.title" :size="24" @toggle="calendar.toggle(task)" />
-    <button type="button" class="cal-chip__body" @click="calendar.open(task)">
+    <button type="button" class="cal-chip__body" @click="calendar.open(task, $event)">
       <span class="cal-chip__title">{{ task.title }}</span>
       <span v-if="meta" class="cal-chip__meta">{{ meta }}</span>
       <span v-if="goal" class="cal-chip__meta cal-chip__goal">к цели «{{ goal.title }}»</span>

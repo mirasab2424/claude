@@ -31,7 +31,8 @@ export interface Moment {
 const WEIGHT: Record<Importance, number> = { must: 0, need: 1, want: 2 }
 
 export function byPriority(a: CalendarTask, b: CalendarTask): number {
-  return WEIGHT[a.importance] - WEIGHT[b.importance] || a.sort - b.sort || (a.id < b.id ? -1 : 1)
+  return WEIGHT[a.importance] - WEIGHT[b.importance] || a.sort - b.sort
+    || a.created_at.localeCompare(b.created_at) || a.title.localeCompare(b.title, 'ru', { numeric: true })
 }
 
 const slotOf = (range: TimeRange): Slot => ({ start: toMinutes(range.start), end: toMinutes(range.end) })

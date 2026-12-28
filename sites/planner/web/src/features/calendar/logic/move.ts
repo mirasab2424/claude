@@ -45,6 +45,12 @@ export function snapMinutes(minutes: number, step = 15): number {
   return Math.max(0, Math.min(24 * 60 - step, Math.round(minutes / step) * step))
 }
 
+/** Новая длина задачи, которую тянут за нижний край: по 15 минут, не меньше 15 и не дальше полуночи. */
+export function resizeTo(start: number, end: number, step = 15): number {
+  const last = Math.floor((24 * 60 - start) / step) * step
+  return Math.max(step, Math.min(last, Math.round((end - start) / step) * step))
+}
+
 export interface Lane extends Segment {
   task: CalendarTask
   lane: number

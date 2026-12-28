@@ -7,9 +7,10 @@
 .cal-error { color: var(--accent); }
 
 .cal-top { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: center; justify-content: space-between; }
-.cal-tabs { display: flex; flex: 1 1 300px; max-width: 420px; padding: 3px; border-radius: var(--r-m); background: var(--surface-2); }
+.cal-tabs { display: flex; flex: 1 1 240px; max-width: 420px; padding: 3px; border-radius: var(--r-m); background: var(--surface-2); }
 .cal .cal-tabs button { flex: 1; min-height: var(--tap); padding: 0 var(--s2); border-radius: 11px; font-size: var(--text-s); font-weight: 550; text-align: center; color: var(--ink-2); }
 .cal .cal-tabs button[aria-pressed='true'] { background: var(--raised); color: var(--ink); box-shadow: 0 1px 3px #0000002e; }
+.cal-pick[aria-pressed='true'] { background: var(--action); color: var(--on-action); }
 .cal-nav { display: flex; align-items: center; flex: 1 1 320px; }
 .cal-nav h2 { flex: 1; text-align: center; font-size: 1.75rem; }
 .cal-setup { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: var(--r-m); background: var(--surface-2); font-size: var(--text-s); }
@@ -19,6 +20,7 @@
 .cal-panel > header { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
 .cal .is-target { border-color: var(--action); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--action); }
 .cal .is-dragged { opacity: .35; }
+.cal .is-picked { outline: 2px solid var(--action); outline-offset: -2px; }
 
 .cal-chip, .cal-row, .cal-goal__head, .cal-monthcard__goal, .cal-cell__task { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .cal-chip { display: flex; align-items: center; min-height: 48px; border-radius: 10px; background: var(--area-soft); }
@@ -65,13 +67,20 @@
 .cal-scale__work span { position: absolute; right: 6px; top: 6px; padding: 0 6px; border-radius: 6px; background: var(--surface); font-size: var(--text-xs); color: var(--ink-2); }
 .cal-scale__now { position: absolute; inset-inline: 40px 0; height: 2px; background: var(--accent); z-index: 2; pointer-events: none; }
 .cal-scale__tasks { position: absolute; inset: 0 0 0 44px; pointer-events: none; }
-.cal-lane { position: absolute; padding: 1px 2px; pointer-events: auto; }
+.cal-lane { container-type: inline-size; position: absolute; padding: 1px 2px; pointer-events: auto; }
 .cal-lane .cal-chip { height: 100%; min-height: 0; align-items: flex-start; overflow: hidden; }
 .cal-lane.is-short .cal-chip { align-items: center; }
 .cal-lane.is-short :is(.cal-chip__meta, .cal-chip__warning) { display: none; }
 .cal-lane.is-short .cal-chip__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal .cal-lane .cal-chip__body { padding: 4px 0; }
-.cal .cal-lane.is-short .cal-chip__body { padding: 0; }
+.cal .cal-lane .cal-chip__body { align-content: start; }
+.cal .cal-lane.is-short .cal-chip__body { padding: 0; align-content: center; }
+.cal-stretch { position: absolute; z-index: 1; left: 50%; bottom: 0; width: 72px; max-width: 60%; height: 14px; transform: translateX(-50%); cursor: ns-resize; touch-action: none; }
+.cal-stretch::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 24px; height: 3px; margin-left: -12px; border-radius: 2px; background: var(--area, var(--ink-3)); opacity: .55; }
+/* У короткой задачи край вынесен наружу: иначе за неё не взяться, чтобы перенести. */
+.is-short > .cal-stretch { bottom: -10px; }
+.is-short > .cal-stretch::after { bottom: 8px; }
+.cal-stretch__label { position: absolute; z-index: 4; right: 4px; bottom: -28px; padding: 2px var(--s2); border-radius: 8px; background: var(--action); color: var(--on-action); font-size: 1.125rem; white-space: nowrap; }
 .cal .is-after .cal-chip { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .cal .is-before .cal-chip { border-top-left-radius: 0; border-top-right-radius: 0; }
 .cal .cal-crowd span { display: grid; place-items: center; height: 100%; border-radius: 10px; background: var(--surface-2); font-size: var(--text-s); font-weight: 600; }
@@ -121,6 +130,14 @@
 .cal-dock small { font-size: var(--text-xs); color: var(--ink-2); }
 .cal-dock b { font-size: 1.5rem; line-height: 1; }
 .cal-dock .is-today b { color: var(--accent); }
+.cal-bar { position: fixed; z-index: 45; inset-inline: var(--s2); bottom: calc(var(--tabbar) + var(--dock) + var(--s2) + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: flex-end; max-width: 520px; margin-inline: auto; padding: 6px 4px 6px var(--s3); border-radius: var(--r-m); background: var(--raised); box-shadow: var(--shadow-pop); }
+.cal-bar > span { flex: 1; white-space: nowrap; font-size: var(--text-s); font-weight: 600; }
+/* В узкой дорожке название важнее стрелки: перенести можно, потянув задачу или из её карточки. */
+@container (max-width: 180px) {
+  .cal .cal-lane .cal-chip > .icon-btn { display: none; }
+  .cal .cal-lane .cal-chip > .check { width: 32px; }
+}
+@media (max-width: 420px) { .cal-bar__word { display: none; } }
 
 .cal .sheet h2 { overflow-wrap: anywhere; }
 .cal-quick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
@@ -142,6 +159,8 @@
   .cal-nav { flex: 0 1 auto; }
   .cal-nav h2 { min-width: 240px; }
   .cal-dock { display: none; }
+  .cal-pick { margin-right: auto; }
+  .cal-bar { left: calc(var(--rail) + var(--s4)); bottom: var(--s5); }
   /* На телефоне шкала листается вместе со страницей, вложенная прокрутка мешала бы пальцу. */
   .cal-timeline { max-height: min(70vh, 760px); overflow-y: auto; }
   .cal-day__columns { grid-template-columns: minmax(280px, 2fr) 3fr; align-items: start; }
