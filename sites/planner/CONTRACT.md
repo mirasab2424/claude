@@ -65,6 +65,7 @@ InfinityFree, бесплатный тариф. Проверено по фору�
 **settings** — `key` → `value` (JSON), `id` детерминированный.
 - `day_hours`: `{awake: {start, end}, work: [Пн … Вс: {start, end} или null], routine_min}`, время `HH:MM`. Читать через
   `features/calendar/dayHours.ts`. Рабочие часы человека в репозиторий не попадают.
+- `start`: `{finished_at, skipped}` — знакомство пройдено или пропущено. `hint:<имя>`: `true` — подсказка уже показана.
 
 ## 4. Повторы
 - `repeat_rule` — подмножество RFC 5545 без префикса: `FREQ=DAILY|WEEKLY|MONTHLY|YEARLY`, `INTERVAL`, `BYDAY` (недели),
@@ -140,7 +141,7 @@ src/router.ts    пути                                                   (я�
 src/styles src/ui src/shell src/features/today src/features/task        (дизайн)
 src/features/calendar | capture | map | reviews | settings              (владельцы частей; settings — ядро)
 ```
-- Пути: `/` сегодня, `/calendar`, `/map`, `/reviews`, `/settings`, `/login`. Открытая задача — `?task=<uuid>` на любом пути.
+- Пути: `/` сегодня, `/calendar`, `/map`, `/reviews`, `/settings`, `/help`, `/login`. Открытая задача — `?task=<uuid>` на любом пути.
 - Каждая часть отдаёт экран из `src/features/<имя>/index.ts` (`export default` — компонент). Чужие папки не правим.
 - Данные только через `useStore()` из `@/core/store` (реактивные списки + действия). Напрямую в IndexedDB и API части не ходят.
 - `npm run dev` — с сервером на `localhost:8000`; `npm run dev:demo` — **без сервера**, на тестовых данных в браузере.

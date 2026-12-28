@@ -9,6 +9,7 @@ export const router = createRouter({
     { path: '/map', name: 'map', component: () => import('@/features/map'), meta: { title: 'Карта' } },
     { path: '/reviews', name: 'reviews', component: () => import('@/features/reviews'), meta: { title: 'Итоги' } },
     { path: '/settings', name: 'settings', component: () => import('@/features/settings'), meta: { title: 'Настройки' } },
+    { path: '/help', name: 'help', component: () => import('@/features/start/HelpView.vue'), meta: { title: 'Помощь' } },
     { path: '/login', name: 'login', component: () => import('@/features/settings/LoginView.vue'), meta: { title: 'Вход', open: true } },
     { path: '/:rest(.*)*', redirect: '/' },
   ],

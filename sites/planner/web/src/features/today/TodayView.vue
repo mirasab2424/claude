@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useStore } from '@/core/store'
 import { useDayHours } from '@/features/calendar/dayHours'
+import { TestStrip, useStart } from '@/features/start'
 import RateStrip from '@/features/task/RateStrip.vue'
 import {
   addDays, AppButton, areaVars, DayArc, EmptyState, formatDuration, fromKey, HORIZONS, IconButton, monthGenitive, plural, relativeDay,
@@ -15,6 +16,7 @@ const store = useStore()
 const { openTask, openCapture } = useUi()
 const toast = useToast()
 const { hours } = useDayHours()
+const { isNew } = useStart()
 const now = useNow()
 const route = useRoute()
 const router = useRouter()
@@ -116,6 +118,7 @@ async function move(tasks: TaskView[], to: string) {
 
     <div class="cols">
       <div class="list">
+        <TestStrip />
         <section v-for="s in sections" :key="s.key" :class="s.key">
           <div class="head">
             <h2>{{ s.title }}</h2>
@@ -130,9 +133,11 @@ async function move(tasks: TaskView[], to: string) {
           </ul>
         </section>
 
-        <EmptyState v-if="empty" :title="isToday ? 'На сегодня ничего нет' : 'День свободен'" text="Запишите одно дело. Дату и остальное можно добавить потом.">
+        <EmptyState v-if="empty" :title="isNew ? 'Начните с одного дела' : isToday ? 'На сегодня ничего нет' : 'День свободен'"
+          :text="isNew ? 'Напишите, как сказали бы вслух: «завтра в 18:30 зал на час». Дата и время поймутся сами.' : 'Запишите одно дело. Дату и остальное можно добавить потом.'">
           <AppButton kind="primary" @click="openCapture({ date: day })"><template #icon><Plus :size="18" /></template>Добавить дело</AppButton>
-          <AppButton @click="router.push('/calendar')">Открыть календарь</AppButton>
+          <AppButton v-if="isNew" @click="router.push('/help')">Как всё устроено</AppButton>
+          <AppButton v-else @click="router.push('/calendar')">Открыть календарь</AppButton>
         </EmptyState>
         <button v-else type="button" class="add" @click="openCapture({ date: day })"><Plus :size="20" aria-hidden="true" />Добавить на {{ isToday ? 'сегодня' : 'этот день' }}</button>
 
