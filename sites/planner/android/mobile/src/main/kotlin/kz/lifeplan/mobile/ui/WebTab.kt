@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.SystemClock
 import android.webkit.GeolocationPermissions
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -63,7 +64,9 @@ class WebScreens(private val activity: ComponentActivity, private val app: Plann
 
     private var base = ""
     private var wanted = "/calendar"
+    private var user: String? = null
     private val signingIn = AtomicBoolean()
+    private var signedAt = 0L
     private var files: ValueCallback<Array<Uri>>? = null
     private var geo: Pair<String, GeolocationPermissions.Callback>? = null
 
@@ -96,7 +99,7 @@ class WebScreens(private val activity: ComponentActivity, private val app: Plann
     fun open(path: String) {
         wanted = path
         val now = app.session.baseUrl
-        if (base == now && state == State.READY) {
+        if (base == now && user == app.session.userId && state == State.READY) {
             view.evaluateJavascript("(()=>{const r=document.querySelector('#app')?.__vue_app__?.config.globalProperties.\$router;if(!r)return false;r.push(${GateTransport.js(path)});return true})()") { ok ->
                 if (ok != "true") load()
             }
@@ -105,6 +108,7 @@ class WebScreens(private val activity: ComponentActivity, private val app: Plann
 
     fun load() {
         base = app.session.baseUrl
+        user = app.session.userId
         state = State.LOADING
         view.loadUrl(base + wanted)
     }
@@ -116,10 +120,18 @@ class WebScreens(private val activity: ComponentActivity, private val app: Plann
     /** Одного входа достаточно: приложение само получает код и открывает экраны сайта. */
     private fun signIn() {
         if (!signingIn.compareAndSet(false, true)) return
+        // Только что вошли, а сайт снова просит вход: повторять по кругу нельзя, коды и попытки не бесконечны.
+        if (SystemClock.elapsedRealtime() - signedAt < 60_000 && signedAt > 0) {
+            signingIn.set(false)
+            message = "Сайт не принял вход приложения. Попробуйте через минуту."
+            state = State.FAILED
+            return
+        }
         state = State.LOADING
         app.scope.launch(Dispatchers.Main) {
             try {
                 app.sync.webSignIn()
+                signedAt = SystemClock.elapsedRealtime()
                 load()
             } catch (e: ApiException) {
                 message = e.message.orEmpty()
@@ -184,7 +196,7 @@ class WebScreens(private val activity: ComponentActivity, private val app: Plann
             state = State.FAILED
         }
 
-        override fun onPageFinished(view: WebView, url: String?) { if (!failed && !signingIn.get()) state = State.READY }
+        override fun onPageFinished(view: WebView, url: String?) { if (!failed && !signingIn.get() && state == State.LOADING) state = State.READY }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
             canGoBack = view.canGoBack()

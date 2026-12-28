@@ -29,6 +29,10 @@ adb pull /sdcard/Android/data/kz.lifeplan.e2e/files/shots/. "$OUT" || true
 adb logcat -d > e2e/build/logcat.txt || true
 grep -q '^OK (' e2e/build/result.txt
 
+echo '== Календарь телефона'
+adb shell content query --uri content://com.android.calendar/events --projection title:uid2445 | tee e2e/build/calendar.txt
+grep -q 'Проверка с телефона' e2e/build/calendar.txt
+
 echo '== Что дошло до сервера'
 post /sync '{"cursor":0,"changes":{}}' | python3 -c '
 import json, sys

@@ -44,6 +44,8 @@ class PhoneTest {
         device.wait(Until.hasObject(By.pkg(APP)), 20_000)
     }
 
+    private fun scroll() = device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 4, 20)
+
     @After fun home() { device.pressHome() }
 
     @Test fun a_firstTaskWithoutSite() {
@@ -105,7 +107,7 @@ class PhoneTest {
         tap(By.desc("Настройки"), 30)
         find(text("Напоминания"))
         shot("10-настройки")
-        repeat(4) { if (device.findObject(text("Добавить виджет")) == null) device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 4, 20) }
+        repeat(4) { if (device.findObject(text("Добавить виджет")) == null) scroll() }
         tap(text("Добавить виджет"))
         tap(By.text(Pattern.compile("add to home screen|add automatically", Pattern.CASE_INSENSITIVE)))
         Thread.sleep(2000)
@@ -115,13 +117,24 @@ class PhoneTest {
         shot("11-виджет")
     }
 
+    @Test fun g_phoneCalendar() {
+        start()
+        tap(By.desc("Настройки"), 30)
+        repeat(4) { if (device.findObject(text("Календарь телефона")) == null) scroll() }
+        scroll()
+        tap(By.desc("Показывать задачи в календаре телефона"))
+        device.wait(Until.findObject(By.text(Pattern.compile("allow", Pattern.CASE_INSENSITIVE))), 2000)?.click()
+        Thread.sleep(3000)
+        shot("12-календарь-телефона")
+    }
+
     /** Последний: ждёт, пока фоновая отправка опустеет, чтобы run.sh сверил сервер. */
     @Test fun z_everythingSent() {
         start()
         tap(By.desc("Настройки"), 30)
         tap(text("Обновить"))
         find(By.text(Pattern.compile("Обновлено в \\d\\d:\\d\\d")), 60)
-        shot("12-отправлено")
+        shot("13-отправлено")
     }
 
     private companion object { const val APP = "kz.lifeplan" }

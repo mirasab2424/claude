@@ -2,6 +2,7 @@ package kz.lifeplan.mobile
 
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
+import kz.lifeplan.mobile.calendar.PhoneCalendar
 import kz.lifeplan.mobile.data.Capture
 import kz.lifeplan.mobile.data.DayPlan
 import kz.lifeplan.mobile.data.Picks
@@ -184,6 +185,20 @@ class LogicTest {
         assertEquals(6 * 60 + 30 to 22 * 60, awake("""{"awake":{"start":"06:30","end":"22:00"}}"""))
         assertEquals(9 * 60 to 24 * 60, awake("""{"awake":{"start":"09:00","end":"01:00"}}"""))
         assertEquals(7 * 60 to 23 * 60, awake("""{"awake":"сломано"}"""))
+    }
+
+    @Test fun `в календарь телефона попадают дни повтора и сделанное`() = runTest {
+        store.add("завтра в 18 зал на час каждую среду")
+        store.add("сегодня молоко")
+        store.finishTask(titled("Молоко").id)
+        store.add("в этом году выучить язык")
+        val plan = PhoneCalendar.plan(store.load(), TODAY)
+        val gym = plan.filter { it.title == "Зал" }
+        assertEquals(LocalTime.of(18, 0), gym.first().start)
+        assertEquals(60, gym.first().minutes)
+        assertTrue(gym.size in 12..14 && gym.drop(1).zipWithNext().all { (a, b) -> a.day.plusWeeks(1) == b.day })
+        assertEquals(plan.size, plan.map { it.uid }.toSet().size)
+        assertEquals(listOf("✓ Молоко"), (plan - gym.toSet()).map { it.title })
     }
 
     @Test fun `снимок для часов помещается в лимит`() = runTest {

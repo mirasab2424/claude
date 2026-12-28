@@ -68,6 +68,7 @@ import kotlinx.serialization.json.JsonElement
 import kz.lifeplan.mobile.PhoneSettings
 import kz.lifeplan.mobile.PlannerApp
 import kz.lifeplan.mobile.R
+import kz.lifeplan.mobile.calendar.PhoneCalendar
 import kz.lifeplan.mobile.data.Op
 import kz.lifeplan.mobile.data.Table
 import kz.lifeplan.mobile.data.Task
@@ -104,6 +105,10 @@ class MainActivity : ComponentActivity() {
     private var error by mutableStateOf("")
     private var resumed by mutableStateOf(0)
 
+    private val askCalendar = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (app.calendar.allowed()) setCalendar(true)
+        else lifecycleScope.launch { snackbar.showSnackbar("Без доступа к календарю задачи там не показать. Разрешить можно в настройках телефона") }
+    }
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { resumed++ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -234,6 +239,12 @@ class MainActivity : ComponentActivity() {
         override fun allowBackground() { runCatching { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } }
         override fun addWidget() = askForWidget()
         override fun addTile() = askForTile()
+        override fun showInCalendar(on: Boolean) { if (on && !app.calendar.allowed()) askCalendar.launch(PhoneCalendar.PERMISSIONS) else setCalendar(on) }
+    }
+
+    private fun setCalendar(on: Boolean) {
+        app.settings.set(app.settings.state.value.copy(calendar = on))
+        app.refreshCalendar()
     }
 
     private fun askForWidget() {
