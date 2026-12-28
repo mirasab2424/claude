@@ -135,6 +135,8 @@ class SyncTest extends TestCase
         $data = $this->sync($token)['changes'];
         $this->assertTrue(collect($data['tasks'])->every(fn ($t) => $t['is_test']));
 
+        $this->assertContains('Тест: гончарный круг', array_column(array_column($data['settings'], 'value'), 'title'));
+
         $mine = (string) Str::uuid();
         $comment = (string) Str::uuid();
         $soon = Time::format(now()->addSecond());
@@ -147,7 +149,7 @@ class SyncTest extends TestCase
         $this->assertSame([$mine], array_column($left['tasks'], 'id'));
         $this->assertNull($left['tasks'][0]['place_id']);
         $this->assertNull($left['tasks'][0]['parent_id']);
-        $this->assertSame([], [...$left['places'], ...$left['task_comments'], ...$left['visits'], ...$left['time_logs']]);
+        $this->assertSame([], [...$left['places'], ...$left['task_comments'], ...$left['visits'], ...$left['time_logs'], ...$left['settings']]);
         $this->assertCount(7, $left['areas']);
 
         // Загрузить снова после стирания тоже можно.

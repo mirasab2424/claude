@@ -11,7 +11,10 @@ const text = ref('')
 const list = ref('')
 const session = ref(0)
 
-watch(() => capture.open, (open) => { if (open) session.value++ })
+watch(() => capture.open, (open) => { if (!open) return
+  session.value++
+  if (capture.prefill.text) { text.value = capture.prefill.text; mode.value = 'one' }
+})
 
 function toList(pasted: string) {
   list.value = [list.value.trim(), pasted].filter(Boolean).join('\n')

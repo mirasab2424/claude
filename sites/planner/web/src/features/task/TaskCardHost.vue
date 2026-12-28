@@ -3,12 +3,14 @@ import { ArrowRight, Check, Play, RotateCcw, Square } from '@lucide/vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useStore } from '@/core/store'
+import { useFocus } from '@/features/focus/useFocus'
 import { addDays, AppButton, AppSheet, areaVars, EmptyState, formatDuration, IconButton, relativeDay, TaskCheck, toKey, useNow, useToast, useUi } from '@/ui'
 import TaskCard from './TaskCard.vue'
 
 /** Стоит один раз в каркасе и показывает задачу из адреса ?task=… поверх любого экрана. */
 const store = useStore()
 const { closeTask } = useUi()
+const { startFocus, pause } = useFocus()
 const toast = useToast()
 const route = useRoute()
 const now = useNow()
@@ -53,7 +55,7 @@ async function postpone() {
     <EmptyState v-else title="Задача не найдена" text="Возможно, её удалили на другом устройстве." />
     <template v-if="task" #footer>
       <div class="acts">
-        <IconButton v-if="task.status === 'open'" class="timer" :class="{ on: running }" :label="running ? 'Остановить таймер' : 'Начать и засечь время'" @click="running ? store.stopTimer() : store.startTimer(task.id)">
+        <IconButton v-if="task.status === 'open'" class="timer" :class="{ on: running }" :label="running ? 'Остановить таймер' : 'Начать и засечь время'" @click="running ? pause() : startFocus(task.id)">
           <Square v-if="running" :size="19" /><Play v-else :size="21" />
         </IconButton>
         <AppButton v-if="task.status === 'open' && task.horizon === 'day'" @click="postpone"><template #icon><ArrowRight :size="18" /></template>На завтра</AppButton>

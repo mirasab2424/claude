@@ -6,6 +6,7 @@ import { useStore } from '@/core/store'
 import { syncNow, syncState } from '@/core/sync'
 import type { Area } from '@/core/types'
 import { useDayHours } from '@/features/calendar/dayHours'
+import { useStart } from '@/features/start'
 import ExchangePanel from '@/features/exchange'
 import AreaEditor from '@/features/task/AreaEditor.vue'
 import { AppButton, AreaTag, ChoiceRow, usePrefs, useToast, type Theme } from '@/ui'
@@ -14,6 +15,7 @@ import { syncText } from './settings'
 
 const store = useStore()
 const prefs = usePrefs()
+const { open: startOpen } = useStart()
 const { show } = useToast()
 const { hours, save: saveHours } = useDayHours()
 function setAwake(side: 'start' | 'end', e: Event) {
@@ -72,6 +74,14 @@ const leave = (force: boolean) => run('logout', async () => void (unsent.value =
       <ul v-if="syncState.rejected.length" class="errors">
         <li v-for="r in syncState.rejected" :key="r.table + r.id">Не сохранилось на сервере. {{ r.message }}</li>
       </ul>
+    </section>
+
+    <section>
+      <h2>Помощь</h2>
+      <div class="buttons">
+        <AppButton @click="$router.push('/help')">Как всё устроено</AppButton>
+        <AppButton @click="startOpen = true">Настроить часы, типы и цель</AppButton>
+      </div>
     </section>
 
     <section>

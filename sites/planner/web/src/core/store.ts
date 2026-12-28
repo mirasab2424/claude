@@ -243,6 +243,7 @@ const store = reactive({
   visits: live('visits'),
   reviews: live('reviews'),
   templates: live('templates'),
+  settings: live('settings'),
   runningTimer: computed(() => [...maps.time_logs.values()].find((l) => l.duration_sec === null && !l.deleted_at) ?? null),
   hasTestData: computed(() => allTestRecords().length > 0),
   ...getters,
