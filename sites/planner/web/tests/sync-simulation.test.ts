@@ -280,7 +280,8 @@ test.skipIf(!ready)(`ни одна правка не пропадает, уст�
     const stored = new Map((await d.tabs[0]!.db.db.records.toArray()).map((r) => [r.key, r.value as unknown as Row]))
     if (await d.tabs[0]!.db.db.dirty.count()) problems.push(`${d.name}: остались неотправленные правки`)
     for (const [key, row] of live) {
-      if (JSON.stringify(sorted(stored.get(key))) !== JSON.stringify(sorted(row))) problems.push(`${d.name}: ${key} отличается от сервера`)
+      const mine = stored.get(key)
+      if (JSON.stringify(sorted(mine)) !== JSON.stringify(sorted(row))) problems.push(`${d.name}: ${key} отличается от сервера: ${Object.keys(row).filter((f) => JSON.stringify(mine?.[f]) !== JSON.stringify(row[f]))}`)
     }
     for (const [key, row] of stored) {
       if (!row.deleted_at && !live.has(key)) problems.push(`${d.name}: лишняя запись ${key}`)

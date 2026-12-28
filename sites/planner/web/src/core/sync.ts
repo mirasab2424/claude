@@ -59,7 +59,9 @@ async function collect() {
   const changes: Partial<Record<TableName, Record<string, unknown>[]>> = {}
   let count = 0
   // Правка могла появиться только что: без сверенных часов её не отправляем, следующий круг сверит.
+  // Секунда запаса: быстрые правки подряд получают время на миллисекунды вперёд.
   const now = new Date(serverNow()).toISOString()
+  const limit = new Date(serverNow() + 1000).toISOString()
   if (!clockKnown()) return { dirty, changes }
   await db.transaction('rw', db.records, db.dirty, async () => {
     const queue = (await db.dirty.toArray()).filter((d) => !d.held)
@@ -68,7 +70,7 @@ async function collect() {
       if (dirty.length && count + size > MAX_ROWS) break
       count += size
       let ahead = false
-      for (const [f, at] of Object.entries(d.fields)) if (at > now) { d.fields[f] = now; ahead = true }
+      for (const [f, at] of Object.entries(d.fields)) if (at > limit) { d.fields[f] = now; ahead = true }
       if (ahead) await db.dirty.put(d)
       dirty.push(d)
     }

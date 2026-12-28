@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { addDays, periodEnd, periodStart, today } from '@/core/dates'
-import { db, getMeta } from '@/core/db'
+import { db, getMeta, keyOf, WEAK_TIME } from '@/core/db'
 import { testDataOps } from '@/core/seed'
 import { applyRemote, clearLocal, loadAll, registerRepeat, useStore } from '@/core/store'
 import { syncNow, syncState } from '@/core/sync'
@@ -99,4 +99,109 @@ it('тестовые данные помечены и связаны', async () 
   await store.commit(testDataOps('2026-12-28'))
   expect(store.tasks.every((t) => t.is_test)).toBe(true)
   for (const t of store.tasks) if (t.parent_id) expect(store.get('tasks', t.parent_id)).toBeTruthy()
+})
+
+const HOUR = 3600_000
+it('забытый таймер сам не закрывается, свежий закрывается', async () => {
+  const t = await store.createTask({ title: 'а' })
+  const old = await store.create('time_logs', { task_id: t.id, started_at: new Date(Date.now() - 14 * HOUR).toISOString(), duration_sec: null })
+  await store.startTimer(t.id)
+  expect(store.runningTimer!.id).not.toBe(old.id)
+  await store.finishTask(t.id)
+  expect(store.get('time_logs', old.id)!.duration_sec).toBeNull()
+  expect(store.timeLogs.filter((l) => l.duration_sec === null)).toHaveLength(1)
+})
+
+it('в следующем повторе настоящее время только у deleted_at, остальное уступает правкам с других устройств', async () => {
+  const t = await store.createTask({ title: 'а', date: today(), repeat_rule: 'FREQ=DAILY' })
+  await store.finishTask(t.id)
+  const { fields } = (await db.dirty.get(keyOf('tasks', uuidv5('next', t.id))))!
+  expect(Object.keys(fields).filter((f) => fields[f] !== WEAK_TIME)).toEqual(['deleted_at'])
+})
+
+it('изменённый следующий повтор не удаляется, когда задачу вернули в работу', async () => {
+  const t = await store.createTask({ title: 'а', date: today(), repeat_rule: 'FREQ=DAILY' })
+  await store.finishTask(t.id)
+  const next = uuidv5('next', t.id)
+  await store.updateTask(next, { notes: 'важное' })
+  await store.reopenTask(t.id)
+  await store.finishTask(t.id)
+  expect(store.get('tasks', next)).toMatchObject({ notes: 'важное', deleted_at: null })
+})
+
+it('вернули, поправили и снова сделали: следующий повтор уже с поправкой', async () => {
+  const t = await store.createTask({ title: 'а', date: today(), repeat_rule: 'FREQ=DAILY' })
+  await store.finishTask(t.id)
+  await store.reopenTask(t.id)
+  await store.updateTask(t.id, { title: 'б' })
+  await store.finishTask(t.id)
+  expect(store.get('tasks', uuidv5('next', t.id))).toMatchObject({ title: 'б', deleted_at: null, status: 'open' })
+})
+
+it('правка другой вкладки, о которой эта ещё не знает, не затирается', async () => {
+  const t = await store.createTask({ title: 'а' })
+  const key = keyOf('tasks', t.id)
+  await db.records.update(key, { 'value.notes': 'из другой вкладки' } as never)
+  await store.updateTask(t.id, { title: 'б' })
+  expect((await db.records.get(key))!.value).toMatchObject({ title: 'б', notes: 'из другой вкладки' })
+  expect(store.get('tasks', t.id)!.notes).toBe('из другой вкладки')
+})
+
+it('правка всегда новее того, что заменяет, даже если часы отстают', async () => {
+  const t = await store.createTask({ title: 'а' })
+  const ahead = new Date(Date.now() + HOUR).toISOString()
+  await db.dirty.clear()
+  await applyRemote({ tasks: [{ ...t, title: 'с сервера', updated_at: ahead }] })
+  await store.updateTask(t.id, { title: 'моё' })
+  expect((await db.dirty.get(keyOf('tasks', t.id)))!.fields.title! > ahead).toBe(true)
+})
+
+it('непринятая правка остаётся на устройстве и уходит снова после исправления', async () => {
+  let refuse = true
+  const sent: any[] = []
+  const t = await store.createTask({ title: 'длинное' })
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (url.endsWith('/ping')) return ping()
+    const { changes } = JSON.parse(init.body as string)
+    sent.push(changes)
+    return reply({ cursor: 1, has_more: false, changes: {}, rejected: refuse && changes.tasks ? [{ table: 'tasks', id: t.id, code: 'invalid', message: 'Поле title' }] : [] })
+  })
+  await syncNow()
+  await syncNow()
+  expect(sent.filter((c) => c.tasks)).toHaveLength(1)
+  expect(syncState).toMatchObject({ pending: 1, rejected: [{ id: t.id, code: 'invalid' }] })
+  refuse = false
+  await store.updateTask(t.id, { title: 'короче' })
+  await syncNow()
+  expect(sent.at(-1).tasks.some((r: any) => r.title === 'короче')).toBe(true)
+  expect(syncState).toMatchObject({ pending: 0, rejected: [] })
+})
+
+it('записи нет на сервере: отправляется целиком, незаданные поля остаются слабыми', async () => {
+  const t = await store.createTask({ title: 'а', notes: 'б' })
+  await db.dirty.clear()
+  await store.updateTask(t.id, { notes: 'в' })
+  const sent: any[] = []
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (url.endsWith('/ping')) return ping()
+    sent.push(JSON.parse(init.body as string).changes)
+    return reply({ cursor: 1, has_more: false, changes: {}, rejected: sent.length === 1 ? [{ table: 'tasks', id: t.id, code: 'missing', message: '' }] : [] })
+  })
+  await syncNow()
+  expect(sent[1].tasks).toEqual([expect.objectContaining({ title: 'а', updated_at: WEAK_TIME }), expect.objectContaining({ notes: 'в' })])
+  expect(sent[1].tasks[1].updated_at > WEAK_TIME).toBe(true)
+})
+
+it('сервер восстановили из старой копии: устройство отправляет всё заново', async () => {
+  const t = await store.createTask({ title: 'а' })
+  await db.dirty.clear()
+  await db.meta.put({ key: 'cursor', value: 50 })
+  const sent: any[] = []
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (url.endsWith('/ping')) return ping()
+    sent.push(JSON.parse(init.body as string).changes)
+    return reply({ cursor: 3 + sent.length, has_more: false, changes: {}, rejected: [] })
+  })
+  await syncNow()
+  expect(sent[1].tasks[0]).toMatchObject({ id: t.id, title: 'а' })
 })

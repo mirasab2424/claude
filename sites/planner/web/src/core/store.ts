@@ -2,7 +2,8 @@ import { computed, reactive, shallowReactive } from 'vue'
 import { localDay, stamp, today } from './dates'
 import { db, keyOf, WEAK_TIME, type Dirty, type StoredRecord } from './db'
 import { TABLES, defaultsOf } from './schema'
-import type { AnyRecord, Draft, Patch, TableName, Tables, Task } from './types'
+import type { AnyRecord, Draft, Patch, TableName, Tables, Task, TimeLog } from './types'
+import { isForgotten } from '@/features/focus/timer'
 import { uuidv4, uuidv5 } from './uuid'
 
 /** derived — поля, которые вычислены, а не заданы человеком: у новой записи они уступают любой настоящей правке. */
@@ -183,6 +184,8 @@ export async function mergeRemote(changes: Changes): Promise<StoredRecord[]> {
     const merged = { ...mine, ...remote } as Record<string, unknown>
     if (mine && pending) {
       for (const [f, at] of Object.entries(pending)) {
+        // Время создания у записи одно на всех, его хранит сервер.
+        if (f === 'created_at') continue
         merged[f] = mine[f]
         if (at > String(merged.updated_at)) merged.updated_at = at
       }
@@ -279,10 +282,7 @@ const actions = {
     if (!task) return async () => {}
     const now = stamp()
     const ops: Op[] = [{ table: 'tasks', id, patch: { status, done_at: status === 'done' ? now : null } }]
-    const running = maps.time_logs
-    for (const log of running.values()) {
-      if (log.task_id === id && log.duration_sec === null && !log.deleted_at) ops.push(stopOp(log.id))
-    }
+    ops.push(...stopOps((log) => log.task_id === id))
     if (extra.spent_min) {
       const sec = Math.round(extra.spent_min * 60)
       ops.push({ table: 'time_logs', id: uuidv4(), patch: { task_id: id, started_at: new Date(Date.now() - sec * 1000).toISOString(), duration_sec: sec, source: 'web', is_test: task.is_test } })
@@ -310,12 +310,12 @@ const actions = {
     actions.create('task_comments', { task_id, body, rating, is_test: maps.tasks.get(task_id)?.is_test ?? false }),
 
   startTimer(task_id: string): Promise<Undo> {
-    const ops = [...maps.time_logs.values()].filter((l) => l.duration_sec === null && !l.deleted_at).map((l) => stopOp(l.id))
+    const ops = stopOps()
     ops.push({ table: 'time_logs', id: uuidv4(), patch: { task_id, started_at: stamp(), duration_sec: null, source: 'web', is_test: maps.tasks.get(task_id)?.is_test ?? false } })
     return commit(ops)
   },
   stopTimer: (): Promise<Undo> =>
-    commit([...maps.time_logs.values()].filter((l) => l.duration_sec === null && !l.deleted_at).map((l) => stopOp(l.id))),
+    commit(stopOps()),
 
   saveReview(period: Tables['reviews']['period'], period_start: string, patch: Patch<'reviews'>): Promise<Undo> {
     return commit([{ table: 'reviews', id: uuidv5(`review:${period}:${period_start}`), patch: { period, period_start, deleted_at: null, ...patch } }])
@@ -331,10 +331,14 @@ export const allRecords = (table: TableName): AnyRecord[] => [...mapOf(table).va
 export const allTestRecords = () =>
   TABLES.flatMap((table) => [...mapOf(table).values()].filter((r) => r.is_test && !r.deleted_at).map((r) => ({ table, id: r.id })))
 
-function stopOp(id: string): Op {
-  const log = maps.time_logs.get(id)!
-  const sec = Math.max(0, Math.round((Date.now() - Date.parse(log.started_at)) / 1000))
-  return { table: 'time_logs', id, patch: { duration_sec: Math.min(sec, 604800) } }
+const openLogs = () => [...maps.time_logs.values()].filter((l) => l.duration_sec === null && !l.deleted_at)
+
+/** Забытый таймер (больше 12 часов) сами не закрываем: сколько заняло на самом деле, знает только человек. */
+function stopOps(match: (log: TimeLog) => boolean = () => true): Op[] {
+  const now = Date.now()
+  return openLogs().filter((l) => match(l) && !isForgotten(l, now)).map((l) => ({
+    table: 'time_logs', id: l.id, patch: { duration_sec: Math.max(0, Math.round((now - Date.parse(l.started_at)) / 1000)) },
+  }))
 }
 
 /** Записи по задаче: экраны спрашивают их для каждой строки списка. */
@@ -376,7 +380,8 @@ const store = reactive({
   reviews: live('reviews'),
   templates: live('templates'),
   settings: live('settings'),
-  runningTimer: computed(() => [...maps.time_logs.values()].find((l) => l.duration_sec === null && !l.deleted_at) ?? null),
+  /** Запущенный последним: рядом может лежать забытый. */
+  runningTimer: computed(() => openLogs().reduce<TimeLog | null>((a, b) => (a && a.started_at >= b.started_at ? a : b), null)),
   hasTestData: computed(() => TABLES.some((t) => [...mapOf(t).values()].some((r) => r.is_test && !r.deleted_at))),
   ...getters,
   ...actions,
