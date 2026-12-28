@@ -31,11 +31,7 @@ const hint = computed(() =>
     : pickHint(route.name, store, toKey(now.value), (name) => store.setting(hintKey(name), false)))
 const seen = (name: string) => void store.setSetting(hintKey(name), true)
 // Ушли с экрана, где подсказка была видна, — второй раз не показываем.
-let shown: { name: string; route: unknown } | null = null
-watch(hint, (h) => { if (h) shown = { name: h.name, route: route.name } }, { immediate: true })
-watch(() => route.name, (name) => {
-  if (shown && shown.route !== name) { seen(shown.name); shown = null }
-}, { flush: 'pre' })
+watch([hint, () => route.name], ([, to], [old, from]) => { if (old && from !== to) seen(old.name) })
 </script>
 
 <template>
