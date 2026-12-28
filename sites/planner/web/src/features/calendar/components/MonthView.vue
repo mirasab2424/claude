@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { Repeat } from '@lucide/vue'
 import { AppButton, areaVars } from '@/ui'
 import { useCalendar } from '../context'
-import { contains, dayAndMonth, dayNumber, monthGrid, periodOf, weekNumber, WEEKDAYS_SHORT } from '../logic/dates'
-import { dayLoad } from '../logic/freeTime'
+import { contains, dayAndMonth, dayNumber, monthGrid, periodOf, toMinutes, weekNumber, WEEKDAYS_SHORT } from '../logic/dates'
+import { continuing, dayLoad } from '../logic/freeTime'
 import { tasksOf } from '../logic/goals'
+import { isEveryday } from '../logic/repeats'
 import type { IsoDate } from '../logic/types'
 import { useDrag } from '../useDrag'
 import GoalRow from './GoalRow.vue'
@@ -17,13 +19,19 @@ const SHOWN = 3
 const month = computed(() => periodOf('month', props.date))
 const goals = computed(() => tasksOf(month.value, calendar.tasks.value))
 const today = computed(() => calendar.now.value.date)
+function cellOf(date: IsoDate) {
+  const own = tasksOf(periodOf('day', date), calendar.tasks.value)
+  const tails = continuing(date, calendar.tasks.value, toMinutes(calendar.settings.value.awake.start))
+  const tasks = [...tails, ...own.filter(task => !isEveryday(task))]
+  return { total: own.length + tails.length, everyday: own.length + tails.length - tasks.length, shown: tasks.slice(0, SHOWN), more: Math.max(0, tasks.length - SHOWN) }
+}
 const weeks = computed(() => monthGrid(props.date).map(days => ({
   from: days[0]!,
   number: weekNumber(days[0]!),
   count: tasksOf(periodOf('week', days[0]!), calendar.tasks.value).length,
   days: days.map(date => ({
     date,
-    tasks: tasksOf(periodOf('day', date), calendar.tasks.value),
+    ...cellOf(date),
     over: dayLoad(date, calendar.tasks.value, calendar.settings.value, calendar.now.value).left < 0,
   })),
 })))
@@ -55,18 +63,19 @@ const weeks = computed(() => monthGrid(props.date).map(days => ({
           :class="{ 'is-outside': !contains(month, day.date), 'is-today': day.date === today, 'is-target': drag.state.over === `day:${day.date}` }"
         >
           <button
-            type="button" class="cal-cell__open" :aria-label="`${dayAndMonth(day.date)}, задач: ${day.tasks.length}${day.over ? ', не всё помещается' : ''}`"
+            type="button" class="cal-cell__open" :aria-label="`${dayAndMonth(day.date)}, задач: ${day.total}${day.over ? ', не всё помещается' : ''}`"
             @click="calendar.go('day', day.date)"
           >
             <b>{{ dayNumber(day.date) }}</b><i v-if="day.over" class="cal-cell__over" />
           </button>
           <button
-            v-for="task in day.tasks.slice(0, SHOWN)" :key="task.id" type="button" class="cal-cell__task"
+            v-for="task in day.shown" :key="task.id" type="button" class="cal-cell__task"
             :class="[`cal-chip--${task.importance}`, { 'is-done': task.status === 'done', 'is-dragged': drag.state.task?.id === task.id }]"
             :style="areaVars(calendar.areaOf(task)?.color)" :aria-label="task.title"
             @pointerdown="drag.start($event, task)" @click="calendar.open(task)"
           ><span>{{ task.title }}</span></button>
-          <small v-if="day.tasks.length > SHOWN">ещё {{ day.tasks.length - SHOWN }}</small>
+          <small v-if="day.more">ещё {{ day.more }}</small>
+          <small v-if="day.everyday" class="cal-cell__everyday"><Repeat :size="12" aria-hidden="true" />{{ day.everyday }}</small>
         </div>
       </template>
     </div>

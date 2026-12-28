@@ -3,13 +3,16 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { AppButton, formatDuration } from '@/ui'
 import { useCalendar } from '../context'
 import { dayNumber, daysOf, periodOf, toClock, toMinutes, weekdayOf, WEEKDAYS_SHORT } from '../logic/dates'
-import { dayLoad, overdue } from '../logic/freeTime'
+import { continuing, dayLoad, overdue } from '../logic/freeTime'
 import { tasksOf } from '../logic/goals'
 import { layoutDay, snapMinutes } from '../logic/move'
-import type { IsoDate } from '../logic/types'
+import type { CalendarTask, IsoDate } from '../logic/types'
 import { useDrag } from '../useDrag'
+import { useWide } from '../useWide'
+import CrowdSheet from './CrowdSheet.vue'
 import DayRow from './DayRow.vue'
 import LoadBar from './LoadBar.vue'
+import MoreList from './MoreList.vue'
 import TaskChip from './TaskChip.vue'
 
 const props = defineProps<{ date: IsoDate }>()
@@ -30,8 +33,14 @@ const overflow = computed(() => new Set(load.value.overflow.map(task => task.id)
 
 const tasks = computed(() => tasksOf(period.value, calendar.tasks.value))
 const untimed = computed(() => tasks.value.filter(task => !task.start_time))
-const lanes = computed(() => layoutDay(tasks.value))
-const late = computed(() => (isToday.value ? overdue(calendar.tasks.value, today.value) : []))
+const wide = useWide()
+/** Больше дорожек на телефоне не прочитать: остальное собирается в «ещё 3». */
+const layout = computed(() => layoutDay([...tasks.value, ...continuing(props.date, calendar.tasks.value)], props.date, wide.value ? 4 : 2))
+const lanes = computed(() => layout.value.items)
+const opened = ref<CalendarTask[] | null>(null)
+// Берём свежие записи: в открытом списке задачу могли отметить или перенести.
+const crowd = computed(() => opened.value?.flatMap(task => tasks.value.find(other => other.id === task.id) ?? []) ?? [])
+const late = computed(() => (isToday.value ? overdue(calendar.tasks.value, today.value, calendar.now.value.minutes) : []))
 
 /** Шкала — часы бодрствования, но не короче, чем нужно самим задачам. */
 const from = computed(() => Math.floor(Math.min(toMinutes(calendar.settings.value.awake.start), ...lanes.value.map(item => item.start)) / 60) * 60)
@@ -50,7 +59,7 @@ const previewSize = computed(() => {
 
 function addAt(event: MouseEvent) {
   const minutes = from.value + (event.clientY - (event.currentTarget as HTMLElement).getBoundingClientRect().top) / PX
-  calendar.add({ horizon: 'day', date: props.date, start_time: toClock(snapMinutes(minutes - 15, 30, 30)) })
+  calendar.add({ horizon: 'day', date: props.date, start_time: toClock(snapMinutes(minutes - 15, 30)) })
 }
 
 const scroller = ref<HTMLElement>()
@@ -85,7 +94,7 @@ watch(() => props.date, showNow)
         <h3>Осталось с прошлых дней: {{ late.length }}</h3>
         <AppButton small @click="calendar.moveAll(late.map(task => ({ task, period })), 'Всё перенесено на сегодня')">Всё на сегодня</AppButton>
       </header>
-      <DayRow v-for="task in late" :key="task.id" :task="task" show-date />
+      <MoreList v-slot="{ item }" :items="late" :limit="3"><DayRow :task="item" show-date /></MoreList>
     </section>
 
     <div class="cal-day__columns">
@@ -99,7 +108,9 @@ watch(() => props.date, showNow)
         </header>
         <LoadBar v-if="date >= today" :free="load.free" :planned="load.planned" />
         <p v-if="load.unestimated.length" class="cal-hint">Без оценки времени: {{ load.unestimated.length }}. В расчёт не вошли.</p>
-        <component :is="task.repeat_of ? TaskChip : DayRow" v-for="task in untimed" :key="task.id" :task="task" :warning="overflow.has(task.id) ? 'Не помещается в этот день' : undefined" />
+        <MoreList v-slot="{ item }" :items="untimed" :limit="12">
+          <component :is="item.repeat_of ? TaskChip : DayRow" :task="item" :warning="overflow.has(item.id) ? 'Не помещается в этот день' : undefined" />
+        </MoreList>
         <p v-if="!untimed.length" class="cal-empty">{{ drag.state.task ? 'Отпустите здесь, чтобы убрать время' : 'Здесь задачи дня, которым не важен час' }}</p>
       </section>
 
@@ -113,17 +124,23 @@ watch(() => props.date, showNow)
           <div v-if="isToday && calendar.now.value.minutes >= from && calendar.now.value.minutes <= to" class="cal-scale__now" :style="{ top: top(calendar.now.value.minutes) }" />
           <div class="cal-scale__tasks">
             <div
-              v-for="item in lanes" :key="item.task.id" data-lane class="cal-lane" :class="{ 'is-short': item.end - item.start < 45 }"
+              v-for="item in lanes" :key="item.task.id" data-lane class="cal-lane" :class="{ 'is-short': item.end - item.start < 45, 'is-before': item.before, 'is-after': item.after }"
               :style="{ top: top(item.start), height: `${(item.end - item.start) * PX}px`, left: `${(item.lane / item.lanes) * 100}%`, width: `${100 / item.lanes}%` }"
             >
-              <TaskChip :task="item.task" />
+              <TaskChip :task="item.task" :continued="item.before" />
             </div>
-            <div v-if="preview !== null" class="cal-scale__preview" :style="{ top: top(preview), height: `${previewSize * PX}px` }">
+            <button
+              v-for="more in layout.crowds" :key="`crowd-${more.start}`" type="button" class="cal-lane cal-crowd"
+              :style="{ top: top(more.start), height: `${(more.end - more.start) * PX}px`, left: `${((more.lanes - 1) / more.lanes) * 100}%`, width: `${100 / more.lanes}%` }"
+              @click="opened = more.tasks"
+            ><span>Ещё {{ more.tasks.length }}</span></button>
+            <div v-if="preview !== null" class="cal-scale__preview" :style="{ top: top(preview), height: `${Math.min(previewSize, 1440 - preview) * PX}px` }">
               {{ toClock(preview) }}, {{ formatDuration(previewSize) }}
             </div>
           </div>
         </div>
       </section>
     </div>
+    <CrowdSheet v-if="crowd.length" :tasks="crowd" @close="opened = null" />
   </div>
 </template>

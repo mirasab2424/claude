@@ -21,7 +21,9 @@ export class GoalTree {
       const parent = task.parent_id ? this.byId.get(task.parent_id) : undefined
       // Связь «шаг крупнее цели» не учитываем: так в дереве не бывает колец.
       if (!parent || !canContain(parent.horizon, task.horizon)) continue
-      this.children.set(parent.id, [...(this.children.get(parent.id) ?? []), task])
+      const list = this.children.get(parent.id)
+      if (list) list.push(task)
+      else this.children.set(parent.id, [task])
     }
   }
 

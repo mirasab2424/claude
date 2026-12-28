@@ -16,7 +16,7 @@ import WeekView from './components/WeekView.vue'
 import YearView from './components/YearView.vue'
 import { CALENDAR } from './context'
 import { useDayHours } from './dayHours'
-import { contains, dayAndMonth, minutesOf, monthGrid, monthName, periodOf, periodTitle, shiftPeriod, type Period } from './logic/dates'
+import { addDays, contains, dayAndMonth, minutesOf, monthGrid, monthName, periodOf, periodTitle, shiftPeriod, type Period } from './logic/dates'
 import { GoalTree } from './logic/goals'
 import { moveTask, type DropTarget } from './logic/move'
 import type { CalendarTask, Horizon, IsoDate, TaskPatch } from './logic/types'
@@ -58,15 +58,17 @@ const flip = (step: number) => go(view.value, shiftPeriod(period.value, step).fr
 
 const { hours, isSet, save: saveHours } = useDayHours()
 const areas = computed(() => new Map(store.areas.map(area => [area.id, area])))
-/** Будущие повторы достраиваем только для того, что на экране; в обзоре года они лишние. */
-const visible = computed<Period | null>(() => {
-  if (view.value === 'year') return null
-  if (view.value !== 'month') return periodOf('week', date.value)
+/** Будущие повторы достраиваем только для того, что на экране. День запаса — для дел, которые идут через полночь. */
+const visible = computed<Period>(() => {
+  if (view.value === 'year') return periodOf('year', date.value)
+  if (view.value !== 'month') {
+    const week = periodOf('week', date.value)
+    return { ...week, from: addDays(week.from, -1) }
+  }
   const weeks = monthGrid(date.value)
   return { horizon: 'month', from: weeks[0]![0]!, to: weeks.at(-1)![6]! }
 })
-const tasks = computed<CalendarTask[]>(() =>
-  (visible.value ? withRepeats(store.tasks, visible.value, now.value.date, occurrences) : store.tasks))
+const tasks = computed<CalendarTask[]>(() => withRepeats(store.tasks, visible.value, now.value.date, occurrences, true))
 const tree = computed(() => new GoalTree(store.tasks))
 
 const moving = ref<CalendarTask | null>(null)

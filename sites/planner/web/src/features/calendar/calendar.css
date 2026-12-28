@@ -72,6 +72,9 @@
 .cal-lane.is-short .cal-chip__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal .cal-lane .cal-chip__body { padding: 4px 0; }
 .cal .cal-lane.is-short .cal-chip__body { padding: 0; }
+.cal .is-after .cal-chip { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.cal .is-before .cal-chip { border-top-left-radius: 0; border-top-right-radius: 0; }
+.cal .cal-crowd span { display: grid; place-items: center; height: 100%; border-radius: 10px; background: var(--surface-2); font-size: var(--text-s); font-weight: 600; }
 .cal-scale__preview { position: absolute; inset-inline: 2px; z-index: 3; padding: 2px var(--s2); border: 2px dashed var(--action); border-radius: 10px; background: color-mix(in srgb, var(--action) 14%, transparent); font: 700 1.125rem/1.1 var(--font-display); }
 
 .cal-week, .cal-week__side { display: contents; }
@@ -101,6 +104,8 @@
 .cal-cell__task span { display: none; }
 .cal .cal-cell__task.is-done { opacity: .4; }
 .cal-cell small { text-align: center; font-size: var(--text-xs); color: var(--ink-2); }
+
+.cal .cal-cell__everyday { display: flex; align-items: center; justify-content: center; gap: 2px; }
 
 .cal-year__months { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); align-content: start; }
 .cal-monthcard { min-height: 116px; }

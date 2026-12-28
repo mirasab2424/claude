@@ -4,6 +4,7 @@ import { AppButton, areaVars } from '@/ui'
 import { useCalendar } from '../context'
 import { contains, monthName, monthsOf, periodOf } from '../logic/dates'
 import { tasksOf } from '../logic/goals'
+import { isEveryday } from '../logic/repeats'
 import type { IsoDate } from '../logic/types'
 import { useDrag } from '../useDrag'
 import GoalRow from './GoalRow.vue'
@@ -17,7 +18,7 @@ const year = computed(() => periodOf('year', props.date))
 const goals = computed(() => tasksOf(year.value, calendar.tasks.value))
 const months = computed(() => monthsOf(props.date).map(period => {
   const small = calendar.tasks.value.filter(task =>
-    (task.horizon === 'day' || task.horizon === 'week') && task.status !== 'skipped' && task.date !== null && contains(period, task.date))
+    (task.horizon === 'day' || task.horizon === 'week') && task.status !== 'skipped' && !isEveryday(task) && task.date !== null && contains(period, task.date))
   return { period, goals: tasksOf(period, calendar.tasks.value), total: small.length, done: small.filter(task => task.status === 'done').length }
 }))
 </script>
