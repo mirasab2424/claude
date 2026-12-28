@@ -16,7 +16,8 @@ export const router = createRouter({
 
 router.beforeEach((to) => {
   if (!to.meta.open && !session.user) return { name: 'login' }
-  if (to.name === 'login' && session.user) return { name: 'today' }
+  // again — вход устарел: данные в браузере остаются, нужен только пароль.
+  if (to.name === 'login' && session.user && !to.query.again) return { name: 'today' }
 })
 router.afterEach((to) => {
   document.title = `${to.meta.title ?? ''} · Планирование жизни`

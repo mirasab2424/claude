@@ -17,19 +17,19 @@
   --line: light-dark(#dcd9e1, #343139);
   --ink: light-dark(#1a181e, #f3f1f6);
   --ink-2: light-dark(#5b5763, #b1acba);
-  --ink-3: light-dark(#6f6a78, #928d9c);
+  --ink-3: light-dark(#67626f, #928d9c);
 
   /* Главное действие — чернила, единственный акцент — киноварь («сейчас», выбранное, просрочено) */
   --action: light-dark(#1a181e, #f3f1f6);
   --on-action: light-dark(#ffffff, #1a181e);
-  --accent: light-dark(#cf3a12, #ff8259);
+  --accent: light-dark(#b8300b, #ff8259);
   --accent-soft: light-dark(#ffe6de, #44241a);
   --on-accent: light-dark(#ffffff, #1a181e);
   --done: light-dark(#17794a, #62cf97);
   --focus: light-dark(#1f5fd6, #8db6ff);
 
   /* Типы задач: ключ хранится в areas.color. -soft — фон, основной — знак и текст */
-  --area-coral: light-dark(#c8352f, #ff8f85);
+  --area-coral: light-dark(#bd2d28, #ff8f85);
   --area-coral-soft: light-dark(#ffe3e0, #47211f);
   --area-amber: light-dark(#935c00, #f5b84a);
   --area-amber-soft: light-dark(#ffecc4, #402f10);
