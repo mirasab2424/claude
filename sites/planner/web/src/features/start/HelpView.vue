@@ -74,7 +74,7 @@ const MEANING = { must: 'без этого нельзя', need: 'полезно 
 section { margin-top: var(--s4); }
 details { border-top: 1px solid var(--line); }
 details:last-child { border-bottom: 1px solid var(--line); }
-summary { padding: 14px 0; cursor: pointer; font-weight: 600; font-size: var(--text-l); }
+summary { justify-content: space-between; padding: 14px 4px 14px 0; cursor: pointer; font-weight: 600; font-size: var(--text-l); }
 details p { padding-bottom: var(--s4); max-width: 60ch; color: var(--ink-2); }
 .rings { display: grid; gap: var(--s3); padding: 0 0 var(--s4); margin: 0; list-style: none; }
 .rings li { display: flex; align-items: center; gap: var(--s3); }

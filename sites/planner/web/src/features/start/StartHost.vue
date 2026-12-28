@@ -45,14 +45,14 @@ watch([hint, () => route.name], ([, to], [old, from]) => { if (old && from !== t
 </template>
 
 <style scoped>
-.hint { position: fixed; z-index: 30; inset: auto var(--s3) calc(var(--tabbar) + var(--s3) + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s3) var(--s3) var(--s4); border-radius: var(--r-m); background: var(--surface); box-shadow: var(--shadow-pop); font-size: var(--text-s); }
+.hint { position: fixed; z-index: 30; inset: auto var(--s3) calc(var(--tabbar) + var(--dock) + var(--s3) + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s3) var(--s3) var(--s4); border-radius: var(--r-m); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-pop); font-size: var(--text-s); }
 p { flex: 1; }
 .act { flex: none; }
 /* На карте внизу кнопка «Я здесь», а справа сверху масштаб */
 .hint.top { inset: calc(var(--s3) + env(safe-area-inset-top)) 64px auto var(--s3); }
 .hint-enter-active, .hint-leave-active { transition: opacity var(--slow), transform var(--slow) var(--ease); }
 .hint-enter-from, .hint-leave-to { opacity: 0; transform: translateY(12px); }
-:global([data-app] .hint) { bottom: var(--s3); }
+:global([data-app] .hint) { bottom: calc(var(--dock) + var(--s3)); }
 @media (min-width: 900px) {
   .hint, .hint.top { inset: auto auto var(--s5) calc(var(--rail) + var(--s5)); width: 400px; }
 }

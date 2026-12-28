@@ -128,7 +128,7 @@ onMounted(async () => {
         role="combobox" aria-expanded="true" aria-controls="search-list" :aria-activedescendant="rows[at] ? `found-${rows[at].key}` : undefined" @keydown="key" />
     </template>
     <div class="panel">
-      <div class="filters" role="group" aria-label="Уточнить">
+      <div class="filters fade-x" role="group" aria-label="Уточнить">
         <select v-for="s in selects" :key="s.key" :aria-label="s.label" :class="{ on: filters[s.key] }" :value="filters[s.key] ?? ''" @change="pick(s.key, $event)">
           <option value="">{{ s.all }}</option>
           <option v-for="o in s.options" :key="o.value" :value="o.value">{{ o.label }}</option>

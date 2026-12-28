@@ -56,7 +56,7 @@ onBeforeUnmount(() => removeEventListener('keydown', hotkey))
 
 <style scoped>
 :global([data-app] .shell > nav) { display: none; }
-.shell { min-height: 100dvh; padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom)); }
+.shell { min-height: 100dvh; padding-bottom: calc(var(--tabbar) + var(--dock) + env(safe-area-inset-bottom)); }
 nav { position: fixed; z-index: 40; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: calc(var(--tabbar) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
 .brand, kbd { display: none; }
 .tab { display: grid; justify-items: center; align-content: center; gap: 1px; height: 100%; font-size: var(--text-xs); font-weight: 550; color: var(--ink-2); text-decoration: none; }
