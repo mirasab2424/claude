@@ -77,10 +77,11 @@ if (location.protocol === 'http:' && location.hostname === 'new-year.page.gd') l
   const folk = () => here().filter((p) => !v.big || p.id !== v.host); // кто играет
   const title = (g) => GAMES[g]?.t || '';
 
+  const stepOf = () => v.phase === 'peek' ? 'turn' : v.phase; // «Пары»: показ двух карточек — часть того же хода
   function room() {
     const k = JSON.stringify([v.stage, v.seq, v.mine, v.paused > 0, isHost(), v.d, v.final, v.stage === 'game' ? 0 : [v.players, v.pace, v.host, v.played], v.stage === 'game' && v.players.map((p) => p.gone)]);
     if (k !== key) {
-      const fresh = seq !== v.stage + v.seq, flow = fresh && v.stage === 'game' && step === v.game + v.phase + v.round && /turn/.test(v.phase); step = v.game + v.phase + v.round; keep(); key = k;
+      const fresh = seq !== v.stage + v.seq, flow = fresh && v.stage === 'game' && step === v.game + stepOf() + v.round && /turn|peek/.test(v.phase); step = v.game + stepOf() + v.round; keep(); key = k;
       const y = scrollY;
       root.className = tv ? 'tv' : 'roomroot'; root.onclick = root.oninput = root.onsubmit = null;
       root.innerHTML = String(v.stage === 'lobby' ? lobby() : v.stage === 'evening' ? evening() : v.stage === 'final' ? final() : game());

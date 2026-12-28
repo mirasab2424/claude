@@ -24,6 +24,8 @@ function answer(array $v, string $id, array $ids): array
         'ships:place' => [],
         'ships:turn' => ['c' => ($a = array_values(array_filter(range(0, 63), fn ($c) => $d['maps'][$others[0]][$c] === '.')))[array_rand($a)]],
         'four:turn' => ['c' => ($a = array_values(array_filter(range(0, 6), fn ($c) => $d['map'][35 + $c] === '.')))[array_rand($a)]],
+        'pairs:turn' => ['c' => ($a = array_keys($d['map'], null, true))[array_rand($a)]],
+        'flip:turn' => ['c' => $d['can'][array_rand($d['can'])]],
         'safe:set', 'safe:ask' => ['t' => ($a = range(0, 9)) && shuffle($a) ? implode('', array_slice($a, 0, 4)) : ''],
         'word:write' => ['t' => ['снежинка', 'Ёлка', 'мандарин'][random_int(0, 2)]],
         'word:play' => ['t' => ($a = array_values(array_diff(mb_str_split('абвгдежзийклмнопрстуфхцчшщъыьэюя'), $d['side'][$id]['used'])))[array_rand($a)]],
@@ -53,6 +55,9 @@ foreach (['небо', 'корабля', 'рубля', 'сухую', 'упорн�
 }
 NY\Games\Crowd::rude('жопа') || throw new Exception('грубое слово прошло');
 
+NY\Games\Flip::took('..............01....10..............', 13, 1) === [14] || throw new Exception('переворот: ход посчитан неверно');
+NY\Games\Flip::took('..............01....10..............', 13, 0) === [] || throw new Exception('переворот: разрешён пустой ход');
+
 $times = (int) ($argv[1] ?? 40);
 $stat = [];
 foreach (Room::GAMES as $game => [, $min]) {
@@ -66,7 +71,7 @@ foreach (Room::GAMES as $game => [, $min]) {
             $mode = $k % 4; // 0 — все отвечают, 1 — часть молчит, 2 — никто не отвечает, 3 — кто-то выходит
             Room::start($s, $game, array_map(fn ($i) => ['q' => "В$i", 'o' => array_slice(['да', 'нет', 'не знаю', 'может'], 0, 2 + $i % 3)], range(0, random_int(2, 25))), ['topic' => ['', 'space', 'kz', 'нет такой'][$k % 4], 'n' => [10, 15, 20, 999][$k % 4]]);
             for ($step = 0; $s['stage'] === 'game'; $step++) {
-                if ($step > 400) {
+                if ($step > ($game === 'pairs' ? 4000 : 400)) {
                     throw new Exception("$game зависла: {$s['g']['phase']}");
                 }
                 $s = json_decode(json_encode($s), true); // как после базы
@@ -81,12 +86,18 @@ foreach (Room::GAMES as $game => [, $min]) {
                 if ($game === 'spy' && $s['g']['phase'] === 'talk' && (isset($tv['d']['place']) || isset($tv['d']['spy']))) {
                     throw new Exception('ТВ видит шпиона');
                 }
+                if ($game === 'pairs' && count(array_filter($tv['d']['map'], fn ($k) => $k !== null)) !== count(array_filter($s['g']['own'], fn ($k) => $k !== null)) + ($s['g']['phase'] === 'reveal' || !$s['g']['open'] ? 0 : count($s['g']['open']))) {
+                    throw new Exception('пары: видны закрытые карточки');
+                }
                 foreach ($ids as $id) {
                     $d = Room::view($s, $id)['d'];
                     foreach (array_diff($ids, [$id]) as $x) {
                         if (($game === 'ships' && $s['g']['phase'] !== 'end' && str_contains($d['maps'][$x], 's')) || ($game === 'safe' && $s['g']['phase'] !== 'reveal' && isset(((array) $d['code'])[$x]))) {
                             throw new Exception("$game: соперник видит секрет");
                         }
+                    }
+                    if ($game === 'pairs' && $mode !== 2) {
+                        Room::game($s)->act($id, answer(Room::view($s, $id), $id, $ids)); // первая карточка из двух
                     }
                     for ($more = 0; $game === 'word' && $mode === 0 && $s['g']['phase'] === 'play' && $more < 40 && !in_array($id, $s['g']['done'], true); $more++) {
                         Room::game($s)->act($id, answer(Room::view($s, $id), $id, $ids));

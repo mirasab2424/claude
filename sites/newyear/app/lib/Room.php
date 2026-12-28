@@ -34,11 +34,13 @@ final class Room
         'sync' => [Games\Sync::class, 2],
         'ships' => [Games\Ships::class, 2],
         'four' => [Games\Four::class, 2],
+        'pairs' => [Games\Pairs::class, 2],
+        'flip' => [Games\Flip::class, 2],
         'safe' => [Games\Safe::class, 2],
         'word' => [Games\Word::class, 2],
     ];
     /** Игры ровно для двоих. */
-    public const DUELS = ['ships', 'four', 'safe', 'word'];
+    public const DUELS = ['ships', 'four', 'pairs', 'flip', 'safe', 'word'];
 
     public static function fresh(bool $big = false): array
     {
