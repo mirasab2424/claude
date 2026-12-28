@@ -15,7 +15,7 @@ function answer(array $v, string $id, array $ids): array
     return match ($v['game'] . ':' . $v['phase']) {
         'me:write' => ['k' => random_int(0, 2), 't' => ["а$t", "б$t", "в$t"]],
         'me:guess' => ['i' => random_int(0, 2)],
-        'quiz:ask', 'emoji:ask', 'own:ask' => ['i' => array_rand($d['o'])],
+        'quiz:ask', 'emoji:ask', 'own:ask', 'snow:ask' => ['i' => array_rand($d['o'])],
         'number:ask' => ['n' => random_int(0, 3000)],
         'clock:run' => ['ms' => $d['target'] + random_int(-900, 900)],
         'know:ask' => ['i' => array_rand($d['o'])],
@@ -54,7 +54,7 @@ foreach (Room::GAMES as $game => [, $min]) {
                 Room::join($s, "Игрок $i", $i);
             }
             $mode = $k % 4; // 0 — все отвечают, 1 — часть молчит, 2 — никто не отвечает, 3 — кто-то выходит
-            Room::start($s, $game, array_map(fn ($i) => ['q' => "В$i", 'o' => array_slice(['да', 'нет', 'не знаю', 'может'], 0, 2 + $i % 3)], range(0, random_int(2, 25))));
+            Room::start($s, $game, array_map(fn ($i) => ['q' => "В$i", 'o' => array_slice(['да', 'нет', 'не знаю', 'может'], 0, 2 + $i % 3)], range(0, random_int(2, 25))), ['topic' => ['', 'space', 'kz', 'нет такой'][$k % 4], 'n' => [10, 15, 20, 999][$k % 4]]);
             for ($step = 0; $s['stage'] === 'game'; $step++) {
                 if ($step > 400) {
                     throw new Exception("$game зависла: {$s['g']['phase']}");

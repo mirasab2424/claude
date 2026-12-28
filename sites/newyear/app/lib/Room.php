@@ -10,7 +10,7 @@ final class Room
     public const MAX = 8;
     /** Большая комната (класс, праздник): ведущий только ведёт, играют остальные. */
     public const MAX_BIG = 60;
-    public const BIG = ['quiz', 'emoji', 'own', 'number', 'sync', 'clock'];
+    public const BIG = ['quiz', 'own', 'snow', 'emoji', 'number', 'sync', 'clock'];
     public const TOYS = 10;
 
     public const GAMES = [
@@ -25,6 +25,7 @@ final class Room
         'quiz' => [Games\Quiz::class, 2],
         'number' => [Games\Number::class, 2],
         'emoji' => [Games\Emoji::class, 2],
+        'snow' => [Games\Snow::class, 2],
         'me' => [Games\Me::class, 3],
         'own' => [Games\Own::class, 3],
         'clock' => [Games\Clock::class, 2],
@@ -171,7 +172,7 @@ final class Room
         return new $class($s);
     }
 
-    public static function start(array &$s, string $game, mixed $pack = null): void
+    public static function start(array &$s, string $game, mixed $pack = null, mixed $opt = null): void
     {
         if (!isset(self::GAMES[$game])) {
             throw new Oops('Такой игры нет.');
@@ -194,6 +195,7 @@ final class Room
         if ($game === 'own') {
             $s['pack'] = Games\Own::pack($pack);
         }
+        $s['opt'] = Games\Quiz::opt($opt);
         shuffle($ids);
         $s['stage'] = 'game';
         $s['game'] = $game;

@@ -8,7 +8,8 @@ const GAMES = {
   spy: { t: 'Шпион', min: 4, time: '20 мин', tag: 'Разговор', c: '#3d7ea6', s: 'Все знают, где мы. Кроме одного', r: ['Телефоны показывают всем одно место, а шпиону — что он шпион', 'По очереди задаём друг другу вопросы: «Тут холодно?»', 'Ищем шпиона, а он пытается понять, где находится'] },
   santa: { t: 'Похищение Деда Мороза', min: 5, time: '20 мин', tag: 'Тайные роли', c: '#b3243a', s: 'Новогодняя мафия без ведущего', r: ['Со второй ночи Гринч уводит по одному гостю', 'Снегурочка проверяет, Снеговик охраняет, остальные рассуждают', 'Днём все вместе решают, кто Гринч'] },
   year: { t: 'Чей это ответ?', min: 3, time: '15 мин', tag: 'По душам', c: '#4b9e5f', s: 'Угадайте, кто что написал о своём годе', r: ['Все честно отвечают на один вопрос', 'Ответы читаем без имён', 'Угадали автора — очко вам, нет — очко автору'] },
-  quiz: { t: 'Новогодняя викторина', min: 2, time: '6 мин', tag: 'Знания', c: '#c8542b', s: '10 вопросов про праздник, кино, музыку и мир', r: ['Четыре варианта, один верный', 'Чем быстрее ответ, тем больше очков', 'Удобно играть с ребёнком вдвоём с одного телефона'] },
+  quiz: { t: 'Викторина', min: 2, time: '6 мин', tag: 'Знания', c: '#c8542b', s: 'Девять тем: праздник, кино, космос, смекалка…', r: ['Ведущий выбирает тему и число вопросов', 'Четыре варианта, один верный', 'Чем быстрее ответ, тем больше очков'] },
+  snow: { t: 'Снежный ком', min: 2, time: '5 мин', tag: 'Знания', c: '#5b7fb5', s: 'Правда или выдумка? Не сбейтесь ни разу', r: ['На экране утверждение: правда это или выдумка?', 'За каждый верный ответ подряд ком растёт: 1, 2, 3, 4, 5 очков', 'Ошиблись или промолчали — ком растаял, начинаем с одного'] },
   number: { t: 'Плюс-минус', min: 2, time: '7 мин', tag: 'Знания', c: '#38768f', s: 'Сколько весил новогодний шар? Кто ближе?', r: ['Ответ — всегда число', 'Точно знать не нужно: очки получают трое ближайших', 'Попали в точку — ещё 2 очка'] },
   me: { t: 'Знаете ли вы меня?', min: 3, time: '12 мин', tag: 'По душам', c: '#c2557a', s: 'Одна правда о себе и две выдумки', r: ['Выберите тему, напишите правду о себе и две выдумки', 'Остальные ищут, где правда', 'Угадали — очко и вам, и автору: хорошо, когда вас знают'] },
   emoji: { t: 'Смайлики', min: 2, time: '5 мин', tag: 'Разогрев', c: '#6f8f2f', s: 'Угадайте фильм или сериал по картинкам', r: ['На экране ряд смайликов', 'Выберите, какой фильм, сериал или блюдо зашифрованы', 'Чем быстрее, тем больше очков'] },
@@ -24,7 +25,9 @@ const GAMES = {
 /* Для двоих: первые идут ходами, поэтому телефон, который ждёт, спрашивает сервер чаще. */
 const DUELS = ['ships', 'four', 'safe', 'word'], DUO = [...DUELS, 'know', 'sync'];
 /* Большая комната: ведущий ведёт, остальные играют. Проверка та же, что в Room::BIG. */
-const BIG = ['quiz', 'emoji', 'own', 'number', 'sync', 'clock'], TEAMS = [['Красные', '#e8486a'], ['Жёлтые', '#ffd23f'], ['Зелёные', '#5cc08a'], ['Синие', '#58a9e0']];
+const BIG = ['quiz', 'own', 'snow', 'emoji', 'number', 'sync', 'clock'], TEAMS = [['Красные', '#e8486a'], ['Жёлтые', '#ffd23f'], ['Зелёные', '#5cc08a'], ['Синие', '#58a9e0']];
+/* Темы викторины: ключи те же, что в app/content/topics.php, пустой — новогодняя. */
+const THEMES = { '': 'Новый год и мир', movies: 'Кино и мультфильмы', space: 'Космос и наука', logic: 'Смекалка', kazakhstan: 'Казахстан', school: 'Школа, 5–7 класс', senior: 'Школа, 8–11 класс', kz: 'Қазақша', english: 'English' };
 const topOf = (v, rows, id, n = 10) => { if (!v.big) return rows; const a = rows.slice(0, n), me = rows.slice(n).find((r) => id(r) === v.me); return me ? [...a, me] : a; };
 /* Среднее очков на человека: команды могут быть неравными. */
 const teamRows = (v, score) => TEAMS.slice(0, v.teams).map((t, i) => { const a = v.players.filter((p) => p.team === i && p.id in score); return { t: t[0], c: t[1], i, n: a.length ? Math.round(a.reduce((s, p) => s + score[p.id], 0) / a.length * 10) / 10 : 0 }; }).sort((a, b) => b.n - a.n);
@@ -63,15 +66,15 @@ const secs = (ms) => (ms / 1000).toFixed(2).replace('.', ',');
 /* Каждая функция возвращает разметку главной части экрана. v.me === null — телевизор. */
 /* Быстрый выбор в комнате: каким играм подходит какое настроение. */
 const MOODS = {
-  duo: ['Вдвоём', [...DUO, 'quiz', 'emoji', 'number', 'clock']],
-  fast: ['Быстрые', ['clock', 'emoji', 'who', 'quiz', 'number']],
+  duo: ['Вдвоём', [...DUO, 'quiz', 'snow', 'emoji', 'number', 'clock']],
+  fast: ['Быстрые', ['clock', 'emoji', 'who', 'quiz', 'snow', 'number']],
   draw: ['Рисуем', ['doodle', 'phone']],
   sly: ['Хитрим', ['bluff', 'spy', 'santa', 'me']],
   soul: ['По душам', ['year', 'know', 'me', 'who', 'own']],
-  mind: ['Знания', ['quiz', 'number', 'emoji', 'own', 'safe']],
+  mind: ['Знания', ['quiz', 'snow', 'number', 'emoji', 'own', 'safe']],
 };
 /* Звания для итогов вечера. */
-const TITLES = { who: 'Знаток своих', bluff: 'Король выдумок', doodle: 'Художник года', phone: 'Мастер связи', quip: 'Главный шутник', spy: 'Агент 00-Мандарин', santa: 'Гроза Гринчей', year: 'Чтец душ', quiz: 'Ходячая энциклопедия', number: 'Точный глаз', me: 'Человек-загадка', emoji: 'Переводчик со смайликов', own: 'Хранитель семейных историй', clock: 'Живые куранты', ships: 'Адмирал', four: 'Гроссмейстер', safe: 'Мастер замков', word: 'Спаситель снеговиков', know: 'Знаток душ', sync: 'Мастер телепатии' };
+const TITLES = { who: 'Знаток своих', bluff: 'Король выдумок', doodle: 'Художник года', phone: 'Мастер связи', quip: 'Главный шутник', spy: 'Агент 00-Мандарин', santa: 'Гроза Гринчей', year: 'Чтец душ', quiz: 'Ходячая энциклопедия', snow: 'Повелитель снега', number: 'Точный глаз', me: 'Человек-загадка', emoji: 'Переводчик со смайликов', own: 'Хранитель семейных историй', clock: 'Живые куранты', ships: 'Адмирал', four: 'Гроссмейстер', safe: 'Мастер замков', word: 'Спаситель снеговиков', know: 'Знаток душ', sync: 'Мастер телепатии' };
 const SPARE = ['Душа компании', 'Мастер хорошего настроения', 'Главный по мандаринам', 'Лучший болельщик', 'Хранитель оливье', 'Повелитель гирлянд', 'Самый загадочный гость', 'Капитан хлопушек'];
 const titleOf = (r, rows) => TITLES[r.title] || SPARE[rows.filter((x) => !TITLES[x.title]).indexOf(r) % SPARE.length];
 
@@ -128,6 +131,10 @@ const R = {
   },
   own: (v) => html`${v.d.author === v.me ? html`<p class="hint">Вы автор: читайте вслух. ${v.phase === 'reveal' ? 'Самое время для истории!' : 'Ответ не выдавайте.'}</p>` : ''}${R.quiz(v)}`,
   emoji: (v) => R.quiz(v),
+  snow(v) {
+    const d = v.d, n = v.playing ? d.row[v.me] || 0 : 0, rev = v.phase === 'reveal', best = Math.max(0, ...Object.values(d.row)), top = v.order.filter((id) => best && d.row[id] === best && !P(v, id).gone);
+    return html`${v.playing ? html`<p class="ball ${rev && !n ? 'melted' : ''}" style="--n:${n}"><i></i><span>${n ? `Ком: ${n} из 5` : rev ? 'Ком растаял' : 'Ком пока не слеплен'}</span></p>` : ''}${R.quiz(v)}${rev && !v.playing && best > 1 ? html`<p class="hint">Самый большой ком — ${best}: ${top.length > 3 ? `${top.length} ${plural(top.length, 'игрок', 'игрока', 'игроков')}` : top.map((id) => P(v, id).name).join(', ')}</p>` : ''}`;
+  },
   me(v) {
     const d = v.d;
     if (v.phase === 'write') {
@@ -142,8 +149,8 @@ const R = {
   },
   quiz(v) {
     const d = v.d, rev = v.phase === 'reveal';
-    return html`<h1 class="q">${d.q}</h1><div class="opts four ${d.o.some((o) => o.split(' ').some((w) => w.length > 13)) ? 'long' : ''}">${d.o.map((o, i) => html`<button type="button" class="opt o${i} ${rev ? (i === d.a ? 'right' : 'wrong') : ''}" data-act='${JSON.stringify({ i })}' aria-pressed="${d.my === i}" ${rev || d.my !== null || !v.playing ? raw('disabled') : ''}><b>${o}</b>${rev ? minis(v, by(d.ans, i)) : ''}</button>`)}</div>
-      ${rev ? html`${d.n ? html`<p class="note">${d.n}</p>` : ''}${v.playing ? html`<p class="verdict ${d.my === d.a ? 'good' : ''}">${d.my === d.a ? `Верно! +${d.gain[v.me]}` : d.my === null ? 'Не успели' : 'Мимо'}</p>` : ''}` : sent(v)}`;
+    return html`${d.topic ? html`<p class="topic">${THEMES[d.topic]}</p>` : ''}<h1 class="q">${d.q}</h1><div class="opts four ${d.o.some((o) => o.split(' ').some((w) => w.length > 13)) ? 'long' : ''}">${d.o.map((o, i) => html`<button type="button" class="opt o${i} ${rev ? (i === d.a ? 'right' : 'wrong') : ''}" data-act='${JSON.stringify({ i })}' aria-pressed="${d.my === i}" ${rev || d.my !== null || !v.playing ? raw('disabled') : ''}><b>${o}</b>${rev ? minis(v, by(d.ans, i)) : ''}</button>`)}</div>
+      ${rev ? html`${d.n ? html`<p class="note">${d.n}</p>` : ''}${v.playing ? html`<p class="verdict ${d.my === d.a ? 'good' : ''}">${d.my === d.a ? `Верно! +${d.gain[v.me] || 0}` : d.my === null ? 'Не успели' : 'Мимо'}</p>` : ''}` : sent(v)}`;
   },
   number(v) {
     const d = v.d;

@@ -46,6 +46,7 @@ jobs:
           php tests/simulate.php 20
           php tests/gifts.php
           php tests/content.php
+          sh tests/globals.sh
           mkdir -p dist
           cp -r public/. dist/
           # Браузеры телевизоров бывают старыми: переводим синтаксис для Chromium 63+

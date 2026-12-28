@@ -9,7 +9,9 @@ final class Content
 
     public static function all(string $set): array
     {
-        return self::$cache[$set] ??= require dirname(__DIR__) . "/content/$set.php";
+        [$file, $part] = explode(':', $set) + [1 => null]; // «topics:space» — часть файла с темами
+        $all = self::$cache[$file] ??= require dirname(__DIR__) . "/content/$file.php";
+        return $part === null ? $all : $all[$part];
     }
 
     /** Берёт $n случайных заданий, которых в этой комнате ещё не было. */

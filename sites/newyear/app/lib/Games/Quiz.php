@@ -2,6 +2,7 @@
 
 namespace NY\Games;
 
+use NY\Content;
 use NY\Oops;
 use NY\Room;
 
@@ -9,12 +10,24 @@ use NY\Room;
 class Quiz extends Game
 {
     protected const SET = 'quiz';
+    protected const TIME = 22;
 
     public function start(): void
     {
-        $this->g['rounds'] = 10;
-        $this->g['q'] = $this->mix($this->pick(static::SET, 10));
+        $topic = static::SET === 'quiz' ? $this->s['opt']['topic'] ?? '' : '';
+        $n = static::SET === 'quiz' ? $this->s['opt']['n'] ?? 10 : 10;
+        $this->g['topic'] = $topic;
+        $this->g['rounds'] = $n;
+        $this->g['q'] = $this->mix($this->pick($topic === '' ? static::SET : "topics:$topic", $n));
         $this->next();
+    }
+
+    /** Выбор ведущего: тема (пустая — новогодняя) и число вопросов. */
+    public static function opt(mixed $raw): array
+    {
+        $topic = is_array($raw) && is_string($raw['topic'] ?? null) ? $raw['topic'] : '';
+        $n = is_array($raw) ? $raw['n'] ?? 10 : 10;
+        return ['topic' => isset(Content::all('topics')[$topic]) ? $topic : '', 'n' => in_array($n, [10, 15, 20], true) ? $n : 10];
     }
 
     /** Перемешивает варианты: в наборах верный всегда первый. */
@@ -31,7 +44,7 @@ class Quiz extends Game
     {
         $this->g['round']++;
         $this->g['ans'] = $this->g['gain'] = [];
-        $this->phase('ask', 22, true);
+        $this->phase('ask', static::TIME + (($this->g['topic'] ?? '') === 'logic' ? 10 : 0), true);
     }
 
     public function need(): array
@@ -61,7 +74,7 @@ class Quiz extends Game
         $this->done($id);
     }
 
-    private function q(): array
+    protected function q(): array
     {
         return $this->g['q'][$this->g['round'] - 1];
     }
@@ -69,9 +82,15 @@ class Quiz extends Game
     public function advance(): void
     {
         if ($this->g['phase'] === 'ask') {
+            $ok = 0;
             foreach ($this->g['gain'] as $id => $n) {
-                $this->add($id, $n);
+                $this->add((string) $id, $n);
+                if (($this->g['ans'][$id] ?? null) === $this->q()['a']) {
+                    $ok++;
+                    $this->g['right'][$id] = ($this->g['right'][$id] ?? 0) + 1;
+                }
             }
+            $this->g['stat'][] = [$this->q()['q'], $this->q()['o'][$this->q()['a']], $ok, count($this->active())];
             $this->phase('reveal', $this->big() ? 12 : 9);
         } elseif ($this->g['round'] < $this->g['rounds']) {
             $this->next();
@@ -80,10 +99,18 @@ class Quiz extends Game
         }
     }
 
+    /** В большой комнате ведущему нужно видеть, какие вопросы дались трудно и у кого сколько верных. */
+    protected function finish(array $extra = []): void
+    {
+        $topic = $this->g['topic'] ?? '';
+        $stat = $this->big() ? ['stat' => $this->g['stat'] ?? [], 'right' => (object) ($this->g['right'] ?? [])] : [];
+        parent::finish($extra + $stat + ($topic === '' ? [] : ['topic' => $topic]));
+    }
+
     public function view(?string $id): array
     {
         $q = $this->q();
-        $v = ['q' => $q['q'], 'o' => $q['o'], 'my' => $id === null ? null : $this->g['ans'][$id] ?? null];
+        $v = ['q' => $q['q'], 'o' => $q['o'], 'my' => $id === null ? null : $this->g['ans'][$id] ?? null] + (empty($this->g['topic']) ? [] : ['topic' => $this->g['topic']]);
         if ($this->g['phase'] === 'reveal') {
             $v += ['a' => $q['a'], 'n' => $q['n'], 'ans' => (object) $this->g['ans'], 'gain' => (object) $this->g['gain']];
         }
