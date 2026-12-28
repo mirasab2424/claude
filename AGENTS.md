@@ -91,6 +91,7 @@ UID в наших файлах — `<id>@planner`, у повтора `series-<se
 Тестовые записи помечены `is_test`, выдуманного без этой пометки не создаём. Запуск и сборка — `sites/planner/README.md`.
 Выкладка на to-do-miras.page.gd — только вручную, `deploy-planner.yml`: `upload` → `switch` → (`rollback` | `cleanup`), дальше `update`.
 Сервер на хостинге лежит в `server/`, не в `core/`: одинаковые пути со старым сайтом ломает кеш PHP. Проверка: `sites/planner/deploy/test-switch.sh`.
+Часы (`android/wear`): данные только через `data/Repo.kt`, каждое изменение — операция для телефона (`shared/.../watch`), установка — `android/wear/README.md`.
 Проверки: `php artisan test` в `server/`; `npm run typecheck && npm test && npm run build` в `web/`.
 
 ## Команды

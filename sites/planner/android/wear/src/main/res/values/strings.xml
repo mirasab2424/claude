@@ -58,10 +58,5 @@
     <string name="complication_progress">Дела: сделано и следующее</string>
     <string name="complication_voice">Новая задача голосом</string>
     <string name="preview_task">Тренировка</string>
-    <plurals name="not_sent">
-        <item quantity="one">Ждёт отправки на телефон: %1$d изменение</item>
-        <item quantity="few">Ждёт отправки на телефон: %1$d изменения</item>
-        <item quantity="many">Ждёт отправки на телефон: %1$d изменений</item>
-        <item quantity="other">Ждёт отправки на телефон: %1$d изменения</item>
-    </plurals>
+    <string name="not_sent">Ждёт телефон: %1$d</string>
 </resources>

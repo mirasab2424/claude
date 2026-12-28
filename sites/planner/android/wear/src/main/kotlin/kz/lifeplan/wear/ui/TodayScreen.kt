@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -159,8 +158,8 @@ fun TodayScreen(
             if (state.pending.isNotEmpty()) {
                 item(key = "pending") {
                     Text(
-                        pluralStringResource(R.plurals.not_sent, state.pending.size, state.pending.size),
-                        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                        stringResource(R.string.not_sent, state.pending.size),
+                        Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -185,7 +184,8 @@ private fun TransformingLazyColumnScope.tasks(
     onToggle: (String) -> Unit,
     onOpen: (String) -> Unit,
     overdue: Boolean = false,
-) = items(tasks, key = { it.id }) { task ->
+    // Ключ сделанной задачи другой: иначе список прокручивается вслед за ней вниз и место теряется.
+) = items(tasks, key = { "${it.status}:${it.id}" }) { task ->
     TaskRow(
         task, Color(areas.colorOf(task)), overdue, today, { onToggle(task.id) }, { onOpen(task.id) },
         Modifier.fillMaxWidth().transformedHeight(this, spec).animateItem(),

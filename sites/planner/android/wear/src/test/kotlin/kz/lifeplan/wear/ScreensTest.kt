@@ -1,6 +1,9 @@
 package kz.lifeplan.wear
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +14,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.wear.compose.material3.AppScaffold
 import com.github.takahirom.roborazzi.captureRoboImage
+import kz.lifeplan.shared.watch.SetStatusOp
 import kz.lifeplan.shared.watch.WatchStatus
 import kz.lifeplan.wear.data.WatchState
 import kz.lifeplan.wear.timer.TaskTimer
@@ -76,6 +80,20 @@ class ScreensTest(private val device: Device) {
         compose.onNodeWithText("Тренировка в зале").performClick()
         assertEquals(listOf("gym"), toggled)
         assertEquals(listOf("gym"), opened)
+    }
+
+    @Test fun listStaysInPlaceAfterTick() {
+        var state by mutableStateOf(sampleState())
+        show {
+            TodayScreen(state, TODAY, ZONE, { at("12:00") }, { id ->
+                state = state.copy(pending = state.pending + SetStatusOp("op", at("12:00"), id, WatchStatus.DONE))
+            }, {}, {}, {}, {})
+        }
+        compose.onNodeWithContentDescription("Отметить сделанным: Тренировка в зале").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Прочитать главу о Kotlin").assertIsDisplayed()
+        compose.onNodeWithText("2 из 4").assertIsDisplayed()
+        shot("today-after-tick")
     }
 
     @Test fun todayWithTimer() {
