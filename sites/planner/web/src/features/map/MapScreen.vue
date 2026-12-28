@@ -203,6 +203,15 @@ function done(text: string, undo: () => Promise<void>) {
 
 async function mark(place: Place, date: string) {
   if (!date || date > today.value) return
+  const wish = wishOf(place.id)
+  // Шаг стоял в календаре, а человек уже здесь: закрываем шаг, иначе он останется висеть.
+  if (wish?.step_id && date === today.value) {
+    let undoStep = async () => {}
+    if (!(await attempt(async () => { undoStep = await props.repository.finishStep(wish.step_id!) }))) return
+    openPlace(place.id)
+    done(t.marked(place.name), () => undoStep())
+    return
+  }
   const task = taskForVisit(place, date, data.value.tasks)
   const existing = sameVisit(data.value.visits, place.id, date, task?.id ?? null)
   if (existing) {
@@ -212,7 +221,6 @@ async function mark(place: Place, date: string) {
   }
   const visit: Visit = { id: uuidv4(), place_id: place.id, task_id: task?.id ?? null, date, note: '' }
   if (!(await attempt(() => props.repository.saveVisit(visit)))) return
-  const wish = wishOf(place.id)
   const came = fulfills(wish, date) && (await attempt(() => props.repository.closeWish(wish!.key, true)))
   openPlace(place.id)
   const tasks = task ? [] : linkableTasks(date, data.value.tasks).slice(0, 4)

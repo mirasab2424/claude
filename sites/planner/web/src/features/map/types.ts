@@ -15,8 +15,8 @@ export interface PlaceWish {
   key: string
   place_id: string
   added: string
-  /** Первый шаг уже в календаре */
-  planned: boolean
+  /** Первый шаг, который уже в календаре */
+  step_id: string | null
   /** День первого шага */
   date: string | null
 }

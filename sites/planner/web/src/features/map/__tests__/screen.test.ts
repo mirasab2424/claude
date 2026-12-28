@@ -128,6 +128,20 @@ describe('экран карты', () => {
     expect(repository.data.visits).toHaveLength(visits)
   })
 
+  it('отметка закрывает шаг, назначенный на другой день, без лишнего посещения', async () => {
+    const step = repository.data.tasks.find((x) => x.id === 'demo-task-5')!
+    Object.assign(step, { place_id: 'demo-place-cafe', date: '2099-01-01' })
+    repository.data.wishes.push({ key: 'wish:1', place_id: 'demo-place-cafe', added: today, step_id: step.id, date: step.date })
+    const visits = repository.data.visits.length
+    const w = open('denied')
+    await press(w, 'Я здесь')
+    await press(w, 'Тест: кафе')
+    expect(step.status).toBe('done')
+    expect(repository.data.visits).toHaveLength(visits)
+    await undo()
+    expect(step.status).toBe('open')
+  })
+
   it('ошибка сохранения видна', async () => {
     repository.saveVisit = () => Promise.reject(new Error('нет места'))
     const w = open({ lat: 50.0797, lng: 14.4297, accuracy: 10 })

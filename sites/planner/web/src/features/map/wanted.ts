@@ -21,4 +21,4 @@ export function wantedPlaces(wishes: PlaceWish[], places: Place[]): Wanted[] {
 
 /** Отметка исполняет желание, только если первый шаг не запланирован: запланированное закроет сама задача. */
 export const fulfills = (wish: PlaceWish | undefined, date: string): boolean =>
-  !!wish && !wish.planned && date >= wish.added
+  !!wish && !wish.step_id && date >= wish.added

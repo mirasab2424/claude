@@ -19,6 +19,8 @@ export interface MapRepository {
   addWish(place: Place): Promise<string>
   /** Побывали (true) или снова хочется (false) */
   closeWish(key: string, been: boolean): Promise<void>
+  /** Выполняет первый шаг: он сам становится посещением за сегодня. Возвращает отмену */
+  finishStep(taskId: string): Promise<() => Promise<void>>
   removeWish(key: string): Promise<void>
   restoreWish(key: string): Promise<void>
 }
@@ -36,8 +38,8 @@ export function storeRepository(): MapRepository {
       const task = store.get('tasks', w.task_id)
       const state = wishState(w, task)
       if (state !== 'idea' && state !== 'planned') return []
-      const planned = state === 'planned'
-      return [{ key: w.key, place_id: w.place_id!, added: w.added, planned, date: planned ? task!.date : null }]
+      const step = state === 'planned' ? task! : null
+      return [{ key: w.key, place_id: w.place_id!, added: w.added, step_id: step?.id ?? null, date: step?.date ?? null }]
     })),
   }) as MapData
   return {
@@ -65,6 +67,7 @@ export function storeRepository(): MapRepository {
       const wish = wishes.value.find((w) => w.key === key)
       if (wish) await store.commit([wishOp(wish, { answer: been ? 'been' : null })])
     },
+    finishStep: (taskId) => store.finishTask(taskId),
     async removeWish(key) {
       await store.remove('settings', settingId(key))
     },

@@ -74,8 +74,13 @@ export function memoryRepository(initial: MapData): MapRepository {
     saveVisit: async (visit) => put(data.visits, visit),
     removeVisit: async (id) => drop(data.visits, id),
     addWish: async ({ id }) => {
-      data.wishes.push({ key: `wish:${id}`, place_id: id, added: localDay(), planned: false, date: null })
+      data.wishes.push({ key: `wish:${id}`, place_id: id, added: localDay(), step_id: null, date: null })
       return `wish:${id}`
+    },
+    finishStep: async (id) => {
+      const task = data.tasks.find((t) => t.id === id)!
+      Object.assign(task, { status: 'done', done_date: localDay() })
+      return async () => void Object.assign(task, { status: 'open', done_date: null })
     },
     closeWish: async (key, been) => {
       if (been) closed.set(key, data.wishes.splice(data.wishes.findIndex((w) => w.key === key), 1)[0]!)

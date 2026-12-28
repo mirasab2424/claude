@@ -3,7 +3,7 @@ import type { Place, PlaceWish } from '../types'
 import { fulfills, wantedPlaces } from '../wanted'
 
 const place = (id: string): Place => ({ id, name: id, lat: 0, lng: 0, area_id: null, note: '' })
-const wish = (place_id: string, date: string | null = null): PlaceWish => ({ key: `wish:${place_id}`, place_id, added: '2026-12-10', planned: !!date, date })
+const wish = (place_id: string, date: string | null = null): PlaceWish => ({ key: `wish:${place_id}`, place_id, added: '2026-12-10', step_id: date && 'step', date })
 
 it('сначала запланированные по дате; удалённые места и повторы не показываем', () => {
   const list = wantedPlaces([wish('a'), wish('b', '2027-02-01'), wish('c', '2027-01-01'), wish('a'), wish('gone')], ['a', 'b', 'c'].map(place))
