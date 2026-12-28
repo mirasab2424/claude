@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 import { ApiError, api, isOffline } from './api'
-import { DEMO, db, getMeta, setMeta } from './db'
+import { DEMO, db, getMeta, keyOf, setMeta } from './db'
 import { applyRemote, onLocalChange } from './store'
 import type { AnyRecord, TableName } from './types'
 
@@ -25,7 +25,7 @@ export const syncState = reactive({
   rejected: [] as Rejected[],
 })
 
-const LIMIT = 400
+const LIMIT = 200
 const POLL_MS = 120_000
 
 /** Группирует неотправленные поля по времени правки: у каждого поля остаётся своё время. */
@@ -47,6 +47,19 @@ async function collect() {
   return { dirty, changes }
 }
 
+/** Записи, которой на сервере нет, отправляем целиком; остальные отказы показываем в настройках. */
+async function handleRejected(rejected: Rejected[]) {
+  for (const r of rejected) {
+    const row = r.code === 'missing' ? await db.records.get(keyOf(r.table, r.id)) : undefined
+    if (!row) {
+      syncState.rejected.push(r)
+      continue
+    }
+    const fields = Object.keys(row.value).filter((k) => !['id', 'updated_at', 'number'].includes(k))
+    await db.dirty.put({ key: row.key, table: r.table, id: r.id, fields: Object.fromEntries(fields.map((f) => [f, row.value.updated_at])) })
+  }
+}
+
 async function round(): Promise<boolean> {
   const { dirty, changes } = await collect()
   const res = await api<SyncResponse>('POST', '/sync', { cursor: await getMeta('cursor', 0), changes })
@@ -62,7 +75,7 @@ async function round(): Promise<boolean> {
   })
   await applyRemote(res.changes)
   await setMeta('cursor', res.cursor)
-  if (res.rejected.length) syncState.rejected.push(...res.rejected)
+  await handleRejected(res.rejected)
   return res.has_more || (await db.dirty.count()) > 0
 }
 
