@@ -129,7 +129,7 @@ async function move(tasks: TaskView[], to: string) {
     <div class="cols">
       <div class="list">
         <TestStrip />
-        <PlanButton :date="day" />
+        <PlanButton v-if="store.tasks.length" :date="day" />
         <section v-for="s in sections" :key="s.key" :class="s.key">
           <div class="head">
             <h2>{{ s.title }}</h2>

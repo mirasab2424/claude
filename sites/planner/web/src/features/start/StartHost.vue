@@ -16,7 +16,7 @@ const { capture } = useUi()
 const { toast } = useToast()
 const { open, finished, isNew, ready, finish } = useStart()
 
-watch(() => ready.value && !finished.value && isNew.value && route.name === 'today' && !route.query.task && !capture.open,
+watch(() => ready.value && !finished.value && isNew.value && route.name === 'today' && !route.query.task && !route.query.focus && !capture.open,
   (offer) => { if (offer) open.value = true }, { immediate: true })
 
 function close(skipped: boolean) {
@@ -26,7 +26,7 @@ function close(skipped: boolean) {
 
 const touch = matchMedia('(pointer: coarse)').matches
 const hint = computed(() =>
-  open.value || toast.value || !ready.value || !finished.value || capture.open || route.query.task
+  open.value || toast.value || !ready.value || !finished.value || capture.open || route.query.task || route.query.focus
     ? null
     : pickHint(route.name, store, toKey(now.value), (name) => store.setting(hintKey(name), false)))
 const seen = (name: string) => void store.setSetting(hintKey(name), true)
