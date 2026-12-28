@@ -1,11 +1,13 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { arcPoint, dayShare, skyPhase } from './dayArc'
 import { addDays, formatDuration, plural, relativeDay, weekDays } from './dates'
 import { areaVars } from './labels'
+import AppSheet from './AppSheet.vue'
 import ChoiceRow from './ChoiceRow.vue'
 import TaskCheck from './TaskCheck.vue'
 import TaskRow from './TaskRow.vue'
+import { useToast } from './useToast'
 import type { TaskView } from './types'
 
 const task: TaskView = {
@@ -46,6 +48,16 @@ describe('компоненты', () => {
     expect(w.classes()).not.toContain('picked')
     await w.setProps({ segmented: false })
     expect(w.classes()).toContain('fade-x')
+  })
+  it('сообщение с отменой видно и внутри открытой панели', async () => {
+    const undo = vi.fn()
+    const w = mount(AppSheet, { props: { open: true, label: 'Панель' } })
+    useToast().show('Перенесено', undo)
+    await w.vm.$nextTick()
+    await w.findAll('button').find((b) => b.text() === 'Отменить')!.trigger('click')
+    expect(undo).toHaveBeenCalledOnce()
+    await w.setProps({ open: false })
+    expect(w.find('[role=status]').exists()).toBe(false)
   })
   it('отметка празднует нажатие, но не уже готовую задачу', async () => {
     const w = mount(TaskCheck, { props: { importance: 'need', status: 'done' } })
