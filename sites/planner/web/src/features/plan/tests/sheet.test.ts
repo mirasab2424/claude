@@ -6,6 +6,7 @@ import { clearLocal, registerRepeat, useStore } from '@/core/store'
 import { nextDate } from '@/features/capture/repeat'
 import { useToast } from '@/ui'
 import { DAY_PLAN_KEY, pruneAuto, readMemory } from '../apply'
+import PlanButton from '../PlanButton.vue'
 import PlanSheet from '../PlanSheet.vue'
 import { make } from './make'
 
@@ -114,6 +115,34 @@ it('сдвинутый сегодня повтор завтра возвраща
   await vi.waitFor(() => expect(useToast().toast.value).not.toBeNull())
   expect(store.tasks.find(task => task.status === 'open')!.start_time).toBe('07:30')
   expect(readMemory(store.setting(DAY_PLAN_KEY, null))).toEqual({ auto: {}, home: {}, dropped: null })
+})
+
+it('время, выбранное в плане, становится своим: планировщик его не запоминает как подвижное', async () => {
+  const task = await store.createTask({ title: 'Дело', date: WED, duration_min: 30 })
+  const page = await show()
+  await page.get('[aria-label="Другое время: Дело"]').setValue('19:20')
+  await flushPromises()
+  expect(page.text()).toContain('Время выбрали вы')
+  await press(page, 'Принять всё')
+  await vi.waitFor(() => expect(useToast().toast.value).not.toBeNull())
+  expect(store.get('tasks', task.id)!.start_time).toBe('19:20')
+  expect(readMemory(store.setting(DAY_PLAN_KEY, null)).auto).toEqual({})
+})
+
+it('кнопка называет то, что сейчас полезно: день, остаток дня или завтра', async () => {
+  const label = async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { render: () => null } }] })
+    const page = mount(PlanButton, { props: { date: WED }, global: { plugins: [router] } })
+    await flushPromises()
+    return page.text()
+  }
+  expect(await label()).toBe('')
+  await store.createTask({ title: 'Завтра', date: '2027-01-07' })
+  expect(await label()).toBe('Собрать день')
+  vi.setSystemTime(new Date(2027, 0, 6, 21, 30))
+  expect(await label()).toBe('Собрать завтра')
+  await store.createTask({ title: 'Хвост', date: WED, start_time: '10:00', duration_min: 30 })
+  expect(await label()).toBe('Перестроить остаток дня')
 })
 
 it('испорченная память не ломает план, устаревшая забывается', () => {
