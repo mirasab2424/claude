@@ -2,7 +2,7 @@ import { periodEnd, periodStart } from '@/core/dates'
 import type { Area, Importance, Place, Task, TaskComment } from '@/core/types'
 import { distance, normalize, stem, swapLayout, words } from './russian'
 
-export type Where = 'title' | 'notes' | 'comments' | 'places'
+export type Where = 'title' | 'notes' | 'comments' | 'places' | 'ideas'
 export type Period = 'today' | 'week' | 'month' | 'year' | 'past' | 'none'
 export interface Filters {
   where: Where | null
@@ -17,22 +17,27 @@ export interface Data {
   comments: readonly TaskComment[]
   places: readonly Place[]
   areas: readonly Area[]
+  ideas?: readonly Idea[]
 }
+export interface Idea { key: string; title: string; note: string; closed: boolean; area_id: string | null }
 interface Field { kind: Where | 'extra'; text: string; terms: string[]; weight: number }
-interface Doc { id: string; task?: Task; place?: Place; fields: Field[] }
+interface Doc { id: string; task?: Task; place?: Place; idea?: Idea; fields: Field[] }
 export interface Hit {
   id: string
   task?: Task
   place?: Place
+  idea?: Idea
   score: number
   /** Где нашлось, если не в названии. */
   found: { kind: 'notes' | 'comments'; text: string } | null
   terms: ReadonlySet<string>
+  /** Сколько раз сделано повторяющееся дело: его записи показаны одной строкой. */
+  times: number
 }
 export interface Index { docs: Doc[]; vocabulary: Map<string, string> }
 export interface Result { hits: Hit[]; /** Запрос в другой раскладке, если нашлось только по нему. */ fixed: string | null }
 
-const WEIGHT = { title: 10, notes: 4, comments: 4, places: 10, extra: 2 }
+const WEIGHT = { title: 10, notes: 4, comments: 4, places: 10, ideas: 10, extra: 2 }
 const field = (kind: Field['kind'], text: string): Field => ({ kind, text, terms: words(text), weight: WEIGHT[kind] })
 
 export function buildIndex(data: Data): Index {
@@ -52,6 +57,7 @@ export function buildIndex(data: Data): Index {
   for (const place of data.places) {
     docs.push({ id: place.id, place, fields: [field('places', place.name), field('extra', `${place.note} ${areas.get(place.area_id ?? '') ?? ''}`)] })
   }
+  for (const idea of data.ideas ?? []) docs.push({ id: idea.key, idea, fields: [field('ideas', idea.title), field('extra', idea.note)] })
   const vocabulary = new Map<string, string>()
   for (const d of docs) for (const f of d.fields) for (const t of f.terms) if (!vocabulary.has(t)) vocabulary.set(t, stem(t))
   return { docs, vocabulary }
@@ -90,8 +96,9 @@ export function inPeriod(task: Pick<Task, 'date' | 'horizon'>, period: Period, t
 
 function passes(d: Doc, f: Filters, today: string): boolean {
   if (d.place) return (!f.where || f.where === 'places') && !f.importance && !f.period && (!f.area || d.place.area_id === f.area)
+  if (d.idea) return (!f.where || f.where === 'ideas') && !f.importance && !f.period && (!f.area || d.idea.area_id === f.area)
   const t = d.task!
-  return f.where !== 'places' && (!f.area || t.area_id === f.area) && (!f.importance || t.importance === f.importance) && (!f.period || inPeriod(t, f.period, today))
+  return f.where !== 'places' && f.where !== 'ideas' && (!f.area || t.area_id === f.area) && (!f.importance || t.importance === f.importance) && (!f.period || inPeriod(t, f.period, today))
 }
 
 /** Близкие к сегодняшнему дню — выше, затем открытые, затем остальное. */
@@ -108,7 +115,7 @@ function run(index: Index, query: string, filters: Filters, today: string): Hit[
   const hits: Hit[] = []
   for (const d of index.docs) {
     if (!passes(d, filters, today)) continue
-    const fields = filters.where && filters.where !== 'places' ? d.fields.filter((f) => f.kind === filters.where) : d.fields
+    const fields = filters.where && filters.where !== 'places' && filters.where !== 'ideas' ? d.fields.filter((f) => f.kind === filters.where) : d.fields
     if (!fields.length) continue
     const terms = new Set<string>()
     let score = 0
@@ -135,11 +142,25 @@ function run(index: Index, query: string, filters: Filters, today: string): Hit[
     if (phrase && normalize(fields[0]!.text).includes(phrase)) score += 5
     const kind = best?.field.kind
     hits.push({
-      id: d.id, task: d.task, place: d.place, terms, score,
+      id: d.id, task: d.task, place: d.place, idea: d.idea, terms, score, times: 0,
       found: kind === 'notes' || kind === 'comments' ? { kind, text: best!.field.text } : null,
     })
   }
-  return hits.sort((a, b) => order(a, b, today))
+  return oncePerSeries(hits.sort((a, b) => order(a, b, today)))
+}
+
+/** Ежедневное дело копит сотни одинаковых записей. Оставляем верхнюю (открытую или ближайшую); найденное в тексте не прячем. */
+function oncePerSeries(hits: Hit[]): Hit[] {
+  const first = new Map<string, Hit>()
+  return hits.filter((h) => {
+    const key = !h.found && (h.task?.series_id ?? h.task?.id)
+    if (!key) return true
+    const top = first.get(key) ?? h
+    if (h.task!.status === 'done') top.times++
+    if (top !== h) return false
+    first.set(key, h)
+    return true
+  })
 }
 
 export function search(index: Index, query: string, filters: Filters, today: string): Result {

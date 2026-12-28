@@ -4,7 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useStore } from '@/core/store'
 import { today } from '@/core/dates'
 import { buildDay, pickNext } from '@/features/today/dayPlan'
-import { AppButton, areaVars, AutoText, EmptyState, formatDuration, IconButton, RatingPicker, toMinutes, toTime } from '@/ui'
+import { AppButton, areaVars, AutoText, ChoiceRow, EmptyState, formatDuration, IconButton, RatingPicker, toMinutes, toTime } from '@/ui'
 import { clock, totalSec } from './timer'
 import { useFocus, useSecond } from './useFocus'
 
@@ -56,6 +56,21 @@ function saveComment() {
   rating.value = null
   comment.value = ''
 }
+/* Таймер не включали или включили на секунды: время можно указать одним касанием, иначе факт останется неизвестным */
+const manual = ref<string | null>(null)
+const askTime = computed(() => !!manual.value || sec.value < 60)
+const spentOptions = computed(() => [...[...new Set([task.value?.duration_min ?? 45, 15, 30, 60, 120])].sort((a, b) => a - b).map((m) => ({ value: m as number | null, label: formatDuration(m) })), ...(manual.value ? [{ value: null, label: 'Не указывать' }] : [])])
+const spent = computed({
+  get: () => { const s = store.get('time_logs', manual.value)?.duration_sec; return s ? s / 60 : null },
+  set: async (min) => {
+    const old = manual.value
+    if (old && !min) { manual.value = null; await store.remove('time_logs', old); return }
+    if (!min) return
+    const row = { started_at: new Date(Date.parse(task.value?.done_at ?? new Date().toISOString()) - min * 60_000).toISOString(), duration_sec: min * 60 }
+    if (old) await store.update('time_logs', old, row)
+    else manual.value = (await store.create('time_logs', { ...row, task_id: props.id, source: 'web', is_test: task.value?.is_test })).id
+  },
+})
 async function finish() {
   flushNotes()
   await store.finishTask(props.id)
@@ -72,9 +87,13 @@ function key(e: KeyboardEvent) {
   toggle()
 }
 
+// Плановое время вышло: без звука, короткая вибрация на телефоне и надпись во вкладке
+const over = computed(() => !!plan.value && sec.value >= plan.value)
+watch(over, (v) => { if (v && running.value) navigator.vibrate?.([180, 120, 180]) })
+
 let title = ''
 watch([() => clock(sec.value), running], ([time, on]) => {
-  if (title) document.title = on ? `${time} · ${task.value?.title}` : title
+  if (title) document.title = on ? `${over.value ? 'План вышел, ' : ''}${time} · ${task.value?.title}` : title
 })
 const leaving = () => { flushNotes(); saveComment() }
 onMounted(() => {
@@ -131,6 +150,7 @@ onBeforeUnmount(() => {
     <div v-else class="after">
       <h1>{{ task.status === 'done' ? 'Сделано' : 'Больше не нужно' }}</h1>
       <p class="what">{{ task.title }}<template v-if="sec >= 60">, {{ formatDuration(Math.round(sec / 60)) }}</template></p>
+      <div v-if="task.status === 'done' && askTime" class="spent"><h2>Сколько заняло?</h2><ChoiceRow v-model="spent" :options="spentOptions" label="Сколько заняло" /></div>
       <RatingPicker v-model="rating" />
       <AutoText v-model="comment" label="Комментарий" placeholder="Какой вывод? Можно пропустить" single-line @enter="emit('close')" />
       <div class="acts">
@@ -166,6 +186,7 @@ h2 { font: 600 var(--text-s)/1.3 var(--font); color: var(--ink-2); }
 .notes { display: grid; align-content: start; gap: var(--s2); width: 100%; max-width: 560px; margin: 0 auto; }
 .notes :deep(.text) { min-height: 120px; background: var(--surface); }
 .after { margin: auto; display: grid; justify-items: start; gap: var(--s4); width: 100%; max-width: 480px; }
+.spent { display: grid; gap: var(--s2); width: 100%; }
 .what { color: var(--ink-2); overflow-wrap: anywhere; }
 .after :deep(.text) { background: var(--surface); }
 .next { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%; margin-top: var(--s4); padding: 12px var(--s4); border-radius: var(--r-m); background: var(--surface); text-align: left; font-weight: 600; overflow-wrap: anywhere; }

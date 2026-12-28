@@ -81,6 +81,24 @@ describe('поиск', () => {
     expect(ids('', { period: 'none' })).toEqual(['lesson'])
     expect(inPeriod({ horizon: 'week', date: '2026-12-28' }, 'month', '2027-01-02')).toBe(true)
   })
+  it('повторяющееся дело — одна строка со счётом, найденный комментарий не прячется', () => {
+    const copy = (n: number) => task(`p${n}`, 'Растяжка', { series_id: 's', status: 'done', date: `2026-12-${20 + n}` })
+    const repeated = buildIndex({
+      tasks: [task('s', 'Растяжка', { status: 'done', date: '2026-12-20' }), copy(1), copy(2), task('now', 'Растяжка', { series_id: 's' })],
+      comments: [{ ...base, id: 'c', task_id: 'p1', body: 'Колено тянет', rating: null } as TaskComment], places: [], areas: [],
+    })
+    const all = search(repeated, 'растяжки', noFilters(), TODAY).hits
+    expect(all.map((h) => [h.id, h.times])).toEqual([['now', 3]])
+    expect(search(repeated, 'колено', noFilters(), TODAY).hits.map((h) => h.id)).toEqual(['p1'])
+  })
+  it('идеи находятся, но не мешают уточнениям по задачам', () => {
+    const some = buildIndex({ tasks: [], comments: [], places: [], areas: [], ideas: [{ key: 'i1', title: 'Попробовать скалодром', note: 'с друзьями', closed: false, area_id: 'sport' }] })
+    const get = (q: string, f: Partial<Filters> = {}) => search(some, q, { ...noFilters(), ...f }, TODAY).hits.map((h) => h.id)
+    expect(get('скалодрома')).toEqual(['i1'])
+    expect(get('', { where: 'ideas' })).toEqual(['i1'])
+    expect(get('', { area: 'sport' })).toEqual(['i1'])
+    expect(get('скалодром', { period: 'today' })).toEqual([])
+  })
   it('несколько тысяч задач — быстрее кадра с запасом', () => {
     const many = buildIndex({ tasks: Array.from({ length: 5000 }, (_, i) => task(`t${i}`, `Дело номер ${i} про пробежку`)), comments: [], places: [], areas: [] })
     const from = performance.now()

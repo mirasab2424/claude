@@ -35,8 +35,8 @@ async function save(min: number | null) {
 </template>
 
 <style scoped>
-.ask { position: fixed; z-index: 35; left: var(--s3); right: var(--s3); bottom: calc(var(--tabbar) + 10px + env(safe-area-inset-bottom)); display: grid; gap: var(--s2); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); box-shadow: var(--shadow-pop); font-size: var(--text-s); }
+.ask { position: fixed; z-index: 35; left: var(--s3); right: var(--s3); bottom: calc(var(--tabbar) + var(--lift) + 10px + env(safe-area-inset-bottom)); display: grid; gap: var(--s2); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); box-shadow: var(--shadow-pop); font-size: var(--text-s); }
 p { overflow-wrap: anywhere; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; }
-@media (min-width: 900px) { .ask { left: auto; right: var(--s5); bottom: var(--s5); width: 400px; } }
+@media (min-width: 900px) { .ask { left: auto; right: var(--s5); bottom: calc(var(--s5) + var(--lift)); width: 400px; } }
 </style>
