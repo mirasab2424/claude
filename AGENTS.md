@@ -39,9 +39,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
   берутся с прошлой недели, иначе 10 ч как предположение) против `goals.estimate_minutes` (хранится в минутах, вводится в часах).
   Место занимают сначала важные задачи, потом с ранним сроком; прогресс уменьшает остаток, сделанное за неделю тратит часы.
 - Метрики с `is_duration` хранят секунды, показываются как м:сс (`Metric::format`, `Metric::parseDuration`).
-- Хостинг — InfinityFree (to-do-miras.page.gd), без SSH. Деплой автоматический: пуш → `.github/workflows/deploy.yml`
-  → FTP (секреты `FTP_*` в GitHub). Миграции применяет первый запрос (`App\Support\PostDeploy`, метка `deploy-version`).
-  Запасной ручной путь: `deploy/build-update.sh` + `deploy/import-telegram.php`. Из этой среды FTP недоступен.
+- Старый трекер снимается с to-do-miras.page.gd, его место занимает «Планирование жизни». `deploy.yml` — только вручную и
+  только если домен возвращён трекеру. Полная копия сайта с базой — в закрытых файлах проекта, не в репозитории.
 
 ## Второй проект: сайт SMART WAY (`sites/smartway/`)
 Сайт образовательного центра клиента → smart.is-best.net (тот же FTP-аккаунт). PHP + Twig, три языка
@@ -88,6 +87,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 Экраны берут данные только через `useStore()`; интерфейс собирается из `@/ui`. Работает без сети: сначала запись в браузере, потом отправка.
 Хостинг пропускает только GET и POST из браузера, поэтому телефон ходит на сервер через WebView и `/gate`.
 Тестовые записи помечены `is_test`, выдуманного без этой пометки не создаём. Запуск и сборка — `sites/planner/README.md`.
+Выкладка на to-do-miras.page.gd — только вручную, `deploy-planner.yml`: `upload` → `switch` → (`rollback` | `cleanup`), дальше `update`.
+Сервер на хостинге лежит в `server/`, не в `core/`: одинаковые пути со старым сайтом ломает кеш PHP. Проверка: `sites/planner/deploy/test-switch.sh`.
 Проверки: `php artisan test` в `server/`; `npm run typecheck && npm test && npm run build` в `web/`.
 
 ## Команды
@@ -101,7 +102,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 
 | Сайт | Workflow | Когда выкладывается |
 |---|---|---|
-| Трекер (to-do-miras.page.gd) | `deploy.yml` | сам, при пуше в `main` или `claude/sharp-babbage-t64qnn` (кроме `sites/**`) |
+| Планирование жизни (to-do-miras.page.gd) | `deploy-planner.yml` | только вручную |
+| Старый трекер | `deploy.yml` | только вручную, если домен возвращён ему |
 | SMART WAY | `deploy-smartway.yml` | сам, при пуше, если менялась `sites/smartway/**` |
 | Kostobe | `deploy-kostobe.yml` | сам, при пуше, если менялась `sites/kostobe/**` |
 | Новогодние игры (new-year.page.gd) | `deploy-newyear.yml` | сам, при пуше, если менялась `sites/newyear/**` |
