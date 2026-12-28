@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Plus, Settings } from '@lucide/vue'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Plus, Settings, Sprout } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useStore } from '@/core/store'
@@ -92,6 +92,7 @@ async function move(tasks: TaskView[], to: string) {
         <button v-if="!isToday" type="button" class="back" @click="go(today)">К сегодня</button>
         <span v-else class="back">Сегодня</span>
         <IconButton label="Следующий день" @click="go(addDays(day, 1))"><ChevronRight :size="22" /></IconButton>
+        <RouterLink to="/wishes" class="gear seeds" aria-label="Привычки и идеи"><Sprout :size="21" /></RouterLink>
         <RouterLink to="/settings" class="gear" aria-label="Настройки"><Settings :size="21" /></RouterLink>
       </div>
       <div class="stage">
@@ -178,6 +179,7 @@ async function move(tasks: TaskView[], to: string) {
 .back { min-height: var(--tap); display: inline-flex; align-items: center; padding: 0 4px; font-weight: 600; }
 button.back { text-decoration: underline; text-underline-offset: 4px; }
 .gear { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-left: auto; }
+.seeds + .gear { margin-left: 0; }
 .dayarc { width: 100%; max-width: 560px; margin: 0 auto; }
 h1 { display: grid; justify-items: center; font-size: 1.5rem; font-weight: 600; }
 h1 .day { background: none; font-size: 5.5rem; font-weight: 800; line-height: 0.82; letter-spacing: -0.02em; }

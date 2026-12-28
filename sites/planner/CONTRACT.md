@@ -65,6 +65,11 @@ InfinityFree, бесплатный тариф. Проверено по фору�
 **settings** — `key` → `value` (JSON), `id` детерминированный.
 - `day_hours`: `{awake: {start, end}, work: [Пн … Вс: {start, end} или null], routine_min}`, время `HH:MM`. Читать через
   `features/calendar/dayHours.ts`. Рабочие часы человека в репозиторий не попадают.
+- `wish:<uuid>`: идея «Хочу попробовать» — `{title, note, area_id, added, task_id, answer: habit|goal|no|null}`. `task_id` — первый шаг,
+  обычная задача на день; состояние идеи вычисляется из неё (`features/wishes/logic/wishes.ts`).
+- `habit:<series_id>`: повторяющаяся задача показана как привычка — `{added}`. Цель недели берётся из `repeat_rule`,
+  отметки — сделанные записи серии по дню `done_at`. Отметка задним числом — отдельная сделанная запись с тем же `series_id` без повтора.
+  Пропущенную открытую запись привычки сайт раз в день, после обмена, переносит на ближайший день по правилу (не раньше сегодня), `moved_count` не растёт.
 
 ## 4. Повторы
 - `repeat_rule` — подмножество RFC 5545 без префикса: `FREQ=DAILY|WEEKLY|MONTHLY|YEARLY`, `INTERVAL`, `BYDAY` (недели),
