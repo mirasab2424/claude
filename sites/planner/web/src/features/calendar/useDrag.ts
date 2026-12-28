@@ -107,8 +107,7 @@ export function createDrag(onDrop: (task: CalendarTask, target: DropTarget) => v
       state.over += ':none'
     } else if (zone.dataset.scalePx) {
       const offset = state.y - grab - zone.getBoundingClientRect().top
-      const duration = state.task.horizon === 'day' || state.task.horizon === 'week' ? state.task.duration_min ?? 30 : 30
-      target.minutes = state.minutes = snapMinutes(Number(zone.dataset.scaleFrom) + offset / Number(zone.dataset.scalePx), duration)
+      target.minutes = state.minutes = snapMinutes(Number(zone.dataset.scaleFrom) + offset / Number(zone.dataset.scalePx))
       state.over += ':scale'
     }
   }

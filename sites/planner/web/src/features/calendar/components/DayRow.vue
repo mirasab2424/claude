@@ -11,13 +11,20 @@ const props = defineProps<{ task: CalendarTask; warning?: string; showDate?: boo
 const calendar = useCalendar()
 const drag = useDrag()
 const goal = computed(() => calendar.tree.value.path(props.task).at(-1))
+
+/** Общая строка не передаёт событие, поэтому Ctrl и Shift ловим раньше неё. */
+function modified(event: MouseEvent) {
+  if (!event.ctrlKey && !event.metaKey && !event.shiftKey) return
+  event.stopPropagation()
+  calendar.open(props.task, event)
+}
 </script>
 
 <template>
-  <div class="cal-row" :class="{ 'is-dragged': drag.state.task?.id === task.id }" @pointerdown="drag.start($event, task)">
+  <div class="cal-row" :class="{ 'is-dragged': drag.state.task?.id === task.id, 'is-picked': calendar.isPicked(task) }" @pointerdown="drag.start($event, task)">
     <TaskRow
       :task="task" :today="calendar.now.value.date" :area="calendar.areaOf(task)" :show-date="showDate"
-      @toggle="calendar.toggle(task)" @open="calendar.open(task)"
+      @toggle="calendar.toggle(task)" @open="calendar.open(task)" @click.capture="modified"
     >
       <template #after>
         <IconButton :label="`Перенести: ${task.title}`" @click="calendar.askMove(task)"><ArrowRight :size="20" /></IconButton>

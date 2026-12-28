@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { Trash2 } from '@lucide/vue'
+import { MapPin, Trash2 } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
-import type { Task } from '@/core/types'
+import type { Place, Task } from '@/core/types'
 import { AppButton, AppSheet, AutoText, ChoiceRow, relativeDay } from '@/ui'
 import { stepDays, type Step, type Wish } from './logic/wishes'
 
 /** Идея: поправить и поставить маленький первый шаг. День и время уже подобраны, достаточно одного касания. */
 const props = defineProps<{
-  open: boolean; wish: Wish | null; task?: Task; today: string
+  open: boolean; wish: Wish | null; task?: Task; place?: Place; today: string
   /** Другая идея, выбранная на эту неделю: она вернётся в список. */
   replaces?: string | null
   /** Свободное время дня; null — свободного окна нет. */
@@ -66,6 +66,7 @@ const plan = () => emit('plan', {
     <!-- Название не в шапке: иначе на телефоне сразу открывалась бы клавиатура -->
     <div v-if="wish" class="form">
       <AutoText v-model="title" bare single-line label="Идея" />
+      <RouterLink v-if="place" :to="{ path: '/map', query: { place: place.id } }" class="place" @click="close"><MapPin :size="16" aria-hidden="true" />{{ place.name }}</RouterLink>
       <AutoText v-model="note" label="Заметка" placeholder="Заметка или ссылка, если нужна" />
       <div>
         <h3>Маленький первый шаг</h3>
@@ -91,6 +92,7 @@ const plan = () => emit('plan', {
 .form { display: grid; gap: var(--s4); padding-top: var(--s2); }
 h3 { margin-bottom: var(--s2); font: 600 var(--text-s) var(--font); color: var(--ink-2); }
 p { color: var(--ink-2); font-size: var(--text-s); }
+.place { display: flex; align-items: center; gap: 6px; min-height: var(--tap); }
 .time { display: flex; align-items: center; gap: var(--s3); }
 .time h3 { margin: 0; }
 .time input { min-height: var(--tap); padding: 0 14px; border: 0; border-radius: var(--r-m); background: var(--surface-2); font: 600 1.25rem var(--font-display); }

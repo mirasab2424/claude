@@ -9,11 +9,24 @@ export type MapTask = Pick<core.Task, 'id' | 'title' | 'area_id' | 'place_id' | 
   done_date: string | null
 }
 
+/** Открытая идея с местом: «хочу побывать». Сама идея живёт в разделе «Привычки и идеи». */
+export interface PlaceWish {
+  /** Ключ идеи */
+  key: string
+  place_id: string
+  added: string
+  /** Первый шаг, который уже в календаре */
+  step_id: string | null
+  /** День первого шага */
+  date: string | null
+}
+
 export interface MapData {
   areas: Area[]
   places: Place[]
   visits: Visit[]
   tasks: MapTask[]
+  wishes: PlaceWish[]
 }
 
 /**
