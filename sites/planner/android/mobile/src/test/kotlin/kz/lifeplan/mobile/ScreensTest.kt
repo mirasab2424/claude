@@ -80,6 +80,8 @@ class ScreensTest {
         override fun webSettings() = Unit
         override fun allowNotifications() = Unit
         override fun allowBackground() = Unit
+        override fun addWidget() = Unit
+        override fun addTile() = Unit
     }
 
     private fun data(): Snapshot {
@@ -87,7 +89,7 @@ class ScreensTest {
         runTest {
             suspend fun add(phrase: String) = store.commit(Capture.ops(Capture.draft(phrase, Picks(), store.load(), now), store.load(), now, 10))
             val (goal) = store.createTask(fields("title" to "Тест: три тренировки за неделю", "horizon" to "week", "date" to "2026-12-28", "importance" to "must", "area_id" to kz.lifeplan.shared.Uuids.area("sport")))
-            add("Тест: пробежка 5 км | 07:30 | 40 мин | !! | #спорт // Разминка 5 минут")
+            add("Тест: пробежка 5 км | сегодня 07:30 | 40 мин | !! | #спорт // Разминка 5 минут")
             add("Тест: созвон по проекту | 11:00 | 30 мин | #работа")
             add("Тест: силовая тренировка | 18:30 | 60 мин | !! | #спорт | каждый понедельник")
             add("Тест: 20 новых слов | сегодня | 20 мин | #знание")
@@ -148,7 +150,7 @@ class ScreensTest {
 
     @Test fun quickAddList() = show("quick-add-list") { Quick(data(), "- молоко\n- хлеб\n- сыр") }
 
-    @Test fun settings() = show("settings") { SettingsScreen(Session.Info(true, "Проверка", "https://example.com"), signedIn, PhoneSettings(), false, true, act) }
+    @Test @Config(qualifiers = "w384dp-h1100dp-420dpi") fun settings() = show("settings") { SettingsScreen(Session.Info(true, "Проверка", "https://example.com"), signedIn, PhoneSettings(), false, true, act) }
     @Test fun connect() = show("connect") { ConnectScreen("https://example.com", false, "Код не подошёл или устарел, получите новый на сайте", {}, {}, {}, {}, { _, _ -> }) }
 
     @Test fun `отметка с экрана`() {

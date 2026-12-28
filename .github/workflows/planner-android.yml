@@ -1,0 +1,192 @@
+name: Planner android
+
+# Приложения «Планирования жизни» для телефона и часов (sites/planner/android): тесты, APK, проверка на эмуляторе.
+# На сайт ничего не выкладывает. Ссылка для установки появляется в Releases только с ветки-сборки и только с постоянной подписью.
+# Подпись — секреты ANDROID_KEYSTORE_BASE64 и ANDROID_KEYSTORE_PASSWORD. Без них APK подписан временным ключом:
+# поставить можно, но следующая версия поверх не встанет.
+
+on:
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - 'sites/planner/android/**'
+      - 'sites/planner/contract/**'
+      - '.github/workflows/planner-android.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: planner-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Имена тестов по-русски: без UTF-8 компилятор не создаёт файлы.
+  LC_ALL: C.UTF-8
+
+defaults:
+  run:
+    working-directory: sites/planner/android
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew testDebugUnitTest -Proborazzi.test.record=true --continue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tests
+          path: |
+            sites/planner/android/*/build/screens
+            sites/planner/android/*/build/reports/tests
+          retention-days: 7
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      signed: ${{ steps.key.outputs.signed }}
+      version: ${{ steps.key.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Signing key
+        id: key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          build=$((100 + GITHUB_RUN_NUMBER))
+          echo "PLANNER_BUILD=$build" >> "$GITHUB_ENV"
+          echo "version=0.1.$build" >> "$GITHUB_OUTPUT"
+          if [ -n "$KEYSTORE" ]; then
+            printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/planner.p12"
+            echo "PLANNER_KEYSTORE=$RUNNER_TEMP/planner.p12" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Нет секрета ANDROID_KEYSTORE_BASE64: APK подписан временным ключом."
+          fi
+      - name: Build
+        env:
+          PLANNER_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        # Без кеша конфигурации: в него попал бы пароль подписи.
+        run: |
+          ./gradlew :mobile:assembleRelease :wear:assembleRelease --no-configuration-cache
+          mkdir out
+          cp mobile/build/outputs/apk/release/mobile-release.apk out/lifeplan-phone.apk
+          cp wear/build/outputs/apk/release/wear-release.apk out/lifeplan-watch.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs out/lifeplan-phone.apk | head -3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: sites/planner/android/out/*.apk
+          retention-days: 30
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/planner.p12"
+
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: sites/planner/web/package-lock.json
+      - name: Build the site and the server
+        working-directory: sites/planner
+        run: |
+          (cd web && npm ci --no-audit --no-fund && npm run build)
+          cd server
+          composer install --prefer-dist --no-interaction --no-progress
+          cp .env.example .env && php artisan key:generate
+          touch database/database.sqlite && php artisan migrate --force
+          cp -r ../web/dist/. public/
+      - name: Build the app
+        run: ./gradlew :mobile:assembleE2e :e2e:assembleE2e
+        env:
+          PLANNER_SITE_URL: http://10.0.2.2:8000
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Start the server
+        working-directory: sites/planner/server
+        run: PHP_CLI_SERVER_WORKERS=4 nohup php artisan serve --no-reload --host=0.0.0.0 --port=8000 > "$RUNNER_TEMP/server.log" 2>&1 &
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          working-directory: sites/planner/android
+          script: e2e/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator
+          path: |
+            sites/planner/android/e2e/build/shots
+            sites/planner/android/e2e/build/result.txt
+            sites/planner/android/e2e/build/logcat.txt
+            ${{ runner.temp }}/server.log
+            sites/planner/server/storage/logs
+          retention-days: 7
+
+  release:
+    needs: [tests, apk, emulator]
+    if: needs.apk.outputs.signed == 'true' && github.ref == 'refs/heads/claude/project-thread-1kkj9m'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: out
+      - name: Publish for direct download
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.apk.outputs.version }}
+        # Один и тот же выпуск: ссылка на телефоне не меняется.
+        run: |
+          gh release view android > /dev/null 2>&1 || gh release create android --prerelease --target "$GITHUB_SHA" --title "Приложения для телефона и часов" --notes ""
+          gh release upload android out/lifeplan-phone.apk out/lifeplan-watch.apk --clobber
+          gh release edit android --notes "Версия $VERSION. Телефон: lifeplan-phone.apk, часы: lifeplan-watch.apk."

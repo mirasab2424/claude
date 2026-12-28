@@ -1,7 +1,8 @@
-<!-- Дуга дня и галочка: тот же знак, что ведёт экран «Сегодня». -->
+<!-- Тот же знак, что у сайта: web/public/icon.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M29,66a25,25 0 0,1 50,0" android:strokeColor="#1A181E" android:strokeAlpha="0.35" android:strokeWidth="5" android:strokeLineCap="round" />
-    <path android:pathData="M29,66a25,25 0 0,1 12.5,-21.65" android:strokeColor="#1A181E" android:strokeWidth="5" android:strokeLineCap="round" />
-    <path android:pathData="M54,33a8,8 0 1,0 0.01,0z" android:fillColor="#FFFFFF" android:strokeColor="#1A181E" android:strokeWidth="4" />
-    <path android:pathData="M44,65l7.5,7.5l14,-15.5" android:strokeColor="#1A181E" android:strokeWidth="6.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M31.50,62.40A22.5,22.5 0 0 1 76.50,62.40" android:strokeColor="#FFFFFF" android:strokeAlpha="0.38" android:strokeWidth="3.3" android:strokeLineCap="round" />
+    <path android:pathData="M31.50,62.40A22.5,22.5 0 0 1 65.25,42.90" android:strokeColor="#FFFFFF" android:strokeWidth="3.3" android:strokeLineCap="round" />
+    <path android:pathData="M55.25,42.90a10,10 0 1,0 20,0a10,10 0 1,0 -20,0z" android:fillColor="#59FFE9B8" />
+    <path android:pathData="M59.85,42.90a5.4,5.4 0 1,0 10.8,0a5.4,5.4 0 1,0 -10.8,0z" android:fillColor="#FFE9B8" />
+    <path android:pathData="M45.00,61.50l6.60,6.60l12.30,-13.50" android:strokeColor="#FFFFFF" android:strokeWidth="5.7" android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>

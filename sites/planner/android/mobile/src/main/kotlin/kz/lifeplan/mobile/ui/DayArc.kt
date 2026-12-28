@@ -29,7 +29,7 @@ data class ArcItem(val id: String, val start: LocalTime, val durationMin: Int?, 
 @Composable
 fun DayArc(
     items: List<ArcItem>, now: LocalTime?, sky: Sky, edge: Color, modifier: Modifier = Modifier, past: Boolean = false,
-    dayStart: Int = 7 * 60, dayEnd: Int = 23 * 60, onOpen: (String) -> Unit, content: @Composable BoxScope.() -> Unit,
+    dayStart: Int, dayEnd: Int, onOpen: (String) -> Unit, content: @Composable BoxScope.() -> Unit,
 ) {
     fun share(min: Int) = ((min - dayStart).toFloat() / (dayEnd - dayStart)).coerceIn(0f, 1f)
     fun minute(t: LocalTime) = t.toSecondOfDay() / 60

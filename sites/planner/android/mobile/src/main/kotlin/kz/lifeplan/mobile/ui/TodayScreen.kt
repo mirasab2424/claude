@@ -160,7 +160,7 @@ private fun SkyHeader(snap: Snapshot, plan: DayPlan, day: LocalDate, now: LocalD
             Spacer(Modifier.weight(1f))
             GlyphButton(R.drawable.ic_settings, "Настройки", tint = sky.ink, onClick = act::settings)
         }
-        DayArc(arc, now.toLocalTime().takeIf { isToday }, sky, p.surface, Modifier.padding(horizontal = 16.dp), past = day < today, onOpen = act::open) {
+        DayArc(arc, now.toLocalTime().takeIf { isToday }, sky, p.surface, Modifier.padding(horizontal = 16.dp), past = day < today, dayStart = snap.awake.first, dayEnd = snap.awake.second, onOpen = act::open) {
             Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("${day.dayOfMonth}", style = Type.headline.copy(fontSize = 84.sp, lineHeight = 72.sp, fontWeight = FontWeight(800)), color = sky.ink)
                 Text("${Dates.MONTHS_OF[day.monthValue - 1]}, ${Dates.weekday(day)}", style = Type.title.copy(fontWeight = FontWeight(600)), color = sky.ink)

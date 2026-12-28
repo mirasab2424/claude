@@ -108,6 +108,13 @@ fun Chip(text: String, selected: Boolean, modifier: Modifier = Modifier, @Drawab
     }
 }
 
+/** Чипы с переносом: на экранах с прокруткой выбранное всегда на виду. */
+@Composable
+fun ChipFlow(padding: Dp = 20.dp, content: @Composable RowScope.() -> Unit) = androidx.compose.foundation.layout.FlowRow(
+    Modifier.fillMaxWidth().padding(horizontal = padding), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp),
+) { content() }
+
+/** Чипы в одну строку с прокруткой: для быстрого ввода над клавиатурой. */
 @Composable
 fun ChipRow(padding: Dp = 20.dp, content: @Composable RowScope.() -> Unit) =
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = padding), Arrangement.spacedBy(8.dp), Alignment.CenterVertically, content)

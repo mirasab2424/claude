@@ -43,6 +43,12 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
+        // То же, что release, но с сервером на своём компьютере: его проверяет модуль e2e на эмуляторе.
+        create("e2e") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
 
     buildFeatures {
@@ -72,6 +78,8 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.androidx.core)
     implementation(libs.androidx.activity.compose)
+    // Сами фрагменты не используем: только не даём сервисам Google принести старую версию.
+    implementation(libs.androidx.fragment)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.room.runtime)

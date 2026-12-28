@@ -41,6 +41,7 @@ import kz.lifeplan.mobile.R
 import kz.lifeplan.mobile.sync.Session
 import kz.lifeplan.mobile.sync.SyncState
 import kz.lifeplan.shared.Dates
+import android.os.Build
 import java.time.LocalTime
 import java.time.ZoneId
 
@@ -53,6 +54,8 @@ interface SettingsActions {
     fun webSettings()
     fun allowNotifications()
     fun allowBackground()
+    fun addWidget()
+    fun addTile()
 }
 
 @Composable
@@ -87,12 +90,20 @@ fun SettingsScreen(info: Session.Info, sync: SyncState, s: PhoneSettings, notifi
             Toggle("Утром: план на день", s.morning, { picking = "morning" }) { act.save(s.copy(morning = if (it) PhoneSettings().morning else null)) }
             Toggle("Вечером: что осталось", s.evening, { picking = "evening" }) { act.save(s.copy(evening = if (it) PhoneSettings().evening else null)) }
             Text("Новую задачу со временем напоминать", Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp), style = Type.body, color = p.ink)
-            ChipRow(16.dp) {
+            ChipFlow(16.dp) {
                 listOf(null, 0, 5, 10, 15, 30, 60).forEach { m ->
                     Chip(if (m == null) "Нет" else if (m == 0) "В начале" else "За ${Dates.duration(m)}", s.remindMin == m) { act.save(s.copy(remindMin = m)) }
                 }
             }
             androidx.compose.foundation.layout.Spacer(Modifier.heightIn(min = 14.dp))
+        }
+        Group("Записывать быстрее") {
+            Line("Виджет на главный экран", "Дела на сегодня: отметить и добавить, не открывая приложение")
+            Row(Modifier.padding(start = 6.dp, bottom = 6.dp)) { TextLink("Добавить виджет", act::addWidget) }
+            if (Build.VERSION.SDK_INT >= 33) {
+                Line("Кнопка в шторке", "Новая задача из любого места телефона")
+                Row(Modifier.padding(start = 6.dp, bottom = 6.dp)) { TextLink("Добавить кнопку", act::addTile) }
+            }
         }
         Text("Версия ${BuildConfig.VERSION_NAME}", Modifier.padding(horizontal = 20.dp), style = Type.small, color = p.ink3)
     }

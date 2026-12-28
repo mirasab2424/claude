@@ -101,7 +101,7 @@ fun TaskCard(snap: Snapshot, task: Task, now: LocalDateTime, act: TaskActions, f
 
         if (task.horizon == Horizon.DAY) {
             Block("Когда") {
-                ChipRow {
+                ChipFlow {
                     Chip("Сегодня", task.date == today) { act.move(listOf(task), today) }
                     Chip("Завтра", task.date == today.plusDays(1)) { act.move(listOf(task), today.plusDays(1)) }
                     val other = task.date?.takeIf { it != today && it != today.plusDays(1) }
@@ -113,7 +113,7 @@ fun TaskCard(snap: Snapshot, task: Task, now: LocalDateTime, act: TaskActions, f
                 }
             }
             if (task.startTime != null) Block("Напомнить") {
-                ChipRow {
+                ChipFlow {
                     Chip("Нет", task.remindMin == null) { act.update(task.id, fields("remind_min" to null)) }
                     (REMINDERS + listOfNotNull(task.remindMin)).distinct().sorted().forEach { m ->
                         Chip(if (m == 0) "В начале" else "За ${Dates.duration(m)}", task.remindMin == m) { act.update(task.id, fields("remind_min" to m)) }
@@ -125,10 +125,10 @@ fun TaskCard(snap: Snapshot, task: Task, now: LocalDateTime, act: TaskActions, f
             Text("Цель $until" + (task.date?.let { ", с ${Dates.dayMonth(Dates.periodStart(task.horizon, it))}" } ?: ""), Modifier.padding(horizontal = 20.dp), style = Type.small, color = p.ink2)
         }
         Block("Важность") {
-            ChipRow { Importance.entries.forEach { i -> Chip(capital(i.title), task.importance == i) { act.update(task.id, fields("importance" to i.name.lowercase())) } } }
+            ChipFlow { Importance.entries.forEach { i -> Chip(capital(i.title), task.importance == i) { act.update(task.id, fields("importance" to i.name.lowercase())) } } }
         }
         Block("Тип") {
-            ChipRow {
+            ChipFlow {
                 snap.areas.forEach { a ->
                     val on = a.id == task.areaId
                     Chip(a.name, on, icon = areaIcon(a.icon), color = p.area(a.color)) { act.update(task.id, fields("area_id" to if (on) null else a.id)) }
@@ -136,7 +136,7 @@ fun TaskCard(snap: Snapshot, task: Task, now: LocalDateTime, act: TaskActions, f
             }
         }
         Block("Сколько займёт") {
-            ChipRow {
+            ChipFlow {
                 (DURATIONS + listOfNotNull(task.durationMin)).distinct().sorted().forEach { m ->
                     val on = task.durationMin == m
                     Chip(Dates.duration(m), on) { act.update(task.id, fields("duration_min" to if (on) null else m)) }

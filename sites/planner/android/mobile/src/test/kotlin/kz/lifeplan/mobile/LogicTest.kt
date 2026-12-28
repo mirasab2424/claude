@@ -1,10 +1,15 @@
 package kz.lifeplan.mobile
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
 import kz.lifeplan.mobile.data.Capture
 import kz.lifeplan.mobile.data.DayPlan
 import kz.lifeplan.mobile.data.Picks
+import kz.lifeplan.mobile.data.PlannerJson
+import kz.lifeplan.mobile.data.Rec
+import kz.lifeplan.mobile.data.Snapshot
 import kz.lifeplan.mobile.data.Store
+import kz.lifeplan.mobile.data.Table
 import kz.lifeplan.mobile.data.capture
 import kz.lifeplan.mobile.data.fields
 import kz.lifeplan.mobile.remind.Alarm
@@ -170,6 +175,15 @@ class LogicTest {
         assertEquals(25, store.load().spentMin(run))
         watch { op, t -> LogTimeOp(op, t, run, log, at + 60_000, 0) }
         assertNull(store.load().spentMin(run))
+    }
+
+    @Test fun `дуга дня берёт часы из общей настройки`() {
+        fun awake(value: String) = Snapshot(mapOf(Table.SETTINGS to mapOf("s" to Rec(
+            PlannerJson.parseToJsonElement("""{"id":"s","key":"day_hours","value":$value}""") as JsonObject)))).awake
+        assertEquals(7 * 60 to 23 * 60, Snapshot().awake)
+        assertEquals(6 * 60 + 30 to 22 * 60, awake("""{"awake":{"start":"06:30","end":"22:00"}}"""))
+        assertEquals(9 * 60 to 24 * 60, awake("""{"awake":{"start":"09:00","end":"01:00"}}"""))
+        assertEquals(7 * 60 to 23 * 60, awake("""{"awake":"сломано"}"""))
     }
 
     @Test fun `снимок для часов помещается в лимит`() = runTest {

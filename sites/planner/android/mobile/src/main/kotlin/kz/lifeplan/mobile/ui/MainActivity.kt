@@ -57,6 +57,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import android.app.StatusBarManager
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.graphics.drawable.Icon
+import kz.lifeplan.mobile.widget.QuickAddTile
+import kz.lifeplan.mobile.widget.TodayWidgetReceiver
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 import kz.lifeplan.mobile.PhoneSettings
@@ -226,6 +232,23 @@ class MainActivity : ComponentActivity() {
         }
         // Приложение ставится не из магазина и живёт напоминаниями, поэтому просим об этом прямо.
         override fun allowBackground() { runCatching { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } }
+        override fun addWidget() = askForWidget()
+        override fun addTile() = askForTile()
+    }
+
+    private fun askForWidget() {
+        val widgets = AppWidgetManager.getInstance(this)
+        if (widgets.isRequestPinAppWidgetSupported) widgets.requestPinAppWidget(ComponentName(this, TodayWidgetReceiver::class.java), null, null)
+        else lifecycleScope.launch { snackbar.showSnackbar("Удерживайте пустое место на главном экране, затем «Виджеты»") }
+    }
+
+    private fun askForTile() {
+        if (Build.VERSION.SDK_INT < 33) return
+        getSystemService(StatusBarManager::class.java).requestAddTileService(
+            ComponentName(this, QuickAddTile::class.java), getString(R.string.quick_add), Icon.createWithResource(this, R.drawable.ic_plus), mainExecutor,
+        ) { result ->
+            if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) lifecycleScope.launch { snackbar.showSnackbar("Кнопка уже в шторке") }
+        }
     }
 
     private fun connect(block: suspend () -> Unit) {
