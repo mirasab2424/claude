@@ -80,6 +80,7 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.wear.tiles.testing)
-    testImplementation(libs.wear.tiles.renderer)
+    debugImplementation(libs.wear.tiles.renderer)
+    testImplementation(libs.wear.protolayout.proto)
     debugImplementation(libs.compose.ui.test.manifest)
 }

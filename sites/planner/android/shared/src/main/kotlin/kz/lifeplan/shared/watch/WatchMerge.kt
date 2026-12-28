@@ -47,7 +47,7 @@ object WatchMerge {
             is DeleteTaskOp -> tasks.remove(op.taskId)
             is MoveTaskOp -> change(op.taskId) { it.copy(date = op.date) }
             is AddNoteOp -> change(op.taskId) { it.copy(notes = appendNote(it.notes, op.text)) }
-            is LogTimeOp -> change(op.taskId) { it.copy(loggedSec = it.loggedSec + op.seconds) }
+            is LogTimeOp -> change(op.taskId) { it.copy(loggedSec = it.loggedSec + (op.seconds ?: 0)) }
             is AddCommentOp -> Unit
         }
     }

@@ -15,6 +15,8 @@ data class TaskTimer(
     val accumulatedSec: Int = 0,
     /** Начало текущего отрезка, мс; null — пауза. */
     val runningSince: Long? = null,
+    /** Строка time_logs текущего отрезка; на паузе — null. */
+    val logId: String? = null,
     /** Сигнал о конце планового времени уже был. */
     val signalled: Boolean = false,
 ) {
@@ -23,7 +25,7 @@ data class TaskTimer(
     fun elapsedSec(now: Long): Int = accumulatedSec + segmentSec(now)
 
     fun segmentSec(now: Long): Int =
-        runningSince?.let { ((now - it) / 1000).coerceIn(0, MAX_SEGMENT_SEC.toLong()).toInt() } ?: 0
+        runningSince?.let { ((now - it) / 1000).coerceIn(0, FORGOTTEN_SEC.toLong()).toInt() } ?: 0
 
     fun limitSec(): Int = (plannedMin?.takeIf { it > 0 } ?: DEFAULT_LIMIT_MIN) * 60
 
@@ -38,6 +40,7 @@ data class TaskTimer(
         /** Случайное нажатие не попадает в учёт времени. */
         const val MIN_LOGGED_SEC = 5
 
-        private const val MAX_SEGMENT_SEC = 24 * 60 * 60
+        /** Дольше — таймер забыли. Такой отрезок часы не закрывают и не считают: спросит сайт. */
+        const val FORGOTTEN_SEC = 12 * 60 * 60
     }
 }

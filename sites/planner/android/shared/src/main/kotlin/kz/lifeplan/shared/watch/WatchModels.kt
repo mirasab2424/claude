@@ -39,7 +39,7 @@ data class WatchTask(
     val doneAt: Long? = null,
     val notes: String? = null,
     val sort: Int = 0,
-    /** Сколько секунд уже записано таймером на всех устройствах. */
+    /** Сколько секунд уже записано таймером на всех устройствах (только закрытые отрезки). */
     val loggedSec: Int = 0,
     /** За сколько минут до startTime напомнить; null — не напоминать. */
     val remindMin: Int? = null,
@@ -59,9 +59,17 @@ data class WatchSnapshot(
     val areas: List<WatchArea> = emptyList(),
     val tasks: List<WatchTask> = emptyList(),
     val appliedOps: List<String> = emptyList(),
-    /** Напоминание для задач, которые добавят на часах; null — без напоминания. */
-    val defaultRemindMin: Int? = 10,
+    /** Идущий таймер, где бы его ни запустили: единственная открытая строка time_logs. */
+    val running: WatchRunning? = null,
+    /**
+     * Напоминание для задач, которые добавят на часах; null — без напоминания.
+     * Телефон шлёт всегда: null при передаче опускается, поэтому и по умолчанию здесь null.
+     */
+    val defaultRemindMin: Int? = null,
 )
+
+@Serializable
+data class WatchRunning(val logId: String, val taskId: String, val startedAt: Long)
 
 /** Изменение, сделанное на часах. [at] — время на часах, мс. */
 @Serializable
@@ -137,13 +145,18 @@ data class MoveTaskOp(
     val date: String,
 ) : WatchOp
 
-/** Отрезок работы по таймеру. Паузы дают несколько отрезков. */
+/**
+ * Строка time_logs с id [logId]: телефон создаёт её или обновляет.
+ * [seconds]: null — таймер идёт с [startedAt]; число — отрезок закрыт; 0 — случайное нажатие, строку удалить.
+ * Пауза закрывает отрезок, продолжение открывает новый.
+ */
 @Serializable
 @SerialName("log_time")
 data class LogTimeOp(
     override val id: String,
     override val at: Long,
     val taskId: String,
+    val logId: String,
     val startedAt: Long,
-    val seconds: Int,
+    val seconds: Int? = null,
 ) : WatchOp

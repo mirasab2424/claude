@@ -4,6 +4,7 @@
     <string name="today">Сегодня</string>
     <string name="tomorrow">Завтра</string>
     <string name="tile_progress">%1$d из %2$d сделано</string>
+    <string name="header_progress">%1$d из %2$d</string>
     <string name="progress_spoken">Сделано %1$d из %2$d</string>
     <string name="no_tasks">На сегодня дел нет</string>
     <string name="all_done">Всё сделано!</string>

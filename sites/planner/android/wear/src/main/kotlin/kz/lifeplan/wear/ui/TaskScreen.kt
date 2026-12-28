@@ -83,24 +83,26 @@ fun TaskScreen(
                         task.title, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    Text(
-                        listOf(
-                            task.whenText(today, always = true),
-                            areas.firstOrNull { it.id == task.areaId }?.name.orEmpty(),
-                            stringResource(task.importance.label),
-                        ).filter { it.isNotEmpty() }.joinToString(" · "),
-                        color = Color(areas.colorOf(task)), textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    val color = Color(areas.colorOf(task))
+                    val area = areas.firstOrNull { it.id == task.areaId }?.name
+                    for (line in listOf(
+                        task.whenText(today, always = true),
+                        listOfNotNull(area, stringResource(task.importance.label)).joinToString(" · "),
+                    )) {
+                        if (line.isEmpty()) continue
+                        Text(line, color = color, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
+            }
+            // Сделано — самое время записать вывод, поэтому он первым.
+            if (done) {
+                action("comment", R.drawable.ic_mic, if (commentSaved) R.string.add_more_comment else R.string.add_comment, spec, primary = true, onClick = onComment)
             }
             action("done", if (done) R.drawable.ic_undo else R.drawable.ic_check, if (done) R.string.reopen else R.string.done, spec, primary = !done) {
                 haptic.performHapticFeedback(if (done) HapticFeedbackType.ToggleOff else HapticFeedbackType.Confirm)
                 onToggle()
             }
-            if (done) {
-                action("comment", R.drawable.ic_mic, if (commentSaved) R.string.add_more_comment else R.string.add_comment, spec, primary = true, onClick = onComment)
-            } else {
+            if (!done) {
                 val label = if (timer?.taskId == task.id) R.string.open_timer else R.string.start_timer
                 action("timer", R.drawable.ic_timer, label, spec, onClick = onTimer)
             }
@@ -121,7 +123,7 @@ fun TaskScreen(
             }
             task.notes?.takeIf { it.isNotBlank() }?.let { notes ->
                 item(key = "notes") {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 36.dp)) {
                         Text(
                             stringResource(R.string.notes),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
