@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarDays, ChartNoAxesColumn, Keyboard, MapPin, MapPinned, Play, Plus, Settings, Sun, CircleHelp, Sprout } from '@lucide/vue'
+import { CalendarDays, ChartNoAxesColumn, Keyboard, Lightbulb, MapPin, MapPinned, Play, Plus, Settings, Sun, CircleHelp, Sprout } from '@lucide/vue'
 import { computed, nextTick, onMounted, ref, watch, type Component } from 'vue'
 import { useRouter } from 'vue-router'
 import { today } from '@/core/dates'
@@ -7,6 +7,7 @@ import { useStore } from '@/core/store'
 import type { Task } from '@/core/types'
 import { useFocus } from '@/features/focus/useFocus'
 import { periodLabel } from '@/features/task/taskCard'
+import { readWishes } from '@/features/wishes/logic/wishes'
 import { AppSheet, areaVars, HORIZONS, IconButton, IMPORTANCE, plural, relativeDay, TaskCheck, useUi } from '@/ui'
 import { buildIndex, noFilters, pieces, search, type Hit } from './engine'
 import { stem, swapLayout, words } from './russian'
@@ -23,7 +24,8 @@ const day = today()
 
 const filters = ref(noFilters())
 const filtered = computed(() => Object.values(filters.value).some(Boolean))
-const index = computed(() => buildIndex({ tasks: store.tasks, comments: store.comments, places: store.places, areas: store.areas }))
+const ideas = computed(() => readWishes(store.settings).map((w) => ({ key: w.key, title: w.title, note: w.note ?? '', closed: w.answer !== null, area_id: w.area_id })))
+const index = computed(() => buildIndex({ tasks: store.tasks, comments: store.comments, places: store.places, areas: store.areas, ideas: ideas.value }))
 const result = computed(() => search(index.value, query.value, filters.value, day))
 const LIMIT = 50
 const hits = computed(() => result.value.hits.slice(0, LIMIT))
@@ -39,7 +41,7 @@ const ALL: { label: string; hint: string; also: string; icon: Component; action:
   { label: 'Календарь', hint: '2', also: 'неделя месяц открыть', icon: CalendarDays, action: 'calendar' },
   { label: 'Карта', hint: '3', also: 'места открыть', icon: MapPinned, action: 'map' },
   { label: 'Итоги', hint: '4', also: 'обзор выводы открыть', icon: ChartNoAxesColumn, action: 'reviews' },
-  { label: 'Привычки и идеи', hint: '', also: 'попробовать привычка открыть', icon: Sprout, action: 'wishes' },
+  { label: 'Привычки и идеи', hint: '', also: 'попробовать привычка идея желания открыть', icon: Sprout, action: 'wishes' },
   { label: 'Настройки', hint: '', also: 'тема устройства выход открыть', icon: Settings, action: 'settings' },
   { label: 'Как всё устроено', hint: '', also: 'помощь справка подсказка', icon: CircleHelp, action: 'guide' },
   { label: 'Горячие клавиши', hint: '?', also: 'помощь подсказка', icon: Keyboard, action: 'help' },
@@ -89,6 +91,7 @@ async function open(hit: Hit) {
   emit('close')
   await nextTick()
   if (hit.task) void openTask(hit.task.id)
+  else if (hit.idea) void router.push({ path: '/wishes', query: { idea: hit.id } })
   else void router.push({ path: '/map', query: { place: hit.id } })
 }
 async function start(task: Task) {
@@ -106,9 +109,10 @@ function create() {
 
 const area = (id: string | null | undefined) => store.areas.find((a) => a.id === id)
 const when = (t: Task) => !t.date ? 'Без даты' : t.horizon === 'day' ? relativeDay(t.date, day) : periodLabel(t.horizon, t.date)
-const STATUS = { open: '', done: 'сделано', skipped: 'не нужно' }
+const state = ({ task: t, times }: Hit) =>
+  times > (t!.status === 'done' ? 1 : 0) ? `сделано ${times} ${plural(times, 'раз', 'раза', 'раз')}` : { open: '', done: 'сделано', skipped: 'не нужно' }[t!.status]
 
-const WHERE = [{ value: 'title', label: 'Названия' }, { value: 'notes', label: 'Заметки' }, { value: 'comments', label: 'Комментарии' }, { value: 'places', label: 'Места' }]
+const WHERE = [{ value: 'title', label: 'Названия' }, { value: 'notes', label: 'Заметки' }, { value: 'comments', label: 'Комментарии' }, { value: 'places', label: 'Места' }, { value: 'ideas', label: 'Идеи' }]
 const PERIODS = [{ value: 'today', label: 'Сегодня' }, { value: 'week', label: 'Эта неделя' }, { value: 'month', label: 'Этот месяц' }, { value: 'year', label: 'Этот год' }, { value: 'past', label: 'Раньше' }, { value: 'none', label: 'Без даты' }]
 const selects = computed(() => [
   { key: 'where' as const, all: 'Везде', label: 'Где искать', options: WHERE },
@@ -145,19 +149,23 @@ onMounted(async () => {
       <p class="visually-hidden" role="status">{{ query || filtered ? `Найдено: ${result.hits.length}` : '' }}</p>
 
       <ul id="search-list" ref="list" role="listbox" aria-label="Результаты">
-        <li v-for="(r, i) in rows" :id="`found-${r.key}`" :key="r.key" role="option" :aria-selected="i === at" :style="areaVars(area(r.hit?.task?.area_id ?? r.hit?.place?.area_id)?.color)" @click="r.run()" @pointermove="at = i">
+        <li v-for="(r, i) in rows" :id="`found-${r.key}`" :key="r.key" role="option" :aria-selected="i === at" :style="areaVars(area(r.hit?.task?.area_id ?? r.hit?.place?.area_id ?? r.hit?.idea?.area_id)?.color)" @click="r.run()" @pointermove="at = i">
           <template v-if="r.hit?.task">
             <TaskCheck static :importance="r.hit.task.importance" :status="r.hit.task.status" :size="22" />
             <span class="text">
               <span class="title" :class="r.hit.task.status"><component :is="p.hit ? 'mark' : 'span'" v-for="(p, k) in pieces(r.hit.task.title, r.hit.terms)" :key="k">{{ p.text }}</component></span>
               <span v-if="r.hit.found" class="snip">{{ r.hit.found.kind === 'notes' ? 'Заметка' : 'Комментарий' }}: <component :is="p.hit ? 'mark' : 'span'" v-for="(p, k) in pieces(r.hit.found.text, r.hit.terms, 110)" :key="k">{{ p.text }}</component></span>
-              <small>{{ [r.hit.task.horizon === 'day' ? '' : HORIZONS.find((h) => h.value === r.hit!.task!.horizon)!.short, when(r.hit.task), area(r.hit.task.area_id)?.name, STATUS[r.hit.task.status]].filter(Boolean).join(', ') }}</small>
+              <small>{{ [r.hit.task.horizon === 'day' ? '' : HORIZONS.find((h) => h.value === r.hit!.task!.horizon)!.short, when(r.hit.task), area(r.hit.task.area_id)?.name, state(r.hit)].filter(Boolean).join(', ') }}</small>
             </span>
             <IconButton v-if="r.hit.task.status === 'open'" label="Начать и засечь время" tabindex="-1" class="go" @click.stop="start(r.hit.task)"><Play :size="18" /></IconButton>
           </template>
           <template v-else-if="r.hit?.place">
             <MapPin :size="22" class="pin" aria-hidden="true" />
             <span class="text"><span class="title"><component :is="p.hit ? 'mark' : 'span'" v-for="(p, k) in pieces(r.hit.place.name, r.hit.terms)" :key="k">{{ p.text }}</component></span><small>Место на карте</small></span>
+          </template>
+          <template v-else-if="r.hit?.idea">
+            <Lightbulb :size="22" class="pin" aria-hidden="true" />
+            <span class="text"><span class="title"><component :is="p.hit ? 'mark' : 'span'" v-for="(p, k) in pieces(r.hit.idea.title, r.hit.terms)" :key="k">{{ p.text }}</component></span><small>{{ r.hit.idea.closed ? 'Идея, уже решено' : 'Идея' }}</small></span>
           </template>
           <template v-else-if="r.command">
             <component :is="r.command.icon" :size="20" class="pin" aria-hidden="true" />

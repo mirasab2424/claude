@@ -109,8 +109,9 @@ export function planDay(input: PlanInput): Plan {
     return { placed, out, left }
   }
   // Уже принятое держится за своё время, пока из-за этого не страдает более важное.
-  const settled = queue.filter(item => item.kind === 'own' && isAuto(item.task, auto))
-  const steady = settled.length ? [...settled, ...queue.filter(item => !settled.includes(item))] : null
+  const wanted = queue.filter(item => pinned.has(item.key))
+  const settled = queue.filter(item => !pinned.has(item.key) && item.kind === 'own' && isAuto(item.task, auto))
+  const steady = settled.length ? [...wanted, ...settled, ...queue.filter(item => !settled.includes(item) && !wanted.includes(item))] : null
   const loss = (one: Layout) => one.out.reduce((sum, item) => sum + (isExtra(item) ? 0 : item.score), 0)
   const lay = (stay: Fixed[]): Layout => {
     const fresh = layIn(queue, stay)
@@ -160,7 +161,9 @@ export function planDay(input: PlanInput): Plan {
       const usual = item.kind !== 'late' && item.kind !== 'clash' && !isAuto(item.task, auto) && item.preferred === start
       const shifted = item.kind === 'own' && isAuto(item.task, auto)
       const back = shifted && candidates.home(item.task, date) === time
-      plan.items.push({ ...item, date, start: time, reason: back ? 'Возвращается на обычное время' : shifted ? `Сдвинулось с ${item.task.start_time}` : usual ? `${item.reason}, в привычное время` : item.reason })
+      const pin = pinned.get(item.key)
+      const chosen = !!pin?.exact && pin.start === time
+      plan.items.push({ ...item, date, start: time, ...(chosen ? { chosen } : {}), reason: chosen ? 'Время выбрали вы' : pin?.exact ? `В ${pin.start} не помещается, это ближайшее время` : back ? 'Возвращается на обычное время' : shifted ? `Сдвинулось с ${item.task.start_time}` : usual ? `${item.reason}, в привычное время` : item.reason })
     }
   }
   plan.standing.sort((a, b) => (a.start ?? '99').localeCompare(b.start ?? '99'))
