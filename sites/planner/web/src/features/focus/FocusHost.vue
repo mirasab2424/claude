@@ -36,7 +36,7 @@ onBeforeUnmount(() => clearTimeout(wait))
 
 <template>
   <ForgottenTimer v-if="log && forgotten" :key="log.id" :log="log" :task="task" />
-  <div v-else-if="log && task && id !== task.id" class="pill" :style="areaVars(area?.color)">
+  <div v-else-if="log && task && id !== task.id" class="pill timer-pill" :style="areaVars(area?.color)">
     <button type="button" class="open" :aria-label="`Идёт таймер: ${task.title}. Открыть`" @click="openFocus(task.id)">
       <span class="time num">{{ clock(totalSec(store.timeLogs, task.id, now)) }}</span>
       <span class="title">{{ task.title }}</span>

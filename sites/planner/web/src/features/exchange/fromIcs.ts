@@ -109,7 +109,11 @@ function readGroup(uid: string, blocks: Block[], clock: Clock, today: Day, out: 
     const at = clock.read(p)
     if (at) skip.add(clock.dayIn(at, start).day)
   }
-  const shift = dayNumber(clock.local(start.day, start.min, start.zone).day) - dayNumber(start.day)
+  // Летнее время в поясе события меняет наш час, а иногда и день: считаем от ближайшего повтора, а не от первого.
+  const yesterday = addDays(today, -1)
+  const next = (rule && expand(rule, start.day, addDays(today, 366 * 2), until)?.find((d) => d >= yesterday && clock.local(d, start.min, start.zone).day >= today)) || start.day
+  const nextAt = clock.local(next, start.min, start.zone)
+  const shift = dayNumber(nextAt.day) - dayNumber(next)
   const limit = addDays(today, AHEAD)
   const from = addDays(today, -shift)
   const simple = rule && simplify(rule, start.day, until, shift)
@@ -131,15 +135,31 @@ function readGroup(uid: string, blocks: Block[], clock: Clock, today: Day, out: 
     const date = firstOccurrence(simple, local, begin > local ? begin : local)
     const remarks = far.length ? [`Повтор стоит и на пропущенные дни: ${far.slice(0, 3).map((d) => shortDay(addDays(d, shift))).join(', ')}${far.length > 3 ? ' и другие' : ''}`] : []
     if ((simple.byMonthDay ?? 0) > 28 && !rule.BYSETPOS && rule.BYMONTHDAY !== '-1') remarks.push('В коротких месяцах — в последний день')
-    if (date) add({ ...base, date, repeat_rule: formatRule(simple), past: false, remarks: [...base.remarks, ...remarks] })
-    else if (!near) add({ ...base, past: true, remarks: ['Повтор уже закончился'] })
+    const turn = changeOfHour(clock, start, next, nextAt.min, until)
+    if (turn) remarks.push(turn)
+    if (date) add({ ...base, date, start_time: showTime(nextAt.min), repeat_rule: formatRule(simple), past: false, remarks: [...base.remarks, ...remarks] })
+    else if (next < from) add({ ...base, past: true, remarks: ['Повтор уже закончился'] })
     return
   }
   const all = rule ? expand(rule, start.day, limit, until) : [start.day]
   if (!all) return add({ ...base, remarks: [...base.remarks, 'Такой повтор мы не понимаем: добавим один раз'] })
   const coming = all.filter((d) => d >= from && !skip.has(d))
+  // Все ближайшие дни отменены или перенесены: переносы уже добавлены отдельно.
+  if (!coming.length && all.some((d) => d >= from)) return
   if (!coming.length) return add({ ...base, past: base.past, remarks: rule ? ['Ближайших повторов нет'] : [] })
   coming.forEach((d, i) => out.items.push(onDay(d, rule && !i ? [`Сложный повтор: добавим по дням до ${shortDay(limit)}, потом загрузите файл ещё раз`] : [])))
+}
+
+/** Один повтор хранит одно время. Если пояс события переведёт часы, предупреждаем заранее. */
+function changeOfHour(clock: Clock, start: Parameters<Clock['dayIn']>[1], from: Day, min: number | null, until: Day | null): string | null {
+  if (min === null || !start.zone) return null
+  for (let n = 1; n <= 366; n++) {
+    const day = addDays(from, n)
+    if (until && day > until) return null
+    const at = clock.local(day, start.min, start.zone)
+    if (at.min !== min) return `С ${shortDay(at.day)} время станет ${showTime(at.min)}: там переводят часы. Загрузите файл ещё раз после этого дня`
+  }
+  return null
 }
 
 const split = (p: Prop): Prop[] => p.value.split(',').map((value) => ({ value: value.split('/')[0]!, params: p.params }))

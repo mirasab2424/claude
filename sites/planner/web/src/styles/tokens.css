@@ -81,6 +81,7 @@
   --slow: 280ms;
 
   --tabbar: 64px;
+  --dock: 0px;
   --rail: 232px;
   --gutter: clamp(16px, 4vw, 40px);
 }
@@ -104,6 +105,9 @@
   --sky-night-2: #37305f;
   --sun: light-dark(#ffffff, #ffe9b8);
 }
+
+/* Идёт таймер: на телефоне подсказка и сообщения встают над его полоской, а не поверх неё */
+@media (max-width: 899px) { :root:has(.timer-pill) { --dock: 64px; } }
 
 /* Сайт открыт внутри приложения: полосы разделов нет, место под неё не оставляем */
 :root[data-app] { --tabbar: 0px; --rail: 0px; }

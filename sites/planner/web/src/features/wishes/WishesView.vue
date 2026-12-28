@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { CalendarDays, Dices, Plus, Sprout } from '@lucide/vue'
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { weekday } from '@/core/dates'
 import { useStore } from '@/core/store'
 import type { Task } from '@/core/types'
 import { uuidv5 } from '@/core/uuid'
-import { guessArea } from '@/features/capture/areas'
 import { useDayHours } from '@/features/calendar/dayHours'
 import { findSlot } from '@/features/calendar/logic/freeTime'
 import { AppButton, AppSheet, AreaTag, AutoText, IconButton, relativeDay, toKey, useNow, useToast, useUi } from '@/ui'
@@ -13,7 +13,7 @@ import HabitCard from './HabitCard.vue'
 import HabitSheet, { type HabitSeed } from './HabitSheet.vue'
 import WishSheet from './WishSheet.vue'
 import { buildHabits, createHabitOps, habitCandidates, habitOp, markDay, unhabitOp, unmarkDay, type Habit, type HabitDay, type HabitDraft } from './logic/habits'
-import { goalOps, newWish, planOps, readWishes, wishOp, wishState, type Step, type Wish } from './logic/wishes'
+import { goalOps, ideaOps, planOps, readWishes, wishOp, wishState, type Step, type Wish } from './logic/wishes'
 
 const store = useStore()
 const { openTask } = useUi()
@@ -38,16 +38,27 @@ const ANSWERS = { habit: 'Стало привычкой', goal: 'Стало це
 
 const text = ref('')
 async function add() {
-  const title = text.value.trim().slice(0, 300)
-  if (!title) return
+  const ops = ideaOps(text.value, wishes.value, store.areas, today.value)
+  if (!ops.length && text.value.trim()) toast.show('Такая идея уже записана')
   text.value = ''
-  await store.commit([wishOp(newWish(title, guessArea(title, store.areas)?.id ?? null, today.value))])
+  const undo = await store.commit(ops)
+  if (ops.length > 1) toast.show(`Добавлено идей: ${ops.length}`, undo)
 }
 
 const wishSheet = reactive<{ open: boolean; key: string | null }>({ open: false, key: null })
 const current = computed(() => wishes.value.find((w) => w.key === wishSheet.key) ?? null)
 const replaces = computed(() => planned.value.find((w) => w.key !== wishSheet.key)?.title ?? null)
 const openWish = (w: Wish) => Object.assign(wishSheet, { open: true, key: w.key })
+// Из поиска: /wishes?idea=<ключ> сразу открывает идею
+const route = useRoute()
+const router = useRouter()
+watch(() => route.query.idea, (key) => {
+  if (!key) return
+  const w = wishes.value.find((x) => x.key === key)
+  if (w && (w.state === 'idea' || w.state === 'planned')) openWish(w)
+  const { idea: _, ...query } = route.query
+  void router.replace({ query })
+}, { immediate: true })
 const pickRandom = () => openWish(ideas.value[Math.floor(Math.random() * ideas.value.length)]!)
 function freeSlot(day: string, minutes: number) {
   const others = store.tasks.filter((t) => t.id !== current.value?.task_id)
@@ -184,7 +195,7 @@ function editHabit(h: Habit) {
           <div class="answers"><AppButton kind="primary" @click="toggleStep(w)">Попробовано</AppButton><AppButton @click="openWish(w)">Другой день</AppButton></div>
         </div>
         <form class="new" @submit.prevent="add">
-          <AutoText v-model="text" single-line label="Новая идея" placeholder="Записать идею" @enter="add" />
+          <AutoText v-model="text" single-line label="Новая идея" placeholder="Записать идею или вставить список" @enter="add" />
           <IconButton label="Добавить идею" class="plus" :disabled="!text.trim()" @click="add"><Plus :size="22" /></IconButton>
         </form>
         <ul v-if="ideas.length" class="ideas">

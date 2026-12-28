@@ -5,8 +5,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { testDataOps } from '@/core/seed'
 import { clearLocal, useStore } from '@/core/store'
 import '@/features/capture'
-import { buildHabits, createHabitOps, habitCandidates, habitOp, habitText, markDay, rollOps, unmarkDay, weeklyGoal, type Habit } from './logic/habits'
-import { goalMonth, goalOps, newWish, planOps, readWishes, stepDays, wishOp, wishState, type Wish } from './logic/wishes'
+import { buildHabits, createHabitOps, habitCandidates, habitOp, habitText, habitTotals, markDay, rollOps, unmarkDay, weeklyGoal, type Habit } from './logic/habits'
+import { goalMonth, goalOps, ideaOps, ideaTitle, newWish, planOps, readWishes, stepDays, wishOp, wishState, type Wish } from './logic/wishes'
 import WishesView from './WishesView.vue'
 
 const store = useStore()
@@ -76,6 +76,15 @@ describe('хочу попробовать', () => {
     expect(stepDays('2026-12-28')).toEqual(expect.arrayContaining(['2026-12-28', '2027-01-03']))
     expect(stepDays('2027-01-03')).toHaveLength(7)
   })
+})
+
+it('список идей вставляется целиком, лишние слова и повторы убираются', async () => {
+  expect(ideaTitle('хочу попробовать сёрфинг')).toBe('Сёрфинг')
+  expect(ideaTitle('Попробовать')).toBe('Попробовать')
+  expect(ideaTitle('- [ ] 3D-печать')).toBe('3D-печать')
+  await idea('Гитара')
+  await store.commit(ideaOps('1. гитара\n\n• Каяк\nПопробовать каяк\n- Рамен', wishes(), [], TODAY))
+  expect(wishes().map((w) => w.title).sort()).toEqual(['Гитара', 'Каяк', 'Рамен'])
 })
 
 describe('привычки', () => {
@@ -149,6 +158,16 @@ describe('привычки', () => {
     expect(habit().weeks.map((w) => w.count)).toEqual([1, 0])
     expect(habit().total).toBe(1)
     expect(habitText(habit())).toBe('Можно просто продолжить')
+  })
+
+  it('итоги считают дни с отметкой внутри периода', async () => {
+    await start([0, 2])
+    await mark('2026-12-29')
+    await mark(TODAY)
+    await mark('2026-12-20')
+    const total = (from: string, to: string) => habitTotals(store.tasks, store.settings, TODAY, from, to)[0]
+    expect(total('2026-12-28', '2027-01-03')).toMatchObject({ count: 2, goal: 2 })
+    expect(total('2026-12-01', '2026-12-31')).toMatchObject({ count: 3 })
   })
 
   it('существующий повтор становится привычкой вместе со своей историей', async () => {
