@@ -47,5 +47,6 @@ function onKey(e: KeyboardEvent) {
 .segmented { gap: 2px; margin: 0; background: var(--surface-2); border-radius: var(--r-m); }
 .segmented .choice { flex: 1 1 0; padding: 0 6px; background: none; border-radius: 11px; }
 .segmented .choice[aria-checked='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px #0000002e; }
+@media (max-width: 400px) { .segmented .choice { gap: 4px; padding: 0 2px; font-size: var(--text-xs); } }
 @media (pointer: coarse) { .choice { min-height: var(--tap); } }
 </style>
