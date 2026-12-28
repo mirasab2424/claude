@@ -201,7 +201,7 @@ const actions = {
     commit([...maps.time_logs.values()].filter((l) => l.duration_sec === null && !l.deleted_at).map((l) => stopOp(l.id))),
 
   saveReview(period: Tables['reviews']['period'], period_start: string, patch: Patch<'reviews'>): Promise<Undo> {
-    return commit([{ table: 'reviews', id: uuidv5(`review:${period}:${period_start}`), patch: { period, period_start, ...patch } }])
+    return commit([{ table: 'reviews', id: uuidv5(`review:${period}:${period_start}`), patch: { period, period_start, deleted_at: null, ...patch } }])
   },
 
   setSetting: (key: string, value: unknown): Promise<Undo> =>
