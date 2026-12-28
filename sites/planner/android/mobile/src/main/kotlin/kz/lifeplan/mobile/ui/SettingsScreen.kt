@@ -66,7 +66,7 @@ fun SettingsScreen(info: Session.Info, sync: SyncState, s: PhoneSettings, notifi
     val p = LocalPalette.current
     var picking by remember { mutableStateOf("") }
     Column(
-        Modifier.fillMaxSize().background(p.bg).verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(bottom = 24.dp),
+        Modifier.fillMaxSize().background(p.bg).statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp),
         Arrangement.spacedBy(22.dp),
     ) {
         Row(Modifier.padding(start = 6.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -181,7 +181,7 @@ fun ConnectScreen(baseUrl: String, busy: Boolean, error: String, onBack: () -> U
     var url by rememberSaveable(baseUrl) { mutableStateOf(baseUrl) }
     var editUrl by rememberSaveable { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxSize().background(p.bg).verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().imePadding().padding(bottom = 24.dp),
+        Modifier.fillMaxSize().background(p.bg).statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding().padding(bottom = 24.dp),
         Arrangement.spacedBy(16.dp),
     ) {
         Row(Modifier.padding(start = 6.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {

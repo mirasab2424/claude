@@ -76,16 +76,30 @@ class PhoneTest {
 
     @Test fun c_webScreensOpenWithoutSecondLogin() {
         start()
-        for ((tab, name) in listOf("Календарь" to "05-календарь", "Карта" to "06-карта", "Итоги" to "07-итоги")) {
+        // Слова, которые есть только на своём экране сайта: вкладки листает одна и та же страница.
+        for ((tab, name, words) in listOf(
+            Triple("Календарь", "05-календарь", "Без времени"), Triple("Карта", "06-карта", "Я здесь"), Triple("Итоги", "07-итоги", "Предыдущий период"),
+        )) {
             tap(text(tab), 30)
-            // На телефоне заголовок страницы даёт сам сайт; достаточно, что это не вход и не ошибка.
-            device.wait(Until.hasObject(By.clazz("android.webkit.WebView")), 30_000)
-            Thread.sleep(5000)
+            val seen = onPage(words)
             shot(name)
             check(device.findObject(text("Не открылось")) == null) { "$tab не открылся" }
             check(device.findObject(By.text(Pattern.compile("Войти|Пароль"))) == null) { "$tab просит вход" }
-            check(find(By.clazz("android.webkit.WebView")).children.isNotEmpty()) { "$tab пуст" }
+            checkNotNull(seen) { "$tab: на странице нет «$words»" }
+            // Кнопка карты прижата к низу: значит, страница знает высоту экрана.
+            if (tab == "Карта") check(seen > device.displayHeight * 3 / 4) { "Карта заняла не весь экран: кнопка на $seen из ${device.displayHeight}" }
         }
+    }
+
+    /** Ждёт слова на странице сайта и говорит, где их нижний край. Страница перерисовывается, поэтому ищем каждый раз заново. */
+    private fun onPage(words: String): Int? {
+        repeat(60) {
+            for (what in listOf(By.textContains(words), By.descContains(words))) {
+                runCatching { device.findObject(what)?.visibleBounds?.bottom }.getOrNull()?.let { return it }
+            }
+            Thread.sleep(500)
+        }
+        return null
     }
 
     @Test fun d_doneAndRated() {

@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.SystemClock
+import android.view.ViewGroup
 import android.webkit.GeolocationPermissions
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -82,6 +83,8 @@ class WebScreens(private val activity: ComponentActivity, private val app: Plann
     @SuppressLint("SetJavaScriptEnabled")
     private val lazyView = lazy {
         WebView(activity).apply {
+            // Без этого WebView считает высоту окна нулевой, и страницы с размером в dvh (карта) сжимаются.
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.setGeolocationEnabled(true)
@@ -230,7 +233,7 @@ fun WebScreen(web: WebScreens, bottom: Dp, onConnect: () -> Unit, signedIn: Bool
     val p = LocalPalette.current
     Box(Modifier.fillMaxSize().background(p.bg).statusBarsPadding().imePadding().padding(bottom = bottom)) {
         if (!signedIn) return@Box Message("Этот раздел живёт на сайте", "Подключите сайт один раз, дальше всё откроется само.", "Подключить сайт", onConnect)
-        AndroidView({ web.view.also { v -> (v.parent as? android.view.ViewGroup)?.removeView(v) } }, Modifier.fillMaxSize())
+        AndroidView({ web.view.also { v -> (v.parent as? ViewGroup)?.removeView(v) } }, Modifier.fillMaxSize())
         when (web.state) {
             WebScreens.State.LOADING -> Box(Modifier.fillMaxSize().background(p.bg), Alignment.Center) { androidx.compose.material3.CircularProgressIndicator(color = p.accent) }
             WebScreens.State.FAILED -> Box(Modifier.fillMaxSize().background(p.bg)) { Message("Не открылось", web.message, "Попробовать ещё раз") { web.load() } }

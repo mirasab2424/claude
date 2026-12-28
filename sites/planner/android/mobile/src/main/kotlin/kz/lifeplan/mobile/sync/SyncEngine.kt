@@ -65,11 +65,17 @@ class SyncEngine(private val store: Store, private val session: Session, private
         refresh(SyncState.Status.IDLE)
     }
 
-    suspend fun logout() {
+    /**
+     * Выход стирает копию данных у экранов сайта, поэтому без связи не выходим: там могли остаться неотправленные правки.
+     * false — выйти не получилось.
+     */
+    suspend fun logout(): Boolean {
+        if (!sync()) return false
         runCatching { api("POST", "/auth/logout", JsonObject(emptyMap())) }
         session.signOut()
         forgetSite()
         refresh(SyncState.Status.SIGNED_OUT)
+        return true
     }
 
     /** Одноразовый код, по которому экраны сайта внутри приложения входят без второго пароля. */
