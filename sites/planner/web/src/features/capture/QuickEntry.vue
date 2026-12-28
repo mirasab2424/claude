@@ -110,6 +110,7 @@ const lastAdded = ref<{ text: string; undo: Undo } | null>(null)
 function reset() {
   text.value = ''
   notes.value = ''
+  more.value = false
   ignore.value = []
   for (const k of Object.keys(manual) as (keyof Manual)[]) delete manual[k]
 }
@@ -293,7 +294,7 @@ label { display: grid; gap: 4px; color: var(--ink-2); font-size: var(--text-s); 
 input { height: var(--tap); padding: 0 10px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink); font-size: 1rem; }
 .date { flex: none; width: 9.5rem; }
 .save { justify-self: start; }
-.end { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); padding-top: var(--s2); background: var(--surface); }
+.end { --under: calc(var(--s5) + env(safe-area-inset-bottom)); position: sticky; z-index: 1; bottom: calc(-1 * var(--under)); margin-bottom: calc(-1 * var(--under)); padding-bottom: calc(var(--under) - var(--s2)); display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); padding-top: var(--s2); background: var(--surface); }
 .keys { display: none; margin-right: auto; }
 .end :disabled { opacity: 0.45; }
 @media (pointer: coarse) { .chip, .pill, .link { min-height: var(--tap); } .end .btn { flex: 1; } }

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { clearLocal, useStore } from '@/core/store'
 import { addDays, localDay } from './day'
@@ -62,6 +62,43 @@ describe('поле быстрого ввода', () => {
     await w.find('.pill').trigger('click')
     expect(await saved()).toMatchObject({ title: 'Зарядка', duration_min: 10, date: today })
     expect(store.templates[0]!.use_count).toBe(1)
+  })
+})
+
+describe('голос', () => {
+  class FakeSpeech {
+    static last: FakeSpeech
+    lang = ''
+    onresult: ((e: unknown) => void) | null = null
+    onerror: ((e: { error: string }) => void) | null = null
+    onend: (() => void) | null = null
+    constructor() { FakeSpeech.last = this }
+    start() {}
+    stop() { this.onend?.() }
+    abort() {}
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('сказанное дописывается к тексту и разбирается', async () => {
+    vi.stubGlobal('webkitSpeechRecognition', FakeSpeech)
+    const w = open('зал')
+    await w.find('.mic').trigger('click')
+    expect(FakeSpeech.last.lang).toBe('ru-RU')
+    FakeSpeech.last.onresult!({ results: [Object.assign([{ transcript: 'завтра в семь вечера' }], { isFinal: true })] })
+    FakeSpeech.last.onend!()
+    await vi.waitFor(() => expect(w.props('modelValue')).toBe('зал завтра в семь вечера'))
+    await w.find('form').trigger('submit')
+    expect(await saved()).toMatchObject({ title: 'Зал', date: addDays(today, 1), start_time: '19:00' })
+  })
+  it('отказ в микрофоне объясняется словами, без распознавания кнопки нет', async () => {
+    expect(open('').find('.mic').exists()).toBe(false)
+    vi.stubGlobal('webkitSpeechRecognition', FakeSpeech)
+    const w = open('')
+    await w.find('.mic').trigger('click')
+    FakeSpeech.last.onerror!({ error: 'not-allowed' })
+    FakeSpeech.last.onend!()
+    await nextTick()
+    expect(w.find('[role=alert]').text()).toContain('Нет доступа к микрофону')
   })
 })
 
