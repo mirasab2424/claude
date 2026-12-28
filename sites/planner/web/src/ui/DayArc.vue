@@ -34,7 +34,7 @@ const beads = computed(() =>
     return { ...item, path: arcPath(a, Math.max(a + MIN, share(from + (item.duration_min ?? 0))), box.value) }
   }))
 const ticks = computed(() =>
-  [0, 0.25, 0.5, 0.75, 1].map((s) => ({ s, p: arcPoint(s, box.value), label: toTime(Math.round((props.dayStart + s * (props.dayEnd - props.dayStart)) / 60) * 60) })))
+  [0, 1].map((s) => ({ s, p: arcPoint(s, box.value), label: toTime(s ? props.dayEnd : props.dayStart) })))
 </script>
 
 <template>
@@ -48,9 +48,7 @@ const ticks = computed(() =>
         <path class="hit" :d="b.path" /><path class="edge" :d="b.path" /><path class="color" :d="b.path" />
       </g>
       <g v-if="now !== null" class="sun" :transform="`translate(${sunAt.x} ${sunAt.y})`"><circle class="halo" r="17" /><circle class="disc" r="10" /></g>
-      <template v-for="t in ticks" :key="t.s">
-        <text v-if="t.s === 0 || t.s === 1" class="num" :x="t.p.x" :y="box.height - 1" :text-anchor="t.s ? 'end' : 'start'" :dx="t.s ? 14 : -14">{{ t.label }}</text>
-      </template>
+      <text v-for="t in ticks" :key="t.s" class="num" :x="t.p.x" :y="box.height - 1" :text-anchor="t.s ? 'end' : 'start'" :dx="t.s ? 14 : -14">{{ t.label }}</text>
     </svg>
     <div class="inside"><slot /></div>
   </div>

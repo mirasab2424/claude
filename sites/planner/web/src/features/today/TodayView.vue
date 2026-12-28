@@ -3,17 +3,18 @@ import { ArrowRight, Check, ChevronLeft, ChevronRight, Plus, Settings } from '@l
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useStore } from '@/core/store'
+import { useDayHours } from '@/features/calendar/dayHours'
 import RateStrip from '@/features/task/RateStrip.vue'
 import {
   addDays, AppButton, areaVars, DayArc, EmptyState, formatDuration, fromKey, HORIZONS, IconButton, monthGenitive, plural, relativeDay,
-  skyPhase, TaskRow, toKey, toMinutes, useNow, usePrefs, useToast, useUi, weekdayLong, weekdayShort, weekDays, type TaskView,
+  skyPhase, TaskRow, toKey, toMinutes, useNow, useToast, useUi, weekdayLong, weekdayShort, weekDays, type TaskView,
 } from '@/ui'
 import { buildDay, pickNext } from './dayPlan'
 
 const store = useStore()
 const { openTask, openCapture } = useUi()
 const toast = useToast()
-const prefs = usePrefs()
+const { hours } = useDayHours()
 const now = useNow()
 const route = useRoute()
 const router = useRouter()
@@ -93,7 +94,7 @@ async function move(tasks: TaskView[], to: string) {
         <RouterLink to="/settings" class="gear" aria-label="Настройки"><Settings :size="21" /></RouterLink>
       </div>
       <div class="stage">
-        <DayArc class="dayarc" :items="arcItems" :now="isToday ? minute : null" :past="day < today" :day-start="toMinutes(prefs.dayStart)" :day-end="toMinutes(prefs.dayEnd)" @open="openTask">
+        <DayArc class="dayarc" :items="arcItems" :now="isToday ? minute : null" :past="day < today" :day-start="toMinutes(hours.awake.start)" :day-end="toMinutes(hours.awake.end)" @open="openTask">
           <h1><span class="day">{{ fromKey(day).getDate() }}</span><span class="month">{{ monthGenitive(day) }}, {{ weekdayLong(day) }}</span></h1>
         </DayArc>
         <div class="next">

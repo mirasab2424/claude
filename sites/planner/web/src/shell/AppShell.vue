@@ -8,6 +8,8 @@ import { useUi } from '@/ui/useUi'
 
 /** Каркас: на телефоне — нижняя полоса с большим плюсом, на компьютере — колонка слева. */
 const { openCapture } = useUi()
+// Внутри приложения для Android своя нижняя полоса, наша не нужна
+if (navigator.userAgent.includes('LifeplanApp')) document.documentElement.dataset.app = 'android'
 const tabs = [
   { to: '/', label: 'Сегодня', icon: Sun },
   { to: '/calendar', label: 'Календарь', icon: CalendarDays },
@@ -45,6 +47,7 @@ onBeforeUnmount(() => removeEventListener('keydown', hotkey))
 </template>
 
 <style scoped>
+:global([data-app] .shell > nav) { display: none; }
 .shell { min-height: 100dvh; padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom)); }
 nav { position: fixed; z-index: 40; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: calc(var(--tabbar) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
 .brand, kbd { display: none; }

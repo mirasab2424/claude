@@ -5,6 +5,7 @@ import { logout, session, testData } from '@/core/session'
 import { useStore } from '@/core/store'
 import { syncNow, syncState } from '@/core/sync'
 import type { Area } from '@/core/types'
+import { useDayHours } from '@/features/calendar/dayHours'
 import AreaEditor from '@/features/task/AreaEditor.vue'
 import { AppButton, AreaTag, ChoiceRow, usePrefs, useToast, type Theme } from '@/ui'
 import DevicesPanel from './DevicesPanel.vue'
@@ -13,6 +14,14 @@ import { download, syncText } from './settings'
 const store = useStore()
 const prefs = usePrefs()
 const { show } = useToast()
+const { hours, save: saveHours } = useDayHours()
+function setAwake(side: 'start' | 'end', e: Event) {
+  const input = e.target as HTMLInputElement
+  const awake = { ...hours.value.awake, [side]: input.value }
+  if (input.value && awake.start < awake.end) return void saveHours({ ...hours.value, awake })
+  input.value = hours.value.awake[side]
+  show('День должен начинаться раньше, чем кончается')
+}
 const themes: { value: Theme; label: string }[] = [
   { value: 'auto', label: 'Авто' },
   { value: 'light', label: 'Светлая' },
@@ -68,8 +77,8 @@ const leave = (force: boolean) => run('logout', async () => void (unsent.value =
       <h2>Вид</h2>
       <ChoiceRow v-model="prefs.theme" :options="themes" label="Тема" segmented class="theme" />
       <div class="times">
-        <label>День начинается<input v-model="prefs.dayStart" type="time" /></label>
-        <label>День кончается<input v-model="prefs.dayEnd" type="time" /></label>
+        <label>День начинается<input :value="hours.awake.start" type="time" @change="setAwake('start', $event)" /></label>
+        <label>День кончается<input :value="hours.awake.end" type="time" @change="setAwake('end', $event)" /></label>
       </div>
     </section>
 

@@ -1,10 +1,10 @@
 import { reactive, watch } from 'vue'
 
 export type Theme = 'auto' | 'light' | 'dark'
-export interface Prefs { theme: Theme; dayStart: string; dayEnd: string }
+export interface Prefs { theme: Theme }
 
 const KEY = 'planner.prefs'
-const DEFAULTS: Prefs = { theme: 'auto', dayStart: '07:00', dayEnd: '23:00' }
+const DEFAULTS: Prefs = { theme: 'auto' }
 
 function load(): Prefs {
   try {
@@ -26,5 +26,5 @@ watch(prefs, () => {
   try { localStorage.setItem(KEY, JSON.stringify(prefs)) } catch { /* приватный режим: живём без сохранения */ }
 })
 
-/** Настройки этого устройства: тема и границы дня для дуги. */
+/** Настройки этого устройства: тема. Часы дня общие для всех устройств: useDayHours(). */
 export const usePrefs = () => prefs
