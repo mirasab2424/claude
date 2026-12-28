@@ -69,16 +69,16 @@ case "${1:-}" in
     has _next/site index.php || { echo "В _next/site нет сайта"; exit 1; }
     mkdir -p "$TMP/storage"/{app/private,app/public,framework/cache/data,framework/sessions,framework/views,logs}
     find "$TMP/storage" -type d -empty -exec touch {}/.gitignore \;
-    { has _next/site/core .env || { touch "$ENV_FILE.used"; echo "put \"${ENV_FILE:?}\" -o \"$DIR/_next/site/core/.env\""; }
-      echo "mirror -R --no-perms \"$TMP/storage\" \"$DIR/_next/site/core/storage\""; } > "$TMP/cmds"
+    { has _next/site/server .env || { touch "$ENV_FILE.used"; echo "put \"${ENV_FILE:?}\" -o \"$DIR/_next/site/server/.env\""; }
+      echo "mirror -R --no-perms \"$TMP/storage\" \"$DIR/_next/site/server/storage\""; } > "$TMP/cmds"
     ftp < "$TMP/cmds"
     echo "Готово к переключению" ;;
   switch)
     dir_has _old done && { echo "Уже переключено"; exit 0; }
     if ! dir_has _old new-started; then
       # Старый сайт трогаем, только если новый лежит целиком.
-      for f in index.php index.html .htaccess core; do has _next/site "$f" || { echo "Нет _next/site/$f, остановка"; exit 1; }; done
-      for f in .env .htaccess deploy-version vendor storage; do has _next/site/core "$f" || { echo "Нет core/$f, остановка"; exit 1; }; done
+      for f in index.php index.html .htaccess server; do has _next/site "$f" || { echo "Нет _next/site/$f, остановка"; exit 1; }; done
+      for f in .env .htaccess deploy-version vendor storage; do has _next/site/server "$f" || { echo "Нет server/$f, остановка"; exit 1; }; done
       closed_dir _old
       move_all "" _old/site
       mark new-started

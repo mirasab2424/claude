@@ -81,13 +81,13 @@ jobs:
         with:
           node-version: '22'
 
-      # Проверки сервера и сайта и сборка: корень сайта, внутри core/ — сервер. Без .env, базы и storage.
+      # Проверки сервера и сайта и сборка: корень сайта, внутри server/ — сервер. Без .env, базы и storage.
       - name: Test and build
         if: ${{ contains(fromJSON('["upload","update"]'), inputs.action) }}
         run: |
           sites/planner/deploy/build.sh build/planner
-          test -f build/planner/index.html && test -f build/planner/core/vendor/autoload.php
-          test ! -e build/planner/core/.env
+          test -f build/planner/index.html && test -f build/planner/server/vendor/autoload.php
+          test ! -e build/planner/server/.env
           big=$(find build/planner -type f -size +9M); [ -z "$big" ] || { echo "Больше лимита хостинга: $big"; exit 1; }
           echo "Файлов: $(find build/planner -type f | wc -l)"
 
@@ -110,9 +110,9 @@ jobs:
           exclude: |
             **/.git*
             **/.git*/**
-            core/.env
-            core/database/*.sqlite*
-            core/storage/**
+            server/.env
+            server/database/*.sqlite*
+            server/storage/**
 
       - name: Settings and storage folders
         if: inputs.action == 'upload'
@@ -133,7 +133,7 @@ jobs:
             echo 'LOG_CHANNEL=single'
             echo 'LOG_LEVEL=error'
             echo 'DB_CONNECTION=sqlite'
-            echo 'SESSION_DRIVER=file'
+            echo 'SESSION_DRIVER=array'
             echo 'CACHE_STORE=file'
             echo 'QUEUE_CONNECTION=sync'
             echo "PLANNER_SETUP_CODE=$code"

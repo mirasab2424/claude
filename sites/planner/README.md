@@ -19,7 +19,8 @@ npm run dev:demo                       # только сайт, без серв�
 Проверки: `php artisan test` в `server/`, `npm run typecheck && npm test && npm run build` в `web/`.
 
 ## Сборка для хостинга
-Корень сайта = `web/dist` + `server/public`; остальное из `server/` — в `core/` (закрыто снаружи), туда же папка `contract/`.
+Корень сайта = `web/dist` + `server/public`; остальное из `server/` — в `server/` (закрыто снаружи), туда же папка `contract/`.
+Собирает `deploy/build.sh`, заливает и переключает `.github/workflows/deploy-planner.yml` (только вручную; порядок — в начале файла).
 Рядом с кодом нужен файл `deploy-version`: первый запрос создаёт базу и применяет миграции.
 В `.env` на сервере: `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `APP_URL` (https), `PLANNER_SETUP_CODE`.
 По этому коду создаётся первый и единственный аккаунт; пустой код — создание закрыто.

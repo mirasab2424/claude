@@ -16,19 +16,19 @@ before=$(snap "$D"); other=$(snap "$O")
 
 "$S" switch > /dev/null 2>&1 && fail "переключился без нового сайта"; [ "$before" = "$(snap "$D")" ] || fail "старый сайт изменён"; ok "без нового сайта не переключает"
 "$S" open; grep -q denied "$D/_next/.htaccess" || fail "_next открыт"
-N="$D/_next/site"; mkdir -p "$N/core/vendor" "$N/core/database"; for f in index.php index.html .htaccess sw.js core/.htaccess core/deploy-version core/vendor/autoload.php; do echo new > "$N/$f"; done
+N="$D/_next/site"; mkdir -p "$N/server/vendor" "$N/server/database"; for f in index.php index.html .htaccess sw.js server/.htaccess server/deploy-version server/vendor/autoload.php; do echo new > "$N/$f"; done
 "$S" switch > /dev/null 2>&1 && fail "переключился без .env"; [ "$before" = "$(snap "$D")" ] || fail "старый сайт изменён"; ok "без .env не переключает"
-"$S" prepare > /dev/null; echo KEY=2 > "$W/env"; "$S" prepare > /dev/null; grep -q KEY=1 "$N/core/.env" || fail ".env перезаписан"; [ -d "$N/core/storage/framework/views" ] || fail "нет storage"; ok "готовый .env не перезаписывается"
+"$S" prepare > /dev/null; echo KEY=2 > "$W/env"; "$S" prepare > /dev/null; grep -q KEY=1 "$N/server/.env" || fail ".env перезаписан"; [ -d "$N/server/storage/framework/views" ] || fail "нет storage"; ok "готовый .env не перезаписывается"
 new=$(snap "$N"); "$S" is-live > /dev/null && fail "is-live до переключения"
 "$S" switch > /dev/null; [ "$new" = "$(snap "$D")" ] || fail "новый сайт неполон"; [ "$before" = "$(snap "$D/_old/site")" ] || fail "старый сайт неполон"; grep -q denied "$D/_old/.htaccess"; ok "переключение"
 "$S" is-live || fail "is-live после переключения"
 "$S" switch | grep -q "Уже" || fail "повтор"; ok "повтор ничего не ломает"
-echo newdb > "$D/core/database/database.sqlite"
-"$S" rollback > /dev/null; [ "$before" = "$(snap "$D")" ] || fail "возврат неполон"; [ ! -e "$D/_old" ] || fail "_old остался"; grep -q newdb "$N/core/database/database.sqlite" || fail "потеряна база нового сайта"; ok "возврат, база нового сайта цела"
+echo newdb > "$D/server/database/database.sqlite"
+"$S" rollback > /dev/null; [ "$before" = "$(snap "$D")" ] || fail "возврат неполон"; [ ! -e "$D/_old" ] || fail "_old остался"; grep -q newdb "$N/server/database/database.sqlite" || fail "потеряна база нового сайта"; ok "возврат, база нового сайта цела"
 # Обрыв посреди первой фазы: часть старого уже перенесена
 mkdir -p "$D/_old/site"; mv "$D/css" "$D/_old/site/"; "$S" switch > /dev/null; [ "$before" = "$(snap "$D/_old/site")" ] || fail "обрыв 1"; ok "продолжение после обрыва в начале"
 # Обрыв посреди второй фазы: часть нового ещё в _next
-rm "$D/_old/done"; mv "$D/core" "$N/"; "$S" switch > /dev/null; [ -f "$D/core/.env" ] && [ "$before" = "$(snap "$D/_old/site")" ] || fail "обрыв 2"; ok "продолжение после обрыва в конце"
+rm "$D/_old/done"; mv "$D/server" "$N/"; "$S" switch > /dev/null; [ -f "$D/server/.env" ] && [ "$before" = "$(snap "$D/_old/site")" ] || fail "обрыв 2"; ok "продолжение после обрыва в конце"
 "$S" cleanup > /dev/null 2>&1 && fail "удалил без подтверждения"; [ -d "$D/_old/site" ] || fail "_old удалён"; ok "без подтверждения не удаляет"
 CONFIRM=delete-old-site "$S" cleanup > /dev/null; [ ! -e "$D/_old" ] && [ ! -e "$D/_next" ] && [ -f "$D/index.php" ] || fail "очистка"; ok "очистка"
 FTP_PASSWORD=wrong "$S" switch > /dev/null 2>&1 && fail "не заметил сбой связи"; ok "при сбое связи останавливается"
