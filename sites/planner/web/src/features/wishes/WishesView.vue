@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarDays, Dices, Plus, Sprout } from '@lucide/vue'
+import { CalendarDays, Dices, MapPin, Plus, Sprout } from '@lucide/vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { weekday } from '@/core/dates'
@@ -23,6 +23,7 @@ const now = useNow()
 const today = computed(() => toKey(now.value))
 
 const areas = computed(() => new Map(store.areas.map((a) => [a.id, a])))
+const place = (id: string | null) => store.places.find((p) => p.id === id)
 const area = (id: string | null) => (id ? areas.value.get(id) : undefined)
 const settingId = (key: string) => uuidv5(`setting:${key}`)
 const taskOf = (w: Wish) => store.get('tasks', w.task_id)
@@ -34,7 +35,7 @@ const ideas = by('idea')
 const planned = by('planned')
 const asking = by('ask')
 const closed = by('closed')
-const ANSWERS = { habit: 'Стало привычкой', goal: 'Стало целью', no: 'Попробовано, хватит' }
+const ANSWERS = { habit: 'Стало привычкой', goal: 'Стало целью', no: 'Попробовано, хватит', been: 'Побывали' }
 
 const text = ref('')
 async function add() {
@@ -192,15 +193,16 @@ function editHabit(h: Habit) {
           <span class="when"><CalendarDays :size="16" aria-hidden="true" />{{ relativeDay(w.task!.date!, today) }}<template v-if="w.task!.start_time">, {{ w.task!.start_time.slice(0, 5) }}</template></span>
           <b>{{ w.title }}</b>
           <span v-if="w.task!.title !== w.title">Первый шаг: {{ w.task!.title }}</span>
+          <RouterLink v-if="place(w.place_id)" :to="{ path: '/map', query: { place: w.place_id } }" class="place"><MapPin :size="16" aria-hidden="true" />{{ place(w.place_id)!.name }}</RouterLink>
           <div class="answers"><AppButton kind="primary" @click="toggleStep(w)">Попробовано</AppButton><AppButton @click="openWish(w)">Другой день</AppButton></div>
         </div>
         <form class="new" @submit.prevent="add">
-          <AutoText v-model="text" single-line label="Новая идея" placeholder="Записать идею или вставить список" @enter="add" />
+          <AutoText v-model="text" single-line label="Новая идея" placeholder="Идея или список идей" @enter="add" />
           <IconButton label="Добавить идею" class="plus" :disabled="!text.trim()" @click="add"><Plus :size="22" /></IconButton>
         </form>
         <ul v-if="ideas.length" class="ideas">
           <li v-for="w in ideas" :key="w.key">
-            <button type="button" @click="openWish(w)"><span>{{ w.title }}</span><AreaTag v-if="area(w.area_id)" :area="area(w.area_id)!" icon-only /></button>
+            <button type="button" @click="openWish(w)"><span>{{ w.title }}<small v-if="place(w.place_id)"><MapPin :size="14" aria-hidden="true" />{{ place(w.place_id)!.name }}</small></span><AreaTag v-if="area(w.area_id)" :area="area(w.area_id)!" icon-only /></button>
           </li>
         </ul>
         <p v-else-if="!planned.length" class="hint">Сюда можно складывать всё, что стало интересно. Без даты и без обязательств.</p>
@@ -213,7 +215,7 @@ function editHabit(h: Habit) {
       </section>
     </div>
 
-    <WishSheet :open="wishSheet.open && !!current" :wish="current" :task="current?.state === 'planned' ? current.task : undefined" :today="today" :replaces="replaces" :slot="freeSlot"
+    <WishSheet :place="place(current?.place_id ?? null)" :open="wishSheet.open && !!current" :wish="current" :task="current?.state === 'planned' ? current.task : undefined" :today="today" :replaces="replaces" :slot="freeSlot"
       @close="wishSheet.open = false" @plan="plan" @save="saveWish" @remove="removeWish" />
     <HabitSheet :open="habitSheet.open" :seed="habitSheet.seed" :areas="store.areas" :candidates="candidates" @close="habitSheet.open = false" @save="saveHabit" @adopt="adopt" />
     <AppSheet :open="!!more" label="Привычка" :side="false" @close="more = null">
@@ -240,6 +242,8 @@ ul { display: grid; gap: var(--s2); }
 .chosen { display: grid; gap: 6px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); overflow-wrap: anywhere; }
 .chosen b { font: 700 1.625rem/1.05 var(--font-display); }
 .chosen > span { color: var(--ink-2); font-size: var(--text-s); }
+.place { display: flex; align-items: center; gap: 6px; min-height: var(--tap); font-size: var(--text-s); }
+.ideas small { display: flex; align-items: center; gap: 4px; color: var(--ink-2); font-size: var(--text-xs); }
 .when { display: flex; align-items: center; gap: 6px; }
 .answers { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s1); }
 .new { display: flex; align-items: center; gap: var(--s1); padding-right: 4px; border-radius: var(--r-m); background: var(--surface); }
