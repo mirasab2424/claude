@@ -15,12 +15,26 @@ function format(zone: string): Intl.DateTimeFormat {
 
 export const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
-export function toWall(utc: number, zone: string): number {
+/** Смещение пояса в миллисекундах. Спрашивать браузер дорого, а смещение меняется только на границе четверти часа: помним ответ для каждой. */
+const QUARTER = 900_000
+const known = new Map<string, number>()
+export function offsetAt(utc: number, zone: string): number {
+  const at = Math.floor(utc / QUARTER) * QUARTER
+  const key = `${zone}|${at}`
+  let offset = known.get(key)
+  if (offset === undefined) {
+    if (known.size > 50_000) known.clear()
+    offset = readWall(at, zone) - at
+    known.set(key, offset)
+  }
+  return offset
+}
+export const toWall = (utc: number, zone: string) => utc + offsetAt(utc, zone)
+
+function readWall(utc: number, zone: string): number {
   const p = Object.fromEntries(format(zone).formatToParts(utc).map((x) => [x.type, Number(x.value)]))
   return Date.UTC(p.year!, p.month! - 1, p.day, p.hour, p.minute, p.second)
 }
-/** Смещение пояса в миллисекундах. */
-export const offsetAt = (utc: number, zone: string) => toWall(utc, zone) - Math.floor(utc / 1000) * 1000
 
 export function wallToUtc(wall: number, zone: string): number {
   const first = wall - offsetAt(wall, zone)

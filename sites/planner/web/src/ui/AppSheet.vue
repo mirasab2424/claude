@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { X } from '@lucide/vue'
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import AppToast from './AppToast.vue'
 import IconButton from './IconButton.vue'
 
 /**
@@ -64,6 +65,8 @@ function up() {
       <div class="content"><slot /></div>
       <footer v-if="$slots.footer"><slot name="footer" /></footer>
     </div>
+    <!-- Всё вне открытой панели браузер отключает, поэтому «Отменить» должно быть внутри неё -->
+    <AppToast v-if="open" />
   </dialog>
 </template>
 

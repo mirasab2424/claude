@@ -41,8 +41,15 @@ export function periodEnd(horizon: Horizon, day: string): string {
 }
 
 let last = 0
-/** Время правки, строго растущее в пределах вкладки. */
+let offset = 0
+/** На сколько часы сервера впереди часов устройства, мс. Узнаёт синхронизация. */
+export const setClockOffset = (ms: number) => void (offset = ms)
+export const serverNow = () => Date.now() + offset
+
+/** Время правки по часам сервера, растущее в пределах вкладки. */
 export function stamp(): string {
-  last = Math.max(Date.now(), last + 1)
+  const now = serverNow()
+  // Часы перевели назад: не тянем за собой ошибочное будущее, порядок правок одной записи держит store.
+  last = now > last || last - now > 5000 ? now : last + 1
   return new Date(last).toISOString()
 }
