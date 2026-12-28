@@ -115,6 +115,18 @@ export const unhabitOp = (series: string): Op => ({
   table: 'settings', id: uuidv5(`setting:${PREFIX}${series}`), patch: { deleted_at: new Date().toISOString() },
 })
 
+/**
+ * Пропущенный день привычки не копится в «С прошлых дней»: открытая запись переезжает на ближайший день по правилу,
+ * сегодня или позже. Переносом это не считается, а сам прошедший день можно отметить на экране привычек.
+ */
+export function rollOps(tasks: readonly Task[], settings: readonly Setting[], today: string, runningTask: string | null = null): Op[] {
+  return buildHabits(tasks, settings, today).flatMap(({ task }): Op[] => {
+    if (task.date! >= today || task.id === runningTask) return []
+    const date = firstOccurrence(task.repeat_rule!, task.date!, today)
+    return date ? [{ table: 'tasks', id: task.id, patch: { date } }] : []
+  })
+}
+
 export interface HabitDraft {
   title: string
   days: number[]

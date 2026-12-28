@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CalendarDays, Dices, Plus, Sprout } from '@lucide/vue'
 import { computed, reactive, ref } from 'vue'
+import { weekday } from '@/core/dates'
 import { useStore } from '@/core/store'
 import type { Task } from '@/core/types'
 import { uuidv5 } from '@/core/uuid'
@@ -50,7 +51,12 @@ const openWish = (w: Wish) => Object.assign(wishSheet, { open: true, key: w.key 
 const pickRandom = () => openWish(ideas.value[Math.floor(Math.random() * ideas.value.length)]!)
 function freeSlot(day: string, minutes: number) {
   const others = store.tasks.filter((t) => t.id !== current.value?.task_id)
-  return findSlot(day, minutes, others, hours.value, { date: today.value, minutes: now.value.getHours() * 60 + now.value.getMinutes() })
+  const minute = now.value.getHours() * 60 + now.value.getMinutes()
+  // Новое приятнее пробовать не в семь утра: сначала ищем вечер, в выходные — с одиннадцати
+  const nice = weekday(day) > 5 ? 11 * 60 : 18 * 60
+  const from = day === today.value ? Math.max(nice, minute) : nice
+  return findSlot(day, minutes, others, hours.value, { date: day, minutes: from })
+    ?? findSlot(day, minutes, others, hours.value, { date: today.value, minutes: minute })
 }
 async function plan(step: Step, edit: { title: string; note: string }) {
   const wish = { ...current.value!, ...edit }

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { clearLocal, useStore } from '@/core/store'
 import '@/features/capture'
-import { buildHabits, createHabitOps, habitCandidates, habitOp, habitText, markDay, unmarkDay, weeklyGoal, type Habit } from './logic/habits'
+import { buildHabits, createHabitOps, habitCandidates, habitOp, habitText, markDay, rollOps, unmarkDay, weeklyGoal, type Habit } from './logic/habits'
 import { goalMonth, goalOps, newWish, planOps, readWishes, stepDays, wishOp, wishState, type Wish } from './logic/wishes'
 import WishesView from './WishesView.vue'
 
@@ -128,6 +128,18 @@ describe('привычки', () => {
     expect(habit()).toMatchObject({ count: 1, goal: 1 })
     expect(open()).toEqual(['2027-01-08'])
     expect(habitText(habit())).toBe('Неделя получилась')
+  })
+
+  it('пропущенный день не копится: запись переезжает вперёд, обычный повтор остаётся', async () => {
+    const late = { date: '2026-12-28', repeat_rule: 'FREQ=WEEKLY;BYDAY=MO,TH' }
+    const t = await store.createTask({ title: 'Бег', ...late })
+    await store.createTask({ title: 'Отчёт', ...late })
+    await store.commit([habitOp(t.id, TODAY, false)])
+    expect(rollOps(store.tasks, store.settings, TODAY, t.id)).toEqual([])
+    await store.commit(rollOps(store.tasks, store.settings, TODAY))
+    expect(store.get('tasks', t.id)).toMatchObject({ date: '2026-12-31', moved_count: 0, status: 'open' })
+    expect(store.tasks.find((x) => x.title === 'Отчёт')!.date).toBe('2026-12-28')
+    expect(rollOps(store.tasks, store.settings, TODAY)).toEqual([])
   })
 
   it('пропущенные недели видны, но ничего не обнуляют', async () => {

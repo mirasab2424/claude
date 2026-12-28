@@ -3,11 +3,13 @@ import { CalendarDays, ChartNoAxesColumn, MapPinned, Plus, Settings, Sprout, Sun
 import { onBeforeUnmount, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import TaskCardHost from '@/features/task/TaskCardHost.vue'
+import { keepHabitsCurrent } from '@/features/wishes/keepHabitsCurrent'
 import AppToast from '@/ui/AppToast.vue'
 import { useUi } from '@/ui/useUi'
 
 /** Каркас: на телефоне — нижняя полоса с большим плюсом, на компьютере — колонка слева. */
 const { openCapture } = useUi()
+keepHabitsCurrent()
 // Внутри приложения для Android своя нижняя полоса, наша не нужна
 if (navigator.userAgent.includes('LifeplanApp')) document.documentElement.dataset.app = 'android'
 const tabs = [
