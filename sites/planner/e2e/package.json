@@ -4,7 +4,6 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
-    "test:pending": "playwright test --grep @ожидает",
     "report": "playwright show-report"
   },
   "devDependencies": {

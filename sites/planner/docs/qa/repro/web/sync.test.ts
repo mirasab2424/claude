@@ -120,16 +120,26 @@ it('C-08 сбой записи в IndexedDB не оставляет на экр�
   expect(d.store.get('tasks', t.id)!.title).toBe('старое')
 })
 
-it('C-06 отозванный вход: страница входа открывается', async () => {
+it('C-06 отозванный вход: по ссылке «Войти заново» можно войти, очередь цела и уходит', async () => {
   const d = await open()
-  await d.setMeta('user', { id: 'u', login: 'demo-user', name: 'Тест' })
-  vi.stubGlobal('fetch', async () => json({ error: { code: 'auth', message: 'Войдите заново' } }, 401))
+  const user = { id: 'u', login: 'demo-user', name: 'Тест' }
+  await d.setMeta('user', user)
+  let revoked = true
+  vi.stubGlobal('fetch', async (url: string) => {
+    if (url.endsWith('/auth/login')) return (revoked = false), json({ user })
+    return revoked ? json({ error: { code: 'auth', message: 'Войдите заново' } }, 401) : answer()
+  })
   await d.session.boot()
+  await d.store.createTask({ title: 'сделано после отзыва' })
   await d.sync.syncNow()
   await vi.waitFor(() => expect(d.sync.syncState.status).toBe('signed-out'))
   const { router } = await import('@/router')
-  await router.push('/login')
+  await router.push('/login?again=1') // ссылка из «Настроек»
   expect(router.currentRoute.value.name).toBe('login')
+  expect(await d.db.dirty.count()).toBe(1)
+  await d.session.login('demo-user', 'выдуманный')
+  await vi.waitFor(async () => expect(await d.db.dirty.count()).toBe(0))
+  expect(d.store.tasks).toHaveLength(1)
 })
 
 it('C-07 выход с неотправленными правками не стирает их молча', async () => {
@@ -146,19 +156,26 @@ it('C-07 выход с неотправленными правками не ст
   expect(paths.some((p) => p.endsWith('/sync')) || failed || (await d.db.dirty.count()) > 0).toBe(true)
 })
 
-it('C-07 ответ, пришедший после выхода, не оставляет в браузере курсор и записи', async () => {
-  const d = await open()
-  await d.setMeta('cursor', 5)
-  const t = await d.store.createTask({ title: 'а' })
-  let release!: (r: Response) => void
-  vi.stubGlobal('fetch', (url: string) => (url.endsWith('/sync') ? new Promise((r) => (release = r)) : Promise.resolve(json({ ok: true }))))
+it('C-07 ответ, пришедший во вторую вкладку после выхода в первой, не оставляет курсор и записи', async () => {
+  const first = await open()
+  const second = await open(first.disk)
+  await first.setMeta('cursor', 5)
+  const t = { ...(await open().then((x) => x.store.createTask({ title: 'а' }))), number: 1 }
+  let release: ((r: Response) => void) | undefined
+  let hold = false
+  vi.stubGlobal('fetch', (url: string) => {
+    if (url.endsWith('/sync')) return hold ? new Promise((r) => (release = r)) : Promise.resolve(answer({ cursor: 5 }))
+    // Пока сервер отвечает на выход, вторая вкладка начинает плановую синхронизацию.
+    hold = true
+    void second.sync.syncNow()
+    return vi.waitFor(() => expect(release).toBeTruthy()).then(() => json({ ok: true }))
+  })
   vi.spyOn(location, 'assign').mockImplementation(() => {})
-  const syncing = d.sync.syncNow()
-  await vi.waitFor(() => expect(release).toBeTruthy())
-  await d.session.logout()
-  release(answer({ cursor: 40, changes: { tasks: [{ ...t, number: 1 }] } }))
-  await syncing
-  expect({ cursor: await d.getMeta('cursor', 0), records: await d.db.records.count() }).toEqual({ cursor: 0, records: 0 })
+  await first.session.logout()
+  hold = false
+  release!(answer({ cursor: 40, changes: { tasks: [t] } }))
+  await vi.waitFor(() => expect(second.sync.syncState.status).toBe('idle'))
+  expect({ cursor: await first.getMeta('cursor', 0), records: await first.db.records.count() }).toEqual({ cursor: 0, records: 0 })
 })
 
 it('C-18 зависший запрос не останавливает синхронизацию навсегда', async () => {

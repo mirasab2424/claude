@@ -1,31 +1,34 @@
-import { expect, heading, open, pending, test } from '../../support/fixtures'
+import type { Page } from '@playwright/test'
+import { expect, open, reload, TABS, test } from '../../support/fixtures'
 
-/** Яркость 0…1 цвета фона, который видит человек (прозрачный фон — цвет холста браузера). */
-const luminance = (page: import('@playwright/test').Page) =>
+/** Яркость фона страницы, 0…1. */
+const luminance = (page: Page) =>
   page.evaluate(() => {
     const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!
-    const dark = getComputedStyle(document.documentElement).colorScheme.includes('dark') && matchMedia('(prefers-color-scheme: dark)').matches
-    ctx.fillStyle = dark ? '#121212' : '#fff'
+    ctx.fillStyle = getComputedStyle(document.body).backgroundColor
     ctx.fillRect(0, 0, 1, 1)
-    for (const el of [document.documentElement, document.body]) {
-      ctx.fillStyle = getComputedStyle(el).backgroundColor
-      ctx.fillRect(0, 0, 1, 1)
-    }
-    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+    if (a !== 255) throw new Error('фон страницы прозрачный')
     return (0.2126 * r! + 0.7152 * g! + 0.0722 * b!) / 255
   })
+const expectTheme = (page: Page, dark: boolean) =>
+  expect.poll(() => luminance(page).then((l) => (l < 0.2 ? 'тёмная' : l > 0.8 ? 'светлая' : l))).toBe(dark ? 'тёмная' : 'светлая')
 
-test('светлая тема: светлый фон', async ({ page, colorScheme }) => {
-  test.skip(colorScheme !== 'light', 'только для светлой темы')
-  await open(page)
-  await expect(heading(page, 'Сегодня')).toBeVisible()
-  expect(await luminance(page)).toBeGreaterThan(0.8)
+test('тема следует за системой на всех вкладках', { tag: '@все-темы' }, async ({ page, colorScheme }) => {
+  for (const tab of TABS) {
+    await open(page, tab.path)
+    await expectTheme(page, colorScheme === 'dark')
+  }
 })
 
-test('тёмная тема: тёмный фон по настройке системы', { tag: '@ожидает' }, async ({ page, colorScheme }) => {
-  test.skip(colorScheme !== 'dark', 'только для тёмной темы')
-  pending('A-2: тёмной темы ещё нет, styles/index.css — заглушка')
-  await open(page)
-  await expect(heading(page, 'Сегодня')).toBeVisible()
-  expect(await luminance(page)).toBeLessThan(0.2)
+test('переключатель темы сильнее системы, сохраняется, «Авто» возвращает', { tag: '@все-темы' }, async ({ page, colorScheme }) => {
+  const dark = colorScheme === 'dark'
+  await open(page, '/settings')
+  const theme = page.getByRole('radiogroup', { name: 'Тема' })
+  await theme.getByRole('radio', { name: dark ? 'Светлая' : 'Тёмная' }).click()
+  await expectTheme(page, !dark)
+  await reload(page)
+  await expectTheme(page, !dark)
+  await theme.getByRole('radio', { name: 'Авто' }).click()
+  await expectTheme(page, dark)
 })

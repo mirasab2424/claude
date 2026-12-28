@@ -1,4 +1,5 @@
 import { defineConfig, type PlaywrightTestConfig } from '@playwright/test'
+import type { Options } from './support/fixtures'
 
 const DEV = 'http://localhost:5173'
 const PREVIEW_PORT = process.env.E2E_PREVIEW_PORT ?? '4173'
@@ -6,27 +7,32 @@ const PREVIEW = `http://localhost:${PREVIEW_PORT}`
 // По умолчанию — установленный Google Chrome. В CI: E2E_CHANNEL=chromium (после `npx playwright install chromium`).
 const channel = process.env.E2E_CHANNEL ?? 'chrome'
 
+// Интерфейс проверяем на сборке, как у человека; service worker — отдельно, в tests/offline.
+const built = { baseURL: PREVIEW, serviceWorkers: 'block' as const }
 const phone = { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
 const desktop = { viewport: { width: 1440, height: 900 } }
 
 const ui = /ui\/.*\.spec\.ts/
 const offline = /offline\/.*\.spec\.ts/
 
-const projects: PlaywrightTestConfig['projects'] = [
-  { name: 'телефон-светлая', testMatch: ui, use: { ...phone, colorScheme: 'light' } },
-  { name: 'телефон-тёмная', testMatch: ui, use: { ...phone, colorScheme: 'dark' } },
-  { name: 'компьютер-светлая', testMatch: ui, use: { ...desktop, colorScheme: 'light' } },
-  { name: 'компьютер-тёмная', testMatch: ui, use: { ...desktop, colorScheme: 'dark' } },
+// Поведение от темы не зависит: полный набор идёт на двух сочетаниях, на двух других — главное (метка @все-темы).
+const allThemes = /@все-темы/
+
+const projects: PlaywrightTestConfig<Options>['projects'] = [
+  { name: 'телефон-светлая', testMatch: ui, use: { ...phone, ...built, colorScheme: 'light' } },
+  { name: 'телефон-тёмная', testMatch: ui, grep: allThemes, use: { ...phone, ...built, colorScheme: 'dark' } },
+  { name: 'компьютер-светлая', testMatch: ui, grep: allThemes, use: { ...desktop, ...built, colorScheme: 'light' } },
+  { name: 'компьютер-тёмная', testMatch: ui, use: { ...desktop, ...built, colorScheme: 'dark' } },
   // Хранилище не зависит от размера и темы, поэтому один раз.
   { name: 'хранилище', testMatch: /store\/.*\.spec\.ts/, use: { ...desktop } },
-  { name: 'без-сети-телефон', testMatch: offline, use: { ...phone, baseURL: PREVIEW } },
-  { name: 'без-сети-компьютер', testMatch: offline, use: { ...desktop, baseURL: PREVIEW } },
+  { name: 'без-сети-телефон', testMatch: offline, use: { ...phone, baseURL: PREVIEW, tiles: 'нет сети' } },
+  { name: 'без-сети-компьютер', testMatch: offline, use: { ...desktop, baseURL: PREVIEW, tiles: 'нет сети' } },
 ]
 
-export default defineConfig({
+export default defineConfig<Options>({
   testDir: './tests',
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 3,
+  workers: process.env.CI ? 2 : 4,
   timeout: 20_000,
   expect: { timeout: 5_000 },
   // Повторов нет намеренно: неустойчивый тест должен быть виден.
@@ -36,6 +42,8 @@ export default defineConfig({
   use: {
     baseURL: DEV,
     channel,
+    // Второй заслон: даже мимо подмены ни один запрос не уйдёт в интернет.
+    launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost'] },
     locale: 'ru-RU',
     timezoneId: 'Asia/Almaty',
     actionTimeout: 5_000,

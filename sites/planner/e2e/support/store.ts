@@ -17,6 +17,9 @@ export async function attach(page: Page) {
   })
 }
 
+/** Сколько неудалённых задач видит приложение. */
+export const count = (page: Page) => page.evaluate(() => window.qa.store.tasks.length as number)
+
 /** Чтение IndexedDB в обход приложения. */
 export function readDb(page: Page, table: 'records' | 'dirty' | 'meta'): Promise<any[]> {
   return page.evaluate(

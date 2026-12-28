@@ -7,12 +7,12 @@ const daily = (_r: string, _d: string, after: string) => addDays(after, 1)
 beforeEach(() => vi.unstubAllGlobals())
 afterEach(() => vi.useRealTimers())
 
-it('C-05 повторяющаяся задача не обрывается, если правило повторов не подключено', async () => {
+it('C-05 повторяющаяся задача не обрывается после выполнения', async () => {
   const d = await open()
-  await import('@/router') // всё, что подключает само приложение
+  await import('@/App.vue') // правило подключает само приложение, как в main.ts
   const t = await d.store.createTask({ title: 'а', date: today(), repeat_rule: 'FREQ=DAILY' })
-  await d.store.finishTask(t.id).catch(() => {})
-  expect(d.store.tasks.some((x) => x.status === 'open')).toBe(true)
+  await d.store.finishTask(t.id)
+  expect(d.store.tasks.filter((x) => x.status === 'open').map((x) => x.date)).toEqual([addDays(today(), 1)])
 })
 
 it('C-11 время из формы завершения — итог, а не прибавка к таймеру', async () => {

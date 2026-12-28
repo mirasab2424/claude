@@ -17,6 +17,8 @@ export default {
       { find: /^vitest$/, replacement: lib('vitest/dist/index.js') },
       { find: /^fake-indexeddb$/, replacement: lib('fake-indexeddb/build/esm/index.js') },
       { find: /^dexie$/, replacement: lib('dexie/import-wrapper.mjs') },
+      { find: /^vue-router$/, replacement: lib('vue-router') },
+      { find: /^@vue\/test-utils$/, replacement: lib('@vue/test-utils/dist/vue-test-utils.esm-bundler.mjs') },
     ],
   },
   server: { fs: { allow: [at('../../..')] } },

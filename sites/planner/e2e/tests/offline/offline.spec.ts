@@ -1,98 +1,76 @@
 import type { Page } from '@playwright/test'
-import { expect, heading, open, pending, TABS, test, testData } from '../../support/fixtures'
-import { readDb } from '../../support/store'
+import { expect, open, reload, test, testData } from '../../support/fixtures'
+import { addTask, ui } from '../../support/ui'
 
-/** Демо-СБОРКА с настоящим service worker (vite preview), а не dev-сервер. */
-const N = testData.tasks.length
+/** Демо-СБОРКА с настоящим service worker (vite preview). Плитки карты в этих проектах недоступны всегда. */
+const NEW = 'QA дело без сети'
+const CALL = 'Тест: позвонить родным'
 
-async function firstVisit(page: Page) {
+/** Первый заход с сетью, дальше сети нет. */
+async function goOffline(page: Page) {
   await open(page)
   await page.evaluate(() => navigator.serviceWorker.ready)
   // clientsClaim: после установки worker берёт под управление и уже открытую страницу.
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  await page.context().setOffline(true)
 }
 
-test('после первого захода перезагрузка без сети работает', async ({ page, context }) => {
-  await firstVisit(page)
-  await context.setOffline(true)
-  await page.reload()
-  await expect(heading(page, 'Сегодня')).toBeVisible()
-  await expect(page.getByText(`Задач: ${N}`, { exact: true })).toBeVisible()
+test('создать без сети: задача остаётся после перезагрузки', async ({ page }) => {
+  const u = ui(page)
+  await goOffline(page)
+  await addTask(page, NEW)
+  await reload(page)
+  await expect(u.row(NEW)).toHaveCount(1)
 })
 
-test('без сети открываются и те вкладки, куда ещё не заходили', async ({ page, context }) => {
-  await firstVisit(page)
-  await context.setOffline(true)
-  for (const tab of TABS.slice(1)) {
-    await page.getByRole('link', { name: tab.name }).click()
-    await expect(heading(page, tab.name)).toBeVisible()
-  }
+test('выполнить, прокомментировать и перенести без сети', async ({ page }) => {
+  const u = ui(page)
+  await goOffline(page)
+  await u.check(CALL).click()
+  await u.row(CALL).getByRole('button', { name: 'Отлично' }).click()
+  await u.row(CALL).getByLabel('Комментарий').fill('QA без сети')
+  await u.row(CALL).getByRole('button', { name: 'Готово' }).click()
+  await u.open('Тест: пробежка 5 км').click()
+  await u.card.getByRole('button', { name: 'На завтра' }).click()
+  await expect(u.row('Тест: пробежка 5 км')).toHaveCount(0)
+  await reload(page)
+  await expect(u.row('Тест: пробежка 5 км')).toHaveCount(0)
+  await u.finished.locator('summary').click()
+  await expect(u.check(CALL)).toBeChecked()
+  await u.open(CALL).click()
+  await expect(u.card.getByText('QA без сети')).toBeVisible()
 })
 
-test('без сети работает прямой заход по адресу и по ссылке на задачу', async ({ page, context }) => {
-  await firstVisit(page)
-  await context.setOffline(true)
-  for (const url of ['/calendar', '/map?task=00000000-0000-4000-8000-000000000000']) {
-    const fresh = await context.newPage()
-    await fresh.goto(url)
-    await expect(heading(fresh, url === '/calendar' ? 'Календарь' : 'Карта')).toBeVisible()
-    await fresh.close()
-  }
+test('без сети открываются вкладки, куда ещё не заходили, и прямые адреса', async ({ page }) => {
+  await goOffline(page)
+  await page.getByRole('link', { name: 'Календарь' }).click()
+  await expect(page.getByRole('group', { name: 'Масштаб календаря' })).toBeVisible()
+  await page.getByRole('link', { name: 'Итоги', exact: true }).click()
+  await expect(page.getByRole('radiogroup', { name: 'Период итогов' })).toBeVisible()
+  await open(page, '/settings')
+  await expect(page.getByRole('heading', { name: 'Настройки' })).toBeVisible()
+  await open(page, '/calendar?view=week')
+  await expect(ui(page).check(CALL)).toBeVisible()
+  await page.goto('/calendar?task=00000000-0000-4000-8000-000000000000')
+  await expect(ui(page).card.getByText('Задача не найдена')).toBeVisible()
 })
 
-test('запись, сделанная в базе, видна после перезагрузки без сети', async ({ page, context }) => {
-  // Экрана создания нет, а модуль хранилища из сборки недоступен, поэтому пишем прямо в IndexedDB.
-  await firstVisit(page)
-  await context.setOffline(true)
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('planner-demo')
-        req.onerror = () => reject(req.error)
-        req.onsuccess = () => {
-          const tx = req.result.transaction('records', 'readwrite')
-          const s = tx.objectStore('records')
-          const all = s.getAll()
-          all.onsuccess = () => {
-            const task = all.result.find((r) => r.table === 'tasks')
-            const id = crypto.randomUUID()
-            s.put({ ...task, key: `tasks:${id}`, value: { ...task.value, id, title: 'QA: без сети' } })
-          }
-          tx.oncomplete = () => (req.result.close(), resolve())
-          tx.onerror = () => reject(tx.error)
-        }
-      }),
-  )
-  await page.reload()
-  await expect(page.getByText(`Задач: ${N + 1}`, { exact: true })).toBeVisible()
-  expect((await readDb(page, 'records')).some((r) => r.value.title === 'QA: без сети')).toBe(true)
+test('карта без плиток: понятное сообщение, места и отметки работают', async ({ page }) => {
+  await goOffline(page)
+  await page.getByRole('link', { name: 'Карта' }).click()
+  await expect(page.getByText('Карта не загрузилась: нет сети.')).toBeVisible()
+  for (const p of testData.places) await expect(page.getByRole('listitem').filter({ hasText: p.name })).toBeVisible()
+  await page.getByRole('listitem').filter({ hasText: 'Тест: Байтерек' }).getByRole('button').click()
+  await page.getByRole('button', { name: 'Отметить', exact: true }).click()
+  await expect(ui(page).toast.filter({ hasText: 'Отмечено: Тест: Байтерек' })).toBeVisible()
+  await reload(page)
+  await expect(page.getByRole('listitem').filter({ hasText: 'Тест: Байтерек' })).toContainText('3 раза')
 })
 
-test('сборка: манифест для установки доступен и заполнен', async ({ page }) => {
+test('манифест для установки доступен и заполнен', async ({ page }) => {
   await open(page)
   const href = await page.locator('link[rel="manifest"]').getAttribute('href')
   const res = await page.request.get(href!)
   expect(res.ok()).toBe(true)
   expect(await res.json()).toMatchObject({ lang: 'ru', start_url: '/', display: 'standalone' })
-})
-
-test('интерфейс без сети: создать задачу и увидеть её после перезагрузки', { tag: '@ожидает' }, async ({ page, context }) => {
-  pending('нет экрана создания (features/capture пуста)')
-  const { proposed } = await import('../../support/proposed-ui')
-  const ui = proposed(page)
-  await firstVisit(page)
-  await context.setOffline(true)
-  await ui.newTask.click()
-  await ui.title.fill('QA: без сети')
-  await ui.save.click()
-  await page.reload()
-  await expect(ui.task('QA: без сети')).toBeVisible()
-})
-
-test('карта без сети: понятное сообщение вместо пустых плиток', { tag: '@ожидает' }, async ({ page, context }) => {
-  pending('карты ещё нет; плитки по контракту §8 не кэшируются, поэтому нужно сообщение')
-  await firstVisit(page)
-  await context.setOffline(true)
-  await page.getByRole('link', { name: 'Карта' }).click()
-  await expect(page.getByRole('status')).toContainText(/нет (сети|связи|интернета)/i)
 })
