@@ -164,6 +164,8 @@ const shareValue = (s: Share) => {
       />
     </div>
 
+    <slot name="habits" :period="period" :today="today" />
+
     <div v-if="shares.length && stats.due.length + stats.done.length >= LIMITS.group" class="block">
       <div class="row">
         <h2>Баланс</h2>

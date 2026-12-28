@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bookmark, ChevronDown, Mic, Square, X } from '@lucide/vue'
+import { Bookmark, ChevronDown, Mic, Sprout, Square, X } from '@lucide/vue'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { periodStart } from '@/core/dates'
 import { useStore, type Undo } from '@/core/store'
@@ -9,6 +9,7 @@ import {
   AppButton, areaIcon, areaVars, AutoText, ChoiceRow, formatDuration, IconButton, ImportancePicker, toKey, useNow, useToast, weekdayShort,
   type CapturePrefill,
 } from '@/ui'
+import { ideaOps, readWishes } from '@/features/wishes/logic/wishes'
 import { addDays, splitDay, startOfWeek } from './day'
 import { tokenLabel, whenLabel } from './labels'
 import { parseTask, type ParsedTask, type TokenKind } from './parse'
@@ -123,6 +124,15 @@ async function add(stay: boolean) {
   const { ops } = entriesToOps([{ task: t, extra: extra() }], store, today.value)
   reset()
   await done(`${t.title}: ${whenLabel(t, today.value).toLowerCase()}${t.startTime && t.date ? `, ${t.startTime}` : ''}`, await store.commit(ops), stay)
+}
+/** Просто интересно, без даты и обязательств: в список «Хочу попробовать». */
+async function addIdea() {
+  const t = task.value
+  if (!t.title) return
+  const ops = ideaOps(t.title, readWishes(store.settings), store.areas, today.value, { note: t.notes, area_id: t.areaId })
+  reset()
+  emit('close')
+  toast.show(ops.length ? 'Записано в «Хочу попробовать»' : 'Такая идея уже записана', ops.length ? await store.commit(ops) : undefined)
 }
 async function done(label: string, undo: Undo, stay: boolean) {
   if (stay) {
@@ -260,6 +270,7 @@ watch(text, (v) => { if (v) lastAdded.value = null })
 
     <div class="end">
       <p class="hint keys">Enter добавит и оставит поле открытым</p>
+      <AppButton v-if="task.title && !prefill.parent_id" @click="addIdea"><template #icon><Sprout :size="18" /></template>В идеи</AppButton>
       <AppButton type="submit" kind="primary" :disabled="!task.title">Добавить</AppButton>
     </div>
   </form>

@@ -92,6 +92,15 @@ export function buildHabits(tasks: readonly Task[], settings: readonly Setting[]
   })
 }
 
+export interface HabitTotal { id: string; title: string; area_id: string | null; count: number; goal: number }
+/** Сколько дней привычка отмечена с start по end. Для итогов. */
+export function habitTotals(tasks: readonly Task[], settings: readonly Setting[], today: string, start: string, end: string): HabitTotal[] {
+  return buildHabits(tasks, settings, today).map((h) => {
+    const days = new Set(tasks.filter((t) => seriesOf(t) === h.series).map(doneDay).filter((d) => d && d >= start && d <= end))
+    return { id: h.task.id, title: h.task.title, area_id: h.task.area_id, count: days.size, goal: h.goal }
+  })
+}
+
 /** Повторяющиеся дела, которые ещё не привычки: их можно добавить одним касанием. */
 export function habitCandidates(tasks: readonly Task[], settings: readonly Setting[]): Task[] {
   const known = new Set(settings.filter((s) => s.key.startsWith(PREFIX)).map((s) => s.key.slice(PREFIX.length)))
