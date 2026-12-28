@@ -224,7 +224,7 @@ class MainActivity : ComponentActivity() {
     private val settingsActions = object : SettingsActions {
         override fun back() { screen = "" }
         override fun connect() = actions.connect()
-        override fun logout() { lifecycleScope.launch { app.sync.logout() } }
+        override fun logout() { lifecycleScope.launch { if (!app.sync.logout()) snackbar.showSnackbar("Нет связи с сайтом. Выйти можно, когда все правки отправлены") } }
         override fun sync() { lifecycleScope.launch { app.sync.sync() } }
         override fun save(s: PhoneSettings) {
             app.settings.set(s)

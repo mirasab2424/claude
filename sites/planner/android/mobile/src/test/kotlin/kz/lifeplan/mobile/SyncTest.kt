@@ -128,6 +128,20 @@ class SyncTest {
         assertEquals(0, store.pending())
     }
 
+    @Test fun `без связи не выходим, чтобы не потерять правки экранов сайта`() = runTest {
+        var forgotten = 0
+        engine.forgetSite = { forgotten++ }
+        signIn()
+        answer = { Reply(0, "") }
+        assertFalse(engine.logout())
+        assertTrue(session.info.value.signedIn)
+        assertEquals(0, forgotten)
+        answer = { Reply(200, """{"cursor":1,"changes":{},"rejected":[]}""") }
+        assertTrue(engine.logout())
+        assertFalse(session.info.value.signedIn)
+        assertEquals(1, forgotten)
+    }
+
     @Test fun `токен получает только свой сайт`() {
         assertTrue(GateTransport.sameSite("https://a.example", "https://a.example/gate"))
         assertFalse(GateTransport.sameSite("https://a.example", "https://a.example.evil.com/gate"))
