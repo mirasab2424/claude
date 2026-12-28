@@ -1,29 +1,9 @@
-/** Поля, которые нужны компонентам для показа. Полная модель — в CONTRACT.md. */
-export type Importance = 'must' | 'need' | 'want'
-export type Horizon = 'year' | 'month' | 'week' | 'day'
-export type TaskStatus = 'open' | 'done' | 'skipped'
-export type AreaColor = 'coral' | 'amber' | 'lime' | 'green' | 'teal' | 'blue' | 'violet' | 'pink'
+import type { Area, Task } from '@/core/types'
 
-export interface AreaView {
-  id: string
-  name: string
-  color: string
-  icon: string
-}
+export type { AreaColor, Horizon, Importance, Status as TaskStatus } from '@/core/types'
 
-export interface TaskView {
-  id: string
-  number: number | null
-  title: string
-  importance: Importance
-  area_id: string | null
-  horizon: Horizon
-  parent_id: string | null
-  date: string | null
-  start_time: string | null
-  duration_min: number | null
-  repeat_rule: string | null
-  status: TaskStatus
-  notes: string | null
-  place_id: string | null
-}
+/** Часть полей записи, которой хватает компонентам: можно показать и черновик, которого ещё нет в хранилище. */
+export type AreaView = Pick<Area, 'id' | 'name' | 'icon'> & { color: string }
+export type TaskView = Pick<Task,
+  'id' | 'number' | 'title' | 'importance' | 'area_id' | 'horizon' | 'parent_id' | 'date' | 'start_time' | 'duration_min' | 'repeat_rule' | 'status' | 'notes' | 'place_id'
+> & { is_test?: boolean }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, CalendarDays, MapPin, MessageSquareText, Repeat } from '@lucide/vue'
+import { ArrowRight, CalendarDays, FlaskConical, MapPin, MessageSquareText, Repeat } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import AreaTag from './AreaTag.vue'
 import IconButton from './IconButton.vue'
@@ -19,6 +19,8 @@ const props = defineProps<{
   place?: string | null
   /** Показать дату: для просроченных и смешанных списков. */
   showDate?: boolean
+  /** Время начала прошло, а задача открыта: время выделяется. */
+  late?: boolean
   /** Разрешить перенос на завтра. */
   canMove?: boolean
 }>()
@@ -74,10 +76,11 @@ const open = () => { if (!swiped) emit('open') }
           <span v-if="place"><MapPin :size="14" aria-hidden="true" />{{ place }}</span>
           <Repeat v-if="task.repeat_rule" :size="14" aria-label="Повторяется" />
           <MessageSquareText v-if="task.notes" :size="14" aria-label="Есть заметки" />
+          <FlaskConical v-if="task.is_test" :size="14" aria-label="Тестовая запись" />
         </span>
       </button>
       <IconButton v-if="canMove && task.status === 'open'" class="tomorrow" :label="moveLabel" @click="emit('move')"><ArrowRight :size="20" /></IconButton>
-      <span v-if="task.start_time" class="time num">{{ task.start_time.slice(0, 5) }}<small v-if="end">{{ end }}</small></span>
+      <span v-if="task.start_time" class="time num" :class="{ late }" :title="late ? 'Время прошло' : undefined">{{ task.start_time.slice(0, 5) }}<small v-if="end">{{ end }}</small></span>
       <slot name="after" />
     </div>
   </div>
@@ -98,6 +101,7 @@ const open = () => { if (!swiped) emit('open') }
 .done .title, .skipped .title { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 1px; }
 .time { display: grid; justify-items: end; font-size: 1.5rem; font-weight: 700; line-height: 1; }
 .time small { margin-top: 2px; font-size: 1rem; font-weight: 500; color: var(--ink-3); }
+.time.late { color: var(--accent); }
 .done .time, .skipped .time { color: var(--ink-3); }
 .tomorrow { display: none; color: var(--ink-2); }
 @media (hover: hover) {

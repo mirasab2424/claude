@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-export interface Toast { id: number; text: string; undo?: () => void }
+export interface Toast { id: number; text: string; undo?: () => unknown }
 
 const current = ref<Toast | null>(null)
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -15,7 +15,7 @@ export function useToast() {
   return {
     toast: current,
     dismiss,
-    show(text: string, undo?: () => void) {
+    show(text: string, undo?: () => unknown) {
       clearTimeout(timer)
       current.value = { id: ++seq, text, undo }
       timer = setTimeout(dismiss, undo ? 6000 : 3000)
@@ -23,7 +23,7 @@ export function useToast() {
     undo() {
       const action = current.value?.undo
       dismiss()
-      action?.()
+      void action?.()
     },
   }
 }

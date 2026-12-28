@@ -15,8 +15,9 @@
 ## Компоненты
 | Компонент | Зачем |
 |---|---|
-| `TaskRow` | строка задачи в любом списке: `task`, `today`, `area`, `place`, `showDate`, `canMove`; события `toggle`, `open`, `move` |
+| `TaskRow` | строка задачи в любом списке: `task`, `today`, `area`, `place`, `showDate`, `late`, `canMove`; события `toggle`, `open`, `move` |
 | `TaskCheck` | отметка выполнения; `static` — только знак |
+| `AutoText` | растущее текстовое поле; `single-line` шлёт `@enter` |
 | `AreaTag` | метка типа задачи |
 | `ChoiceRow` | выбор одного значения: чипы или `segmented` |
 | `ImportancePicker`, `RatingPicker` | важность; оценка 1–5 |
