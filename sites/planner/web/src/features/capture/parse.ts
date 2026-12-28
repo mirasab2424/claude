@@ -334,7 +334,7 @@ function findRepeats(line: Line): Found<RepeatValue>[] {
 
 // ---------- даты и периоды ----------
 
-interface DateValue { day: Day; horizon: Horizon; deadline: boolean; weak?: boolean; from?: boolean; keep?: boolean; weekday?: boolean }
+interface DateValue { day: Day; horizon: Horizon; deadline: boolean; weak?: boolean; from?: boolean; keep?: boolean; weekday?: boolean; bare?: boolean }
 
 const DEADLINE = 'до|к|ко|не\\s+позднее'
 const isDeadline = (p: string | undefined) => !!p && /^(до|ко?|не\s+позднее)$/.test(p)
@@ -361,17 +361,17 @@ function findDates(line: Line, today: Day): Found<DateValue>[] {
     isRealDay(+m[2]!, +m[3]!, +m[4]!) ? exact(makeDay(+m[2]!, +m[3]!, +m[4]!), m[1]) : null)
   add(`с\\s+(\\d{1,2})\\s+по\\s+\\d{1,2}\\s+(${MONTH})`, (m) => {
     const day = upcoming(+m[1]!, month(m[2]!))
-    return day && exact(day, undefined, { keep: true })
+    return day ? exact(day, undefined, { keep: true }) : null
   })
   add(`${PREP}(?<![.:/])(\\d{1,2})([./])(\\d{2})(?:\\3(\\d{4}|\\d{2}))?(?![.:/]\\d)`, (m) => {
     // 12/28/2026 из таблиц с американским видом даты
     const american = m[3] === '/' && +m[4]! > 12
     const day = american ? upcoming(+m[4]!, +m[2]!, m[5]) : upcoming(+m[2]!, +m[4]!, m[5])
-    return day && exact(day, m[1])
+    return day ? exact(day, m[1]) : null
   })
   add(`${PREP}(\\d{1,2})(?:\\s*-?\\s*(?:го|е|му))?\\s+(${MONTH})(?:\\s+(\\d{4})(?:\\s*(?:года?|г))?)?`, (m) => {
     const day = upcoming(+m[2]!, month(m[3]!), m[4])
-    return day && exact(day, m[1])
+    return day ? exact(day, m[1]) : null
   })
   add(`${PREP}(\\d{1,2})(?:(?:-?(?:го|му))?\\s+числ[аоу]|-?го)`, (m) => {
     const d = +m[2]!
@@ -436,9 +436,10 @@ function findDates(line: Line, today: Day): Found<DateValue>[] {
   // «на год» 28 декабря — это уже про следующий год: берём период, в котором ещё есть время.
   add('(?:на|за|в\\s+течение)\\s+(день|недел[юи]|месяца?|года?)', (m) => {
     const u = m[1]![0]
-    if (u === 'д') return period('day', today)
-    if (u === 'н') return period('week', startOfWeek(addDays(today, 1)))
-    return u === 'м' ? period('month', startOfMonth(addDays(today, 3))) : period('year', startOfYear(addMonths(today, 1)))
+    const bare = (horizon: Horizon, day: Day) => ({ ...period(horizon, day), bare: true })
+    if (u === 'д') return bare('day', today)
+    if (u === 'н') return bare('week', startOfWeek(addDays(today, 1)))
+    return u === 'м' ? bare('month', startOfMonth(addDays(today, 3))) : bare('year', startOfYear(addMonths(today, 1)))
   })
   return out
 }
@@ -575,7 +576,7 @@ export function parseTask(input: string, ctx: ParseContext): ParsedTask {
 
   // --- дата: «купить завтра билет на пятницу» — это завтра, а не пятница
   const ordered = [...dates].sort((a, b) =>
-    Number(!!a.value.weak) - Number(!!b.value.weak) || Number(a.value.horizon !== 'day') - Number(b.value.horizon !== 'day') || a.start - b.start)
+    Number(!!a.value.bare) - Number(!!b.value.bare) || Number(!!a.value.weak) - Number(!!b.value.weak) || Number(a.value.horizon !== 'day') - Number(b.value.horizon !== 'day') || a.start - b.start)
   let until: Found<DateValue> | undefined
   if (rule) until = ordered.find((d) => d.value.deadline)
   // «каждое воскресенье план на неделю»: период уже идёт и началом повтора быть не может
@@ -591,6 +592,8 @@ export function parseTask(input: string, ctx: ParseContext): ParsedTask {
         && weekday(d.value.day) === weekday(picked.value.day)) line.use('date', d)
     }
   }
+  // «на день | 05.01»: в таблице срок и дата стоят рядом, и дата точнее
+  if (pipe) for (const d of dates) if (d !== picked && d.value.bare) line.use('horizon', d)
   let date: Day | null = picked?.value.day ?? null
   let horizon: Horizon = picked?.value.horizon ?? 'day'
   let deadline = !!picked?.value.deadline
@@ -613,10 +616,10 @@ export function parseTask(input: string, ctx: ParseContext): ParsedTask {
     deadline ||= !!t.deadline
     if (t.day) date = t.day
     // «в 8», когда утро уже прошло, — это сегодня вечером
-    else if (t.loose && !rule && (!date || date === today) && start <= nowMin && start + 720 > nowMin && start < 720) start += 720
+    else if (t.loose && !rule && (date ?? defaults.date ?? today) === today && start <= nowMin && start + 720 > nowMin && start < 720) start += 720
   } else if (part) {
     start = PARTS[part]!.at
-    if (!rule && (!date || date === today) && nowMin >= start && nowMin < PARTS[part]!.end) {
+    if (!rule && (date ?? defaults.date ?? today) === today && nowMin >= start && nowMin < PARTS[part]!.end) {
       start = Math.min(Math.ceil((nowMin + 1) / 30) * 30, 1439)
     }
   }
