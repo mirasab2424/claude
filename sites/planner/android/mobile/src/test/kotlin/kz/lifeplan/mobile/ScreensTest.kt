@@ -82,6 +82,7 @@ class ScreensTest {
         override fun allowBackground() = Unit
         override fun addWidget() = Unit
         override fun addTile() = Unit
+        override fun showInCalendar(on: Boolean) = Unit
     }
 
     private fun data(): Snapshot {
@@ -150,7 +151,7 @@ class ScreensTest {
 
     @Test fun quickAddList() = show("quick-add-list") { Quick(data(), "- молоко\n- хлеб\n- сыр") }
 
-    @Test @Config(qualifiers = "w384dp-h1100dp-420dpi") fun settings() = show("settings") { SettingsScreen(Session.Info(true, "Проверка", "https://example.com"), signedIn, PhoneSettings(), false, true, act) }
+    @Test @Config(qualifiers = "w384dp-h1300dp-420dpi") fun settings() = show("settings") { SettingsScreen(Session.Info(true, "Проверка", "https://example.com"), signedIn, PhoneSettings(), false, true, act) }
     @Test fun connect() = show("connect") { ConnectScreen("https://example.com", false, "Код не подошёл или устарел, получите новый на сайте", {}, {}, {}, {}, { _, _ -> }) }
 
     @Test fun `отметка с экрана`() {

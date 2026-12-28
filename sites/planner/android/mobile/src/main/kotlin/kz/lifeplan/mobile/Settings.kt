@@ -12,6 +12,8 @@ data class PhoneSettings(
     val evening: LocalTime? = LocalTime.of(21, 0),
     /** Напоминание для новой задачи со временем; null — не ставить. */
     val remindMin: Int? = 10,
+    /** Показывать задачи в календаре телефона. */
+    val calendar: Boolean = false,
 )
 
 class SettingsStore(context: Context) {
@@ -26,6 +28,7 @@ class SettingsStore(context: Context) {
         return PhoneSettings(
             time("morning", d.morning), time("evening", d.evening),
             if (prefs.contains("remind")) prefs.getInt("remind", 10).takeIf { it >= 0 } else d.remindMin,
+            prefs.getBoolean("calendar", d.calendar),
         )
     }
 
@@ -34,6 +37,7 @@ class SettingsStore(context: Context) {
             putString("morning", s.morning?.toString().orEmpty())
             putString("evening", s.evening?.toString().orEmpty())
             putInt("remind", s.remindMin ?: -1)
+            putBoolean("calendar", s.calendar)
         }
         _state.value = s
     }

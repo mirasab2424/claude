@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -56,6 +58,7 @@ interface SettingsActions {
     fun allowBackground()
     fun addWidget()
     fun addTile()
+    fun showInCalendar(on: Boolean)
 }
 
 @Composable
@@ -96,6 +99,15 @@ fun SettingsScreen(info: Session.Info, sync: SyncState, s: PhoneSettings, notifi
                 }
             }
             androidx.compose.foundation.layout.Spacer(Modifier.heightIn(min = 14.dp))
+        }
+        Group("Календарь телефона") {
+            Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
+                    Text("Показывать задачи", style = Type.strong, color = p.ink)
+                    Text("В Samsung или Google Календаре. Менять их нужно здесь", style = Type.small, color = p.ink2)
+                }
+                Switch(s.calendar, act::showInCalendar, Modifier.semantics { contentDescription = "Показывать задачи в календаре телефона" })
+            }
         }
         Group("Записывать быстрее") {
             Line("Виджет на главный экран", "Дела на сегодня: отметить и добавить, не открывая приложение")
