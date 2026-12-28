@@ -1,0 +1,35 @@
+{
+  "comment": "Выдуманные тестовые данные. day — смещение от сегодняшнего дня; period_shift — от текущего периода. Места — общеизвестные точки Астаны.",
+  "places": [
+    {"key": "park", "name": "Тест: Центральный парк", "lat": 51.1562, "lng": 71.4197, "area": "sport", "note": "Пробежки"},
+    {"key": "library", "name": "Тест: Национальная библиотека", "lat": 51.1199, "lng": 71.4300, "area": "knowledge", "note": ""},
+    {"key": "baiterek", "name": "Тест: Байтерек", "lat": 51.1283, "lng": 71.4305, "area": "rest", "note": "Встречи и прогулки"}
+  ],
+  "tasks": [
+    {"key": "y1", "title": "Тест: пробежать полумарафон", "importance": "must", "area": "sport", "horizon": "year", "period_shift": 0, "notes": "Готовиться постепенно, без рывков"},
+    {"key": "y2", "title": "Тест: свободно говорить по-английски", "importance": "need", "area": "knowledge", "horizon": "year", "period_shift": 0},
+    {"key": "m1", "title": "Тест: набегать 60 км за месяц", "importance": "must", "area": "sport", "horizon": "month", "period_shift": 0, "parent": "y1"},
+    {"key": "m2", "title": "Тест: дочитать одну книгу на английском", "importance": "need", "area": "knowledge", "horizon": "month", "period_shift": 0, "parent": "y2"},
+    {"key": "w1", "title": "Тест: три тренировки за неделю", "importance": "must", "area": "sport", "horizon": "week", "period_shift": 0, "parent": "m1"},
+    {"key": "w2", "title": "Тест: собрать маленький проект на Vue", "importance": "want", "area": "skill", "horizon": "week", "period_shift": 0},
+    {"key": "d1", "title": "Тест: пробежка 5 км", "importance": "must", "area": "sport", "day": 0, "start_time": "07:30", "duration_min": 40, "parent": "w1", "place": "park", "remind_min": 15, "notes": "Разминка 5 минут\nТемп спокойный"},
+    {"key": "d2", "title": "Тест: 20 новых слов", "importance": "need", "area": "knowledge", "day": 0, "duration_min": 20, "parent": "m2", "repeat_rule": "FREQ=DAILY"},
+    {"key": "d3", "title": "Тест: разобрать урок по Vue", "importance": "want", "area": "skill", "day": 0, "start_time": "19:30", "duration_min": 60, "parent": "w2"},
+    {"key": "d4", "title": "Тест: позвонить родным", "importance": "need", "area": "people", "day": 0, "start_time": "20:45", "duration_min": 15},
+    {"key": "d5", "title": "Тест: силовая тренировка", "importance": "must", "area": "sport", "day": 1, "start_time": "18:30", "duration_min": 60, "parent": "w1", "repeat_rule": "FREQ=WEEKLY;BYDAY=TU,TH"},
+    {"key": "d6", "title": "Тест: прочитать две главы", "importance": "need", "area": "knowledge", "day": 2, "duration_min": 45, "parent": "m2", "place": "library"},
+    {"key": "d7", "title": "Тест: прогулка с друзьями", "importance": "want", "area": "rest", "day": 4, "start_time": "16:00", "duration_min": 120, "place": "baiterek"},
+    {"key": "i1", "title": "Тест: попробовать скалодром", "importance": "want", "area": "sport"},
+    {"key": "i2", "title": "Тест: выбрать подарок", "importance": "need", "area": "people"},
+    {"key": "p1", "title": "Тест: пробежка 4 км", "importance": "must", "area": "sport", "day": -1, "start_time": "07:30", "duration_min": 35, "place": "park", "status": "done", "spent_min": 38, "comment": "Бежалось легко, утром лучше, чем вечером", "rating": 5},
+    {"key": "p2", "title": "Тест: 20 новых слов", "importance": "need", "area": "knowledge", "day": -1, "duration_min": 20, "status": "done", "spent_min": 25, "comment": "К вечеру половина забылась, нужны карточки", "rating": 3},
+    {"key": "p3", "title": "Тест: силовая тренировка", "importance": "must", "area": "sport", "day": -3, "start_time": "18:30", "duration_min": 60, "status": "skipped"},
+    {"key": "p4", "title": "Тест: занятие в библиотеке", "importance": "need", "area": "knowledge", "day": -4, "duration_min": 90, "place": "library", "status": "done", "spent_min": 110, "rating": 4},
+    {"key": "p5", "title": "Тест: разобрать заметки", "importance": "want", "area": "skill", "day": -2, "duration_min": 30, "moved_count": 2},
+    {"key": "p6", "title": "Тест: длинная прогулка", "importance": "want", "area": "rest", "day": -8, "duration_min": 90, "place": "baiterek", "status": "done", "spent_min": 95, "rating": 5},
+    {"key": "p7", "title": "Тест: пробежка 3 км", "importance": "must", "area": "sport", "day": -9, "start_time": "07:30", "duration_min": 30, "place": "park", "status": "done", "spent_min": 29}
+  ],
+  "visits": [
+    {"key": "v1", "place": "baiterek", "day": -12, "note": "Прогулка без дела"}
+  ]
+}
