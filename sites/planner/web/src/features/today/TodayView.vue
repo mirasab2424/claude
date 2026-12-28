@@ -7,6 +7,7 @@ import { useDayHours } from '@/features/calendar/dayHours'
 import { TestStrip, useStart } from '@/features/start'
 import { useFocus } from '@/features/focus/useFocus'
 import { useSearch } from '@/features/search/useSearch'
+import { PlanButton } from '@/features/plan'
 import RateStrip from '@/features/task/RateStrip.vue'
 import {
   addDays, AppButton, areaVars, DayArc, EmptyState, formatDuration, fromKey, HORIZONS, IconButton, monthGenitive, plural, relativeDay,
@@ -128,6 +129,7 @@ async function move(tasks: TaskView[], to: string) {
     <div class="cols">
       <div class="list">
         <TestStrip />
+        <PlanButton :date="day" />
         <section v-for="s in sections" :key="s.key" :class="s.key">
           <div class="head">
             <h2>{{ s.title }}</h2>
