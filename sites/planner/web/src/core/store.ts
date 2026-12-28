@@ -57,7 +57,7 @@ async function commit(ops: Op[]): Promise<Undo> {
     } else {
       next = {
         deleted_at: null, is_test: false, ...defaultsOf(op.table), ...patch,
-        id: op.id, created_at: at, updated_at: at,
+        id: op.id, created_at: (patch.created_at as string | undefined) ?? at, updated_at: at,
       } as unknown as AnyRecord
       undo.unshift({ table: op.table, id: op.id, patch: { deleted_at: at } } as Op)
     }
@@ -208,6 +208,9 @@ const actions = {
     commit([{ table: 'settings', id: uuidv5(`setting:${key}`), patch: { key, value, deleted_at: null } }]),
 }
 
+/** Все записи таблицы, в том числе удалённые: для полной копии и восстановления. */
+export const allRecords = (table: TableName): AnyRecord[] => [...mapOf(table).values()]
+
 export const allTestRecords = () =>
   TABLES.flatMap((table) => [...mapOf(table).values()].filter((r) => r.is_test && !r.deleted_at).map((r) => ({ table, id: r.id })))
 
@@ -240,6 +243,7 @@ const store = reactive({
   visits: live('visits'),
   reviews: live('reviews'),
   templates: live('templates'),
+  settings: live('settings'),
   runningTimer: computed(() => [...maps.time_logs.values()].find((l) => l.duration_sec === null && !l.deleted_at) ?? null),
   hasTestData: computed(() => allTestRecords().length > 0),
   ...getters,

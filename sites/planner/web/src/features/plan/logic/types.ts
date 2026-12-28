@@ -1,0 +1,81 @@
+import type { Task, TimeLog } from '@/core/types'
+import type { DaySettings, Moment } from '@/features/calendar/logic/freeTime'
+import type { Occurrences } from '@/features/calendar/logic/repeats'
+import type { ClockTime, IsoDate } from '@/features/calendar/logic/types'
+import type { EstimateSource } from './estimate'
+
+export type Scope = 'day' | 'week'
+
+export interface PlanInput {
+  scope: Scope
+  /** Для недели — любой её день. */
+  date: IsoDate
+  tasks: Task[]
+  logs: TimeLog[]
+  settings: DaySettings
+  now: Moment
+  occurrences: Occurrences
+  /** Время, которое поставил сам планировщик: ключ — autoKey(task). Такое время можно двигать, назначенное человеком — нет. */
+  auto?: Record<string, ClockTime>
+  /** Идущий таймер: задача уже делается. */
+  running?: { taskId: string; elapsedMin: number } | null
+  /** «Не сегодня»: не предлагать. */
+  dropped?: ReadonlySet<string>
+  /** «Оставить как есть»: не трогать и не советовать перенос. */
+  kept?: ReadonlySet<string>
+  /** Выбранное человеком при замене: ключ кандидата → куда поставить. */
+  pinned?: ReadonlyMap<string, { date: IsoDate; start: ClockTime | null }>
+}
+
+/** late — время прошло; own — задача этого дня; idea — без даты; goal — новый шаг к цели. */
+export type Kind = 'late' | 'clash' | 'own' | 'moved' | 'overdue' | 'week' | 'idea' | 'goal'
+
+export interface Candidate {
+  /** id задачи; у нового шага — `id цели#номер`. */
+  key: string
+  task: Task
+  kind: Kind
+  /** Новая запись внутри цели, а не перенос самой задачи. */
+  step: boolean
+  duration: number
+  source: EstimateSource
+  score: number
+  preferred: number | null
+  reason: string
+}
+
+export interface PlanItem extends Candidate {
+  date: IsoDate
+  start: ClockTime | null
+}
+
+export type GiveUpAction =
+  | { kind: 'move'; date: IsoDate; horizon: 'day' | 'week' }
+  /** Повтор: этот раз пропустить, следующий придёт по правилу. */
+  | { kind: 'skip' }
+  /** Откладывали много раз: отметить, что не будем делать. */
+  | { kind: 'cancel' }
+  /** Готового ответа нет, решает человек. */
+  | { kind: 'none' }
+
+export interface GiveUp {
+  key: string
+  task: Task
+  duration: number
+  reason: string
+  action: GiveUpAction
+  /** Убрал сам человек, а не расчёт. */
+  byHand: boolean
+}
+
+export interface DayRoom { date: IsoDate; free: number; planned: number }
+
+export interface Plan {
+  days: DayRoom[]
+  items: PlanItem[]
+  giveUp: GiveUp[]
+  /** Уже стоит на своём месте и не меняется. */
+  standing: { task: Task; start: ClockTime | null; duration: number }[]
+  /** Кандидаты, которым сейчас нет места: из них берём замену. */
+  spare: Candidate[]
+}

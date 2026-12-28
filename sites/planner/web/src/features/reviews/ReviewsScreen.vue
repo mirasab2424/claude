@@ -134,7 +134,7 @@ const shareValue = (s: Share) => {
       <p class="muted">{{ details }}</p>
       <p v-if="timeLine" class="muted">{{ timeLine }}</p>
     </div>
-    <EmptyState v-else title="Здесь пока пусто" text="Итоги появятся сами, когда в этом периоде будут дела." />
+    <EmptyState v-else title="Здесь пока пусто" text="Итоги считаются сами. Отметьте на «Сегодня» первое сделанное дело, и здесь появятся цифры." />
 
     <div v-if="found.length" class="block">
       <h2>Выводы</h2>

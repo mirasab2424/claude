@@ -306,10 +306,11 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
       <template v-else-if="panel.kind === 'choose'">
         <header>
           <IconButton :label="t.back" @click="panel = { kind: 'list' }"><ArrowLeft :size="22" /></IconButton>
-          <h2>{{ panel.reason ? t.chooseManual : t.chooseNear }}</h2>
+          <h2>{{ panel.reason ? (panel.places.length ? t.chooseManual : t.showOnMap) : t.chooseNear }}</h2>
         </header>
         <div class="body">
           <p v-if="panel.reason" class="muted" role="status">{{ t.geo[panel.reason] }}</p>
+          <p v-if="!panel.at" class="muted">{{ t.centerHint }}</p>
           <ul>
             <li v-for="p in panel.places" :key="p.id">
               <button type="button" class="row" @click="mark(p, today)">
