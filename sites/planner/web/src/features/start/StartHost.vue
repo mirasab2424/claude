@@ -25,8 +25,9 @@ function close(skipped: boolean) {
 }
 
 const touch = matchMedia('(pointer: coarse)').matches
+// Внизу одно сообщение за раз: плашка таймера и отмена важнее подсказки.
 const hint = computed(() =>
-  open.value || toast.value || !ready.value || !finished.value || capture.open || route.query.task || route.query.focus
+  open.value || toast.value || store.runningTimer || !ready.value || !finished.value || capture.open || route.query.task || route.query.focus
     ? null
     : pickHint(route.name, store, toKey(now.value), (name) => store.setting(hintKey(name), false)))
 const seen = (name: string) => void store.setSetting(hintKey(name), true)
