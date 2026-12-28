@@ -1,4 +1,6 @@
+import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { addDays, localDay, periodEnd, periodStart, today, weekday } from '@/core/dates'
 import { uuidv5 } from '@/core/uuid'
 import { open } from './device'
@@ -30,8 +32,16 @@ it('C-12 после синхронизации с другим устройст�
   const t = await d.store.createTask({ title: 'а' })
   await d.store.startTimer(t.id)
   const mine = d.store.runningTimer!
-  await d.core.applyRemote({ time_logs: [{ ...mine, id: 'aaaaaaaa-0000-4000-8000-000000000001', started_at: new Date(Date.now() - 60000).toISOString(), source: 'phone' }] })
-  expect(d.store.timeLogs.filter((l) => l.duration_sec === null)).toHaveLength(1)
+  const early = 'aaaaaaaa-0000-4000-8000-000000000001'
+  await d.core.applyRemote({ time_logs: [{ ...mine, id: early, started_at: new Date(Date.parse(mine.started_at) - 60000).toISOString(), source: 'phone' }] })
+  // Лишний таймер закрывает модуль фокуса: он стоит в каркасе на всех экранах.
+  const { default: FocusHost } = await import('@/features/focus')
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { render: () => null } }] })
+  await router.push('/')
+  const page = mount(FocusHost, { global: { plugins: [router] } })
+  await vi.waitFor(() => expect(d.store.timeLogs.filter((l) => l.duration_sec === null).map((l) => l.id)).toEqual([mine.id]), 5000)
+  expect(d.store.get('time_logs', early)!.duration_sec).toBe(60)
+  page.unmount()
 })
 
 it('C-13 отмена отметки не удаляет следующую запись, если её уже выполнили', async () => {

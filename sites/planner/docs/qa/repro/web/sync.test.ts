@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { answer, json, newDisk, open, wait } from './device'
+import { answer, fakeServer, json, newDisk, open, wait } from './device'
 
 beforeEach(() => vi.unstubAllGlobals())
 afterEach(() => {
@@ -15,7 +15,7 @@ it('C-01 правка в любой момент обычной синхрони
     const t = await d.store.createTask({ title: 'старое' })
     let edit: Promise<unknown> | undefined
     let first = true
-    vi.stubGlobal('fetch', async () => {
+    fakeServer(async () => {
       if (!first) return answer()
       first = false
       void (async () => {
@@ -80,7 +80,7 @@ it('C-02 после отказа исправленная запись уход�
   const d = await open()
   const t = await d.store.createTask({ title: 'я'.repeat(301), date: '2027-01-05', notes: 'важное' })
   const sent: any[] = []
-  vi.stubGlobal('fetch', async (_: string, init: RequestInit) => {
+  fakeServer(async (_: string, init: RequestInit) => {
     sent.push(JSON.parse(init.body as string))
     return answer(sent.length === 1 ? { rejected: [{ table: 'tasks', id: t.id, code: 'invalid', message: 'Поле title: недопустимое значение' }] } : {})
   })
@@ -93,7 +93,7 @@ it('C-02 после отказа исправленная запись уход�
 it('C-02 отказ виден и после перезагрузки страницы', async () => {
   const d = await open()
   const t = await d.store.createTask({ title: 'я'.repeat(301) })
-  vi.stubGlobal('fetch', async () => answer({ rejected: [{ table: 'tasks', id: t.id, code: 'invalid', message: '' }] }))
+  fakeServer(async () => answer({ rejected: [{ table: 'tasks', id: t.id, code: 'invalid', message: '' }] }))
   await d.sync.syncNow()
   expect(d.sync.syncState.rejected).toHaveLength(1)
   const again = await open(d.disk)
@@ -104,20 +104,27 @@ it('C-10 ответ missing на одну и ту же запись не выз�
   const d = await open()
   const p = await d.store.create('places', { name: 'без координат' })
   let calls = 0
-  vi.stubGlobal('fetch', async () => {
+  fakeServer(async () => {
     calls++
     return answer({ rejected: [{ table: 'places', id: p.id, code: 'missing', message: 'Новой записи не хватает поля lat' }] })
   })
   await d.sync.syncNow()
+  expect(calls).toBeGreaterThan(0)
   expect(calls).toBeLessThanOrEqual(3)
 })
 
-it('C-08 сбой записи в IndexedDB не оставляет на экране несохранённую правку', async () => {
+it('C-08 сбой записи в IndexedDB: правка остаётся на экране, о сбое сообщают, запись повторяется', async () => {
   const d = await open()
   const t = await d.store.createTask({ title: 'старое' })
-  vi.spyOn(d.db.records, 'put').mockRejectedValue(new DOMException('нет места', 'QuotaExceededError'))
-  await expect(d.store.updateTask(t.id, { title: 'новое' })).rejects.toThrow()
-  expect(d.store.get('tasks', t.id)!.title).toBe('старое')
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const full = vi.spyOn(d.db.records, 'bulkPut').mockRejectedValue(new DOMException('нет места', 'QuotaExceededError'))
+  const saving = d.store.updateTask(t.id, { title: 'новое' })
+  await vi.waitFor(() => expect(d.core.saveState.failed).toBe(true))
+  expect(d.core.hasUnsaved()).toBe(true)
+  full.mockRestore()
+  await saving
+  expect(d.core.saveState.failed).toBe(false)
+  expect((await open(d.disk)).store.get('tasks', t.id)!.title).toBe('новое')
 })
 
 it('C-06 отозванный вход: по ссылке «Войти заново» можно войти, очередь цела и уходит', async () => {
@@ -125,7 +132,7 @@ it('C-06 отозванный вход: по ссылке «Войти зано�
   const user = { id: 'u', login: 'demo-user', name: 'Тест' }
   await d.setMeta('user', user)
   let revoked = true
-  vi.stubGlobal('fetch', async (url: string) => {
+  fakeServer(async (url: string) => {
     if (url.endsWith('/auth/login')) return (revoked = false), json({ user })
     return revoked ? json({ error: { code: 'auth', message: 'Войдите заново' } }, 401) : answer()
   })
@@ -146,7 +153,7 @@ it('C-07 выход с неотправленными правками не ст
   const d = await open()
   await d.store.createTask({ title: 'не отправлено' })
   const paths: string[] = []
-  vi.stubGlobal('fetch', async (url: string) => {
+  fakeServer(async (url: string) => {
     paths.push(url)
     return url.endsWith('/sync') ? answer() : json({ ok: true })
   })
@@ -163,7 +170,7 @@ it('C-07 ответ, пришедший во вторую вкладку пос�
   const t = { ...(await open().then((x) => x.store.createTask({ title: 'а' }))), number: 1 }
   let release: ((r: Response) => void) | undefined
   let hold = false
-  vi.stubGlobal('fetch', (url: string) => {
+  fakeServer((url: string) => {
     if (url.endsWith('/sync')) return hold ? new Promise((r) => (release = r)) : Promise.resolve(answer({ cursor: 5 }))
     // Пока сервер отвечает на выход, вторая вкладка начинает плановую синхронизацию.
     hold = true
@@ -181,7 +188,7 @@ it('C-07 ответ, пришедший во вторую вкладку пос�
 it('C-18 зависший запрос не останавливает синхронизацию навсегда', async () => {
   const d = await open()
   let signal: unknown
-  vi.stubGlobal('fetch', async (_: string, init: RequestInit) => {
+  fakeServer(async (_: string, init: RequestInit) => {
     signal = init.signal
     return answer()
   })
@@ -201,10 +208,11 @@ it('C-19 одна отправка не превышает 2000 строк, да
     await d.store.commit(tasks.map((id) => ({ table: 'tasks', id, patch }) as never))
   }
   const sizes: number[] = []
-  vi.stubGlobal('fetch', async (_: string, init: RequestInit) => {
-    sizes.push(JSON.parse(init.body as string).changes.tasks.length)
+  fakeServer(async (_: string, init: RequestInit) => {
+    sizes.push(JSON.parse(init.body as string).changes.tasks?.length ?? 0)
     return answer()
   })
   await d.sync.syncNow()
+  expect(sizes.reduce((a, b) => a + b, 0)).toBe(2200)
   expect(Math.max(...sizes)).toBeLessThanOrEqual(2000)
 })

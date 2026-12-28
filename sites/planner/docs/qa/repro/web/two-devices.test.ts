@@ -87,7 +87,9 @@ describe.skipIf(!base)('два устройства', () => {
   it('C-02 правка записи, которой на сервере нет, не обнуляет её поля', async () => {
     const a = await open()
     const t = await a.store.createTask({ title: 'а', date: '2027-01-05', notes: 'важное' })
-    await a.db.dirty.clear() // сервер восстановили из копии, сделанной до этой задачи
+    // Сервер восстановили из копии, сделанной до этой задачи, а другое устройство уже успело прислать своё:
+    // номер ревизии обогнал здешний cursor, и отправка всех записей не включается.
+    await a.db.dirty.clear()
     await a.store.updateTask(t.id, { title: 'б' })
     await sync(a)
     expect(a.store.get('tasks', t.id)).toMatchObject({ title: 'б', date: '2027-01-05', notes: 'важное' })
@@ -140,5 +142,26 @@ describe.skipIf(!base)('два устройства', () => {
     vi.useRealTimers()
     await sync(a)
     expect(a.store.reviews.find((r) => r.period_start === period.start)).toMatchObject({ rating: 4, note: 'хороший день' })
+  })
+
+  it('C-29 идея: заметка с одного устройства и выбранный день с другого сохраняются обе', async () => {
+    const { newWish, planOps, readWishes, wishOp } = await import('@/features/wishes/logic/wishes')
+    const a = await open()
+    const b = await open()
+    const wish = newWish('Сёрфинг', null, today())
+    const mine = (d: Device) => readWishes(d.store.settings).find((w) => w.key === wish.key)!
+    await a.store.commit([wishOp(wish)])
+    await sync(a)
+    await sync(b)
+    // Б без сети ставит первый шаг в календарь, А чуть позже дописывает заметку.
+    const step = { title: 'Сёрфинг', date: today(), start_time: null, duration_min: 60 }
+    await b.store.commit(planOps(mine(b), step, [], (id) => b.store.get('tasks', id)))
+    await new Promise((r) => setTimeout(r, 20))
+    await a.store.commit([wishOp(mine(a), { note: 'спросить про школу' })])
+    await sync(b)
+    await sync(a)
+    await sync(b)
+    expect(mine(a).note).toBe('спросить про школу')
+    expect(mine(a).task_id).not.toBeNull()
   })
 })

@@ -9,7 +9,8 @@ const lib = (p: string) => at(`../../../web/node_modules/${p}`)
 
 export default {
   root: at('../../../web'),
-  plugins: [vue()],
+  // Без transformAssetUrls картинка /icon.svg на Windows превращается в неверный путь file:///icon.svg.
+  plugins: [vue({ template: { transformAssetUrls: false } })],
   resolve: {
     alias: [
       { find: '@contract', replacement: at('../../../contract') },

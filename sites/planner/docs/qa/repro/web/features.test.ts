@@ -32,6 +32,28 @@ it('C-09 длинное название с эмодзи на границе н�
   expect(title.isWellFormed()).toBe(true)
 })
 
+it('C-09 загрузка из календаря не разрезает эмодзи в длинном описании', async () => {
+  const { readIcs } = await import('@/features/exchange/fromIcs')
+  const text = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:qa-1', 'DTSTART;VALUE=DATE:20270107', 'SUMMARY:Тест', `DESCRIPTION:${'а'.repeat(18_999)}🎉 конец`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+  const notes = readIcs(text, '2027-01-06', 'UTC').items[0]!.notes as string & { isWellFormed(): boolean }
+  expect(notes.isWellFormed()).toBe(true)
+})
+
+it('C-08 пока правка не сохраняется на устройстве, экран об этом говорит', async () => {
+  const d = await open()
+  const { default: AppShell } = await import('@/shell/AppShell.vue')
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:x(.*)*', component: { render: () => null } }] })
+  await router.push('/')
+  const page = mount(AppShell, { global: { plugins: [router] }, attachTo: document.body })
+  await flushPromises()
+  const before = document.body.textContent
+  d.core.saveState.failed = true
+  await flushPromises()
+  const after = document.body.textContent
+  page.unmount()
+  expect(after).not.toBe(before)
+})
+
 it('C-25 перенос на день позже не сбивает шаг «раз в две недели»', async () => {
   at(2027, 1, 10, 9) // воскресенье
   const d = await open()

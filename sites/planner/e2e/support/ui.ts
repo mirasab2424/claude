@@ -7,7 +7,8 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 export const ui = (page: Page) => {
   const capture = page.getByRole('dialog', { name: 'Новая задача' })
   const card = page.getByRole('dialog', { name: 'Задача', exact: true })
-  const toast = page.getByRole('status')
+  // Внутри открытой панели есть своя копия сообщения; общая — последняя.
+  const toast = page.locator('.toast').last()
   return {
     // Быстрый ввод
     newTask: page.getByRole('button', { name: 'Новая задача' }),

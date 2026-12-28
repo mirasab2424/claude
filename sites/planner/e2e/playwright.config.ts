@@ -32,7 +32,7 @@ const projects: PlaywrightTestConfig<Options>['projects'] = [
 export default defineConfig<Options>({
   testDir: './tests',
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 4,
+  workers: process.env.CI ? 2 : 5,
   timeout: 20_000,
   expect: { timeout: 5_000 },
   // Повторов нет намеренно: неустойчивый тест должен быть виден.
@@ -46,8 +46,11 @@ export default defineConfig<Options>({
     launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost'] },
     locale: 'ru-RU',
     timezoneId: 'Asia/Almaty',
+    // Продукт поддерживает эту настройку системы; без анимаций набор быстрее и устойчивее.
+    contextOptions: { reducedMotion: 'reduce' },
     actionTimeout: 5_000,
-    trace: 'retain-on-failure',
+    // Запись хода заметно замедляет набор; для разбора падения: npx playwright test --trace on.
+    trace: 'off',
     screenshot: 'only-on-failure',
   },
   projects,

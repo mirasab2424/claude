@@ -17,8 +17,8 @@ const create = (page: Page, draft: object = {}) =>
 
 test('две вкладки, открытые первый раз одновременно, не удваивают данные', async ({ page, context }) => {
   const second = await context.newPage()
-  await Promise.all([open(page), open(second)])
-  for (const p of [page, second]) await expect(ui(p).row('Тест: пробежка 5 км')).toHaveCount(1)
+  await Promise.all([page.goto('/'), second.goto('/')])
+  for (const p of [page, second]) await expect(p.getByText('Сделано 0 из 4')).toBeVisible()
   expect((await readDb(page, 'records')).filter((r) => r.table === 'tasks')).toHaveLength(N)
 })
 

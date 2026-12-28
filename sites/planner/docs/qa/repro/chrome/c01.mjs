@@ -33,7 +33,7 @@ async function open(id) {
   })
   await page.goto(`${site}/login`)
   await page.getByLabel('Логин').fill(form.login)
-  await page.getByLabel('Пароль').fill(form.password)
+  await page.locator('[autocomplete=current-password]').fill(form.password)
   await page.getByRole('button', { name: 'Войти' }).click()
   await page.waitForURL(`${site}/`)
   await page.goto(`${site}/?task=${id}`)

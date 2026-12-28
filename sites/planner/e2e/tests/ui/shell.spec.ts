@@ -35,7 +35,9 @@ test('экраны показывают тестовые данные', async ({
   await open(page, '/map')
   await expect(page.getByText('3 места, 5 посещений')).toBeVisible()
   await open(page, '/reviews')
-  await expect(page.getByText('2 из 2')).toBeVisible()
+  // По умолчанию «Итоги» показывают вчерашний день.
+  const done = testData.tasks.filter((t) => 'day' in t && t.day === -1 && t.status === 'done').length
+  await expect(page.getByText(`${done} из ${done}`, { exact: true })).toBeVisible()
   await open(page, '/settings')
   await expect(page.getByRole('button', { name: 'Стереть тестовые данные' })).toBeVisible()
 })
@@ -78,7 +80,7 @@ test('ссылка на несуществующую задачу объясня
 
 test('нет прокрутки вбок ни на одном экране', { tag: '@все-темы' }, async ({ page, isMobile }) => {
   const { width: full, height } = page.viewportSize()!
-  const paths = ['/', '/calendar?view=day', '/calendar?view=week', '/calendar?view=month', '/calendar?view=year', '/map', '/reviews', '/settings']
+  const paths = ['/', '/calendar?view=day', '/calendar?view=week', '/calendar?view=month', '/calendar?view=year', '/map', '/reviews', '/wishes', '/settings', '/help']
   for (const path of paths) {
     await open(page, path)
     for (const width of isMobile ? [full, 360, 320] : [full]) {

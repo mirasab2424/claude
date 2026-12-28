@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test'
+import { test as base, expect, type BrowserContext, type Page } from '@playwright/test'
 
 /** Числа из contract/test-data.json и default-areas.json. */
 export { default as testData } from '../../contract/test-data.json' with { type: 'json' }
@@ -84,14 +84,30 @@ export async function settled(page: Page) {
   })
 }
 
+const sections = (page: Page) => page.getByRole('navigation', { name: 'Разделы' })
+const acquainted = new WeakSet<BrowserContext>()
+
+/**
+ * Открывает экран. Первый заход в чистый браузер всегда на «Сегодня»: там продукт предлагает знакомство,
+ * и мы закрываем его крестиком, как человек, которому оно не нужно. Само знакомство — tests/ui/start.spec.ts.
+ */
 export async function open(page: Page, path = '/') {
   await settled(page)
+  if (!acquainted.has(page.context())) {
+    await page.goto('/')
+    const start = page.getByRole('dialog', { name: 'Настройка перед началом' })
+    await start.getByRole('button', { name: 'Закрыть' }).click()
+    await expect(start).toBeHidden()
+    acquainted.add(page.context())
+    if (path === '/') return
+    await settled(page)
+  }
   await page.goto(path)
-  await expect(page.getByRole('navigation', { name: 'Разделы' })).toBeVisible()
+  await expect(sections(page)).toBeVisible()
 }
 
 export async function reload(page: Page) {
   await settled(page)
   await page.reload()
-  await expect(page.getByRole('navigation', { name: 'Разделы' }).or(page.getByRole('dialog', { name: 'Задача', exact: true })).first()).toBeVisible()
+  await expect(sections(page).or(page.getByRole('dialog', { name: 'Задача', exact: true })).first()).toBeVisible()
 }

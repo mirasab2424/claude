@@ -32,3 +32,8 @@ export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 export const answer = (extra: object = {}) => json({ cursor: 1, has_more: false, changes: {}, rejected: [], ...extra })
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** Подставной сервер: на сверку часов отвечает сам, остальные запросы отдаёт fn. */
+export const fakeServer = (fn: (url: string, init: RequestInit) => unknown) =>
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) =>
+    url.endsWith('/ping') ? json({ ok: true, server_time: new Date().toISOString() }) : fn(url, init))

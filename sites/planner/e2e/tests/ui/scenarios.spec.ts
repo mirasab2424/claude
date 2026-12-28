@@ -27,7 +27,7 @@ test('создать строкой «завтра в 18:30 на час»: де�
   await open(page, `/calendar?view=week&date=${TODAY}`)
   await expect(u.open(NEW)).toHaveAccessibleName(`${NEW} 18:30 · 1 ч`)
   await u.open(NEW).click()
-  await expect(u.card.getByLabel('Дата', { exact: true }).and(page.locator('input'))).toHaveValue(TOMORROW)
+  await expect(u.card.getByLabel('Другой день')).toHaveValue(TOMORROW)
   await expect(u.card.getByLabel('Начало')).toHaveValue('18:30')
 })
 
@@ -156,6 +156,8 @@ test('найти задачу в календаре: день, неделя, м�
 test('найти на карте: метка, история места, переход к задаче', { tag: '@все-темы' }, async ({ page }) => {
   const u = ui(page)
   await open(page, '/map')
+  // Подсказка при первом заходе закрывает метку, см. A-8 ниже.
+  await page.getByRole('complementary', { name: 'Подсказка' }).getByRole('button', { name: 'Понятно' }).click()
   const map = page.getByRole('region', { name: 'Карта мест' })
   for (const p of testData.places) await expect(page.getByRole('listitem').filter({ hasText: p.name })).toBeVisible()
   await map.getByRole('button', { name: 'Тест: Центральный парк' }).click()
@@ -200,7 +202,8 @@ test('весь путь: создать → место → перенести �
   await open(page)
   await addTask(page, NEW)
   await u.open(NEW).click()
-  await u.card.getByRole('group', { name: 'Место' }).getByRole('button', { name: 'Тест: Байтерек' }).click()
+  await u.card.getByRole('button', { name: /^Место/ }).click()
+  await u.card.getByRole('button', { name: 'Тест: Байтерек' }).click()
   await u.card.getByRole('button', { name: 'На завтра' }).click()
   await expect(u.row(NEW)).toHaveCount(0)
   await tomorrowInCalendar(page)
@@ -250,7 +253,7 @@ test('клавиатура: N открывает ввод, Enter добавля�
   await expect(u.captureText).toBeFocused()
   await page.keyboard.type(NEW)
   await page.keyboard.press('Enter')
-  await expect(u.capture.getByRole('status')).toContainText(NEW)
+  await expect(u.capture.getByRole('status').filter({ hasText: NEW })).toBeVisible()
   await expect(u.captureText).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(u.capture).toBeHidden()
@@ -274,4 +277,13 @@ test('название, набранное прямо перед перезаг�
   await u.cardTitle.fill(`${CALL} вечером`)
   await reload(page)
   await expect(u.cardTitle).toHaveValue(`${CALL} вечером`)
+})
+
+test('подсказка на карте не закрывает метки мест', { tag: '@известная-ошибка' }, async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'на компьютере подсказка стоит внизу слева')
+  known('A-8: подсказка лежит поверх карты, а масштаб подбирается без её учёта (StartHost.vue, .hint.top)')
+  await open(page, '/map')
+  await expect(page.getByRole('complementary', { name: 'Подсказка' })).toBeVisible()
+  await page.getByRole('region', { name: 'Карта мест' }).getByRole('button', { name: 'Тест: Центральный парк' }).click()
+  await expect(page.getByRole('heading', { name: 'Тест: Центральный парк' })).toBeVisible()
 })
