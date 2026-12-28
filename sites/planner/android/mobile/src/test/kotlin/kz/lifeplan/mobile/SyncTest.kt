@@ -69,6 +69,19 @@ class SyncTest {
         assertEquals(9, store.cursor())
     }
 
+    @Test fun `перед отправкой сверяются часы`() = runTest {
+        signIn()
+        // На сервере на час больше, чем на телефоне.
+        answer = { Reply(200, if (it.path == "/ping") """{"ok":true,"server_time":"2026-12-28T06:00:00.000Z"}""" else """{"cursor":1,"changes":{},"rejected":[]}""") }
+        store.createTask(fields("title" to "До сверки"))
+        engine.sync()
+        assertEquals(listOf("/auth/claim", "/ping", "/sync"), calls.map { it.path })
+        store.createTask(fields("title" to "После"))
+        engine.sync()
+        assertEquals(1, calls.count { it.path == "/ping" })
+        assertTrue("2026-12-28T06:00:0" in calls.last().body.toString())
+    }
+
     @Test fun `большой ответ забирается до конца`() = runTest {
         signIn()
         var n = 0

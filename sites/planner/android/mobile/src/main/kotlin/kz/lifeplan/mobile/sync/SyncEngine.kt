@@ -15,7 +15,10 @@ import kz.lifeplan.mobile.data.PlannerJson
 import kz.lifeplan.mobile.data.Store
 import kz.lifeplan.mobile.data.fields
 import kz.lifeplan.mobile.data.str
+import kz.lifeplan.shared.Dates
+import android.os.SystemClock
 import java.time.Instant
+import kotlin.math.abs
 
 class ApiException(val status: Int, val code: String, message: String) : Exception(message)
 
@@ -24,7 +27,7 @@ data class SyncState(val status: Status = Status.IDLE, val pending: Int = 0, val
 }
 
 /** Обмен с сервером по CONTRACT.md §6: отправить изменённые поля, забрать всё новее курсора. */
-class SyncEngine(private val store: Store, private val session: Session, private val transport: Transport, private val device: String) {
+class SyncEngine(private val store: Store, private val session: Session, private val transport: Transport, private val device: String, private val uptime: () -> Long = SystemClock::elapsedRealtime) {
     private val mutex = Mutex()
     private val _state = MutableStateFlow(SyncState(if (session.info.value.signedIn) SyncState.Status.IDLE else SyncState.Status.SIGNED_OUT))
     val state = _state.asStateFlow()
@@ -77,15 +80,15 @@ class SyncEngine(private val store: Store, private val session: Session, private
         }
         _state.value = _state.value.copy(status = SyncState.Status.SYNCING)
         try {
-            var rejected = 0
             for (i in 0 until MAX_ROUNDS) {
+                if (store.pending() > store.held()) checkClock()
                 val out = store.outgoing()
                 val res = api("POST", "/sync", JsonObject(fields("cursor" to store.cursor()) + ("changes" to out.changes)))
-                store.applyRemote(out.sent, res["changes"] as? JsonObject ?: JsonObject(emptyMap()), res["cursor"]?.jsonPrimitive?.longOrNull ?: store.cursor())
-                rejected += (res["rejected"] as? JsonArray)?.size ?: 0
-                if (res["has_more"]?.jsonPrimitive?.booleanOrNull != true && store.pending() == 0) break
+                store.applyRemote(out.sent, res["changes"] as? JsonObject ?: JsonObject(emptyMap()), res["cursor"]?.jsonPrimitive?.longOrNull ?: store.cursor(), rejected(res))
+                store.settleTimers()
+                if (res["has_more"]?.jsonPrimitive?.booleanOrNull != true && store.pending() == store.held()) break
             }
-            _state.value = SyncState(SyncState.Status.IDLE, store.pending(), store.now(), rejected = rejected)
+            _state.value = SyncState(SyncState.Status.IDLE, store.pending(), store.now(), rejected = store.held())
             true
         } catch (e: ApiException) {
             when {
@@ -98,6 +101,25 @@ class SyncEngine(private val store: Store, private val session: Session, private
                 else -> { refresh(SyncState.Status.ERROR, e.message.orEmpty()); false }
             }
         }
+    }
+
+    private fun rejected(res: JsonObject) = (res["rejected"] as? JsonArray).orEmpty().mapNotNull { r ->
+        val o = r as? JsonObject ?: return@mapNotNull null
+        Store.Rejected(o.str("table") ?: return@mapNotNull null, o.str("id") ?: return@mapNotNull null, o.str("code").orEmpty(), o.str("message").orEmpty())
+    }
+
+    private var clockBase: Long? = null
+
+    /** Сверяем часы с сервером один раз и снова, если их перевели: разница часов и времени работы телефона меняется только тогда. */
+    private suspend fun checkClock() {
+        val drift = store.now().toEpochMilli() - uptime()
+        if (clockBase?.let { abs(it - drift) < 2000 } == true) return
+        val start = uptime()
+        val server = Dates.parseStamp(api("GET", "/ping", token = null).str("server_time")) ?: return
+        val trip = uptime() - start
+        val offset = server.toEpochMilli() + trip / 2 - store.now().toEpochMilli()
+        store.clockOffset = if (abs(offset) > maxOf(1000L, trip)) offset else 0
+        clockBase = drift
     }
 
     private suspend fun refresh(status: SyncState.Status, message: String = "") {

@@ -14,7 +14,10 @@ import kz.lifeplan.shared.Dates
 import kz.lifeplan.shared.Horizon
 import kz.lifeplan.shared.Importance
 import kz.lifeplan.shared.TaskStatus
+import java.time.Duration
+import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 
 /** Незнакомые поля и значения не ломают приложение: сервер и сайт могут обновиться раньше телефона. */
 val PlannerJson = Json {
@@ -136,7 +139,12 @@ class Snapshot(private val tables: Map<Table, Map<String, Rec>> = emptyMap()) {
     fun area(id: String?): Area? = id?.let { areaById[it] }
     fun task(id: String?): Task? = id?.let { taskById[it] }
     fun place(id: String?): Place? = id?.let { placeById[it] }
-    val runningTimer: TimeLog? get() = timeLogs.find { it.durationSec == null }
+    /** Запущенный последним: рядом может лежать забытый. */
+    val runningTimer: TimeLog? by lazy { timeLogs.filter { it.durationSec == null }.maxByOrNull { it.startedAt } }
+
+    /** Таймер, который и правда идёт: открытый больше 12 часов забыли выключить, о нём спросит сайт. */
+    fun running(now: LocalDateTime, zone: ZoneId = ZoneId.systemDefault()): TimeLog? =
+        runningTimer?.takeIf { l -> Dates.parseStamp(l.startedAt)?.let { Duration.between(it, now.atZone(zone).toInstant()).seconds <= FORGOTTEN_SEC } == true }
 
     /** Минуты по time_logs; null — время не записано, приравнивать к плану нельзя. */
     fun spentMin(taskId: String): Int? =
@@ -149,4 +157,6 @@ class Snapshot(private val tables: Map<Table, Map<String, Rec>> = emptyMap()) {
         }
         return Snapshot(next)
     }
+
+    companion object { const val FORGOTTEN_SEC = 12 * 3600L }
 }
