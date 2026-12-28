@@ -86,6 +86,7 @@ class WebScreens(private val activity: ComponentActivity, private val app: Plann
             isVerticalScrollBarEnabled = false
             webViewClient = Client()
             webChromeClient = Chrome()
+            addJavascriptInterface(Bridge(), "PlannerNative")
             setDownloadListener { url, _, _, type, _ -> download(url, type) }
         }
     }
@@ -134,6 +135,32 @@ class WebScreens(private val activity: ComponentActivity, private val app: Plann
         val request = DownloadManager.Request(Uri.parse(url)).setMimeType(type).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .addRequestHeader("Cookie", android.webkit.CookieManager.getInstance().getCookie(url).orEmpty())
         activity.getSystemService(DownloadManager::class.java).enqueue(request)
+    }
+
+    private var saving: Pair<String, String>? = null
+    private val pickPlace = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val uri = r.data?.data
+        val text = saving?.second
+        saving = null
+        if (uri != null && text != null) app.scope.launch(Dispatchers.IO) {
+            activity.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) }
+        }
+    }
+
+    /** Что страницам сайта доступно от приложения. Главное окно не уходит с нашего домена, чужие ссылки открывает браузер. */
+    private inner class Bridge {
+        /** Страница /gate сообщает о готовности и здесь; отвечать незачем. */
+        @android.webkit.JavascriptInterface fun onReady() = Unit
+
+        /** «Сохранить как»: скачивание созданных на странице файлов WebView не умеет. */
+        @android.webkit.JavascriptInterface
+        fun saveFile(name: String, mime: String, text: String) {
+            activity.runOnUiThread {
+                saving = name to text
+                val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name)
+                runCatching { pickPlace.launch(intent) }
+            }
+        }
     }
 
     private inner class Client : WebViewClient() {

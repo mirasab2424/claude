@@ -22,6 +22,7 @@ import kz.lifeplan.shared.watch.WatchArea
 import kz.lifeplan.shared.watch.WatchImportance
 import kz.lifeplan.shared.watch.WatchOp
 import kz.lifeplan.shared.watch.WatchProtocol
+import kz.lifeplan.shared.watch.WatchRunning
 import kz.lifeplan.shared.watch.WatchSnapshot
 import kz.lifeplan.shared.watch.WatchStatus
 import kz.lifeplan.shared.watch.WatchTask
@@ -54,6 +55,7 @@ object WatchSync {
                 )
             },
             appliedOps = applied, defaultRemindMin = remindMin,
+            running = snap.runningTimer?.let { r -> Dates.parseStamp(r.startedAt)?.let { WatchRunning(r.id, r.taskId, it.toEpochMilli()) } },
         )
         // Снимок ограничен по размеру: сначала укорачиваем заметки, потом отбрасываем самые далёкие дни.
         var list = tasks
@@ -98,21 +100,38 @@ object WatchSync {
             is AddNoteOp -> if (store.load().task(op.taskId) != null) store.appendNote(op.taskId, op.text.trim())
             is AddCommentOp -> if (store.load().task(op.taskId) != null) store.addComment(op.taskId, op.text, op.rating)
             is MoveTaskOp -> Dates.parseDay(op.date)?.let { if (store.load().task(op.taskId) != null) store.moveTask(op.taskId, it) }
-            is LogTimeOp -> {
-                val task = store.load().task(op.taskId) ?: return
-                store.commit(
-                    listOf(
-                        // id от операции: повторная доставка не удвоит время.
-                        Op(
-                            Table.TIME_LOGS, op.id,
-                            fields(
-                                "task_id" to op.taskId, "started_at" to Dates.stamp(Instant.ofEpochMilli(op.startedAt)),
-                                "duration_sec" to op.seconds.coerceIn(0, 604_800), "source" to "watch", "is_test" to task.isTest,
-                            ),
-                        ),
-                    ),
-                )
-            }
+            is LogTimeOp -> logTime(store, op)
         }
     }
+
+    /** Строка времени создаётся или обновляется по её id: повторная доставка ничего не удвоит. */
+    private suspend fun logTime(store: Store, op: LogTimeOp) {
+        val snap = store.load()
+        val task = snap.task(op.taskId) ?: return
+        val known = snap.raw(Table.TIME_LOGS, op.logId)
+        val started = Instant.ofEpochMilli(op.startedAt)
+        val ops = mutableListOf<Op>()
+        when (val seconds = op.seconds) {
+            // Случайное нажатие.
+            0 -> if (known != null) ops += Op(Table.TIME_LOGS, op.logId, fields("deleted_at" to Dates.stamp(store.now())))
+            null -> if (known == null) {
+                // Одновременно идёт один таймер: более ранний закрывается началом более позднего.
+                val others = snap.timeLogs.filter { it.durationSec == null }.associateWith { Dates.parseStamp(it.startedAt) ?: started }
+                for ((log, from) in others) if (from <= started) ops += Op(Table.TIME_LOGS, log.id, fields("duration_sec" to seconds(from, started)))
+                val later = others.values.filter { it > started }.minOrNull()
+                ops += log(op, started, later?.let { seconds(started, it) }, task.isTest)
+            }
+            else -> ops += log(op, started, seconds.toLong().coerceIn(0, MAX_SEC), task.isTest)
+        }
+        store.commit(ops)
+    }
+
+    private fun seconds(from: Instant, to: Instant) = java.time.Duration.between(from, to).seconds.coerceIn(0, MAX_SEC)
+
+    private fun log(op: LogTimeOp, started: Instant, seconds: Long?, test: Boolean) = Op(
+        Table.TIME_LOGS, op.logId,
+        fields("task_id" to op.taskId, "started_at" to Dates.stamp(started), "duration_sec" to seconds, "source" to "watch", "is_test" to test),
+    )
+
+    private const val MAX_SEC = 604_800L
 }

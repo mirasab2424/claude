@@ -16,6 +16,7 @@ import kz.lifeplan.shared.watch.AddCommentOp
 import kz.lifeplan.shared.watch.AddNoteOp
 import kz.lifeplan.shared.watch.AddTaskOp
 import kz.lifeplan.shared.watch.DeleteTaskOp
+import kz.lifeplan.shared.watch.LogTimeOp
 import kz.lifeplan.shared.watch.MoveTaskOp
 import kz.lifeplan.shared.watch.SetStatusOp
 import kz.lifeplan.shared.watch.WatchOp
@@ -151,6 +152,24 @@ class LogicTest {
         watch { op, at -> SetStatusOp(op, at, id, WatchStatus.OPEN) }
         watch { op, at -> MoveTaskOp(op, at, id, "2026-12-30") }
         assertEquals(TODAY.plusDays(2), store.load().task(id)!!.date)
+    }
+
+    @Test fun `таймер часов виден на телефоне и не двоится`() = runTest {
+        store.add("бег")
+        store.add("чтение")
+        val run = titled("Бег").id
+        val at = now.atZone(ZONE).toInstant().toEpochMilli()
+        store.startTimer(titled("Чтение").id)
+        val log = Uuids.random()
+        repeat(2) { watch { op, t -> LogTimeOp(op, t, run, log, at + 60_000) } }
+        assertEquals(log, store.load().runningTimer!!.id)
+        assertEquals(1, store.load().spentMin(titled("Чтение").id))
+        assertEquals(log, WatchSync.snapshot(store.load(), TODAY, ZONE, 1, emptyList(), null).running!!.logId)
+        repeat(2) { watch { op, t -> LogTimeOp(op, t, run, log, at + 60_000, 1500) } }
+        assertNull(store.load().runningTimer)
+        assertEquals(25, store.load().spentMin(run))
+        watch { op, t -> LogTimeOp(op, t, run, log, at + 60_000, 0) }
+        assertNull(store.load().spentMin(run))
     }
 
     @Test fun `снимок для часов помещается в лимит`() = runTest {
