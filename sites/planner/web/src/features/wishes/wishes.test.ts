@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { testDataOps } from '@/core/seed'
 import { clearLocal, useStore } from '@/core/store'
 import '@/features/capture'
 import { buildHabits, createHabitOps, habitCandidates, habitOp, habitText, markDay, rollOps, unmarkDay, weeklyGoal, type Habit } from './logic/habits'
@@ -167,6 +168,14 @@ describe('привычки', () => {
     expect(habit().count).toBe(1)
     expect(open()).toEqual(['2027-01-01'])
   })
+})
+
+it('тестовые данные показывают привычки с историей и вопрос после пробы', async () => {
+  await store.commit(testDataOps(TODAY))
+  const [words, gym] = buildHabits(store.tasks, store.settings, TODAY)
+  expect(words!.weeks.length).toBeGreaterThan(2)
+  expect(gym).toMatchObject({ goal: 2, is_test: true })
+  expect(readWishes(store.settings).map((w) => [w.is_test, stateOf(w)])).toEqual(expect.arrayContaining([[true, 'idea'], [true, 'ask']]))
 })
 
 describe('экран', () => {
