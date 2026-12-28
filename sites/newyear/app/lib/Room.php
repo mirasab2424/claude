@@ -10,7 +10,7 @@ final class Room
     public const MAX = 8;
     /** Большая комната (класс, праздник): ведущий только ведёт, играют остальные. */
     public const MAX_BIG = 60;
-    public const BIG = ['quiz', 'own', 'snow', 'emoji', 'number', 'sync', 'clock'];
+    public const BIG = ['quiz', 'own', 'snow', 'crowd', 'emoji', 'number', 'sync', 'clock'];
     public const TOYS = 10;
 
     public const GAMES = [
@@ -26,6 +26,7 @@ final class Room
         'number' => [Games\Number::class, 2],
         'emoji' => [Games\Emoji::class, 2],
         'snow' => [Games\Snow::class, 2],
+        'crowd' => [Games\Crowd::class, 3],
         'me' => [Games\Me::class, 3],
         'own' => [Games\Own::class, 3],
         'clock' => [Games\Clock::class, 2],

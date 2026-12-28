@@ -358,3 +358,7 @@ dialog.old { display: none; } dialog.old[open] { display: block; position: fixed
 .bulk { margin: 14px 0; } .bulk summary { font-weight: 800; cursor: pointer; } .bulk textarea { min-height: 220px; margin: 10px 0; }
 .rules > .two { position: -webkit-sticky; position: sticky; bottom: -22px; background: var(--snow); padding: 10px 0 22px; margin-bottom: -22px; z-index: 1; } .rules > .two ~ .btn { margin-top: 22px; position: relative; z-index: 2; }
 .rules ol + .pickset { margin-top: 14px; }
+.oneword { font-size: 24px; font-weight: 700; } form .oneword { width: 100%; margin-bottom: 12px; }
+.words { display: grid; gap: 8px; } .words li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; align-items: baseline; padding: 10px 14px; border-radius: 12px; background: linear-gradient(90deg, #2a6d63 var(--w), var(--spruce) var(--w)); } .words b { font: 900 20px/1.3 Dela, var(--txt); overflow-wrap: anywhere; } .words span { font-weight: 700; } .words .one { background: none; box-shadow: inset 0 0 0 2px var(--spruce); } .words .my { box-shadow: 0 0 0 3px var(--orange); }
+.tv .words { gap: 1vh; } .tv .words li { padding: .45em .8em; } .tv .words b { font-size: 1.35em; } .tv .words span { font-size: 1.2em; }
+.results a { color: var(--star); }

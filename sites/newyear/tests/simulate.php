@@ -16,6 +16,7 @@ function answer(array $v, string $id, array $ids): array
         'me:write' => ['k' => random_int(0, 2), 't' => ["а$t", "б$t", "в$t"]],
         'me:guess' => ['i' => random_int(0, 2)],
         'quiz:ask', 'emoji:ask', 'own:ask', 'snow:ask' => ['i' => array_rand($d['o'])],
+        'crowd:ask' => ['t' => ['Мандарин', 'мандарины', 'ёлка', 'Елки', 'снег', $t][random_int(0, 5)]],
         'number:ask' => ['n' => random_int(0, 3000)],
         'clock:run' => ['ms' => $d['target'] + random_int(-900, 900)],
         'know:ask' => ['i' => array_rand($d['o'])],
@@ -42,6 +43,15 @@ function answer(array $v, string $id, array $ids): array
         'santa:vote' => ['p' => ($a = [...array_diff($d['alive'], [$id]), 'skip'])[array_rand($a)]],
     };
 }
+
+foreach ([['Мандарин', 'мандарины'], ['Ёлка', 'елки'], ['Гирлянда', 'гирлянды'], ['Снег', 'снег!']] as [$a, $b]) {
+    NY\Games\Crowd::stem($a) === NY\Games\Crowd::stem($b) || throw new Exception("слова не совпали: $a, $b");
+}
+NY\Games\Crowd::stem('кот') !== NY\Games\Crowd::stem('кит') || throw new Exception('склеились разные слова');
+foreach (['небо', 'корабля', 'рубля', 'сухую', 'упорно', 'хлеб', 'ребёнок', 'учёба', 'мудрость', 'сук', 'художник', 'худи', 'себе', 'зебра', 'мебель', 'оскорбляют', 'сигнал', 'хурма', 'небеса', 'снег', 'хобби', 'еда', 'учебник', 'лебедь'] as $w) {
+    NY\Games\Crowd::rude($w) && throw new Exception("обычное слово не принято: $w");
+}
+NY\Games\Crowd::rude('жопа') || throw new Exception('грубое слово прошло');
 
 $times = (int) ($argv[1] ?? 40);
 $stat = [];
