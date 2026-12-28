@@ -8,6 +8,9 @@ import {
 import { periodStart } from '@/core/dates'
 import { useStore } from '@/core/store'
 import type { Area, Patch, Task } from '@/core/types'
+import { RouterLink } from 'vue-router'
+import PlacePicker from '@/features/map/PlacePicker.vue'
+import PastComments from '@/features/reviews/PastComments.vue'
 import AreaEditor from './AreaEditor.vue'
 import { appendNote, parentOptions, periodChoices } from './taskCard'
 
@@ -90,6 +93,7 @@ const horizon = computed({
 const areaOptions = computed(() => store.areas.map((a) => ({ value: a.id as string | null, label: a.name, area: a })))
 const areaId = computed({ get: () => props.task.area_id, set: (v) => patch({ area_id: v ?? null }) })
 const area = computed(() => store.areas.find((a) => a.id === props.task.area_id))
+const placeId = computed({ get: () => props.task.place_id, set: (v) => patch({ place_id: v ?? null }) })
 const newArea = ref(false)
 async function addArea(a: Omit<AreaView, 'id'>) {
   newArea.value = false
@@ -111,6 +115,8 @@ function addComment() {
   rating.value = null
 }
 const removeComment = (id: string) => void store.remove('task_comments', id)
+/* Прошлым выводам фактическое время не нужно */
+const history = computed(() => store.tasks.map((t) => ({ ...t, spent_min: null })))
 const spent = computed(() => store.spentMin(props.task.id))
 const ratingLabel = (v: number) => RATINGS.find((r) => r.value === v)?.label
 const stamp = (iso: string) => new Date(iso).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -131,6 +137,8 @@ onBeforeUnmount(() => { addNote(); addComment() })
         <IconButton v-if="quickNote.trim()" label="Добавить заметку" class="go" @click="addNote"><ArrowRight :size="20" /></IconButton>
       </div>
     </section>
+
+    <PastComments v-if="task.status === 'open'" :task="{ ...task, spent_min: null }" :tasks="history" :comments="store.comments" class="past" />
 
     <section class="talk" :class="{ first: task.status !== 'open' }">
       <h3>Комментарии после дела</h3>
@@ -185,19 +193,19 @@ onBeforeUnmount(() => { addNote(); addComment() })
 
     <section class="field"><h3>Горизонт</h3><ChoiceRow v-model="horizon" :options="HORIZONS" label="Горизонт" segmented><template #option="{ option }">{{ HORIZONS.find((h) => h.value === option.value)!.short }}</template></ChoiceRow></section>
 
-    <section v-if="parents.length || store.places.length" class="inputs">
-      <label v-if="parents.length">Ведёт к цели
+    <section v-if="parents.length" class="inputs">
+      <label>Ведёт к цели
         <select :value="task.parent_id ?? ''" @change="patch({ parent_id: select($event) })">
           <option value="">Не выбрано</option>
           <option v-for="p in parents" :key="p.id" :value="p.id">{{ HORIZONS.find((h) => h.value === p.horizon)!.short }}: {{ p.title }}</option>
         </select>
       </label>
-      <label v-if="store.places.length"><span><MapPin :size="14" aria-hidden="true" /> Место</span>
-        <select :value="task.place_id ?? ''" @change="patch({ place_id: select($event) })">
-          <option value="">Не выбрано</option>
-          <option v-for="p in store.places" :key="p.id" :value="p.id">{{ p.name }}</option>
-        </select>
-      </label>
+    </section>
+
+    <section v-if="store.places.length" class="field">
+      <h3>Место</h3>
+      <PlacePicker v-model="placeId" />
+      <RouterLink v-if="task.place_id" :to="{ path: '/map', query: { place: task.place_id } }" class="link"><MapPin :size="16" aria-hidden="true" />Показать на карте</RouterLink>
     </section>
 
     <section v-if="task.horizon !== 'day'" class="field steps">
@@ -233,6 +241,8 @@ h3 { margin-bottom: var(--s2); font: 600 var(--text-s)/1.3 var(--font); color: v
 .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s2); }
 label { display: grid; gap: 4px; color: var(--ink-2); font-size: var(--text-s); font-weight: 550; }
 input, select { width: 100%; height: 46px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink); font-size: 1rem; font-weight: 500; }
+.past :deep(h3) { font: 600 var(--text-s)/1.3 var(--font); color: var(--ink-2); }
+.link { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: var(--tap); color: var(--ink-2); font-size: var(--text-s); font-weight: 550; }
 .info { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: var(--text-s); }
 .comments { display: grid; gap: 6px; }
 .comments li { position: relative; padding: 10px 48px 10px 14px; border-radius: var(--r-m); background: var(--surface-2); overflow-wrap: anywhere; }

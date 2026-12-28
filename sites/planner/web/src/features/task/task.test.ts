@@ -82,4 +82,17 @@ describe('с хранилищем', () => {
     await flushPromises()
     expect(store.tasks[0]).toMatchObject({ horizon: 'week', date: '2026-12-28', start_time: null })
   })
+
+  it('показывает выводы прошлого раза и меняет место', async () => {
+    const old = await store.createTask({ title: 'Тест' })
+    await store.addComment(old.id, 'Начинать раньше', 4)
+    await store.finishTask(old.id)
+    const place = await store.create('places', { name: 'Тестовое место', lat: 51.1, lng: 71.4 })
+    const task = await store.createTask({ title: 'Тест' })
+    const w = mount(TaskCard, { props: { task }, global })
+    expect(w.text()).toContain('Начинать раньше')
+    await w.findAll('.picker button').find((b) => b.text() === 'Тестовое место')!.trigger('click')
+    await flushPromises()
+    expect(store.get('tasks', task.id)!.place_id).toBe(place.id)
+  })
 })
