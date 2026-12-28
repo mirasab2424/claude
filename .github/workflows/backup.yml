@@ -24,12 +24,6 @@ on:
         description: 'Открытый RSA-ключ (PEM в base64), пусто — ключ из .github/backup'
         type: string
         default: ''
-  push:
-    branches:
-      - claude/sharp-babbage-t64qnn
-    paths:
-      - '.github/workflows/backup.yml'
-      - '.github/backup/**'
 
 concurrency:
   group: backup-sites

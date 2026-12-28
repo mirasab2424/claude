@@ -2,7 +2,7 @@
 import { ArrowRight, Check, MapPin, Plus, Timer, Trash2, X } from '@lucide/vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
-  addDays, AppButton, areaIcon, areaVars, AutoText, ChoiceRow, formatDuration, fromKey, HORIZONS, IconButton, ImportancePicker, RatingPicker,
+  addDays, AppButton, areaIcon, AreaTag, areaVars, AutoText, ChoiceRow, formatDuration, fromKey, HORIZONS, IconButton, ImportancePicker, RatingPicker,
   RATINGS, relativeDay, TaskRow, toKey, toTime, useNow, useUi, weekdayShort, type AreaView,
 } from '@/ui'
 import { periodStart } from '@/core/dates'
@@ -10,11 +10,12 @@ import { useStore } from '@/core/store'
 import type { Area, Patch, Task } from '@/core/types'
 import { RouterLink } from 'vue-router'
 import RepeatPicker from '@/features/capture/RepeatPicker.vue'
-import { firstOccurrence } from '@/features/capture/repeat'
+import { describeRepeat, firstOccurrence } from '@/features/capture/repeat'
 import GoogleLink from '@/features/exchange/GoogleLink.vue'
 import PlacePicker from '@/features/map/PlacePicker.vue'
 import PastComments from '@/features/reviews/PastComments.vue'
 import AreaEditor from './AreaEditor.vue'
+import PropRow from './PropRow.vue'
 import { appendNote, parentOptions, periodChoices } from './taskCard'
 
 /** Карточка со всеми полями задачи. Сохраняет сама, кнопки «Сохранить» нет. */
@@ -69,9 +70,10 @@ const durations = computed(() => {
   const list = [15, 30, 45, 60, 90, 120]
   const own = props.task.duration_min
   if (own && !list.includes(own)) list.push(own)
-  return [...list.sort((a, b) => a - b).map((v) => ({ value: v as number | null, label: formatDuration(v) }))]
+  const known = list.sort((a, b) => a - b).map((v) => ({ value: v as number | null, label: formatDuration(v) }))
+  return own ? [{ value: null, label: 'Не знаю' }, ...known] : known
 })
-const duration = computed({ get: () => props.task.duration_min, set: (v) => patch({ duration_min: v === props.task.duration_min ? null : (v ?? null) }) })
+const duration = computed({ get: () => props.task.duration_min, set: (v) => patch({ duration_min: v ?? null }) })
 
 /** Повтор считается от даты, поэтому без неё начинаем с сегодня, а дату ставим на первый подходящий день. */
 const repeat = computed({
@@ -87,7 +89,11 @@ const REMIND: { value: number | null; label: string }[] = [
 const remind = computed({ get: () => props.task.remind_min, set: (v) => patch({ remind_min: v ?? null }) })
 const periodOptions = computed(() => periodChoices(props.task.horizon, props.task.date, today.value))
 
-/* Свойства */
+/* Свойства: открыто не больше одного, остальные видны строками */
+const opened = ref<string | null>(null)
+const row = (key: string) => ({ open: opened.value === key, onToggle: () => { opened.value = opened.value === key ? null : key } })
+const remindLabel = computed(() => REMIND.find((o) => o.value === props.task.remind_min)?.label ?? `За ${formatDuration(props.task.remind_min ?? 0)}`)
+const placeName = computed(() => store.places.find((p) => p.id === props.task.place_id)?.name)
 const importance = computed({ get: () => props.task.importance, set: (v) => patch({ importance: v }) })
 const horizon = computed({
   get: () => props.task.horizon,
@@ -108,6 +114,7 @@ const placeId = computed({ get: () => props.task.place_id, set: (v) => patch({ p
 const newArea = ref(false)
 async function addArea(a: Omit<AreaView, 'id'>) {
   newArea.value = false
+  opened.value = null
   const last = Math.max(0, ...store.areas.map((x) => x.sort))
   areaId.value = (await store.create('areas', { ...(a as Pick<Area, 'name' | 'color' | 'icon'>), sort: last + 1 })).id
 }
@@ -140,18 +147,16 @@ onBeforeUnmount(() => { addNote(); addComment() })
     <AutoText v-model="title" label="Задача" single-line bare @enter="flushTitle" @blur="flushTitle" />
 
     <section class="talk notes">
-      <h3>Заметки</h3>
-      <p v-if="!notes" class="hint">Что поможет сделать. Дописывайте и во время дела.</p>
-      <AutoText v-else v-model="notes" label="Все заметки" @blur="flushNotes" />
+      <template v-if="notes"><h3>Заметки</h3><AutoText v-model="notes" label="Все заметки" @blur="flushNotes" /></template>
       <div class="send">
-        <AutoText v-model="quickNote" label="Новая заметка" placeholder="Дописать заметку" single-line @enter="addNote" />
+        <AutoText v-model="quickNote" label="Новая заметка" :placeholder="notes ? 'Дописать заметку' : 'Заметка: что поможет сделать?'" single-line @enter="addNote" />
         <IconButton v-if="quickNote.trim()" label="Добавить заметку" class="go" @click="addNote"><ArrowRight :size="20" /></IconButton>
       </div>
     </section>
 
     <PastComments v-if="task.status === 'open'" :task="{ ...task, spent_min: null }" :tasks="history" :comments="store.comments" class="past" />
 
-    <section class="talk" :class="{ first: task.status !== 'open' }">
+    <section v-if="task.status !== 'open' || comments.length" class="talk" :class="{ first: task.status !== 'open' }">
       <h3>Комментарии после дела</h3>
       <ul v-if="comments.length" class="comments">
         <li v-for="c in comments" :key="c.id">
@@ -160,65 +165,24 @@ onBeforeUnmount(() => { addNote(); addComment() })
           <IconButton label="Удалить комментарий" class="del" @click="removeComment(c.id)"><X :size="16" /></IconButton>
         </li>
       </ul>
-      <p v-if="task.status === 'open' && !comments.length" class="hint">Выводы для анализа. Спрошу, когда отметите задачу сделанной.</p>
-      <template v-if="task.status !== 'open' || comments.length">
-        <RatingPicker v-model="rating" />
-        <div class="send">
-          <AutoText v-model="body" label="Новый комментарий" placeholder="Какой вывод?" single-line @enter="addComment" />
-          <IconButton v-if="body.trim() || rating" label="Добавить комментарий" class="go" @click="addComment"><ArrowRight :size="20" /></IconButton>
-        </div>
-      </template>
-    </section>
-
-    <section v-if="task.horizon !== 'day'" class="field">
-      <h3>Когда</h3>
-      <ChoiceRow v-model="date" :options="periodOptions" label="Период" />
-    </section>
-    <section v-else class="field">
-      <h3>Когда</h3>
-      <ChoiceRow v-model="date" :options="dateOptions" label="Дата" />
-      <div class="inputs">
-        <label>Дата<input type="date" :value="task.date ?? ''" @change="setDate(($event.target as HTMLInputElement).value || null)" /></label>
-        <label>Начало<input type="time" :value="task.start_time?.slice(0, 5) ?? ''" @change="patch({ start_time: ($event.target as HTMLInputElement).value || null, ...(task.date ? {} : { date: today }) })" /></label>
+      <RatingPicker v-model="rating" />
+      <div class="send">
+        <AutoText v-model="body" label="Новый комментарий" placeholder="Какой вывод?" single-line @enter="addComment" />
+        <IconButton v-if="body.trim() || rating" label="Добавить комментарий" class="go" @click="addComment"><ArrowRight :size="20" /></IconButton>
       </div>
-      <h3>Сколько займёт</h3>
-      <ChoiceRow v-model="duration" :options="durations" label="Сколько займёт" />
-      <template v-if="task.start_time"><h3>Напомнить</h3><ChoiceRow v-model="remind" :options="REMIND" label="Напомнить" /></template>
-      <h3>Повтор</h3>
-      <RepeatPicker v-model="repeat" :start="task.date" />
-      <GoogleLink :task="task" />
     </section>
-
-    <p v-if="spent !== null" class="info"><Timer :size="16" aria-hidden="true" />Потрачено {{ formatDuration(spent) }}</p>
-
-    <section class="field"><h3>Важность</h3><ImportancePicker v-model="importance" /></section>
 
     <section class="field">
-      <h3>Тип</h3>
-      <ChoiceRow v-model="areaId" :options="areaOptions" label="Тип задачи">
-        <template #option="{ option, active }">
-          <component :is="areaIcon((option as any).area.icon)" :size="16" aria-hidden="true" :style="active ? undefined : { color: areaVars((option as any).area.color)['--area'] }" />{{ option.label }}
-        </template>
-        <template #after><IconButton label="Новый тип" @click="newArea = !newArea"><Plus :size="20" /></IconButton></template>
-      </ChoiceRow>
-      <AreaEditor v-if="newArea" @save="(a) => { addArea(a) }" @cancel="newArea = false" />
-    </section>
-
-    <section class="field"><h3>Горизонт</h3><ChoiceRow v-model="horizon" :options="HORIZONS" label="Горизонт" segmented><template #option="{ option }">{{ HORIZONS.find((h) => h.value === option.value)!.short }}</template></ChoiceRow></section>
-
-    <section v-if="parents.length" class="inputs">
-      <label>Ведёт к цели
-        <select :value="task.parent_id ?? ''" @change="patch({ parent_id: select($event) })">
-          <option value="">Не выбрано</option>
-          <option v-for="p in parents" :key="p.id" :value="p.id">{{ HORIZONS.find((h) => h.value === p.horizon)!.short }}: {{ p.title }}</option>
-        </select>
-      </label>
-    </section>
-
-    <section v-if="store.places.length" class="field">
-      <h3>Место</h3>
-      <PlacePicker v-model="placeId" />
-      <RouterLink v-if="task.place_id" :to="{ path: '/map', query: { place: task.place_id } }" class="link"><MapPin :size="16" aria-hidden="true" />Показать на карте</RouterLink>
+      <h3>Когда</h3>
+      <ChoiceRow v-if="task.horizon !== 'day'" v-model="date" :options="periodOptions" label="Период" />
+      <template v-else>
+        <ChoiceRow v-model="date" :options="dateOptions" label="Дата" />
+        <div class="inputs">
+          <label>Другой день<input type="date" :value="task.date ?? ''" @change="setDate(($event.target as HTMLInputElement).value || null)" /></label>
+          <label>Начало<input type="time" :value="task.start_time?.slice(0, 5) ?? ''" @change="patch({ start_time: ($event.target as HTMLInputElement).value || null, ...(task.date ? {} : { date: today }) })" /></label>
+        </div>
+      </template>
+      <ImportancePicker v-model="importance" />
     </section>
 
     <section v-if="task.horizon !== 'day'" class="field steps">
@@ -226,6 +190,46 @@ onBeforeUnmount(() => { addNote(); addComment() })
       <TaskRow v-for="s in steps" :key="s.id" :task="s" :today="today" show-date @toggle="s.status === 'open' ? store.finishTask(s.id) : store.reopenTask(s.id)" @open="openTask(s.id)" />
       <AppButton @click="openCapture({ parent_id: task.id, area_id: task.area_id, horizon: 'day', date: today })"><template #icon><Plus :size="18" /></template>Добавить шаг</AppButton>
     </section>
+
+    <section class="props">
+      <template v-if="task.horizon === 'day'">
+        <PropRow label="Сколько займёт" :value="task.duration_min ? formatDuration(task.duration_min) : 'Не знаю'" v-bind="row('duration')" once>
+          <ChoiceRow v-model="duration" :options="durations" label="Сколько займёт" />
+        </PropRow>
+        <PropRow v-if="task.start_time" label="Напомнить" :value="task.remind_min === null ? null : remindLabel" v-bind="row('remind')" once>
+          <ChoiceRow v-model="remind" :options="REMIND" label="Напомнить" />
+        </PropRow>
+        <PropRow label="Повтор" :value="task.repeat_rule && describeRepeat(task.repeat_rule)" v-bind="row('repeat')">
+          <RepeatPicker v-model="repeat" :start="task.date" />
+        </PropRow>
+      </template>
+      <PropRow label="Тип" :value="area?.name" v-bind="row('area')" once>
+        <template v-if="area" #value><AreaTag :area="area" /></template>
+        <ChoiceRow v-model="areaId" :options="areaOptions" label="Тип задачи">
+          <template #option="{ option, active }">
+            <component :is="areaIcon((option as any).area.icon)" :size="16" aria-hidden="true" :style="active ? undefined : { color: areaVars((option as any).area.color)['--area'] }" />{{ option.label }}
+          </template>
+          <template #after><IconButton label="Новый тип" @click="newArea = !newArea"><Plus :size="20" /></IconButton></template>
+        </ChoiceRow>
+        <AreaEditor v-if="newArea" @save="(a) => { addArea(a) }" @cancel="newArea = false" />
+      </PropRow>
+      <PropRow v-if="store.places.length" label="Место" :value="placeName" v-bind="row('place')">
+        <PlacePicker v-model="placeId" />
+        <RouterLink v-if="task.place_id" :to="{ path: '/map', query: { place: task.place_id } }" class="link"><MapPin :size="16" aria-hidden="true" />Показать на карте</RouterLink>
+      </PropRow>
+      <PropRow v-if="parents.length" label="Ведёт к цели" :value="parents.find((p) => p.id === task.parent_id)?.title" v-bind="row('parent')">
+        <select aria-label="Ведёт к цели" :value="task.parent_id ?? ''" @change="patch({ parent_id: select($event) })">
+          <option value="">Не выбрано</option>
+          <option v-for="p in parents" :key="p.id" :value="p.id">{{ HORIZONS.find((h) => h.value === p.horizon)!.short }}: {{ p.title }}</option>
+        </select>
+      </PropRow>
+      <PropRow label="Горизонт" :value="HORIZONS.find((h) => h.value === task.horizon)!.short" v-bind="row('horizon')" once>
+        <ChoiceRow v-model="horizon" :options="HORIZONS" label="Горизонт" segmented><template #option="{ option }">{{ HORIZONS.find((h) => h.value === option.value)!.short }}</template></ChoiceRow>
+      </PropRow>
+    </section>
+
+    <p v-if="spent !== null" class="info"><Timer :size="16" aria-hidden="true" />Потрачено {{ formatDuration(spent) }}</p>
+    <GoogleLink v-if="task.horizon === 'day'" :task="task" />
 
     <div class="rare">
       <AppButton v-if="task.status === 'open'" kind="quiet" small @click="store.finishTask(task.id, 'skipped')"><template #icon><Check :size="16" /></template>Больше не нужно</AppButton>
@@ -241,13 +245,11 @@ h3 { margin-bottom: var(--s2); font: 600 var(--text-s)/1.3 var(--font); color: v
 .talk h3 { margin: 0; }
 .first { order: -1; }
 .card > .text { order: -2; }
-.hint { color: var(--ink-3); font-size: var(--text-s); }
 .send { position: relative; }
 .send:has(.go) :deep(.text) { padding-right: 52px; }
 .go { position: absolute; right: 2px; bottom: 1px; }
-.notes { padding: var(--s3) var(--s4) var(--s4); border-radius: var(--r-m); background: var(--area-soft); }
+.notes { padding: var(--s3); border-radius: var(--r-m); background: var(--area-soft); }
 .notes h3 { color: var(--area); }
-.notes .hint { color: var(--ink-2); }
 .notes :deep(.text) { background: var(--surface); }
 .field { display: grid; gap: var(--s2); }
 .field h3 { margin: 0; }
@@ -262,5 +264,6 @@ input, select { width: 100%; height: 46px; padding: 0 12px; border: 0; border-ra
 .comments small { color: var(--ink-2); font-size: var(--text-xs); }
 .del { position: absolute; top: 0; right: 0; color: var(--ink-3); }
 .steps :deep(.task) { background: var(--surface-2); }
+.props { padding: 0 var(--s3) 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r-m); }
 .rare { display: flex; justify-content: space-between; padding-top: var(--s3); border-top: 1px solid var(--line); }
 </style>

@@ -34,10 +34,18 @@ export function expand(rule: Rule, start: Day, to: Day, until: Day | null = null
   const weekOf = (n: number) => Math.floor((n + 3 - wkst) / 7)
   const end = dayNumber(until && until < to ? until : to)
 
+  const startDay = weekday(start)
+  const wanted = byDay.length ? new Set(byDay.map((d) => d.day)) : null
   const fits = (n: number): number | null => {
-    const day = fromDayNumber(n)
-    const [y, m, d] = splitDay(day)
-    const wd = weekday(day)
+    // Сначала дешёвые проверки по номеру дня: у старых повторов позади тысячи дней.
+    const wd = (((n + 3) % 7) + 7) % 7
+    if (wanted && !wanted.has(wd)) return null
+    if (freq === 'WEEKLY' && !wanted && wd !== startDay) return null
+    if (!byMonth.length && !byMonthDay.length) {
+      if (freq === 'DAILY') return n - s
+      if (freq === 'WEEKLY') return weekOf(n) - weekOf(s)
+    }
+    const [y, m, d] = splitDay(fromDayNumber(n))
     const len = daysInMonth(y, m)
     if (byMonth.length && !byMonth.includes(m)) return null
     const inMonthDays = byMonthDay.some((x) => (x > 0 ? x === d : len + 1 + x === d))
@@ -45,7 +53,7 @@ export function expand(rule: Rule, start: Day, to: Day, until: Day | null = null
     if (byMonthDay.length && !inMonthDays) return null
     if (byDay.length && !inDays) return null
     if (freq === 'DAILY') return n - s
-    if (freq === 'WEEKLY') return byDay.length || wd === weekday(start) ? weekOf(n) - weekOf(s) : null
+    if (freq === 'WEEKLY') return weekOf(n) - weekOf(s)
     const free = !byDay.length && !byMonthDay.length
     if (free && d !== sd) return null
     if (freq === 'MONTHLY') return y * 12 + m - (sy * 12 + sm)

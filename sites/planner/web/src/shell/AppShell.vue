@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CalendarDays, ChartNoAxesColumn, MapPinned, Plus, Search, Settings, Sprout, Sun } from '@lucide/vue'
 import { onBeforeUnmount, onMounted } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { useSearch } from '@/features/search/useSearch'
 import TaskCardHost from '@/features/task/TaskCardHost.vue'
 import { keepHabitsCurrent } from '@/features/wishes/keepHabitsCurrent'
@@ -11,6 +11,9 @@ import { useUi } from '@/ui/useUi'
 
 /** Каркас: на телефоне — нижняя полоса с большим плюсом, на компьютере — колонка слева. */
 const { openCapture } = useUi()
+const route = useRoute()
+/** На «Сегодня» можно смотреть другой день: новая задача попадает на него. */
+const add = () => openCapture(route.path === '/' && typeof route.query.day === 'string' ? { date: route.query.day } : {})
 useThemeColor()
 keepHabitsCurrent()
 const { openSearch } = useSearch()
@@ -27,7 +30,7 @@ function hotkey(e: KeyboardEvent) {
   if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return
   if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return
   // По физической клавише, чтобы работало и в русской раскладке
-  if (e.code === 'KeyN') { e.preventDefault(); openCapture() }
+  if (e.code === 'KeyN') { e.preventDefault(); add() }
 }
 onMounted(() => addEventListener('keydown', hotkey))
 onBeforeUnmount(() => removeEventListener('keydown', hotkey))
@@ -40,7 +43,7 @@ onBeforeUnmount(() => removeEventListener('keydown', hotkey))
       <RouterLink v-for="(t, i) in tabs" :key="t.to" :to="t.to" class="tab" :style="{ order: i < 2 ? i : i + 1 }">
         <component :is="t.icon" :size="22" aria-hidden="true" /><span>{{ t.label }}</span>
       </RouterLink>
-      <button type="button" class="add" aria-keyshortcuts="N" @click="openCapture()">
+      <button type="button" class="add" aria-keyshortcuts="N" @click="add">
         <Plus :size="26" aria-hidden="true" /><span>Новая задача</span><kbd aria-hidden="true">N</kbd>
       </button>
       <RouterLink to="/wishes" class="tab extra"><Sprout :size="22" aria-hidden="true" /><span>Привычки и идеи</span></RouterLink>
