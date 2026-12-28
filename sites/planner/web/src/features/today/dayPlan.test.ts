@@ -48,6 +48,13 @@ describe('buildDay', () => {
     expect(goals.map((g) => g.task)).toEqual([week, year])
     expect(goals[0]).toMatchObject({ done: 1, total: 2 })
   })
+
+  it('показывает и будущую цель, если шаг к ней стоит на этот день', () => {
+    const next = task({ horizon: 'month', date: '2027-02-01' })
+    const step = task({ parent_id: next.id })
+    expect(buildDay([next], DAY, DAY).goals).toEqual([])
+    expect(buildDay([next, step], DAY, DAY).goals.map((g) => g.task)).toEqual([next])
+  })
 })
 
 describe('pickNext', () => {

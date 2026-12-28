@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Plus, Settings, Sprout } from '@lucide/vue'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Play, Plus, Search, Settings, Sprout } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useStore } from '@/core/store'
 import { useDayHours } from '@/features/calendar/dayHours'
+import { TestStrip, useStart } from '@/features/start'
+import { useFocus } from '@/features/focus/useFocus'
+import { useSearch } from '@/features/search/useSearch'
 import { PlanButton } from '@/features/plan'
 import RateStrip from '@/features/task/RateStrip.vue'
 import {
@@ -14,8 +17,11 @@ import { buildDay, pickNext } from './dayPlan'
 
 const store = useStore()
 const { openTask, openCapture } = useUi()
+const { startFocus } = useFocus()
+const { openSearch } = useSearch()
 const toast = useToast()
 const { hours } = useDayHours()
+const { isNew } = useStart()
 const now = useNow()
 const route = useRoute()
 const router = useRouter()
@@ -93,6 +99,7 @@ async function move(tasks: TaskView[], to: string) {
         <span v-else class="back">Сегодня</span>
         <IconButton label="Следующий день" @click="go(addDays(day, 1))"><ChevronRight :size="22" /></IconButton>
         <RouterLink to="/wishes" class="gear seeds" aria-label="Привычки и идеи"><Sprout :size="21" /></RouterLink>
+        <IconButton label="Поиск" class="find" @click="openSearch()"><Search :size="21" /></IconButton>
         <RouterLink to="/settings" class="gear" aria-label="Настройки"><Settings :size="21" /></RouterLink>
       </div>
       <div class="stage">
@@ -103,7 +110,10 @@ async function move(tasks: TaskView[], to: string) {
           <template v-if="next">
             <p>{{ nextLabel }}</p>
             <button type="button" class="next-title" @click="openTask(next.task.id)">{{ next.task.title }}</button>
-            <AppButton kind="primary" @click="toggle(next.task)"><template #icon><Check :size="18" /></template>Сделано</AppButton>
+            <div class="next-acts">
+              <AppButton class="start" @click="startFocus(next.task.id)"><template #icon><Play :size="18" /></template>{{ store.runningTimer?.task_id === next.task.id ? 'К таймеру' : 'Начать' }}</AppButton>
+              <AppButton kind="primary" @click="toggle(next.task)"><template #icon><Check :size="18" /></template>Сделано</AppButton>
+            </div>
           </template>
           <p class="sum">{{ summary }}</p>
         </div>
@@ -118,6 +128,7 @@ async function move(tasks: TaskView[], to: string) {
 
     <div class="cols">
       <div class="list">
+        <TestStrip />
         <PlanButton :date="day" />
         <section v-for="s in sections" :key="s.key" :class="s.key">
           <div class="head">
@@ -133,9 +144,11 @@ async function move(tasks: TaskView[], to: string) {
           </ul>
         </section>
 
-        <EmptyState v-if="empty" :title="isToday ? 'На сегодня ничего нет' : 'День свободен'" text="Запишите одно дело. Дату и остальное можно добавить потом.">
+        <EmptyState v-if="empty" :title="isNew ? 'Начните с одного дела' : isToday ? 'На сегодня ничего нет' : 'День свободен'"
+          :text="isNew ? 'Напишите, как сказали бы вслух: «завтра в 18:30 зал на час». Дата и время поймутся сами.' : 'Запишите одно дело. Дату и остальное можно добавить потом.'">
           <AppButton kind="primary" @click="openCapture({ date: day })"><template #icon><Plus :size="18" /></template>Добавить дело</AppButton>
-          <AppButton @click="router.push('/calendar')">Открыть календарь</AppButton>
+          <AppButton v-if="isNew" @click="router.push('/help')">Как всё устроено</AppButton>
+          <AppButton v-else @click="router.push('/calendar')">Открыть календарь</AppButton>
         </EmptyState>
         <button v-else type="button" class="add" @click="openCapture({ date: day })"><Plus :size="20" aria-hidden="true" />Добавить на {{ isToday ? 'сегодня' : 'этот день' }}</button>
 
@@ -178,8 +191,8 @@ async function move(tasks: TaskView[], to: string) {
 .top { display: flex; align-items: center; margin: 0 -10px; padding-top: 6px; }
 .back { min-height: var(--tap); display: inline-flex; align-items: center; padding: 0 4px; font-weight: 600; }
 button.back { text-decoration: underline; text-underline-offset: 4px; }
-.gear { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-left: auto; }
-.seeds + .gear { margin-left: 0; }
+.gear { display: grid; place-items: center; width: var(--tap); height: var(--tap); }
+.seeds { margin-left: auto; }
 .dayarc { width: 100%; max-width: 560px; margin: 0 auto; }
 h1 { display: grid; justify-items: center; font-size: 1.5rem; font-weight: 600; }
 h1 .day { background: none; font-size: 5.5rem; font-weight: 800; line-height: 0.82; letter-spacing: -0.02em; }
@@ -187,7 +200,8 @@ h1 .month { margin-top: 6px; }
 .next { display: grid; justify-items: center; gap: 6px; margin-top: var(--s4); text-align: center; }
 .next p { font-size: var(--text-s); font-weight: 550; }
 .next-title { font: 700 2rem/1.02 var(--font-display); text-wrap: balance; overflow-wrap: anywhere; border-radius: var(--r-s); }
-.next .btn { margin: 6px 0; }
+.next-acts { display: flex; gap: var(--s2); margin: 6px 0; }
+.start { background: color-mix(in srgb, var(--sky-ink) 12%, transparent); }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 560px; margin: var(--s3) auto 0; }
 .week button { position: relative; display: grid; justify-items: center; align-content: center; height: 56px; border-radius: var(--r-m); font-size: var(--text-xs); }
 .week b { font-size: 1.375rem; line-height: 1; }
@@ -219,7 +233,7 @@ summary .num { color: var(--ink-3); }
 .more { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: var(--ink-2); font-size: var(--text-s); font-weight: 550; }
 
 @media (min-width: 900px) {
-  .gear { display: none; }
+  .gear, .find { display: none; }
   .sky { padding-bottom: var(--s4); }
   .stage { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: var(--s6); align-items: center; max-width: 1120px; margin: 0 auto; }
   .next { justify-items: start; text-align: left; margin: 0; }

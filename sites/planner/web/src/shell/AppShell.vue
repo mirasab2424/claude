@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { CalendarDays, ChartNoAxesColumn, MapPinned, Plus, Settings, Sprout, Sun } from '@lucide/vue'
+import { CalendarDays, ChartNoAxesColumn, MapPinned, Plus, Search, Settings, Sprout, Sun } from '@lucide/vue'
 import { onBeforeUnmount, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useSearch } from '@/features/search/useSearch'
 import TaskCardHost from '@/features/task/TaskCardHost.vue'
 import { keepHabitsCurrent } from '@/features/wishes/keepHabitsCurrent'
 import AppToast from '@/ui/AppToast.vue'
@@ -10,6 +11,7 @@ import { useUi } from '@/ui/useUi'
 /** Каркас: на телефоне — нижняя полоса с большим плюсом, на компьютере — колонка слева. */
 const { openCapture } = useUi()
 keepHabitsCurrent()
+const { openSearch } = useSearch()
 // Внутри приложения для Android своя нижняя полоса, наша не нужна
 if (navigator.userAgent.includes('LifeplanApp')) document.documentElement.dataset.app = 'android'
 const tabs = [
@@ -40,6 +42,7 @@ onBeforeUnmount(() => removeEventListener('keydown', hotkey))
         <Plus :size="26" aria-hidden="true" /><span>Новая задача</span><kbd aria-hidden="true">N</kbd>
       </button>
       <RouterLink to="/wishes" class="tab extra"><Sprout :size="22" aria-hidden="true" /><span>Привычки и идеи</span></RouterLink>
+      <button type="button" class="tab search" aria-keyshortcuts="Control+K" @click="openSearch()"><Search :size="22" aria-hidden="true" /><span>Поиск</span><kbd aria-hidden="true">Ctrl K</kbd></button>
       <RouterLink to="/settings" class="tab settings"><Settings :size="22" aria-hidden="true" /><span>Настройки</span></RouterLink>
     </nav>
     <main><slot /></main>
@@ -55,7 +58,7 @@ onBeforeUnmount(() => removeEventListener('keydown', hotkey))
 nav { position: fixed; z-index: 40; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: calc(var(--tabbar) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
 .brand, kbd { display: none; }
 .tab { display: grid; justify-items: center; align-content: center; gap: 3px; height: 100%; font-size: var(--text-xs); font-weight: 550; color: var(--ink-2); text-decoration: none; }
-.tab.settings, .tab.extra { display: none; }
+.tab.settings, .tab.extra, .tab.search { display: none; }
 .tab.router-link-exact-active { color: var(--accent); }
 .add { order: 2; justify-self: center; display: grid; place-items: center; width: 56px; height: 48px; border-radius: 18px; background: var(--action); color: var(--on-action); transition: transform var(--fast); }
 .add:active { transform: scale(0.94); }
@@ -71,6 +74,8 @@ nav { position: fixed; z-index: 40; inset: auto 0 0; display: grid; grid-templat
   .add span { position: static; width: auto; height: auto; clip-path: none; }
   kbd { display: inline; margin-left: auto; padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, currentColor 18%, transparent); font: 600 var(--text-xs) var(--font); }
   .tab.extra { order: 8; display: flex; }
+  .tab.search { order: -1; display: flex; }
+  .search kbd { color: var(--ink-2); }
   .tab.settings { order: 9; display: flex; margin-top: auto; }
 }
 </style>
