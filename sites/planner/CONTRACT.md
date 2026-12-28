@@ -63,6 +63,8 @@ InfinityFree, бесплатный тариф. Проверено по фору�
 **templates** — заготовки быстрого ввода. `payload` — часть полей задачи.
 
 **settings** — `key` → `value` (JSON), `id` детерминированный.
+- `day_hours`: `{awake: {start, end}, work: [Пн … Вс: {start, end} или null], routine_min}`, время `HH:MM`. Читать через
+  `features/calendar/dayHours.ts`. Рабочие часы человека в репозиторий не попадают.
 
 ## 4. Повторы
 - `repeat_rule` — подмножество RFC 5545 без префикса: `FREQ=DAILY|WEEKLY|MONTHLY|YEARLY`, `INTERVAL`, `BYDAY` (недели),
