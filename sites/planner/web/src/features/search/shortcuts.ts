@@ -3,6 +3,7 @@ export type Action = 'search' | 'help' | 'new' | 'focus' | 'today' | 'calendar' 
 export const SHORTCUTS: { keys: string; label: string }[] = [
   { keys: 'Ctrl K', label: 'Поиск и команды' },
   { keys: '/', label: 'Поиск' },
+  { keys: 'Ctrl Enter', label: 'Начать найденное дело с таймером' },
   { keys: 'N', label: 'Новая задача' },
   { keys: 'F', label: 'Начать следующее дело' },
   { keys: '1 2 3 4', label: 'Сегодня, календарь, карта, итоги' },

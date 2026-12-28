@@ -5,7 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { applyRemote, clearLocal, loadAll, useStore } from '@/core/store'
 import type { Task, TimeLog } from '@/core/types'
 import FocusHost from './FocusHost.vue'
-import { clock, isForgotten, settle, totalSec } from './timer'
+import { clock, isForgotten, openRows, settle, totalSec } from './timer'
 
 const log = (id: string, at: string, sec: number | null = null, task_id = 'a') =>
   ({ id, task_id, started_at: `2026-12-28T${at}:00.000Z`, duration_sec: sec, source: 'web', deleted_at: null }) as TimeLog
@@ -27,6 +27,13 @@ describe('правила таймера', () => {
     const done = { status: 'done', done_at: '2026-12-28T10:07:00.000Z', deleted_at: null } as Task
     expect(settle([log('1', '10:00')], () => done)).toEqual([{ id: '1', duration_sec: 420 }])
     expect(settle([log('1', '10:00')], () => undefined)).toEqual([])
+  })
+  it('полсуток сами не закрываем', () => {
+    const done = { status: 'done', done_at: '2026-12-29T09:00:00.000Z', deleted_at: null } as Task
+    expect(settle([log('1', '10:00')], () => done)).toEqual([])
+    const later = Date.parse('2026-12-29T09:10:00.000Z')
+    const rows = openRows([log('1', '10:00'), { ...log('2', '10:00'), started_at: '2026-12-29T09:00:00.000Z' }], later)
+    expect([rows.forgotten?.id, rows.running?.id]).toEqual(['1', '2'])
   })
   it('больше двенадцати часов — забыли выключить', () => {
     expect(isForgotten(log('1', '10:00'), now)).toBe(false)
@@ -103,6 +110,20 @@ describe('экран фокуса', () => {
     const w1 = store.get('time_logs', 'w1')!.duration_sec!
     expect(w1).toBeGreaterThanOrEqual(360)
     expect(w1).toBeLessThan(370)
+  })
+  it('таймер не включали — время указывается касанием, его можно поменять и убрать', async () => {
+    const t = await store.createTask({ title: 'Дело' })
+    await show(`/?focus=${t.id}`)
+    await button('Сделано').trigger('click')
+    await settleDb()
+    await button('30 мин').trigger('click')
+    await settleDb()
+    await button('1 ч').trigger('click')
+    await settleDb()
+    expect(store.spentMin(t.id)).toBe(60)
+    await button('Не указывать').trigger('click')
+    await settleDb()
+    expect(store.spentMin(t.id)).toBeNull()
   })
   it('случайное касание короче пяти секунд не попадает в учёт', async () => {
     const t = await store.createTask({ title: 'Дело' })
