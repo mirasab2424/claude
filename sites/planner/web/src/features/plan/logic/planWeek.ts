@@ -1,11 +1,11 @@
-import { daysOf, periodOf, toMinutes } from '@/features/calendar/logic/dates'
+import { addDays, daysOf, periodOf, toMinutes } from '@/features/calendar/logic/dates'
 import { withRepeats } from '@/features/calendar/logic/repeats'
 import type { CalendarTask, IsoDate } from '@/features/calendar/logic/types'
 import { Candidates, isAuto } from './candidates'
 import { History } from './estimate'
 import { giveUps, nextWeek, type Refused } from './giveUp'
 import { byScore } from './planDay'
-import { block, largest, openSlots, roomLeft, type Fixed } from './room'
+import { block, largest, openSlots, roomLeft, tailsOn, type Fixed } from './room'
 import type { Candidate, GiveUp, Plan, PlanInput } from './types'
 
 /** Необязательного на неделю: не больше двух дел в день и пяти всего. */
@@ -37,9 +37,9 @@ export function planWeek(input: PlanInput): Plan {
   const dates = daysOf(week).filter(date => date >= now.date)
   if (!dates.length) return plan
 
-  const all: CalendarTask[] = withRepeats(input.tasks, week, now.date, input.occurrences)
+  const all: CalendarTask[] = withRepeats(input.tasks, { ...week, from: addDays(week.from, -7) }, now.date, input.occurrences)
   const days: Day[] = dates.map(date => {
-    const fixed = all
+    const fixed: Fixed[] = all
       .filter(task => task.horizon === 'day' && task.status === 'open' && task.date === date)
       .map(task => ({
         task,
@@ -47,6 +47,7 @@ export function planWeek(input: PlanInput): Plan {
         // Своё время планировщика — не обязательство, окно оно не режет.
         start: task.start_time && !isAuto(task, auto) ? toMinutes(task.start_time) : null,
       }))
+    fixed.push(...tailsOn(date, all, now))
     return { date, free: 0, left: 0, window: 0, fixed, areas: fixed.flatMap(item => item.task.area_id ?? []), roots: new Set<string>(), extras: 0 }
   })
   const measure = (day: Day) => {
@@ -61,7 +62,7 @@ export function planWeek(input: PlanInput): Plan {
   const moved: Candidate[] = []
   for (const day of days) {
     const movable = day.fixed
-      .filter(item => !item.task.repeat_rule && !kept.has(item.task.id) && !dropped.has(item.task.id))
+      .filter(item => !item.tail && !item.task.repeat_rule && !kept.has(item.task.id) && !dropped.has(item.task.id))
       .map(item => ({ item, made: candidates.make(item.task, 'moved', day.date, { duration: item.duration }) }))
       .sort((a, b) => Number(a.item.start !== null) - Number(b.item.start !== null) || a.made.score - b.made.score)
     for (const { item, made } of movable) {
@@ -120,7 +121,7 @@ export function planWeek(input: PlanInput): Plan {
   }
 
   plan.items.sort((a, b) => a.date.localeCompare(b.date) || byScore(a, b))
-  plan.standing = days.flatMap(day => day.fixed.map(item => ({ task: item.task, start: item.task.start_time, duration: item.duration })))
+  plan.standing = days.flatMap(day => day.fixed.filter(item => !item.tail).map(item => ({ task: item.task, start: item.task.start_time, duration: item.duration })))
   plan.days = days.map(({ date, free, left }) => ({ date, free, planned: free - left }))
   plan.giveUp = [...giveUps(input, history, refused, week.to, plan.items), ...weekly]
   return plan

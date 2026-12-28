@@ -1,4 +1,4 @@
-import { addDays, contains, daysOf, periodOf, toClock, toMinutes, weekdayOf } from './dates'
+import { addDays, contains, daysOf, diffDays, periodOf, toClock, toMinutes, weekdayOf } from './dates'
 import type { CalendarTask, ClockTime, Importance, IsoDate } from './types'
 
 export interface TimeRange {
@@ -31,7 +31,8 @@ export interface Moment {
 const WEIGHT: Record<Importance, number> = { must: 0, need: 1, want: 2 }
 
 export function byPriority(a: CalendarTask, b: CalendarTask): number {
-  return WEIGHT[a.importance] - WEIGHT[b.importance] || a.sort - b.sort || (a.id < b.id ? -1 : 1)
+  return WEIGHT[a.importance] - WEIGHT[b.importance] || a.sort - b.sort
+    || a.created_at.localeCompare(b.created_at) || a.title.localeCompare(b.title, 'ru', { numeric: true })
 }
 
 const slotOf = (range: TimeRange): Slot => ({ start: toMinutes(range.start), end: toMinutes(range.end) })
@@ -60,6 +61,33 @@ export function taskSlot(task: CalendarTask, fallback = 0): Slot | null {
   if (!task.start_time) return null
   const start = toMinutes(task.start_time)
   return { start, end: Math.min(24 * 60, start + (task.duration_min ?? fallback)) }
+}
+
+export interface Segment extends Slot {
+  /** Началась в прошлые дни. */
+  before: boolean
+  /** Продолжится завтра. */
+  after: boolean
+}
+
+/** Часть задачи, которая приходится на этот день: ночная смена или поездка идут через полночь. */
+export function segmentOn(task: CalendarTask, date: IsoDate, fallback = 0): Segment | null {
+  if (task.horizon !== 'day' || !task.start_time || !task.date || task.date > date) return null
+  const length = task.duration_min ?? fallback
+  if (task.date < date && length <= 0) return null
+  const start = toMinutes(task.start_time) - (task.date === date ? 0 : diffDays(task.date, date) * 1440)
+  const end = start + length
+  if (end <= 0 && start < 0) return null
+  return { start: Math.max(0, start), end: Math.min(1440, end), before: start < 0, after: end > 1440 }
+}
+
+/** Задачи прошлых дней, которые ещё идут в этот день. */
+export function continuing(date: IsoDate, tasks: CalendarTask[], from = 0): CalendarTask[] {
+  return tasks.filter(task => {
+    if (!task.date || task.date >= date || task.status === 'skipped') return false
+    const segment = segmentOn(task, date)
+    return segment !== null && segment.end > from
+  })
 }
 
 export interface DayLoad {
@@ -100,7 +128,10 @@ export function dayLoad(date: IsoDate, tasks: CalendarTask[], settings: DaySetti
   const slots = personalSlots(date, settings, { date, minutes: 0 })
   const estimated = open.filter(task => task.duration_min !== null)
 
-  let left = free
+  // Начатое раньше и идущее сегодня тоже занимает день, но «не помещается» к нему не относится.
+  const tails = continuing(date, tasks).filter(task => task.status === 'open')
+    .reduce((sum, task) => sum + size(slots) - size(subtract(slots, segmentOn(task, date)!)), 0)
+  let left = free - tails
   const overflow: CalendarTask[] = []
   // Задачи с назначенным временем уже занимают место, остальные делят остаток по важности.
   const queue = [...estimated].sort((a, b) => Number(!a.start_time) - Number(!b.start_time) || byPriority(a, b))
@@ -109,7 +140,7 @@ export function dayLoad(date: IsoDate, tasks: CalendarTask[], settings: DaySetti
     if (cost > left) overflow.push(task)
     else left -= cost
   }
-  const planned = estimated.reduce((sum, task) => sum + costOf(task, slots), 0)
+  const planned = tails + estimated.reduce((sum, task) => sum + costOf(task, slots), 0)
 
   return { date, free, planned, left: free - planned, overflow, unestimated: open.filter(task => task.duration_min === null) }
 }
@@ -151,7 +182,7 @@ export function findSlot(
 ): ClockTime | null {
   let slots = personalSlots(date, settings, now)
   for (const task of tasks) {
-    const busy = task.horizon === 'day' && task.date === date && task.status === 'open' ? taskSlot(task, 30) : null
+    const busy = task.status === 'open' ? segmentOn(task, date, 30) : null
     if (busy) slots = subtract(slots, busy)
   }
   for (const slot of slots) {
@@ -161,10 +192,11 @@ export function findSlot(
   return null
 }
 
-/** Открытые задачи прошлых дней, ближайшие сверху. */
-export function overdue(tasks: CalendarTask[], today: IsoDate, days = 30): CalendarTask[] {
+/** Открытые задачи прошлых дней, ближайшие сверху. С временем minutes то, что началось вчера и ещё идёт, сюда не входит. */
+export function overdue(tasks: CalendarTask[], today: IsoDate, minutes = 1440, days = 30): CalendarTask[] {
   const since = addDays(today, -days)
   return tasks
     .filter(task => task.horizon === 'day' && task.status === 'open' && task.date !== null && task.date < today && task.date >= since)
+    .filter(task => (segmentOn(task, today)?.end ?? 0) <= minutes)
     .sort((a, b) => (a.date === b.date ? byPriority(a, b) : a.date! < b.date! ? 1 : -1))
 }

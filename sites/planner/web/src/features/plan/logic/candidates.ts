@@ -1,6 +1,6 @@
 import type { Task } from '@/core/types'
 import { contains, dayAndMonth, diffDays, periodOf, toMinutes, weekdayOf, WEEKDAYS_SHORT } from '@/features/calendar/logic/dates'
-import { overdue } from '@/features/calendar/logic/freeTime'
+import { continuing, overdue } from '@/features/calendar/logic/freeTime'
 import { GoalTree } from '@/features/calendar/logic/goals'
 import type { ClockTime, IsoDate } from '@/features/calendar/logic/types'
 import { plural } from '@/ui/dates'
@@ -111,7 +111,10 @@ export class Candidates {
 
   /** Незавершённое с прошлых дней. */
   overdue(on: IsoDate): Candidate[] {
-    return overdue(this.input.tasks, this.input.now.date).map(task => this.make(task, 'overdue', on))
+    // Начатое вчера и ещё идущее — не долг.
+    const { date, minutes } = this.input.now
+    const running = new Set(continuing(date, this.input.tasks, minutes).map(task => task.id))
+    return overdue(this.input.tasks, date).filter(task => !running.has(task.id)).map(task => this.make(task, 'overdue', on))
   }
 
   /** Задачи недели, которым не выбран день. Большие отдаём частями. */

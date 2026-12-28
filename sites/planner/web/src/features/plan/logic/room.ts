@@ -1,6 +1,6 @@
 import type { Task } from '@/core/types'
 import { toClock, toMinutes, weekdayOf } from '@/features/calendar/logic/dates'
-import { dayLoad, personalSlots, subtract, taskSlot, type DaySettings, type Moment, type Slot } from '@/features/calendar/logic/freeTime'
+import { continuing, dayLoad, personalSlots, segmentOn, subtract, taskSlot, type DaySettings, type Moment, type Slot } from '@/features/calendar/logic/freeTime'
 import type { CalendarTask, ClockTime, IsoDate } from '@/features/calendar/logic/types'
 
 const STEP = 15
@@ -39,7 +39,16 @@ export function fitAt(slots: Slot[], duration: number, preferred: number | null)
   return best
 }
 
-export interface Fixed { task: CalendarTask; duration: number; start: number | null }
+export interface Fixed { task: CalendarTask; duration: number; start: number | null; /** Началось в прошлый день и ещё идёт: двигать нечего. */ tail?: boolean }
+
+/** Ночной поезд или поездка на несколько дней: их часть, которая занимает этот день. */
+export function tailsOn(date: IsoDate, tasks: CalendarTask[], now: Moment): Fixed[] {
+  const from = date === now.date ? now.minutes : 0
+  return continuing(date, tasks, from).filter(task => task.status === 'open').map(task => {
+    const { start, end } = segmentOn(task, date)!
+    return { task, start: Math.max(start, from), duration: end - Math.max(start, from), tail: true }
+  })
+}
 
 /** Личное время дня после быта и того, что двигать нельзя. Может быть отрицательным. */
 export function roomLeft(date: IsoDate, fixed: Fixed[], settings: DaySettings, now: Moment): { free: number; left: number } {

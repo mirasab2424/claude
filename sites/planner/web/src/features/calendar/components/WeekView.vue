@@ -4,13 +4,14 @@ import { computed } from 'vue'
 import { AppButton, IconButton, formatDuration } from '@/ui'
 import { PlanButton } from '@/features/plan'
 import { useCalendar } from '../context'
-import { dayAndMonth, daysOf, periodOf, weekdayOf, WEEKDAYS_SHORT } from '../logic/dates'
-import { weekLoad } from '../logic/freeTime'
+import { dayAndMonth, daysOf, periodOf, toMinutes, weekdayOf, WEEKDAYS_SHORT } from '../logic/dates'
+import { continuing, weekLoad } from '../logic/freeTime'
 import { tasksOf } from '../logic/goals'
 import type { IsoDate } from '../logic/types'
 import { useDrag } from '../useDrag'
 import GoalRow from './GoalRow.vue'
 import LoadBar from './LoadBar.vue'
+import MoreList from './MoreList.vue'
 import TaskChip from './TaskChip.vue'
 
 const props = defineProps<{ date: IsoDate }>()
@@ -23,7 +24,9 @@ const load = computed(() => weekLoad(props.date, calendar.tasks.value, calendar.
 const isPast = computed(() => week.value.to < today.value)
 const days = computed(() => daysOf(week.value).map((date, i) => {
   const day = load.value.days[i]!
-  return { date, load: day, overflow: new Set(day.overflow.map(task => task.id)), tasks: tasksOf(periodOf('day', date), calendar.tasks.value) }
+  return { date, load: day, overflow: new Set(day.overflow.map(task => task.id)), tasks: tasksOf(periodOf('day', date), calendar.tasks.value),
+    // Хвост, который кончается до подъёма, на следующий день не показываем.
+    tails: continuing(date, calendar.tasks.value, toMinutes(calendar.settings.value.awake.start)) }
 }))
 const own = computed(() => tasksOf(week.value, calendar.tasks.value))
 // Задача недели с шагами ведёт себя как цель: показываем её прогресс.
@@ -49,7 +52,7 @@ const stalled = computed(() => (isPast.value ? [] : calendar.tree.value.stalled(
           <AppButton small @click="calendar.add({ horizon: 'week', date: week.from })">Добавить</AppButton>
         </header>
         <GoalRow v-for="task in goals" :key="task.id" :goal="task" :period="week" />
-        <TaskChip v-for="task in loose" :key="task.id" :task="task" />
+        <MoreList v-slot="{ item }" :items="loose"><TaskChip :task="item" /></MoreList>
         <p v-if="!own.length" class="cal-empty">Сюда можно складывать всё, что нужно успеть за неделю</p>
       </section>
 
@@ -72,7 +75,8 @@ const stalled = computed(() => (isPast.value ? [] : calendar.tree.value.stalled(
           <IconButton :label="`Добавить задачу на ${dayAndMonth(day.date)}`" @click="calendar.add({ horizon: 'day', date: day.date })"><Plus :size="20" /></IconButton>
         </header>
         <LoadBar v-if="day.date >= today" :free="day.load.free" :planned="day.load.planned" />
-        <TaskChip v-for="task in day.tasks" :key="task.id" :task="task" :warning="day.overflow.has(task.id) ? 'Не помещается' : undefined" />
+        <TaskChip v-for="task in day.tails" :key="`tail-${task.id}`" :task="task" continued />
+        <MoreList v-slot="{ item }" :items="day.tasks"><TaskChip :task="item" :warning="day.overflow.has(item.id) ? 'Не помещается' : undefined" /></MoreList>
       </section>
     </div>
   </div>

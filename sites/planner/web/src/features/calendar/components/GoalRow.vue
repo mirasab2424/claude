@@ -37,12 +37,12 @@ function addStep() {
 
 <template>
   <div
-    class="cal-goal" :class="{ 'is-done': goal.status === 'done', 'is-dragged': drag.state.task?.id === goal.id }"
+    class="cal-goal" :class="{ 'is-done': goal.status === 'done', 'is-dragged': drag.state.task?.id === goal.id, 'is-picked': calendar.isPicked(goal) }"
     :style="areaVars(calendar.areaOf(goal)?.color)"
   >
     <div class="cal-goal__head" @pointerdown="drag.start($event, goal)">
       <TaskCheck :importance="goal.importance" :status="goal.status" :title="goal.title" :size="24" @toggle="calendar.toggle(goal)" />
-      <button type="button" class="cal-chip__body" @click="calendar.open(goal)">
+      <button type="button" class="cal-chip__body" @click="calendar.open(goal, $event)">
         <span class="cal-chip__title">{{ goal.title }}</span>
       </button>
       <span class="cal-goal__percent">{{ percent }}%</span>

@@ -69,6 +69,17 @@ describe('хочу попробовать', () => {
     expect(stateOf(wishes()[0]!)).toBe('closed')
   })
 
+  it('место идеи переживает правки и переходит в первый шаг; «побывали» закрывает идею', async () => {
+    const place = await store.create('places', { name: 'Тест: каньон', lat: 1, lng: 1 })
+    await store.commit([wishOp(newWish('Каньон', null, TODAY), { place_id: place.id })])
+    await store.commit([wishOp(wishes()[0]!, { note: 'весной' })])
+    expect(wishes()[0]).toMatchObject({ place_id: place.id, note: 'весной' })
+    await store.commit(planOps(wishes()[0]!, step, wishes(), get))
+    expect(store.tasks[0]!.place_id).toBe(place.id)
+    await store.commit([wishOp(wishes()[0]!, { answer: 'been' })])
+    expect(stateOf(wishes()[0]!)).toBe('closed')
+  })
+
   it('испорченные записи пропускаются, а дни и месяц подбираются с запасом', async () => {
     await store.commit([{ table: 'settings', id: '00000000-0000-4000-8000-000000000001', patch: { key: 'wish:x', value: 5 } }])
     expect(wishes()).toEqual([])
