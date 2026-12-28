@@ -125,6 +125,26 @@ describe('экран фокуса', () => {
     await settleDb()
     expect(store.spentMin(t.id)).toBeNull()
   })
+  it('звук выключен по умолчанию и звучит один раз, когда план вышел', async () => {
+    const start = vi.fn()
+    const param = { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() }
+    const node = { connect: (n: unknown) => n, frequency: { value: 0 }, gain: param, start, stop: vi.fn() }
+    vi.stubGlobal('AudioContext', class { state = 'running'; currentTime = 0; destination = {}; createOscillator = () => node; createGain = () => node })
+    const t = await store.createTask({ title: 'Дело', duration_min: 1 })
+    await store.create('time_logs', { task_id: t.id, started_at: new Date(Date.now() - 58_800).toISOString(), duration_sec: null, source: 'web' })
+    const { w } = await show(`/?focus=${t.id}`)
+    const sound = w.find('[role=switch]')
+    expect(sound.attributes('aria-checked')).toBe('false')
+    await sound.trigger('click')
+    // Две ноты — образец при включении, ещё две — когда вышла минута
+    expect(start).toHaveBeenCalledTimes(2)
+    await new Promise((r) => setTimeout(r, 3200))
+    expect(start).toHaveBeenCalledTimes(4)
+    await sound.trigger('click')
+    expect(start).toHaveBeenCalledTimes(4)
+    expect(localStorage.getItem('planner-focus-sound')).toBe('0')
+    vi.unstubAllGlobals()
+  })
   it('случайное касание короче пяти секунд не попадает в учёт', async () => {
     const t = await store.createTask({ title: 'Дело' })
     await show(`/?focus=${t.id}`)

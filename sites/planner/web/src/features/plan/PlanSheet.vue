@@ -5,7 +5,7 @@ import { useStore } from '@/core/store'
 import '@/features/calendar/calendar.css'
 import HoursSheet from '@/features/calendar/components/HoursSheet.vue'
 import {
-  AppButton, AppSheet, AppToast, areaVars, ChoiceRow, EmptyState, formatDuration, IconButton, plural, relativeDay, toMinutes, toTime, useToast, useUi,
+  AppButton, AppSheet, areaVars, ChoiceRow, EmptyState, formatDuration, IconButton, plural, relativeDay, toMinutes, toTime, useToast, useUi,
 } from '@/ui'
 import { swapsFor, type Candidate, type GiveUp, type PlanItem, type Scope } from './logic'
 import { usePlan } from './usePlan'
@@ -155,8 +155,6 @@ async function take(items: PlanItem[], giveUps: GiveUp[]) {
         </ul>
       </details>
     </div>
-    <!-- Общее сообщение лежит под открытой панелью, а отмена нужна и после одного принятого дела. -->
-    <AppToast />
 
     <template v-if="count" #footer>
       <AppButton kind="primary" class="all" @click="take(plan.items, answered)"><template #icon><Check :size="18" /></template>Принять всё</AppButton>

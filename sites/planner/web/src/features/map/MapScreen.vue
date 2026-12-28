@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { ArrowLeft, LocateFixed, Pencil, Plus, Trash2, X } from '@lucide/vue'
+import { ArrowLeft, History, LocateFixed, Pencil, Plus, Trash2, X } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { AppButton, AreaTag, areaVars, EmptyState, IconButton, relativeDay, useToast } from '@/ui'
 import { localDay } from '@/core/dates'
 import { uuidv4 } from '@/core/uuid'
 import { periodRange, type PeriodKey, type Range } from './dates'
 import { buildEvents, filterEvents, groupByMonth, summarizePlaces } from './events'
-import { locate, roundCoord, type LocateError, type Position } from './geo'
+import { locate, roundCoord, sameRegion, type LocateError, type Position } from './geo'
 import MapCanvas, { type MapMarker } from './MapCanvas.vue'
 import { linkableTasks, quickAction, sameVisit, taskForVisit } from './quick'
 import type { MapRepository } from './repository'
+import ReplayPanel, { type ReplayFrame } from './ReplayPanel.vue'
 import { t } from './strings'
 import type { LatLng, MapTask, Place, Visit } from './types'
 
@@ -28,8 +29,12 @@ type Panel =
   | { kind: 'list' }
   | { kind: 'place'; id: string }
   | { kind: 'choose'; places: Place[]; at: Position | null; reason: LocateError | null }
+  | { kind: 'group'; places: Place[] }
+  | { kind: 'replay' }
   | { kind: 'form'; place: Place; isNew: boolean }
 
+/** Длинные списки показываем частями */
+const PAGE = 40
 const PERIODS: PeriodKey[] = ['week', 'month', 'year', 'all', 'custom']
 
 const canvas = ref<InstanceType<typeof MapCanvas>>()
@@ -44,6 +49,11 @@ const tilesOk = ref(true)
 /** Только что сделанная отметка и задачи этого дня, с которыми её можно связать */
 const suggestion = ref<{ visit: Visit; tasks: MapTask[] } | null>(null)
 const toast = useToast()
+const frame = ref<ReplayFrame | null>(null)
+const limit = ref(PAGE)
+const query = ref('')
+/** Вернуться из места туда, откуда его открыли */
+const backTo = ref<Panel>({ kind: 'list' })
 
 const data = computed(() => props.repository.data)
 const areas = computed(() => new Map(data.value.areas.map((a) => [a.id, a])))
@@ -58,6 +68,17 @@ const isFiltered = computed(() => areaIds.value.length > 0 || period.value !== '
 /** Места без отметок видны, только пока ничего не отфильтровано. */
 const summaries = computed(() => summarizePlaces(filtered.value, isFiltered.value ? [] : data.value.places))
 
+/** Для ленты времени: типы учитываем, период она выбирает сама. */
+const replayEvents = computed(() => filterEvents(events.value, { areaIds: areaIds.value, range: { from: null, to: null } }))
+const areaNames = computed(() => areaIds.value.map((id) => areaOf(id)?.name ?? '').filter(Boolean).join(', '))
+
+/** Выбор вручную: недавние сверху, длинный список сужает поиск. */
+const choices = computed(() => {
+  if (panel.value.kind !== 'choose') return []
+  const q = query.value.trim().toLocaleLowerCase('ru')
+  return panel.value.places.filter((p) => p.name.toLocaleLowerCase('ru').includes(q)).slice(0, PAGE)
+})
+
 const selected = computed(() => {
   const p = panel.value
   return p.kind === 'place' ? (data.value.places.find((x) => x.id === p.id) ?? null) : null
@@ -66,7 +87,7 @@ const history = computed(() => events.value.filter((e) => e.place.id === selecte
 const months = computed(() => groupByMonth(history.value))
 
 const markers = computed<MapMarker[]>(() => {
-  const list = [...summaries.value]
+  const list = panel.value.kind === 'replay' ? summarizePlaces(frame.value?.events ?? []) : [...summaries.value]
   // Открытое место остаётся на карте, даже если фильтр его скрыл.
   if (selected.value && !list.some((s) => s.place.id === selected.value!.id)) {
     list.push(...summarizePlaces(history.value, [selected.value]))
@@ -86,6 +107,8 @@ const areaOf = (id: string | null) => (id && areas.value.get(id)) || null
 const varsOf = (id: string | null) => areaVars(areaOf(id)?.color)
 
 function openPlace(id: string) {
+  if (panel.value.kind === 'replay' || panel.value.kind === 'group') backTo.value = panel.value
+  else if (panel.value.kind !== 'place') backTo.value = { kind: 'list' }
   visitDate.value = today.value
   suggestion.value = null
   panel.value = { kind: 'place', id }
@@ -114,6 +137,10 @@ function moveDraft(at: LatLng) {
   panel.value.place = { ...panel.value.place, lat: roundCoord(at.lat), lng: roundCoord(at.lng) }
 }
 
+function openGroup(ids: string[]) {
+  panel.value = { kind: 'group', places: data.value.places.filter((p) => ids.includes(p.id)) }
+}
+
 function toggleArea(id: string) {
   areaIds.value = areaIds.value.includes(id) ? areaIds.value.filter((x) => x !== id) : [...areaIds.value, id]
 }
@@ -126,6 +153,7 @@ function resetFilters() {
 async function here() {
   if (locating.value) return
   locating.value = true
+  query.value = ''
   try {
     const action = quickAction(await props.locatePosition(), data.value.places)
     if (action.kind === 'mark') await mark(action.place, today.value)
@@ -216,9 +244,15 @@ async function removeVisit(visit: Visit) {
   done(t.visitRemoved, () => props.repository.saveVisit(copy))
 }
 
+/** Город, где были недавно; остальные видны, если отдалить карту. */
+function showRecent() {
+  const places = summaries.value.map((s) => s.place)
+  if (places[0]) canvas.value?.fit(sameRegion(places[0], places))
+}
 watch([period, areaIds, custom], async () => {
+  limit.value = PAGE
   await nextTick()
-  if (panel.value.kind === 'list') canvas.value?.fit()
+  if (panel.value.kind === 'list') showRecent()
 }, { deep: true })
 watch(() => props.placeId, (id) => id && openPlace(id))
 
@@ -231,6 +265,7 @@ function refreshToday() {
 onMounted(() => {
   document.addEventListener('visibilitychange', refreshToday)
   if (props.placeId) openPlace(props.placeId)
+  else showRecent()
 })
 onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshToday))
 </script>
@@ -243,7 +278,10 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
         :markers="markers"
         :selected-id="selected?.id"
         :draft="draft"
+        :active-ids="panel.kind === 'replay' ? frame?.active : undefined"
+        :trail="panel.kind === 'replay' ? frame?.trail : undefined"
         @select="openPlace"
+        @group="openGroup"
         @hold="openForm"
         @tap="moveDraft"
         @tiles="tilesOk = $event"
@@ -275,9 +313,14 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
 
         <div class="body">
           <template v-if="summaries.length">
-            <p class="muted">{{ t.summary(summaries.length, filtered.length) }}</p>
+            <div class="top">
+              <p class="muted">{{ t.summary(summaries.length, filtered.length) }}</p>
+              <AppButton v-if="replayEvents.length > 1" small @click="panel = { kind: 'replay' }">
+                <template #icon><History :size="16" aria-hidden="true" /></template>{{ t.replay }}
+              </AppButton>
+            </div>
             <ul>
-              <li v-for="s in summaries" :key="s.place.id">
+              <li v-for="s in summaries.slice(0, limit)" :key="s.place.id">
                 <button type="button" class="row" @click="openPlace(s.place.id)">
                   <i class="dot big" :style="varsOf(s.area_id)" />
                   <span class="main">
@@ -288,6 +331,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
                 </button>
               </li>
             </ul>
+            <AppButton v-if="summaries.length > limit" class="more" @click="limit += PAGE">{{ t.more(Math.min(PAGE, summaries.length - limit)) }}</AppButton>
           </template>
           <EmptyState v-else-if="isFiltered" :title="t.emptyFiltered">
             <AppButton @click="resetFilters">{{ t.emptyReset }}</AppButton>
@@ -303,6 +347,26 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
         </footer>
       </template>
 
+      <ReplayPanel
+        v-else-if="panel.kind === 'replay'"
+        :events="replayEvents" :today="today" :start="period === 'year' ? 'year' : 'month'" :filter="areaNames" :vars="varsOf"
+        @frame="frame = $event" @view="canvas?.fit($event)" @open="openPlace" @close="panel = { kind: 'list' }"
+      />
+
+      <template v-else-if="panel.kind === 'group'">
+        <header>
+          <IconButton :label="t.back" @click="panel = { kind: 'list' }"><ArrowLeft :size="22" /></IconButton>
+          <h2>{{ t.cluster(panel.places.length) }}</h2>
+        </header>
+        <ul class="body">
+          <li v-for="p in panel.places" :key="p.id">
+            <button type="button" class="row" @click="openPlace(p.id)">
+              <i class="dot big" :style="varsOf(p.area_id)" /><b class="main">{{ p.name }}</b>
+            </button>
+          </li>
+        </ul>
+      </template>
+
       <template v-else-if="panel.kind === 'choose'">
         <header>
           <IconButton :label="t.back" @click="panel = { kind: 'list' }"><ArrowLeft :size="22" /></IconButton>
@@ -311,8 +375,10 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
         <div class="body">
           <p v-if="panel.reason" class="muted" role="status">{{ t.geo[panel.reason] }}</p>
           <p v-if="!panel.at" class="muted">{{ t.centerHint }}</p>
+          <input v-if="panel.places.length > 8" v-model="query" class="find" type="search" :placeholder="t.findPlace" :aria-label="t.findPlace">
+          <p v-if="query.trim() && !choices.length" class="muted">{{ t.nothingFound }}</p>
           <ul>
-            <li v-for="p in panel.places" :key="p.id">
+            <li v-for="p in choices" :key="p.id">
               <button type="button" class="row" @click="mark(p, today)">
                 <i class="dot big" :style="varsOf(p.area_id)" /><b class="main">{{ p.name }}</b>
               </button>
@@ -353,7 +419,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
 
       <template v-else-if="selected">
         <header>
-          <IconButton :label="t.back" @click="panel = { kind: 'list' }"><ArrowLeft :size="22" /></IconButton>
+          <IconButton :label="t.back" @click="panel = backTo"><ArrowLeft :size="22" /></IconButton>
           <h2>{{ selected.name }}</h2>
           <span class="count num">{{ t.times(history.length) }}</span>
         </header>
@@ -419,6 +485,9 @@ header h2 { flex: 1; overflow-wrap: anywhere; }
 .body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s2) var(--s4) var(--s4); }
 footer { padding: var(--s2) var(--s4); border-top: 1px solid var(--line); }
 .here { width: 100%; min-height: 52px; font-size: var(--text-l); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.find { width: 100%; margin-top: var(--s2); }
+.more { width: 100%; margin-top: var(--s3); }
 .filters { display: grid; gap: var(--s2); padding: var(--s3) 0 var(--s2); border-bottom: 1px solid var(--line); }
 .chips { display: flex; gap: 6px; padding: 3px var(--s4); margin: -3px 0; overflow-x: auto; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }

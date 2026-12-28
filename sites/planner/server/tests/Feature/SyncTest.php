@@ -48,6 +48,19 @@ class SyncTest extends TestCase
         $this->assertSame(2, $second['changes']['tasks'][0]['number']);
     }
 
+    public function test_device_whose_edit_lost_gets_the_winning_record_back(): void
+    {
+        $token = $this->account();
+        $id = (string) Str::uuid();
+        $this->sync($token, $this->task($id, ['title' => 'а'], 0));
+        $seen = $this->sync($token, $this->task($id, ['title' => 'новее'], 20))['cursor'];
+        // Курсор уже дальше победившей правки, но устройство должно узнать, что его значение не принято.
+        $lost = $this->sync($token, $this->task($id, ['title' => 'старее'], 10), $seen);
+        $this->assertSame('новее', $lost['changes']['tasks'][0]['title']);
+        // Повтор уже принятой правки ничего не меняет и никому не рассылается.
+        $this->assertSame([], $this->sync($token, $this->task($id, ['title' => 'новее'], 20), $lost['cursor'])['changes']);
+    }
+
     public function test_fields_merge_separately_and_the_later_edit_wins(): void
     {
         $token = $this->account();

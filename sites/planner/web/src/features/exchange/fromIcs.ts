@@ -153,11 +153,15 @@ function readGroup(uid: string, blocks: Block[], clock: Clock, today: Day, out: 
 /** Один повтор хранит одно время. Если пояс события переведёт часы, предупреждаем заранее. */
 function changeOfHour(clock: Clock, start: Parameters<Clock['dayIn']>[1], from: Day, min: number | null, until: Day | null): string | null {
   if (min === null || !start.zone) return null
-  for (let n = 1; n <= 366; n++) {
-    const day = addDays(from, n)
-    if (until && day > until) return null
-    const at = clock.local(day, start.min, start.zone)
-    if (at.min !== min) return `С ${shortDay(at.day)} время станет ${showTime(at.min)}: там переводят часы. Загрузите файл ещё раз после этого дня`
+  const zone = start.zone
+  const at = (n: number) => clock.local(addDays(from, n), start.min, zone)
+  // Часы переводят не чаще раза в несколько недель: сначала ищем неделю, потом день в ней.
+  let week = 7
+  while (week <= 371 && at(week).min === min) week += 7
+  for (let n = week - 6; n <= Math.min(week, 366); n++) {
+    if (until && addDays(from, n) > until) return null
+    const { day, min: hour } = at(n)
+    if (hour !== min) return `С ${shortDay(day)} время станет ${showTime(hour)}: там переводят часы. Загрузите файл ещё раз после этого дня`
   }
   return null
 }
