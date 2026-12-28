@@ -4,6 +4,7 @@ import { arcPoint, dayShare, skyPhase } from './dayArc'
 import { addDays, formatDuration, plural, relativeDay, weekDays } from './dates'
 import { areaVars } from './labels'
 import ChoiceRow from './ChoiceRow.vue'
+import TaskCheck from './TaskCheck.vue'
 import TaskRow from './TaskRow.vue'
 import type { TaskView } from './types'
 
@@ -36,6 +37,23 @@ describe('дуга дня', () => {
 })
 
 describe('компоненты', () => {
+  it('подложка переключателя стоит под выбранной частью, у ленты чипов её нет', async () => {
+    const options = [{ value: 'a', label: 'А' }, { value: 'b', label: 'Б' }]
+    const w = mount(ChoiceRow, { props: { options, label: 'Выбор', segmented: true, modelValue: 'b' } })
+    expect(w.classes()).toContain('picked')
+    expect(w.attributes('style')).toContain('--at: 1')
+    await w.setProps({ modelValue: undefined })
+    expect(w.classes()).not.toContain('picked')
+    await w.setProps({ segmented: false })
+    expect(w.classes()).toContain('fade-x')
+  })
+  it('отметка празднует нажатие, но не уже готовую задачу', async () => {
+    const w = mount(TaskCheck, { props: { importance: 'need', status: 'done' } })
+    expect(w.classes()).not.toContain('fresh')
+    await w.setProps({ status: 'open' })
+    await w.setProps({ status: 'done' })
+    expect(w.classes()).toContain('fresh')
+  })
   it('незнакомый цвет типа не ломает экран', () => {
     expect(areaVars('#123')['--area']).toBe('var(--ink-2)')
     expect(areaVars('teal')['--area']).toBe('var(--area-teal)')

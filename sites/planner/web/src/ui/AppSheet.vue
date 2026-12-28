@@ -20,6 +20,8 @@ async function sync(open: boolean) {
   if (open && !el.open) {
     drag.value = 0
     el.showModal()
+    // Браузер ставит фокус на первую кнопку и обводит её. Начинаем с самой панели; поле ввода заберёт фокус само.
+    if (!(document.activeElement as HTMLElement).matches('input, textarea')) el.focus()
     document.documentElement.style.overflow = 'hidden'
   } else if (!open && el.open) {
     el.close()
@@ -46,6 +48,7 @@ function up() {
 <template>
   <dialog
     ref="dialog"
+    tabindex="-1"
     class="sheet"
     :class="{ side }"
     :aria-label="label"
@@ -70,6 +73,7 @@ function up() {
   border: 0; background: var(--surface); color: var(--ink); border-radius: var(--r-l) var(--r-l) 0 0;
   overflow: hidden; transition: transform var(--slow) var(--ease);
 }
+.sheet:focus-visible { outline: none; }
 .sheet[open] { display: flex; animation: rise var(--slow) var(--ease); }
 .sheet::backdrop { background: var(--scrim); animation: fade var(--slow); }
 .body { display: flex; flex-direction: column; flex: 1; max-height: 92dvh; }
