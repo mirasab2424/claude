@@ -17,6 +17,12 @@ export function distance(a: LatLng, b: LatLng): number {
   return 2 * EARTH_RADIUS * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
+const REGION = 60_000
+
+/** Места того же города. Так карта не показывает полмира, если бывали в разных городах. */
+export const sameRegion = <T extends LatLng>(around: LatLng, places: T[]): T[] =>
+  places.filter((p) => distance(around, p) <= REGION)
+
 const NEAR = 120
 const MAX_NEAR = 400
 
