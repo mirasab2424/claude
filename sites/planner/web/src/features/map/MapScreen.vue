@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ArrowLeft, History, LocateFixed, Pencil, Plus, Trash2, X } from '@lucide/vue'
+import { ArrowLeft, CalendarDays, Heart, History, LocateFixed, Pencil, Plus, Trash2, X } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { AppButton, AreaTag, areaVars, EmptyState, IconButton, relativeDay, useToast } from '@/ui'
+import { AppButton, AreaTag, areaVars, ChoiceRow, EmptyState, IconButton, relativeDay, useToast } from '@/ui'
 import { localDay } from '@/core/dates'
 import { uuidv4 } from '@/core/uuid'
 import { periodRange, type PeriodKey, type Range } from './dates'
@@ -12,7 +12,8 @@ import { linkableTasks, quickAction, sameVisit, taskForVisit } from './quick'
 import type { MapRepository } from './repository'
 import ReplayPanel, { type ReplayFrame } from './ReplayPanel.vue'
 import { t } from './strings'
-import type { LatLng, MapTask, Place, Visit } from './types'
+import type { LatLng, MapTask, Place, PlaceWish, Visit } from './types'
+import { fulfills, wantedPlaces } from './wanted'
 
 const props = withDefaults(
   defineProps<{
@@ -23,7 +24,7 @@ const props = withDefaults(
   }>(),
   { placeId: null, locatePosition: () => locate() },
 )
-const emit = defineEmits<{ 'open-task': [id: string]; 'open-date': [date: string] }>()
+const emit = defineEmits<{ 'open-task': [id: string]; 'open-date': [date: string]; 'open-wish': [key: string] }>()
 
 type Panel =
   | { kind: 'list' }
@@ -31,12 +32,15 @@ type Panel =
   | { kind: 'choose'; places: Place[]; at: Position | null; reason: LocateError | null }
   | { kind: 'group'; places: Place[] }
   | { kind: 'replay' }
-  | { kind: 'form'; place: Place; isNew: boolean }
+  | { kind: 'form'; place: Place; isNew: boolean; want: boolean }
 
 /** Длинные списки показываем частями */
 const PAGE = 40
 const PERIODS: PeriodKey[] = ['week', 'month', 'year', 'all', 'custom']
 
+const VIEWS = [{ value: 'been' as const, label: t.views.been }, { value: 'wanted' as const, label: t.views.wanted }]
+
+const view = ref<'been' | 'wanted'>('been')
 const canvas = ref<InstanceType<typeof MapCanvas>>()
 const today = ref(localDay())
 const period = ref<PeriodKey>('all')
@@ -68,6 +72,11 @@ const isFiltered = computed(() => areaIds.value.length > 0 || period.value !== '
 /** Места без отметок видны, только пока ничего не отфильтровано. */
 const summaries = computed(() => summarizePlaces(filtered.value, isFiltered.value ? [] : data.value.places))
 
+const wanted = computed(() => wantedPlaces(data.value.wishes, data.value.places))
+const wishOf = (id: string) => wanted.value.find((w) => w.place.id === id)?.wish
+const wishText = (wish: PlaceWish) =>
+  wish.date ? `${t.inCalendar}: ${relativeDay(wish.date, today.value).toLowerCase()}` : t.noDay
+
 /** Для ленты времени: типы учитываем, период она выбирает сама. */
 const replayEvents = computed(() => filterEvents(events.value, { areaIds: areaIds.value, range: { from: null, to: null } }))
 const areaNames = computed(() => areaIds.value.map((id) => areaOf(id)?.name ?? '').filter(Boolean).join(', '))
@@ -87,7 +96,7 @@ const history = computed(() => events.value.filter((e) => e.place.id === selecte
 const months = computed(() => groupByMonth(history.value))
 
 const markers = computed<MapMarker[]>(() => {
-  const list = panel.value.kind === 'replay' ? summarizePlaces(frame.value?.events ?? []) : [...summaries.value]
+  const list = panel.value.kind === 'replay' ? summarizePlaces(frame.value?.events ?? []) : view.value === 'wanted' ? summarizePlaces([], wanted.value.map((w) => w.place)) : [...summaries.value]
   // Открытое место остаётся на карте, даже если фильтр его скрыл.
   if (selected.value && !list.some((s) => s.place.id === selected.value!.id)) {
     list.push(...summarizePlaces(history.value, [selected.value]))
@@ -99,6 +108,7 @@ const markers = computed<MapMarker[]>(() => {
     lng: s.place.lng,
     count: s.count,
     vars: varsOf(s.area_id),
+    wanted: !s.count && !!wishOf(s.place.id),
   }))
 })
 const draft = computed(() => (panel.value.kind === 'form' ? panel.value.place : null))
@@ -116,10 +126,11 @@ function openPlace(id: string) {
   if (place) canvas.value?.focus(place)
 }
 
-function openForm(at: LatLng) {
+function openForm(at: LatLng, want = view.value === 'wanted') {
   panel.value = {
     kind: 'form',
     isNew: true,
+    want,
     place: {
       id: uuidv4(),
       name: '',
@@ -201,10 +212,27 @@ async function mark(place: Place, date: string) {
   }
   const visit: Visit = { id: uuidv4(), place_id: place.id, task_id: task?.id ?? null, date, note: '' }
   if (!(await attempt(() => props.repository.saveVisit(visit)))) return
+  const wish = wishOf(place.id)
+  const came = fulfills(wish, date) && (await attempt(() => props.repository.closeWish(wish!.key, true)))
   openPlace(place.id)
   const tasks = task ? [] : linkableTasks(date, data.value.tasks).slice(0, 4)
   if (tasks.length) suggestion.value = { visit, tasks }
-  done(t.marked(place.name), () => props.repository.removeVisit(visit.id))
+  done(t.marked(place.name), async () => {
+    await props.repository.removeVisit(visit.id)
+    if (came) await props.repository.closeWish(wish!.key, false)
+  })
+}
+
+async function want(place: Place) {
+  let key = ''
+  if (!(await attempt(async () => { key = await props.repository.addWish(place) }))) return
+  view.value = 'wanted'
+  openPlace(place.id)
+  done(t.wantAdded(place.name), () => props.repository.removeWish(key))
+}
+
+async function dropWish(key: string) {
+  if (await attempt(() => props.repository.removeWish(key))) done(t.wantRemoved, () => props.repository.restoreWish(key))
 }
 
 async function link(visit: Visit, task: MapTask) {
@@ -215,12 +243,13 @@ async function link(visit: Visit, task: MapTask) {
 
 async function submitForm() {
   if (panel.value.kind !== 'form') return
-  const { place, isNew } = panel.value
+  const { place, isNew, want: wants } = panel.value
   const name = place.name.trim()
   if (!name) return
   const saved: Place = { ...place, name, note: place.note.trim() }
   if (!(await attempt(() => props.repository.savePlace(saved)))) return
-  if (isNew) await mark(saved, today.value)
+  if (isNew && wants) await want(saved)
+  else if (isNew) await mark(saved, today.value)
   else openPlace(saved.id)
 }
 
@@ -246,10 +275,10 @@ async function removeVisit(visit: Visit) {
 
 /** Город, где были недавно; остальные видны, если отдалить карту. */
 function showRecent() {
-  const places = summaries.value.map((s) => s.place)
+  const places = view.value === 'wanted' ? wanted.value.map((w) => w.place) : summaries.value.map((s) => s.place)
   if (places[0]) canvas.value?.fit(sameRegion(places[0], places))
 }
-watch([period, areaIds, custom], async () => {
+watch([period, areaIds, custom, view], async () => {
   limit.value = PAGE
   await nextTick()
   if (panel.value.kind === 'list') showRecent()
@@ -291,7 +320,8 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
 
     <div class="panel">
       <template v-if="panel.kind === 'list'">
-        <div class="filters">
+        <div class="views"><ChoiceRow v-model="view" :options="VIEWS" :label="t.title" segmented /></div>
+        <div v-if="view === 'been'" class="filters">
           <div class="chips fade-x" role="group" :aria-label="t.period">
             <button
               v-for="p in PERIODS" :key="p" type="button" class="chip"
@@ -311,7 +341,22 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
           </div>
         </div>
 
-        <div class="body">
+        <div v-if="view === 'wanted'" class="body">
+          <template v-if="wanted.length">
+            <p class="muted">{{ t.wantedCount(wanted.length) }}</p>
+            <ul>
+              <li v-for="w in wanted.slice(0, limit)" :key="w.place.id">
+                <button type="button" class="item" @click="openPlace(w.place.id)">
+                  <i class="dot big ring" :style="varsOf(w.place.area_id)" />
+                  <span class="main"><b>{{ w.place.name }}</b><span class="muted">{{ wishText(w.wish) }}</span></span>
+                </button>
+              </li>
+            </ul>
+            <AppButton v-if="wanted.length > limit" class="more" @click="limit += PAGE">{{ t.more(Math.min(PAGE, wanted.length - limit)) }}</AppButton>
+          </template>
+          <EmptyState v-else :title="t.wantedEmpty" :text="t.wantedEmptyText" />
+        </div>
+        <div v-else class="body">
           <template v-if="summaries.length">
             <div class="top">
               <p class="muted">{{ t.summary(summaries.length, filtered.length) }}</p>
@@ -321,11 +366,11 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
             </div>
             <ul>
               <li v-for="s in summaries.slice(0, limit)" :key="s.place.id">
-                <button type="button" class="row" @click="openPlace(s.place.id)">
+                <button type="button" class="item" @click="openPlace(s.place.id)">
                   <i class="dot big" :style="varsOf(s.area_id)" />
                   <span class="main">
                     <b>{{ s.place.name }}</b>
-                    <span class="muted">{{ s.last ? `${t.last}: ${relativeDay(s.last, today).toLowerCase()}` : t.never }}</span>
+                    <span class="muted">{{ s.last ? `${t.last}: ${relativeDay(s.last, today).toLowerCase()}` : wishOf(s.place.id) ? t.want.toLowerCase() : t.never }}</span>
                   </span>
                   <span v-if="s.count" class="count num">{{ t.times(s.count) }}</span>
                 </button>
@@ -340,7 +385,10 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
         </div>
 
         <footer>
-          <AppButton kind="primary" class="here" :disabled="locating" @click="here">
+          <AppButton v-if="view === 'wanted'" kind="primary" class="here" @click="openForm(canvas!.center())">
+            <template #icon><Plus :size="20" aria-hidden="true" /></template>{{ t.addWanted }}
+          </AppButton>
+          <AppButton v-else kind="primary" class="here" :disabled="locating" @click="here">
             <template #icon><LocateFixed :size="20" aria-hidden="true" /></template>
             {{ locating ? t.locating : t.here }}
           </AppButton>
@@ -360,7 +408,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
         </header>
         <ul class="body">
           <li v-for="p in panel.places" :key="p.id">
-            <button type="button" class="row" @click="openPlace(p.id)">
+            <button type="button" class="item" @click="openPlace(p.id)">
               <i class="dot big" :style="varsOf(p.area_id)" /><b class="main">{{ p.name }}</b>
             </button>
           </li>
@@ -379,13 +427,13 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
           <p v-if="query.trim() && !choices.length" class="muted">{{ t.nothingFound }}</p>
           <ul>
             <li v-for="p in choices" :key="p.id">
-              <button type="button" class="row" @click="mark(p, today)">
+              <button type="button" class="item" @click="mark(p, today)">
                 <i class="dot big" :style="varsOf(p.area_id)" /><b class="main">{{ p.name }}</b>
               </button>
             </li>
           </ul>
           <div class="actions">
-            <AppButton @click="openForm(panel.at ?? canvas!.center())">
+            <AppButton @click="openForm(panel.at ?? canvas!.center(), false)">
               <template #icon><Plus :size="18" aria-hidden="true" /></template>
               {{ panel.at ? t.newHere : t.newCenter }}
             </AppButton>
@@ -412,7 +460,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
           <p class="muted">{{ t.moveHint }}</p>
         </div>
         <footer class="actions">
-          <AppButton kind="primary" type="submit">{{ panel.isNew ? t.saveAndMark : t.save }}</AppButton>
+          <AppButton kind="primary" type="submit">{{ !panel.isNew ? t.save : panel.want ? t.want : t.saveAndMark }}</AppButton>
           <AppButton kind="quiet" @click="closeForm">{{ t.cancel }}</AppButton>
         </footer>
       </form>
@@ -421,11 +469,18 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
         <header>
           <IconButton :label="t.back" @click="panel = backTo"><ArrowLeft :size="22" /></IconButton>
           <h2>{{ selected.name }}</h2>
-          <span class="count num">{{ t.times(history.length) }}</span>
+          <span v-if="history.length" class="count num">{{ t.times(history.length) }}</span>
         </header>
         <div class="body">
           <AreaTag v-if="areaOf(selected.area_id)" :area="areaOf(selected.area_id)!" />
           <p v-if="selected.note" class="note">{{ selected.note }}</p>
+          <div v-if="wishOf(selected.id)" class="wish">
+            <p><b>{{ t.want }}</b><span class="muted">{{ wishText(wishOf(selected.id)!) }}</span></p>
+            <AppButton small @click="emit('open-wish', wishOf(selected.id)!.key)">
+              <template #icon><CalendarDays :size="16" aria-hidden="true" /></template>{{ wishOf(selected.id)!.date ? t.changeDay : t.pickDay }}
+            </AppButton>
+            <IconButton :label="t.dropWish" @click="dropWish(wishOf(selected.id)!.key)"><X :size="18" /></IconButton>
+          </div>
           <form class="mark" @submit.prevent="mark(selected, visitDate)">
             <input v-model="visitDate" type="date" required :max="today" :aria-label="t.date">
             <AppButton kind="primary" type="submit">{{ t.mark }}</AppButton>
@@ -452,7 +507,10 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
           </section>
 
           <div class="actions">
-            <AppButton @click="panel = { kind: 'form', isNew: false, place: { ...selected } }">
+            <AppButton v-if="!wishOf(selected.id)" @click="want(selected)">
+              <template #icon><Heart :size="16" aria-hidden="true" /></template>{{ history.length ? t.wantAgain : t.want }}
+            </AppButton>
+            <AppButton @click="panel = { kind: 'form', isNew: false, want: false, place: { ...selected } }">
               <template #icon><Pencil :size="16" aria-hidden="true" /></template>{{ t.edit }}
             </AppButton>
             <AppButton kind="danger" @click="removePlace(selected)">
@@ -488,6 +546,11 @@ footer { padding: var(--s2) var(--s4); border-top: 1px solid var(--line); }
 .top { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
 .find { width: 100%; margin-top: var(--s2); }
 .more { width: 100%; margin-top: var(--s3); }
+.views { padding: var(--s3) var(--s4) 0; }
+.dot.ring { background: none; border: 3px dashed var(--area); }
+.wish { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s2); padding: var(--s2) 0 var(--s2) var(--s3); border-radius: var(--r-m); background: var(--surface-2); }
+.wish p { flex: 1; display: grid; }
+.wish :deep(.btn) { background: var(--surface); }
 .filters { display: grid; gap: var(--s2); padding: var(--s3) 0 var(--s2); border-bottom: 1px solid var(--line); }
 .chips { display: flex; gap: 6px; padding: 3px var(--s4); margin: -3px 0; overflow-x: auto; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
@@ -503,9 +566,9 @@ input, textarea { min-height: var(--tap); padding: 8px 12px; border: 1px solid v
 .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--area); }
 .dot.big { width: 16px; height: 16px; }
 .muted { color: var(--ink-2); font-size: var(--text-s); font-weight: 400; }
-.row { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 60px; padding: var(--s2) 0; border-bottom: 1px solid var(--line); text-align: left; }
+.item { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 60px; padding: var(--s2) 0; border-bottom: 1px solid var(--line); text-align: left; }
 .main { flex: 1; display: grid; justify-items: start; overflow-wrap: anywhere; }
-.row b { font-weight: 550; }
+.item b { font-weight: 550; }
 .count { font-size: 1.375rem; font-weight: 600; white-space: nowrap; }
 .month { margin-top: var(--s4); }
 .month h3 { font-size: 1.25rem; }

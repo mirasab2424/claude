@@ -18,6 +18,7 @@ const placeId = computed(() => (typeof route.query.place === 'string' ? route.qu
     :repository="repository"
     :place-id="placeId"
     @open-task="openTask"
+    @open-wish="(idea) => router.push({ path: '/wishes', query: { idea } })"
     @open-date="(date) => router.push({ path: '/calendar', query: { date } })"
   />
 </template>

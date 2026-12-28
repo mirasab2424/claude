@@ -1,5 +1,8 @@
 import { computed, reactive } from 'vue'
+import { today } from '@/core/dates'
 import { useStore } from '@/core/store'
+import { uuidv5 } from '@/core/uuid'
+import { newWish, readWishes, wishOp, wishState } from '@/features/wishes/logic/wishes'
 import type { MapData, Place, Visit } from './types'
 
 /** Всё, что карте нужно от данных. Экран не знает, откуда они: из хранилища или из теста. */
@@ -12,15 +15,30 @@ export interface MapRepository {
   removePlace(id: string): Promise<void>
   saveVisit(visit: Visit): Promise<void>
   removeVisit(id: string): Promise<void>
+  /** «Хочу побывать»: создаёт идею с этим местом, возвращает её ключ */
+  addWish(place: Place): Promise<string>
+  /** Побывали (true) или снова хочется (false) */
+  closeWish(key: string, been: boolean): Promise<void>
+  removeWish(key: string): Promise<void>
+  restoreWish(key: string): Promise<void>
 }
 
 export function storeRepository(): MapRepository {
   const store = useStore()
+  const wishes = computed(() => readWishes(store.settings).filter((w) => w.place_id))
+  const settingId = (key: string) => uuidv5(`setting:${key}`)
   const data = reactive({
     areas: computed(() => store.areas),
     places: computed(() => store.places),
     visits: computed(() => store.visits),
     tasks: computed(() => store.tasks.map((task) => ({ ...task, done_date: store.doneDay(task) }))),
+    wishes: computed(() => wishes.value.flatMap((w) => {
+      const task = store.get('tasks', w.task_id)
+      const state = wishState(w, task)
+      if (state !== 'idea' && state !== 'planned') return []
+      const planned = state === 'planned'
+      return [{ key: w.key, place_id: w.place_id!, added: w.added, planned, date: planned ? task!.date : null }]
+    })),
   }) as MapData
   return {
     data,
@@ -37,6 +55,21 @@ export function storeRepository(): MapRepository {
     },
     async removeVisit(id) {
       await store.remove('visits', id)
+    },
+    async addWish(place) {
+      const wish = { ...newWish(place.name, place.area_id, today()), place_id: place.id, is_test: !!store.get('places', place.id)?.is_test }
+      await store.commit([wishOp(wish)])
+      return wish.key
+    },
+    async closeWish(key, been) {
+      const wish = wishes.value.find((w) => w.key === key)
+      if (wish) await store.commit([wishOp(wish, { answer: been ? 'been' : null })])
+    },
+    async removeWish(key) {
+      await store.remove('settings', settingId(key))
+    },
+    async restoreWish(key) {
+      await store.update('settings', settingId(key), { deleted_at: null })
     },
   }
 }

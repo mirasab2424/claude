@@ -1,7 +1,7 @@
 import { reactive } from 'vue'
-import { addDays } from '@/core/dates'
+import { addDays, localDay } from '@/core/dates'
 import type { MapRepository } from '../repository'
-import type { MapData, MapTask, Place, Visit } from '../types'
+import type { MapData, MapTask, Place, PlaceWish, Visit } from '../types'
 
 /**
  * Данные для тестов. Места выдуманы и стоят в Праге, чтобы их нельзя было
@@ -44,6 +44,7 @@ export function demoData(today: string): MapData {
       visit(4, 'library', 40),
       visit(5, 'studio', 200),
     ],
+    wishes: [],
     tasks: [
       task(1, 'тренировка на ноги', 'demo-sport', 'gym', 2),
       task(2, 'тренировка на спину', 'demo-sport', 'gym', 5),
@@ -56,6 +57,7 @@ export function demoData(today: string): MapData {
 
 export function memoryRepository(initial: MapData): MapRepository {
   const data = reactive(structuredClone(initial)) as MapData
+  const closed = new Map<string, PlaceWish>()
   const put = <T extends { id: string }>(list: T[], item: T) => {
     const i = list.findIndex((x) => x.id === item.id)
     if (i < 0) list.push({ ...item })
@@ -71,5 +73,15 @@ export function memoryRepository(initial: MapData): MapRepository {
     removePlace: async (id) => drop(data.places, id),
     saveVisit: async (visit) => put(data.visits, visit),
     removeVisit: async (id) => drop(data.visits, id),
+    addWish: async ({ id }) => {
+      data.wishes.push({ key: `wish:${id}`, place_id: id, added: localDay(), planned: false, date: null })
+      return `wish:${id}`
+    },
+    closeWish: async (key, been) => {
+      if (been) closed.set(key, data.wishes.splice(data.wishes.findIndex((w) => w.key === key), 1)[0]!)
+      else data.wishes.push(closed.get(key)!)
+    },
+    removeWish: async (key) => void closed.set(key, data.wishes.splice(data.wishes.findIndex((w) => w.key === key), 1)[0]!),
+    restoreWish: async (key) => void data.wishes.push(closed.get(key)!),
   }
 }

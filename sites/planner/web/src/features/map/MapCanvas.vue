@@ -10,6 +10,8 @@ export interface MapMarker extends LatLng {
   id: string
   name: string
   count: number
+  /** Хотим побывать, но ещё не были: пустой кружок */
+  wanted?: boolean
   /** Готовые CSS-переменные типа: --area и --area-soft */
   vars: Record<string, string>
 }
@@ -55,9 +57,10 @@ let draftMarker: L.Marker | undefined
 let resize: ResizeObserver | undefined
 
 /** Текст попадает только в атрибуты и textContent, без разбора HTML. */
-function icon(label: string, vars: Record<string, string>, size: number, selected: boolean): L.DivIcon {
+function icon(label: string, vars: Record<string, string>, size: number, selected: boolean, wanted = false): L.DivIcon {
   const pin = document.createElement('span')
   pin.className = selected ? 'map-pin map-pin--selected' : 'map-pin'
+  if (wanted) pin.classList.add('map-pin--wanted')
   for (const [key, value] of Object.entries(vars)) pin.style.setProperty(key, value)
   pin.textContent = label
   return L.divIcon({ html: pin, className: 'map-pin-box', iconSize: [size, size] })
@@ -93,7 +96,7 @@ function draw() {
     const name = single ? single.name : t.cluster(items.length)
     const label = single ? (single.count ? String(single.count) : '') : String(items.length)
     const key = items.map((m) => m.id).join()
-    const look = [center.lat, center.lng, label, name, lit, single?.vars['--area']].join('|')
+    const look = [center.lat, center.lng, label, name, lit, single?.vars['--area'], single?.wanted].join('|')
     seen.add(key)
     const old = shown.get(key)
     if (old?.look === look) continue
@@ -101,7 +104,7 @@ function draw() {
 
     const marker = L.marker(center, {
       icon: single
-        ? icon(label, single.vars, 44, lit)
+        ? icon(label, single.vars, 44, lit, single.wanted)
         : icon(label, { '--area': 'var(--action)', '--pin-radius': '10px' }, 48, lit),
       title: name,
       zIndexOffset: lit ? 1000 : 0,
@@ -205,6 +208,7 @@ defineExpose({ fit, focus, center })
   border: 3px solid var(--surface); border-radius: var(--pin-radius, 50%); background: var(--area); color: var(--surface);
   font: 700 1.125rem/1 var(--font-display); box-shadow: var(--shadow-pop);
 }
+.map-pin--wanted { background: var(--surface); border: 4px dashed var(--area); }
 .map-pin--selected { width: 44px; height: 44px; font-size: 1.5rem; outline: 3px solid var(--area); }
 .map-trail { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 2 9; stroke-linecap: round; }
 .map-canvas .leaflet-bar { border: 0; border-radius: var(--r-m); overflow: hidden; box-shadow: var(--shadow-pop); }

@@ -107,6 +107,27 @@ describe('экран карты', () => {
     expect(w.emitted('open-date')).toHaveLength(1)
   })
 
+  it('«Хочу побывать»: место попадает в список, а отметка исполняет желание', async () => {
+    const w = open('denied')
+    await press(w, 'Хочу побывать')
+    expect(w.text()).toContain('Куда хочется попасть?')
+    await press(w, 'Добавить место')
+    await w.get('input[type=text]').setValue('Тест: горы')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    const visits = repository.data.visits.length
+    expect(repository.data.wishes).toHaveLength(1)
+    await press(w, 'Выбрать день')
+    expect(w.emitted('open-wish')).toEqual([[repository.data.wishes[0]!.key]])
+    await w.get('.mark').trigger('submit')
+    await flushPromises()
+    expect(repository.data.wishes).toHaveLength(0)
+    expect(repository.data.visits).toHaveLength(visits + 1)
+    await undo()
+    expect(repository.data.wishes).toHaveLength(1)
+    expect(repository.data.visits).toHaveLength(visits)
+  })
+
   it('ошибка сохранения видна', async () => {
     repository.saveVisit = () => Promise.reject(new Error('нет места'))
     const w = open({ lat: 50.0797, lng: 14.4297, accuracy: 10 })
