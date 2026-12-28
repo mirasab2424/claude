@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useStore } from '@/core/store'
 import { useDayHours } from '@/features/calendar/dayHours'
+import { PlanButton } from '@/features/plan'
 import RateStrip from '@/features/task/RateStrip.vue'
 import {
   addDays, AppButton, areaVars, DayArc, EmptyState, formatDuration, fromKey, HORIZONS, IconButton, monthGenitive, plural, relativeDay,
@@ -116,6 +117,7 @@ async function move(tasks: TaskView[], to: string) {
 
     <div class="cols">
       <div class="list">
+        <PlanButton :date="day" />
         <section v-for="s in sections" :key="s.key" :class="s.key">
           <div class="head">
             <h2>{{ s.title }}</h2>
