@@ -66,7 +66,10 @@ function submit() {
 <template>
   <div class="close-card">
     <template v-if="items.length">
-      <h2>Осталось {{ items.length }}</h2>
+      <div>
+        <h2>Не сделано: {{ items.length }}</h2>
+        <p class="hint">Кнопка справа показывает, что с этим будет. Нажмите её, чтобы выбрать другое.</p>
+      </div>
       <ul>
         <li v-for="i in items" :key="i.task.id" class="leftover">
           <div class="row">
@@ -105,6 +108,7 @@ function submit() {
 <style scoped>
 .close-card { padding: var(--s4); border-radius: var(--r-l); background: var(--surface); display: grid; gap: var(--s4); }
 ul { display: grid; gap: var(--s2); }
+.hint { margin-top: 4px; color: var(--ink-2); font-size: var(--text-s); }
 .leftover { display: grid; gap: var(--s2); }
 .title { flex: 1; min-height: var(--tap); text-align: left; font-weight: 550; overflow-wrap: anywhere; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }

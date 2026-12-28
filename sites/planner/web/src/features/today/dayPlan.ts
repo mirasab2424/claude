@@ -33,8 +33,10 @@ export function buildDay(tasks: readonly TaskView[], day: string, today: string,
   const mine = daily.filter((t) => t.date === day)
   const open = mine.filter(isOpen)
   const order = { week: 0, month: 1, year: 2, day: 3 }
+  // Цель следующего месяца тоже видна, если шаг к ней стоит уже на этот день.
+  const parents = new Set(mine.map((t) => t.parent_id))
   const goals = tasks
-    .filter((t) => t.horizon !== 'day' && t.status === 'open' && covers(t, day))
+    .filter((t) => t.horizon !== 'day' && t.status === 'open' && (covers(t, day) || parents.has(t.id)))
     .sort((a, b) => order[a.horizon] - order[b.horizon] || byImportance(a, b))
     .map((task) => {
       const steps = tasks.filter((t) => t.parent_id === task.id && t.status !== 'skipped')
