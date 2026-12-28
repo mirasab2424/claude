@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import rules from './rules.json'
 import type { Task } from '@/core/types'
 import { occurrences } from '@/features/capture/repeat'
 import { expand, readRule } from '../expand'
@@ -109,6 +110,43 @@ describe('повторы из файла', () => {
     expect(days('FREQ=MONTHLY;BYMONTHDAY=31', '2026-12-31', '2027-04-30')).toEqual(['2026-12-31', '2027-01-31', '2027-03-31'])
     expect(days('FREQ=WEEKLY;INTERVAL=2;BYDAY=SU,MO;WKST=SU', '2026-12-28', '2027-01-15')).toEqual(['2026-12-28', '2027-01-10', '2027-01-11'])
     expect(days('FREQ=HOURLY', '2026-12-28', '2027-01-15')).toBeNull()
+  })
+})
+
+describe('сверка с независимой библиотекой (python-dateutil)', () => {
+  it.each(rules)('$rule с $start', ({ rule, start, to, days }) => {
+    expect(expand(readRule(rule), start, to)).toEqual(days)
+  })
+})
+
+describe('летнее время в чужом поясе', () => {
+  it('берёт час ближайшего повтора и предупреждает о переводе часов', () => {
+    const [i] = read(event('UID:a\nSUMMARY:Созвон\nDTSTART;TZID=America/New_York:20260730T101500\nRRULE:FREQ=WEEKLY;BYDAY=TH'))
+    expect(brief(i!)).toEqual(['2026-12-31', '20:15', null, 'FREQ=WEEKLY;BYDAY=TH'])
+    expect(i!.remarks[0]).toContain('время станет 19:15')
+  })
+  it('если ближайшие дни отменены, повтор начинается после них, а отменённый день не возвращается', () => {
+    expect(read(event('UID:a\nDTSTART:20270204T100000\nRRULE:FREQ=MONTHLY;INTERVAL=2;BYDAY=1TH\nEXDATE:20270204T100000'))).toEqual([])
+  })
+})
+
+describe('файлы разных программ', () => {
+  it('Outlook: свои имена поясов, 1601 год, пустые поля', () => {
+    const [i] = read(cal(`METHOD:PUBLISH\nBEGIN:VTIMEZONE\nTZID:Custom Central Asia\nBEGIN:STANDARD\nDTSTART:16010101T000000\nTZOFFSETFROM:+0600\nTZOFFSETTO:+0600\nEND:STANDARD\nEND:VTIMEZONE
+      BEGIN:VEVENT\nCLASS:PUBLIC\nDESCRIPTION: \\n\nDTSTART;TZID="Custom Central Asia":20261229T100000\nDTEND;TZID="Custom Central Asia":20261229T113000\nLOCATION:\nPRIORITY:5\nSUMMARY;LANGUAGE=ru:Планёрка\nUID:040000008200E00074C5B7101A82E008\nX-MICROSOFT-CDO-BUSYSTATUS:BUSY\nEND:VEVENT`))
+    expect(i).toMatchObject({ title: 'Планёрка', date: '2026-12-29', start_time: '09:00', duration_min: 90, notes: '', place: '' })
+  })
+  it('Apple: место с координатами и параметрами в кавычках, напоминание точным временем', () => {
+    const [i] = read(event('UID:A-1\nSUMMARY:Ужин\nDTSTART;TZID=Asia/Almaty:20261230T190000\nDTEND;TZID=Asia/Almaty:20261230T210000\nX-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-TITLE="Кафе: у парка, 2":geo:0,0\nLOCATION:Кафе: у парка\\, 2\nBEGIN:VALARM\nTRIGGER;VALUE=DATE-TIME:19760401T005545Z\nACTION:NONE\nEND:VALARM'))
+    expect(i).toMatchObject({ place: 'Кафе: у парка, 2', start_time: '19:00', duration_min: 120, remind_min: null })
+  })
+  it('Samsung и Google: день рождения каждый год, BOM в начале и переводы строк \\n', () => {
+    const [i] = readIcs('\uFEFF' + event('UID:b\nSUMMARY:День рождения\nDTSTART;VALUE=DATE:19900315\nDTEND;VALUE=DATE:19900316\nRRULE:FREQ=YEARLY').replaceAll('\r\n', '\n'), TODAY, ZONE).items
+    expect(brief(i!)).toEqual(['2027-03-15', null, null, 'FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=15'])
+  })
+  it('без UID: один и тот же файл всё равно узнаётся', () => {
+    const text = event('SUMMARY:Дело\nDTSTART:20261230T100000')
+    expect(read(text)[0]!.id).toBe(read(text)[0]!.id)
   })
 })
 

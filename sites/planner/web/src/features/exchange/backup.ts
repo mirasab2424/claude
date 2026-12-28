@@ -103,3 +103,13 @@ export function planRestore(text: string): RestorePlan {
   }
   return plan
 }
+
+/** Когда копию скачивали в последний раз: общая настройка для всех устройств. */
+export const LAST_BACKUP = 'last_backup'
+export function backupAge(value: unknown, now = Date.now()): { text: string; old: boolean } | null {
+  const at = typeof value === 'string' ? Date.parse(value) : NaN
+  if (Number.isNaN(at)) return null
+  const day = new Date(at).toLocaleDateString('ru', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/ г\.$/, '')
+  const old = now - at > 30 * 86_400_000
+  return { old, text: `Последняя копия: ${day}.${old ? ' Прошло больше месяца, пора скачать новую.' : ''}` }
+}

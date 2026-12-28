@@ -49,7 +49,7 @@ export function expand(rule: Rule, start: Day, to: Day, until: Day | null = null
     const free = !byDay.length && !byMonthDay.length
     if (free && d !== sd) return null
     if (freq === 'MONTHLY') return y * 12 + m - (sy * 12 + sm)
-    return !byMonth.length && !byDay.length && m !== sm ? null : y - sy
+    return free && !byMonth.length && m !== sm ? null : y - sy
   }
 
   const out: Day[] = []
@@ -117,7 +117,7 @@ export function simplify(rule: Rule, start: Day, until: Day | null, shift = 0): 
   }
   if (dom < 1 || dom > 31) return null
   if (rule.FREQ === 'MONTHLY') return months.length ? null : { freq: 'MONTHLY', ...base, byMonthDay: dom }
-  if (rule.FREQ === 'YEARLY') return months.length > 1 ? null : { freq: 'YEARLY', ...base, byMonth: months[0] ?? splitDay(start)[1], byMonthDay: dom }
+  if (rule.FREQ === 'YEARLY') return months.length > 1 || (monthDays.length && !months.length) ? null : { freq: 'YEARLY', ...base, byMonth: months[0] ?? splitDay(start)[1], byMonthDay: dom }
   return null
 }
 
