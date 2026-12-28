@@ -8,6 +8,7 @@ import { syncNow, syncState } from '@/core/sync'
 import { uuidv5 } from '@/core/uuid'
 
 const store = useStore()
+const ping = () => reply({ ok: true, server_time: new Date().toISOString() })
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
@@ -71,7 +72,8 @@ it('ответ сервера не затирает неотправленные
 
 it('отправляет только изменённое, со своим временем у каждой правки', async () => {
   const sent: any[] = []
-  vi.stubGlobal('fetch', async (_u: string, init: RequestInit) => {
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (url.endsWith('/ping')) return ping()
     sent.push(JSON.parse(init.body as string))
     return reply({ cursor: sent.length, has_more: false, changes: {}, rejected: [] })
   })
