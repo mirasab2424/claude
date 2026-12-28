@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ArrowRight, Check, Minimize2, Pause, Play, RotateCcw } from '@lucide/vue'
+import { ArrowRight, Check, Minimize2, Bell, BellOff, Pause, Play, RotateCcw } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useStore } from '@/core/store'
 import { today } from '@/core/dates'
 import { buildDay, pickNext } from '@/features/today/dayPlan'
 import { AppButton, areaVars, AutoText, ChoiceRow, EmptyState, formatDuration, IconButton, RatingPicker, toMinutes, toTime } from '@/ui'
+import { chime, soundOn, unlock } from './chime'
 import { clock, totalSec } from './timer'
 import { useFocus, useSecond } from './useFocus'
 
@@ -87,9 +88,17 @@ function key(e: KeyboardEvent) {
   toggle()
 }
 
-// Плановое время вышло: без звука, короткая вибрация на телефоне и надпись во вкладке
+// Плановое время вышло: звук, если его включили, короткая вибрация на телефоне и надпись во вкладке
 const over = computed(() => !!plan.value && sec.value >= plan.value)
-watch(over, (v) => { if (v && running.value) navigator.vibrate?.([180, 120, 180]) })
+watch(over, (v) => {
+  if (!v || !running.value) return
+  navigator.vibrate?.([180, 120, 180])
+  chime()
+})
+function toggleSound() {
+  soundOn.value = !soundOn.value
+  chime()
+}
 
 let title = ''
 watch([() => clock(sec.value), running], ([time, on]) => {
@@ -112,9 +121,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <dialog ref="dialog" class="focus" aria-label="Фокус на задаче" :style="areaVars(area?.color)" @cancel.prevent="emit('close')" @keydown="key">
+  <dialog ref="dialog" class="focus" aria-label="Фокус на задаче" :style="areaVars(area?.color)" @cancel.prevent="emit('close')" @keydown="key" @pointerdown="unlock">
     <header>
       <span v-if="task?.is_test" class="test">Тест</span>
+      <button v-if="plan && openTask" type="button" class="sound" role="switch" :aria-checked="soundOn" @click="toggleSound"><component :is="soundOn ? Bell : BellOff" :size="19" aria-hidden="true" />{{ soundOn ? 'Звук в конце включён' : 'Без звука' }}</button>
       <IconButton label="Свернуть, таймер продолжит идти" class="min" @click="emit('close')"><Minimize2 :size="21" /></IconButton>
     </header>
 
@@ -168,7 +178,11 @@ onBeforeUnmount(() => {
 .focus { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top) var(--gutter) calc(var(--s5) + env(safe-area-inset-bottom)); border: 0; overflow-y: auto; background: var(--bg); color: var(--ink); }
 .focus[open] { display: flex; flex-direction: column; }
 header { display: flex; align-items: center; min-height: 60px; }
-.min { margin-left: auto; margin-right: -10px; }
+.sound { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); margin-left: auto; padding: 0 var(--s3); border-radius: var(--r-m); color: var(--ink-2); font-size: var(--text-s); font-weight: 550; }
+.sound[aria-checked='true'] { color: var(--ink); }
+.sound:hover { background: var(--surface-2); }
+.min { margin-right: -10px; }
+.min:not(.sound + *) { margin-left: auto; }
 .test { padding: 1px 8px; border: 1px dashed var(--ink-3); border-radius: var(--r-s); font-size: var(--text-xs); color: var(--ink-2); }
 h1 { font-size: clamp(1.75rem, 7vw, 2.75rem); overflow-wrap: anywhere; }
 h2 { font: 600 var(--text-s)/1.3 var(--font); color: var(--ink-2); }
