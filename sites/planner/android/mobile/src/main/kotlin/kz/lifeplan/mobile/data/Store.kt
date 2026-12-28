@@ -26,8 +26,18 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 
-/** Правка одной записи: только изменённые поля. */
-data class Op(val table: Table, val id: String, val patch: Map<String, JsonElement>)
+/** Правка одной записи: только изменённые поля. [derived] — вычисленные, а не заданные человеком: у новой записи они уступают настоящей правке. */
+data class Op(val table: Table, val id: String, val patch: Map<String, JsonElement>, val derived: Set<String> = emptySet())
+
+/** Слабое время: значения по умолчанию не должны стирать то, что человек задал на другом устройстве. */
+const val WEAK_TIME = "1970-01-01T00:00:00.000Z"
+
+/** Правила таймера общие с сайтом: `web/src/features/focus/timer.ts`. */
+private const val MIN_SEC = 5
+private const val MAX_SEC = 604_800L
+
+private val SERVICE = setOf("id", "updated_at", "number")
+private val COPIED = listOf("title", "importance", "area_id", "parent_id", "start_time", "duration_min", "remind_min", "repeat_rule", "notes", "place_id")
 
 fun fields(vararg pairs: Pair<String, Any?>): Map<String, JsonElement> = pairs.associate { (k, v) -> k to jsonOf(v) }
 
@@ -81,9 +91,12 @@ class Store(private val db: PlannerDb, private val clock: Clock, private val def
 
     private var lastStamp = 0L
 
+    /** На сколько часы сервера впереди часов телефона, мс. Узнаёт синхронизация. */
+    @Volatile var clockOffset = 0L
+
     /** Время правки, строго растущее: порядок полей не путается внутри одной миллисекунды. */
     private fun stamp(): String {
-        lastStamp = maxOf(clock.millis(), lastStamp + 1)
+        lastStamp = maxOf(clock.millis() + clockOffset, lastStamp + 1)
         return Dates.stamp(Instant.ofEpochMilli(lastStamp))
     }
 
@@ -97,34 +110,37 @@ class Store(private val db: PlannerDb, private val clock: Clock, private val def
         var snap = loaded()
         val at = stamp()
         val undo = ArrayDeque<Op>()
-        val touched = linkedMapOf<Pair<Table, String>, MutableSet<String>>()
+        val touched = linkedMapOf<Pair<Table, String>, MutableMap<String, String>>()
         for (op in ops) {
             val old = snap.raw(op.table, op.id)?.json
             val patch = op.patch.filterKeys { it != "id" && it != "number" }
             val next: JsonObject
-            val names: Set<String>
+            val times = touched[op.table to op.id] ?: mutableMapOf()
             if (old != null) {
                 val changed = patch.filter { (k, v) -> (old[k] ?: JsonNull) != v }
                 if (changed.isEmpty()) continue
-                next = JsonObject(old + changed + ("updated_at" to JsonPrimitive(at)))
-                names = changed.keys
+                // Время правки всегда позже того, что она заменяет, даже если часы отстают.
+                val time = old.str("updated_at")?.takeIf { it >= at && times.isEmpty() }?.let(::later) ?: at
+                next = JsonObject(old + changed + ("updated_at" to JsonPrimitive(time)))
+                changed.keys.forEach { times[it] = time }
                 undo.addFirst(Op(op.table, op.id, changed.keys.associateWith { old[it] ?: JsonNull }))
             } else {
                 val common = fields("deleted_at" to null, "is_test" to false, "created_at" to at, "updated_at" to at, "id" to op.id)
                 next = JsonObject(common + defaults(op.table) + patch + fields("id" to op.id, "updated_at" to at))
-                names = next.keys - setOf("id", "updated_at", "number")
+                (next.keys - SERVICE).forEach { times[it] = if (it in patch && it !in op.derived) at else WEAK_TIME }
                 undo.addFirst(Op(op.table, op.id, fields("deleted_at" to at)))
             }
             snap = snap.with(listOf(op.table to next))
-            touched.getOrPut(op.table to op.id) { mutableSetOf() } += names
+            touched[op.table to op.id] = times
         }
         if (touched.isNotEmpty()) {
             db.withTransaction {
-                dao.putDirty(touched.map { (k, names) ->
+                dao.putDirty(touched.map { (k, times) ->
                     val (t, id) = k
                     val key = "${t.key}:$id"
-                    val was = dao.dirty(key)?.let { PlannerJson.parseToJsonElement(it.fields).jsonObject }.orEmpty()
-                    DirtyRow(key, t.key, id, JsonObject(was + names.associateWith { JsonPrimitive(at) }).toString())
+                    val was = dao.dirty(key)?.times().orEmpty()
+                    // Правка снимает отказ сервера: запись отправится снова.
+                    DirtyRow(key, t.key, id, timesJson(was + times))
                 })
                 dao.putRecords(touched.keys.map { (t, id) -> row(t, snap.raw(t, id)!!.json) })
             }
@@ -155,7 +171,15 @@ class Store(private val db: PlannerDb, private val clock: Clock, private val def
         val date = (patch["date"] as? JsonPrimitive)?.takeIf { it != JsonNull }?.content?.let(Dates::parseDay)
         val later = old != null && old.isOpen && old.date != null && date != null && date > old.date
         val extra = if (later && "moved_count" !in patch) fields("moved_count" to old.movedCount + 1) else emptyMap()
-        return commit(listOf(Op(Table.TASKS, id, patch + extra)))
+        val ops = mutableListOf(Op(Table.TASKS, id, patch + extra))
+        // Задачу вернули в работу и поправили: убранная следующая запись повторяет те же правки, если её саму не меняли.
+        val mine = load().raw(Table.TASKS, id)
+        val next = if (old?.repeatRule != null) load().raw(Table.TASKS, Uuids.nextOccurrence(id)) else null
+        if (mine != null && next?.deleted == true) {
+            val same = COPIED.filter { it in patch && (next.json[it] ?: JsonNull) == (mine.json[it] ?: JsonNull) }
+            if (same.isNotEmpty()) ops += Op(Table.TASKS, Uuids.nextOccurrence(id), patch.filterKeys { it in same })
+        }
+        return commit(ops)
     }
 
     suspend fun moveTask(id: String, to: LocalDate) = updateTask(id, fields("date" to to))
@@ -168,7 +192,7 @@ class Store(private val db: PlannerDb, private val clock: Clock, private val def
         val ops = mutableListOf(
             Op(Table.TASKS, id, fields("status" to status.name.lowercase(), "done_at" to if (status == TaskStatus.DONE) Dates.stamp(at) else null)),
         )
-        snap.timeLogs.filter { it.taskId == id && it.durationSec == null }.forEach { ops += stopOp(it) }
+        ops += stopOps(snap) { it.taskId == id }
         if (task.isOpen) nextOccurrence(snap, task)?.let { ops += it }
         return commit(ops)
     }
@@ -178,19 +202,24 @@ class Store(private val db: PlannerDb, private val clock: Clock, private val def
         val next = Repeat.parse(task.repeatRule)?.next(date, maxOf(date, today())) ?: return null
         val id = Uuids.nextOccurrence(task.id)
         val existing = snap.raw(Table.TASKS, id)
-        if (existing != null && !existing.deleted) return null
+        // Возвращаем убранную запись, а не создаём заново: в ней могли быть правки с другого устройства.
+        if (existing != null) return if (existing.deleted) Op(Table.TASKS, id, fields("deleted_at" to null, "status" to "open", "done_at" to null, "date" to next)) else null
         val copy = snap.raw(Table.TASKS, task.id)!!.json - setOf("id", "created_at", "updated_at", "number")
         return Op(
             Table.TASKS, id,
             copy + fields("date" to next, "status" to "open", "done_at" to null, "moved_count" to 0, "deleted_at" to null, "series_id" to (task.seriesId ?: task.id)),
+            // Настоящее время только у deleted_at: иначе повтор, который отменили на другом устройстве, оборвался бы.
+            derived = copy.keys + "series_id" - "deleted_at",
         )
     }
 
-    /** Вернуть в работу; нетронутая следующая запись повтора убирается. */
+    /** Вернуть в работу; нетронутая следующая запись повтора убирается, изменённая остаётся. */
     suspend fun reopenTask(id: String): Undo {
         val snap = load()
         val ops = mutableListOf(Op(Table.TASKS, id, fields("status" to "open", "done_at" to null)))
-        snap.task(Uuids.nextOccurrence(id))?.takeIf { it.isOpen }?.let { ops += Op(Table.TASKS, it.id, fields("deleted_at" to Dates.stamp(now()))) }
+        val mine = snap.raw(Table.TASKS, id)?.json.orEmpty()
+        fun untouched(next: Task) = next.movedCount == 0 && snap.raw(Table.TASKS, next.id)!!.json.let { n -> COPIED.all { (n[it] ?: JsonNull) == (mine[it] ?: JsonNull) } }
+        snap.task(Uuids.nextOccurrence(id))?.takeIf { it.isOpen && untouched(it) }?.let { ops += Op(Table.TASKS, it.id, fields("deleted_at" to Dates.stamp(now()))) }
         return commit(ops)
     }
 
@@ -211,15 +240,46 @@ class Store(private val db: PlannerDb, private val clock: Clock, private val def
 
     // ---------- таймер ----------
 
-    private fun stopOp(log: TimeLog): Op {
-        val sec = Dates.parseStamp(log.startedAt)?.let { Duration.between(it, now()).seconds } ?: 0
-        return Op(Table.TIME_LOGS, log.id, fields("duration_sec" to sec.coerceIn(0, 604_800)))
+    /** Забытый таймер (больше 12 часов) сами не закрываем: сколько заняло на самом деле, знает только человек. */
+    private fun stopOps(snap: Snapshot, match: (TimeLog) -> Boolean = { true }): List<Op> = snap.timeLogs.filter { it.durationSec == null && match(it) }.mapNotNull { log ->
+        val sec = Dates.parseStamp(log.startedAt)?.let { between(it, now()) } ?: 0
+        when {
+            sec > Snapshot.FORGOTTEN_SEC -> null
+            // Случайное касание в учёт не идёт.
+            sec < MIN_SEC -> Op(Table.TIME_LOGS, log.id, fields("deleted_at" to Dates.stamp(now())))
+            else -> Op(Table.TIME_LOGS, log.id, fields("duration_sec" to sec))
+        }
+    }
+
+    private fun between(from: Instant, to: Instant) = Duration.between(from, to).seconds.coerceIn(0, MAX_SEC)
+
+    /**
+     * Что закрыть после обмена. Два таймера сразу бывают, если оба устройства были без сети: остаётся запущенный последним,
+     * прежний кончается там, где начался следующий. Задачу закончили в другом месте — таймер кончается вместе с ней.
+     * Итог одинаков на любом устройстве.
+     */
+    suspend fun settleTimers() {
+        val snap = load()
+        val open = snap.timeLogs.filter { it.durationSec == null }.mapNotNull { l -> Dates.parseStamp(l.startedAt)?.let { l to it } }
+            .sortedWith(compareBy({ it.second }, { it.first.id }))
+        val ops = open.mapIndexedNotNull { i, (log, from) ->
+            val task = snap.raw(Table.TASKS, log.taskId)?.json
+            val end = when {
+                task == null -> null
+                task.str("deleted_at") != null -> task.str("deleted_at")
+                task.str("status") != "open" -> task.str("done_at") ?: task.str("updated_at")
+                else -> null
+            }
+            val sec = listOfNotNull(open.getOrNull(i + 1)?.second, Dates.parseStamp(end)).minOfOrNull { between(from, it) }
+            if (sec == null || sec > Snapshot.FORGOTTEN_SEC) null else Op(Table.TIME_LOGS, log.id, fields("duration_sec" to sec))
+        }
+        if (ops.isNotEmpty()) commit(ops)
     }
 
     /** Одновременно идёт один таймер: запуск нового закрывает прежний. */
     suspend fun startTimer(taskId: String): Undo {
         val snap = load()
-        val ops = snap.timeLogs.filter { it.durationSec == null }.map { stopOp(it) }
+        val ops = stopOps(snap)
         val start = Op(
             Table.TIME_LOGS, Uuids.random(),
             fields("task_id" to taskId, "started_at" to Dates.stamp(now()), "duration_sec" to null, "source" to "phone", "is_test" to (snap.task(taskId)?.isTest ?: false)),
@@ -227,50 +287,55 @@ class Store(private val db: PlannerDb, private val clock: Clock, private val def
         return commit(ops + start)
     }
 
-    suspend fun stopTimer(): Undo = commit(load().timeLogs.filter { it.durationSec == null }.map { stopOp(it) })
+    suspend fun stopTimer(): Undo = commit(stopOps(load()))
 
     // ---------- синхронизация ----------
 
     class Outgoing(val sent: List<DirtyRow>, val changes: JsonObject)
+    data class Rejected(val table: String, val id: String, val code: String, val message: String)
 
     /** Группирует неотправленные поля по времени правки: у каждого поля остаётся своё время. */
     suspend fun outgoing(limit: Int = 200): Outgoing = mutex.withLock {
         val snap = loaded()
-        val dirty = dao.dirty(limit)
+        val server = clock.millis() + clockOffset
+        // Правка «из будущего» при каждом повторе получала бы новое время сервера и затирала чужие более свежие.
+        val ahead = Dates.stamp(Instant.ofEpochMilli(server + 1000))
+        val dirty = dao.dirty(limit).map { d ->
+            val times = d.times()
+            if (times.values.none { it > ahead }) return@map d
+            d.copy(fields = timesJson(times.mapValues { (_, at) -> if (at > ahead) Dates.stamp(Instant.ofEpochMilli(server)) else at })).also { dao.putDirty(listOf(it)) }
+        }
         val changes = linkedMapOf<String, MutableList<JsonObject>>()
         for (d in dirty) {
             val value = Table.of(d.tbl)?.let { snap.raw(it, d.id) }?.json ?: continue
-            PlannerJson.parseToJsonElement(d.fields).jsonObject.entries
-                .groupBy({ (it.value as JsonPrimitive).content }, { it.key }).toSortedMap()
-                .forEach { (at, names) ->
-                    changes.getOrPut(d.tbl) { mutableListOf() } +=
-                        JsonObject(fields("id" to d.id, "updated_at" to at) + names.associateWith { value[it] ?: JsonNull })
-                }
+            d.times().entries.groupBy({ it.value }, { it.key }).toSortedMap().forEach { (at, names) ->
+                changes.getOrPut(d.tbl) { mutableListOf() } += JsonObject(fields("id" to d.id, "updated_at" to at) + names.associateWith { value[it] ?: JsonNull })
+            }
         }
         Outgoing(dirty, JsonObject(changes.mapValues { JsonArray(it.value) }))
     }
 
-    /** Снимает отправленное с очереди и кладёт ответ, не трогая поля, изменённые во время запроса. */
-    suspend fun applyRemote(sent: List<DirtyRow>, changes: JsonObject, cursor: Long) {
+    private fun DirtyRow.times(): Map<String, String> = PlannerJson.parseToJsonElement(fields).jsonObject.mapValues { (it.value as JsonPrimitive).content }
+    private fun timesJson(times: Map<String, String>) = JsonObject(times.mapValues { JsonPrimitive(it.value) }).toString()
+    private fun allFields(json: JsonObject, at: String) = (json.keys - SERVICE).associateWith { at }
+    private fun later(at: String) = Dates.stamp((Dates.parseStamp(at) ?: now()).plusMillis(1))
+
+    /** Очередь, записи из ответа и новый курсор сохраняются одной транзакцией. Поля, изменённые во время запроса, не трогаем. */
+    suspend fun applyRemote(sent: List<DirtyRow>, changes: JsonObject, cursor: Long, rejected: List<Rejected> = emptyList()) {
         val changed = mutex.withLock {
             withContext(Dispatchers.IO) {
                 val snap = loaded()
                 val merged = mutableListOf<Pair<Table, JsonObject>>()
                 db.withTransaction {
-                    for (row in sent) {
-                        val now = dao.dirty(row.key) ?: continue
-                        val was = PlannerJson.parseToJsonElement(row.fields).jsonObject
-                        val left = PlannerJson.parseToJsonElement(now.fields).jsonObject.filter { (f, at) -> was[f] != at }
-                        if (left.isEmpty()) dao.deleteDirty(row.key) else dao.putDirty(listOf(now.copy(fields = JsonObject(left).toString())))
-                    }
+                    clearSent(snap, sent, rejected.associateBy { "${it.table}:${it.id}" })
+                    // Сервер восстановили из старой копии: отправляем ему всё, что есть здесь.
+                    if (cursor < (dao.meta("cursor")?.toLongOrNull() ?: 0)) queueEverything()
                     for ((key, rows) in changes) {
                         val table = Table.of(key) ?: continue
                         for (r in rows as? JsonArray ?: continue) {
                             val remote = r.jsonObject
                             val id = remote.str("id") ?: continue
-                            val mine = snap.raw(table, id)?.json
-                            val pending = dao.dirty("${table.key}:$id")?.let { PlannerJson.parseToJsonElement(it.fields).jsonObject.keys }.orEmpty()
-                            merged += table to JsonObject(mine.orEmpty() + remote + pending.mapNotNull { f -> mine?.get(f)?.let { f to it } })
+                            merged += table to merge(snap.raw(table, id)?.json, remote, dao.dirty("${table.key}:$id")?.times().orEmpty())
                         }
                     }
                     dao.putRecords(merged.map { (t, j) -> row(t, j) })
@@ -283,8 +348,44 @@ class Store(private val db: PlannerDb, private val clock: Clock, private val def
         if (changed) afterChange.forEach { it(false) }
     }
 
+    private fun merge(mine: JsonObject?, remote: JsonObject, pending: Map<String, String>): JsonObject {
+        if (mine == null) return remote
+        // Время создания у записи одно на всех, его хранит сервер.
+        val kept = pending.filterKeys { it != "created_at" }
+        val at = (kept.values + listOfNotNull(remote.str("updated_at"))).maxOrNull()
+        return JsonObject(mine + remote + kept.keys.associateWith { mine[it] ?: JsonNull } + if (at != null) mapOf("updated_at" to JsonPrimitive(at)) else emptyMap())
+    }
+
+    private suspend fun clearSent(snap: Snapshot, sent: List<DirtyRow>, refused: Map<String, Rejected>) {
+        for (row in sent) {
+            val now = dao.dirty(row.key) ?: continue
+            val was = row.times()
+            val left = now.times().filter { (f, at) -> was[f] != at }
+            val no = refused[row.key]
+            val json = Table.of(row.tbl)?.let { snap.raw(it, row.id) }?.json
+            when {
+                // Записи на сервере нет: отправим целиком. Остальное человек сейчас не менял, поэтому время у него слабое.
+                no?.code == "missing" && !row.full && json != null -> dao.putDirty(listOf(now.copy(fields = timesJson(allFields(json, WEAK_TIME) + now.times()), full = true)))
+                no != null -> if (left.isEmpty()) dao.putDirty(listOf(now.copy(held = no.message.ifBlank { no.code })))
+                left.isEmpty() -> dao.deleteDirty(row.key)
+                else -> dao.putDirty(listOf(now.copy(fields = timesJson(left), full = false)))
+            }
+        }
+    }
+
+    private suspend fun queueEverything() {
+        val queued = dao.allDirty().associateBy { it.key }
+        dao.putDirty(dao.records().map { r ->
+            val json = PlannerJson.parseToJsonElement(r.json).jsonObject
+            val d = queued[r.key] ?: DirtyRow(r.key, r.tbl, r.id, "{}")
+            d.copy(fields = timesJson(allFields(json, json.str("updated_at") ?: WEAK_TIME) + d.times()))
+        })
+    }
+
     suspend fun cursor(): Long = dao.meta("cursor")?.toLongOrNull() ?: 0
     suspend fun pending(): Int = dao.dirtyCount()
+    /** Записи, которые сервер не принял: ждут, пока их поправят. */
+    suspend fun held(): Int = dao.heldCount()
 
     /** Стирает всё на телефоне: при входе под другим пользователем. */
     suspend fun clear() {

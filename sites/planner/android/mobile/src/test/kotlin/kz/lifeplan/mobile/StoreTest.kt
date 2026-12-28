@@ -5,7 +5,9 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kz.lifeplan.mobile.data.Store
 import kz.lifeplan.mobile.data.Table
+import kz.lifeplan.mobile.data.WEAK_TIME
 import kz.lifeplan.mobile.data.fields
 import kz.lifeplan.mobile.data.str
 import kz.lifeplan.shared.TaskStatus
@@ -124,6 +126,80 @@ class StoreTest {
         store.finishTask(b)
         assertNull(store.load().runningTimer)
         assertEquals(10, store.load().spentMin(b))
+    }
+
+    @Test fun `значения по умолчанию уходят со слабым временем`() = runTest {
+        val store = testStore(clock)
+        store.createTask(fields("title" to "А", "date" to TODAY))
+        val rows = store.outgoing().changes.getValue("tasks").jsonArray.map { it.jsonObject }
+        assertEquals(WEAK_TIME, rows[0].str("updated_at"))
+        assertTrue("importance" in rows[0] && "created_at" in rows[0] && "title" !in rows[0])
+        assertEquals(setOf("id", "updated_at", "title", "date"), rows[1].keys)
+    }
+
+    @Test fun `следующая запись повтора не спорит с другим устройством`() = runTest {
+        val store = testStore(clock)
+        val (id) = store.createTask(fields("title" to "Слова", "date" to TODAY, "repeat_rule" to "FREQ=DAILY"))
+        store.finishTask(id)
+        val next = Uuids.nextOccurrence(id)
+        val strong = store.outgoing(500).changes.getValue("tasks").jsonArray.map { it.jsonObject }.filter { it.str("id") == next && it.str("updated_at") != WEAK_TIME }
+        assertEquals(setOf("id", "updated_at", "deleted_at"), strong.single().keys)
+        // Изменённая следующая запись при отмене остаётся.
+        store.updateTask(next, fields("notes" to "с заметкой"))
+        store.reopenTask(id)
+        assertNotNull(store.load().task(next))
+    }
+
+    @Test fun `правка всегда новее того, что заменяет, даже если часы отстают`() = runTest {
+        val store = testStore(clock)
+        val remote = JsonObject(fields("id" to "t", "title" to "Старое", "updated_at" to "2026-12-28T09:00:00.000Z", "status" to "open"))
+        store.applyRemote(emptyList(), JsonObject(mapOf("tasks" to JsonArray(listOf(remote)))), 1)
+        store.updateTask("t", fields("title" to "Новое"))
+        assertEquals("2026-12-28T09:00:00.001Z", store.load().raw(Table.TASKS, "t")!!.json.str("updated_at"))
+    }
+
+    @Test fun `отказ сервера не теряет запись и не мешает остальным`() = runTest {
+        val store = testStore(clock)
+        val (id) = store.createTask(fields("title" to "А"))
+        store.applyRemote(store.outgoing().sent, JsonObject(emptyMap()), 1)
+        store.updateTask(id, fields("notes" to "б"))
+        fun no(code: String) = listOf(Store.Rejected("tasks", id, code, "Не подходит"))
+        // Нет на сервере: в следующий раз уходит целиком.
+        store.applyRemote(store.outgoing().sent, JsonObject(emptyMap()), 2, no("missing"))
+        val rows = store.outgoing().changes.getValue("tasks").jsonArray.map { it.jsonObject }
+        assertTrue(rows.any { "title" in it } && rows.any { "notes" in it })
+        store.applyRemote(store.outgoing().sent, JsonObject(emptyMap()), 3, no("invalid"))
+        assertEquals(1, store.held())
+        assertEquals(0, store.outgoing().sent.size)
+        store.updateTask(id, fields("notes" to "в"))
+        assertEquals(0, store.held())
+        assertEquals(1, store.outgoing().sent.size)
+    }
+
+    @Test fun `сервер из старой копии получает всё заново`() = runTest {
+        val store = testStore(clock)
+        store.createTask(fields("title" to "А"))
+        store.applyRemote(store.outgoing().sent, JsonObject(emptyMap()), 50)
+        assertEquals(0, store.pending())
+        store.applyRemote(emptyList(), JsonObject(emptyMap()), 3)
+        assertTrue("\"А\"" in store.outgoing().changes.toString())
+        assertEquals(3, store.cursor())
+    }
+
+    @Test fun `два таймера после обмена сводятся к последнему, забытый не трогаем`() = runTest {
+        val store = testStore(clock)
+        val (a) = store.createTask(fields("title" to "А"))
+        fun log(id: String, at: String) = JsonObject(fields("id" to id, "task_id" to a, "started_at" to at, "duration_sec" to null, "deleted_at" to null))
+        store.applyRemote(emptyList(), JsonObject(mapOf("time_logs" to JsonArray(listOf(
+            log("old", "2026-12-26T00:00:00.000Z"), log("x", "2026-12-28T04:00:00.000Z"), log("y", "2026-12-28T04:30:00.000Z"),
+        )))), 1)
+        store.settleTimers()
+        val logs = store.load().timeLogs.associate { it.id to it.durationSec }
+        assertEquals(mapOf("old" to null, "x" to 1800, "y" to null), logs)
+        assertEquals("y", store.load().runningTimer!!.id)
+        store.stopTimer()
+        assertNull(store.load().running(clock.at, ZONE))
+        assertEquals("old", store.load().runningTimer!!.id)
     }
 
     @Test fun `удаление мягкое и отменяется`() = runTest {

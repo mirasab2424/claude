@@ -39,8 +39,8 @@ class PhoneTest {
     private fun tap(what: BySelector, sec: Long = 15) = find(what, sec).click()
     private fun shot(name: String) { device.waitForIdle(3000); device.takeScreenshot(File(shots, "$name.png")) }
 
-    private fun start(intent: Intent? = inst.context.packageManager.getLaunchIntentForPackage(APP)) {
-        inst.context.startActivity(intent!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+    private fun start(intent: Intent = Intent(Intent.ACTION_MAIN).setClassName(APP, "$APP.mobile.ui.MainActivity")) {
+        inst.context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         device.wait(Until.hasObject(By.pkg(APP)), 20_000)
     }
 

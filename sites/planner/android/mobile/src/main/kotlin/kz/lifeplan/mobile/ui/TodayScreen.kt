@@ -78,7 +78,7 @@ fun TodayScreen(snap: Snapshot, day: LocalDate, now: LocalDateTime, justDone: St
     val today = now.toLocalDate()
     val plan = remember(snap, day, today, justDone) { DayPlan.of(snap, day, today, justDone) }
     var showDone by rememberSaveable { mutableStateOf(false) }
-    val timer = snap.runningTimer
+    val timer = snap.running(now)
 
     @Composable
     fun row(t: Task, showDate: Boolean = false, movable: Boolean = true) = Column {

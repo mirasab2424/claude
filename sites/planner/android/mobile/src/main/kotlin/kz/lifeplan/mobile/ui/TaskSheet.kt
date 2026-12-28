@@ -70,7 +70,7 @@ fun TaskCard(snap: Snapshot, task: Task, now: LocalDateTime, act: TaskActions, f
     val today = now.toLocalDate()
     val area = snap.area(task.areaId)
     var picking by remember { mutableStateOf("") }
-    val running = snap.runningTimer?.takeIf { it.taskId == task.id }
+    val running = snap.running(now)?.takeIf { it.taskId == task.id }
 
     Column(
         (if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).fillMaxWidth().padding(bottom = 24.dp),

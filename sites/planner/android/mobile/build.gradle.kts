@@ -78,8 +78,6 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.androidx.core)
     implementation(libs.androidx.activity.compose)
-    // Сами фрагменты не используем: только не даём сервисам Google принести старую версию.
-    implementation(libs.androidx.fragment)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.room.runtime)

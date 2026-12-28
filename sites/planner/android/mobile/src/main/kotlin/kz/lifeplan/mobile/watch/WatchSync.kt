@@ -110,23 +110,16 @@ object WatchSync {
         val task = snap.task(op.taskId) ?: return
         val known = snap.raw(Table.TIME_LOGS, op.logId)
         val started = Instant.ofEpochMilli(op.startedAt)
-        val ops = mutableListOf<Op>()
         when (val seconds = op.seconds) {
             // Случайное нажатие.
-            0 -> if (known != null) ops += Op(Table.TIME_LOGS, op.logId, fields("deleted_at" to Dates.stamp(store.now())))
+            0 -> if (known != null) store.commit(listOf(Op(Table.TIME_LOGS, op.logId, fields("deleted_at" to Dates.stamp(store.now())))))
             null -> if (known == null) {
-                // Одновременно идёт один таймер: более ранний закрывается началом более позднего.
-                val others = snap.timeLogs.filter { it.durationSec == null }.associateWith { Dates.parseStamp(it.startedAt) ?: started }
-                for ((log, from) in others) if (from <= started) ops += Op(Table.TIME_LOGS, log.id, fields("duration_sec" to seconds(from, started)))
-                val later = others.values.filter { it > started }.minOrNull()
-                ops += log(op, started, later?.let { seconds(started, it) }, task.isTest)
+                store.commit(listOf(log(op, started, null, task.isTest)))
+                store.settleTimers()
             }
-            else -> ops += log(op, started, seconds.toLong().coerceIn(0, MAX_SEC), task.isTest)
+            else -> store.commit(listOf(log(op, started, seconds.toLong().coerceIn(0, MAX_SEC), task.isTest)))
         }
-        store.commit(ops)
     }
-
-    private fun seconds(from: Instant, to: Instant) = java.time.Duration.between(from, to).seconds.coerceIn(0, MAX_SEC)
 
     private fun log(op: LogTimeOp, started: Instant, seconds: Long?, test: Boolean) = Op(
         Table.TIME_LOGS, op.logId,

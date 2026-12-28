@@ -18,6 +18,8 @@ android {
 }
 
 dependencies {
+    // Сами фрагменты не используем: только не даём сервисам Google принести старую версию.
+    api(libs.androidx.fragment)
     api(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
 }
