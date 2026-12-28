@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useStore } from '@/core/store'
 import { useDayHours } from '@/features/calendar/dayHours'
-import { TestStrip, useStart } from '@/features/start'
+import { TestStrip, TourStrip, useStart } from '@/features/start'
 import { useFocus } from '@/features/focus/useFocus'
 import { useSearch } from '@/features/search/useSearch'
 import { PlanButton } from '@/features/plan'
@@ -132,6 +132,7 @@ async function move(tasks: TaskView[], to: string) {
 
     <div class="cols">
       <div class="list">
+        <TourStrip />
         <section v-for="s in sections" :key="s.key" :class="s.key">
           <div class="head">
             <h2>{{ s.title }}</h2>

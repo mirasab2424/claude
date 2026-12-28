@@ -69,6 +69,7 @@ InfinityFree, бесплатный тариф. Проверено по фору�
 - `day_hours`: `{awake: {start, end}, work: [Пн … Вс: {start, end} или null], routine_min}`, время `HH:MM`. Читать через
   `features/calendar/dayHours.ts`. Рабочие часы человека в репозиторий не попадают.
 - `start`: `{finished_at, skipped}` — знакомство пройдено или пропущено. `hint:<имя>`: `true` — подсказка уже показана.
+  `tour`: `{finished_at, skipped}` — инструктаж пройден или отклонён. Его учебные дела живут только в памяти (`enterPractice`) и никуда не отправляются.
 - `last_backup`: время последней скачанной копии (UTC).
 - `wish:<uuid>`: идея «Хочу попробовать» — `{title, note, area_id, added, task_id, answer: habit|goal|no|been|null, place_id}`. `task_id` — первый
   шаг, обычная задача на день, она получает `place_id` идеи; `been` — место отмечено на карте без запланированного шага;

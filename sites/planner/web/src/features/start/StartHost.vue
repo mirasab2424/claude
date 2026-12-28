@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useStore } from '@/core/store'
+import { inPractice, useStore } from '@/core/store'
 import { AppButton, toKey, useNow, useToast, useUi } from '@/ui'
 import { pickHint } from './hints'
 import { hintKey } from './logic'
@@ -16,7 +16,7 @@ const { capture } = useUi()
 const { toast } = useToast()
 const { open, finished, isNew, ready, finish } = useStart()
 
-watch(() => ready.value && !finished.value && isNew.value && route.name === 'today' && !route.query.task && !route.query.focus && !capture.open,
+watch(() => !inPractice.value && ready.value && !finished.value && isNew.value && route.name === 'today' && !route.query.task && !route.query.focus && !capture.open,
   (offer) => { if (offer) open.value = true }, { immediate: true })
 
 function close(skipped: boolean) {
@@ -27,7 +27,7 @@ function close(skipped: boolean) {
 const touch = matchMedia('(pointer: coarse)').matches
 // Внизу одно сообщение за раз: плашка таймера и отмена важнее подсказки.
 const hint = computed(() =>
-  open.value || toast.value || store.runningTimer || !ready.value || !finished.value || capture.open || route.query.task || route.query.focus
+  inPractice.value || open.value || toast.value || store.runningTimer || !ready.value || !finished.value || capture.open || route.query.task || route.query.focus
     ? null
     : pickHint(route.name, store, toKey(now.value), (name) => store.setting(hintKey(name), false)))
 const seen = (name: string) => void store.setSetting(hintKey(name), true)

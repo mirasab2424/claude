@@ -6,7 +6,7 @@ import { useStore } from '@/core/store'
 import { syncNow, syncState } from '@/core/sync'
 import type { Area } from '@/core/types'
 import { useDayHours } from '@/features/calendar/dayHours'
-import { useStart } from '@/features/start'
+import { useStart, useTour } from '@/features/start'
 import ExchangePanel from '@/features/exchange'
 import AreaEditor from '@/features/task/AreaEditor.vue'
 import { AppButton, AreaTag, ChoiceRow, usePrefs, useToast, type Theme } from '@/ui'
@@ -16,6 +16,7 @@ import { syncText } from './settings'
 const store = useStore()
 const prefs = usePrefs()
 const { open: startOpen } = useStart()
+const tour = useTour()
 const { show } = useToast()
 const { hours, save: saveHours } = useDayHours()
 function setAwake(side: 'start' | 'end', e: Event) {
@@ -79,6 +80,7 @@ const leave = (force: boolean) => run('logout', async () => void (unsent.value =
     <section>
       <h2>Помощь</h2>
       <div class="buttons">
+        <AppButton v-if="tour.available" @click="tour.start()">Пройти инструктаж</AppButton>
         <AppButton @click="$router.push('/help')">Как всё устроено</AppButton>
         <AppButton @click="startOpen = true">Настроить часы, типы и цель</AppButton>
       </div>

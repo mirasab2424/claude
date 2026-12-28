@@ -1,3 +1,6 @@
 export { default as StartHost } from './StartHost.vue'
+export { default as TourHost } from './TourHost.vue'
+export { default as TourStrip } from './TourStrip.vue'
+export { useTour } from './useTour'
 export { default as TestStrip } from './TestStrip.vue'
 export { useStart } from './useStart'

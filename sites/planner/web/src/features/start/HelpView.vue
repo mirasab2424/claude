@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { AppButton, areaVars, IMPORTANCE, TaskCheck, useUi } from '@/ui'
 import { useStart } from './useStart'
+import { useTour } from './useTour'
 
 const { openCapture } = useUi()
 const { open } = useStart()
+const tour = useTour()
 const MEANING = { must: 'без этого нельзя', need: 'полезно и важно', want: 'для удовольствия' }
 </script>
 
@@ -17,7 +19,8 @@ const MEANING = { must: 'без этого нельзя', need: 'полезно 
     </ol>
     <p>Этого хватит, чтобы пользоваться. Остальное пригодится по ходу дела.</p>
     <div class="buttons">
-      <AppButton kind="primary" @click="openCapture()">Записать дело</AppButton>
+      <AppButton v-if="tour.available" kind="primary" @click="tour.start()">Попробовать на учебных делах</AppButton>
+      <AppButton @click="openCapture()">Записать дело</AppButton>
       <AppButton @click="open = true">Настроить часы, типы и цель</AppButton>
     </div>
 
