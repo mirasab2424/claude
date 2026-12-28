@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Pause } from '@lucide/vue'
-import { computed, watch } from 'vue'
+import { computed, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useStore } from '@/core/store'
+import { syncState } from '@/core/sync'
 import { areaVars, IconButton } from '@/ui'
 import FocusScreen from './FocusScreen.vue'
 import ForgottenTimer from './ForgottenTimer.vue'
@@ -22,11 +23,15 @@ const now = useSecond(() => !!log.value)
 const forgotten = computed(() => !!log.value && isForgotten(log.value, now.value))
 
 // Данные с другого устройства могли принести второй таймер или уже законченную задачу
-watch(
-  () => settle(store.timeLogs, (tid) => store.get('tasks', tid)),
-  (ops) => { if (ops.length) void store.commit(ops.map((o) => ({ table: 'time_logs', id: o.id, patch: { duration_sec: o.duration_sec } }))) },
-  { immediate: true },
-)
+// Записи приходят по одной, поэтому ждём конца обмена: иначе паузу с другого устройства перепишет наша догадка.
+const extra = computed(() => settle(store.timeLogs, (tid) => store.get('tasks', tid)))
+let wait: ReturnType<typeof setTimeout> | undefined
+watch([extra, () => syncState.status], ([ops, status]) => {
+  clearTimeout(wait)
+  if (!ops.length || status === 'syncing') return
+  wait = setTimeout(() => void store.commit(extra.value.map((o) => ({ table: 'time_logs', id: o.id, patch: { duration_sec: o.duration_sec } }))), 1000)
+}, { immediate: true })
+onBeforeUnmount(() => clearTimeout(wait))
 </script>
 
 <template>

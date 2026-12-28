@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { clearLocal, loadAll, useStore } from '@/core/store'
+import { applyRemote, clearLocal, loadAll, useStore } from '@/core/store'
 import type { Task, TimeLog } from '@/core/types'
 import FocusHost from './FocusHost.vue'
 import { clock, isForgotten, settle, totalSec } from './timer'
@@ -81,6 +81,28 @@ describe('экран фокуса', () => {
     await button('45 мин').trigger('click')
     await settleDb()
     expect(store.spentMin(t.id)).toBe(45)
+  })
+  it('второй таймер с часов: пауза с часов важнее догадки, лишний идущий закрывается', async () => {
+    const [a, b] = [await store.createTask({ title: 'Первое' }), await store.createTask({ title: 'Второе' })]
+    const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString()
+    const mine = await store.create('time_logs', { task_id: a.id, started_at: ago(60), duration_sec: null, source: 'web' })
+    await show('/')
+    const { db } = await import('@/core/db')
+    await db.dirty.clear()
+    const row = (id: string, min: number, sec: number | null) =>
+      ({ ...mine, id, task_id: b.id, started_at: ago(min), duration_sec: sec, source: 'watch' }) as TimeLog
+    // Сначала приходит новый таймер, потом пауза прежнего на пятой минуте
+    await applyRemote({ time_logs: [row('w1', 10, null)] })
+    await applyRemote({ time_logs: [{ ...mine, duration_sec: 300 }] })
+    await new Promise((r) => setTimeout(r, 1200))
+    expect(store.spentMin(a.id)).toBe(5)
+    await applyRemote({ time_logs: [row('w2', 4, null)] })
+    await new Promise((r) => setTimeout(r, 1200))
+    expect(store.runningTimer?.id).toBe('w2')
+    // Между двумя ago() прошло чуть больше секунды
+    const w1 = store.get('time_logs', 'w1')!.duration_sec!
+    expect(w1).toBeGreaterThanOrEqual(360)
+    expect(w1).toBeLessThan(370)
   })
   it('случайное касание короче пяти секунд не попадает в учёт', async () => {
     const t = await store.createTask({ title: 'Дело' })
