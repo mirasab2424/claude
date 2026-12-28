@@ -9,7 +9,8 @@ import type { AreaRef } from '@/features/capture/parse'
  * «Хочу попробовать». Идея — запись settings с ключом `wish:<uuid>`: у неё нет даты, и среди задач она не мешает.
  * Первый шаг — обычная задача на день, поэтому он сам попадает в календарь, на карту и в итоги.
  */
-export type Answer = 'habit' | 'goal' | 'no'
+/** been — место из идеи отметили на карте без запланированного шага. */
+export type Answer = 'habit' | 'goal' | 'no' | 'been'
 
 export interface WishValue {
   title: string
@@ -20,6 +21,8 @@ export interface WishValue {
   /** Последний первый шаг. */
   task_id: string | null
   answer: Answer | null
+  /** Где хочется побывать; первый шаг получает это место. */
+  place_id: string | null
 }
 export interface Wish extends WishValue {
   /** Ключ в settings. */
@@ -42,7 +45,7 @@ export function readWishes(settings: readonly Setting[]): Wish[] {
       return {
         key: s.key, is_test: s.is_test, at: s.created_at,
         title: text(v.title), note: text(v.note), area_id: text(v.area_id) || null, added: text(v.added),
-        task_id: text(v.task_id) || null, answer: (['habit', 'goal', 'no'] as const).find((a) => a === v.answer) ?? null,
+        task_id: text(v.task_id) || null, place_id: text(v.place_id) || null, answer: (['habit', 'goal', 'no', 'been'] as const).find((a) => a === v.answer) ?? null,
       }
     })
     .filter((w) => w.title)
@@ -62,7 +65,7 @@ export function wishOp({ key, is_test, ...value }: Wish, patch: Partial<WishValu
 }
 
 export const newWish = (title: string, area_id: string | null, today: string): Wish => ({
-  key: PREFIX + uuidv4(), is_test: false, title: title.trim(), note: '', area_id, added: today, task_id: null, answer: null,
+  key: PREFIX + uuidv4(), is_test: false, title: title.trim(), note: '', area_id, added: today, task_id: null, answer: null, place_id: null,
 })
 
 /** «Хочу попробовать сёрфинг» → «Сёрфинг»: список и так называется «Хочу попробовать». */
@@ -99,8 +102,8 @@ export function planOps(wish: Wish, step: Step, others: Wish[], getTask: (id: st
   const same = wishState(wish, current) === 'planned'
   const id = same ? current!.id : uuidv4()
   const patch: Draft<'tasks'> = same
-    ? { ...step }
-    : { ...step, importance: 'want', horizon: 'day', area_id: wish.area_id, notes: wish.note, is_test: wish.is_test }
+    ? { ...step, ...(wish.place_id ? { place_id: wish.place_id } : {}) }
+    : { ...step, importance: 'want', horizon: 'day', area_id: wish.area_id, notes: wish.note, place_id: wish.place_id, is_test: wish.is_test }
   ops.push({ table: 'tasks', id, patch }, wishOp(wish, { task_id: id }))
   return ops
 }
