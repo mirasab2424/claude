@@ -4,9 +4,26 @@ name: Backup sites
 # и выкладывает архив как артефакт на 1 день. Репозиторий публичный, поэтому архив зашифрован:
 # случайный ключ AES-256 закрыт открытым RSA-ключом из .github/backup/public-key.pem,
 # расшифровать может только владелец закрытого ключа. Composer vendor не качаем — он восстанавливается из composer.lock.
+#
+# Ручной запуск с only_tracker = true качает только трекер (папка из FTP_SERVER_DIR), зато целиком, вместе с
+# public/vendor. В public_key_b64 можно передать свой одноразовый открытый ключ (PEM в base64).
+# Имена файлов и содержимое базы в журнал не выводим: он публичный.
 
 on:
   workflow_dispatch:
+    inputs:
+      only_tracker:
+        description: 'Скачать только сайт трекера'
+        type: boolean
+        default: false
+      count_only:
+        description: 'Ничего не качать, только посчитать файлы по папкам (лимит хостинга — 30 000)'
+        type: boolean
+        default: false
+      public_key_b64:
+        description: 'Открытый RSA-ключ (PEM в base64), пусто — ключ из .github/backup'
+        type: string
+        default: ''
   push:
     branches:
       - claude/sharp-babbage-t64qnn
@@ -32,8 +49,47 @@ jobs:
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
-      - name: Download by FTP
+      - name: Count files
+        if: inputs.count_only
         env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          umask 077
+          {
+            echo "set ftp:ssl-allow no"
+            echo "set net:max-retries 5"
+            echo "set net:timeout 30"
+            echo "open -u \"$FTP_USERNAME\",\"$FTP_PASSWORD\" \"$FTP_SERVER\""
+            echo "find /"
+          } > lftp.rc
+          lftp -f lftp.rc > list.txt
+          rm -f lftp.rc
+          # В журнал — только числа по папкам верхнего уровня, без имён файлов.
+          awk -F/ '{t=$2; if (t=="") t="(корень)"; n[t]++; s++} END {for (t in n) print n[t], t; print s, "ВСЕГО"}' list.txt | sort -n
+          echo "Библиотеки трекера: $(grep -cF "${FTP_SERVER_DIR%/}/core/vendor/" list.txt || true)"
+          rm -f list.txt
+
+      - name: Choose key
+        if: ${{ !inputs.count_only }}
+        env:
+          PUBLIC_KEY_B64: ${{ inputs.public_key_b64 }}
+        run: |
+          if [ -n "$PUBLIC_KEY_B64" ]; then
+            printf '%s' "$PUBLIC_KEY_B64" | base64 -d > public-key.pem
+          else
+            cp .github/backup/public-key.pem public-key.pem
+          fi
+          # Проверяем ключ до скачивания: нечем шифровать — ничего не качаем.
+          openssl pkey -pubin -in public-key.pem -noout
+
+      - name: Download by FTP
+        if: ${{ !inputs.count_only }}
+        env:
+          ONLY_TRACKER: ${{ inputs.only_tracker }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
@@ -46,8 +102,13 @@ jobs:
             echo "set net:timeout 30"
             echo "set net:reconnect-interval-base 5"
             echo "open -u \"$FTP_USERNAME\",\"$FTP_PASSWORD\" \"$FTP_SERVER\""
-            echo "cls -1 /"
-            echo "mirror --parallel=4 --no-perms --exclude-glob vendor/ --exclude-glob node_modules/ --exclude-glob .git/ --exclude-glob cache/ / backup/"
+            if [ "$ONLY_TRACKER" = "true" ]; then
+              echo "set cmd:fail-exit yes"
+              echo "mirror --parallel=4 --no-perms --exclude '^core/vendor/' --exclude '^core/storage/framework/(cache|views|sessions)/' \"${FTP_SERVER_DIR:?}\" backup"
+            else
+              echo "cls -1 /"
+              echo "mirror --parallel=4 --no-perms --exclude-glob vendor/ --exclude-glob node_modules/ --exclude-glob .git/ --exclude-glob cache/ / backup/"
+            fi
           } > lftp.rc
           lftp -f lftp.rc
           rm -f lftp.rc
@@ -55,16 +116,18 @@ jobs:
           for d in backup/*/; do echo "$(find "$d" -type f | wc -l) файлов, $(du -sh "$d" | cut -f1)  $d"; done
 
       - name: Encrypt
+        if: ${{ !inputs.count_only }}
         run: |
           stamp=$(date -u +%Y-%m-%d)
           tar -czf sites.tar.gz -C backup .
           openssl rand -hex 32 > key.txt
           openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:key.txt -in sites.tar.gz -out "sites-$stamp.tar.gz.enc"
-          openssl pkeyutl -encrypt -pubin -inkey .github/backup/public-key.pem -pkeyopt rsa_padding_mode:oaep -in key.txt -out "sites-$stamp.key.enc"
+          openssl pkeyutl -encrypt -pubin -inkey public-key.pem -pkeyopt rsa_padding_mode:oaep -in key.txt -out "sites-$stamp.key.enc"
           rm -rf key.txt sites.tar.gz backup
           ls -la sites-*
 
       - name: Upload artifact
+        if: ${{ !inputs.count_only }}
         uses: actions/upload-artifact@v4
         with:
           name: sites-backup

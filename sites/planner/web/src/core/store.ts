@@ -201,12 +201,15 @@ const actions = {
     commit([...maps.time_logs.values()].filter((l) => l.duration_sec === null && !l.deleted_at).map((l) => stopOp(l.id))),
 
   saveReview(period: Tables['reviews']['period'], period_start: string, patch: Patch<'reviews'>): Promise<Undo> {
-    return commit([{ table: 'reviews', id: uuidv5(`review:${period}:${period_start}`), patch: { period, period_start, ...patch } }])
+    return commit([{ table: 'reviews', id: uuidv5(`review:${period}:${period_start}`), patch: { period, period_start, deleted_at: null, ...patch } }])
   },
 
   setSetting: (key: string, value: unknown): Promise<Undo> =>
     commit([{ table: 'settings', id: uuidv5(`setting:${key}`), patch: { key, value, deleted_at: null } }]),
 }
+
+export const allTestRecords = () =>
+  TABLES.flatMap((table) => [...mapOf(table).values()].filter((r) => r.is_test && !r.deleted_at).map((r) => ({ table, id: r.id })))
 
 function stopOp(id: string): Op {
   const log = maps.time_logs.get(id)!
@@ -238,7 +241,7 @@ const store = reactive({
   reviews: live('reviews'),
   templates: live('templates'),
   runningTimer: computed(() => [...maps.time_logs.values()].find((l) => l.duration_sec === null && !l.deleted_at) ?? null),
-  hasTestData: computed(() => TABLES.some((t) => [...mapOf(t).values()].some((r) => r.is_test && !r.deleted_at))),
+  hasTestData: computed(() => allTestRecords().length > 0),
   ...getters,
   ...actions,
 })

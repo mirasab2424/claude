@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "lifeplan"
-include(":shared", ":mobile", ":wear")
+include(":shared", ":mobile", ":wear", ":e2e")

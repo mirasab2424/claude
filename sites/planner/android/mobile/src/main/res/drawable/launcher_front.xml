@@ -1,0 +1,8 @@
+<!-- Тот же знак, что у сайта: web/public/icon.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M31.50,62.40A22.5,22.5 0 0 1 76.50,62.40" android:strokeColor="#FFFFFF" android:strokeAlpha="0.38" android:strokeWidth="3.3" android:strokeLineCap="round" />
+    <path android:pathData="M31.50,62.40A22.5,22.5 0 0 1 65.25,42.90" android:strokeColor="#FFFFFF" android:strokeWidth="3.3" android:strokeLineCap="round" />
+    <path android:pathData="M55.25,42.90a10,10 0 1,0 20,0a10,10 0 1,0 -20,0z" android:fillColor="#59FFE9B8" />
+    <path android:pathData="M59.85,42.90a5.4,5.4 0 1,0 10.8,0a5.4,5.4 0 1,0 -10.8,0z" android:fillColor="#FFE9B8" />
+    <path android:pathData="M45.00,61.50l6.60,6.60l12.30,-13.50" android:strokeColor="#FFFFFF" android:strokeWidth="5.7" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>
