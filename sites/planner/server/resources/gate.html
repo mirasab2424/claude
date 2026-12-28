@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Связь</title>
+<script>
+  // Мост для телефона: приложение вызывает plannerCall, ответ уходит в PlannerNative.onResult.
+  window.plannerCall = async (callId, method, path, bodyJson, token) => {
+    const done = (status, text) => window.PlannerNative.onResult(String(callId), status, text)
+    try {
+      const res = await fetch('/api/v1' + path, {
+        method,
+        cache: 'no-store',
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'X-Planner': '1',
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          ...(bodyJson ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: method === 'POST' ? bodyJson || '{}' : undefined,
+      })
+      const text = await res.text()
+      const json = (res.headers.get('content-type') || '').includes('application/json')
+      if (json) done(res.status, text)
+      else done(res.ok ? -1 : res.status, '')
+    } catch {
+      done(0, '')
+    }
+  }
+  if (window.PlannerNative) window.PlannerNative.onReady()
+  if (window.parent !== window) window.parent.postMessage('planner-gate', location.origin)
+</script>
+</html>

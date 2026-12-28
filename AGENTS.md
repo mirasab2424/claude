@@ -39,9 +39,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
   берутся с прошлой недели, иначе 10 ч как предположение) против `goals.estimate_minutes` (хранится в минутах, вводится в часах).
   Место занимают сначала важные задачи, потом с ранним сроком; прогресс уменьшает остаток, сделанное за неделю тратит часы.
 - Метрики с `is_duration` хранят секунды, показываются как м:сс (`Metric::format`, `Metric::parseDuration`).
-- Хостинг — InfinityFree (to-do-miras.page.gd), без SSH. Деплой автоматический: пуш → `.github/workflows/deploy.yml`
-  → FTP (секреты `FTP_*` в GitHub). Миграции применяет первый запрос (`App\Support\PostDeploy`, метка `deploy-version`).
-  Запасной ручной путь: `deploy/build-update.sh` + `deploy/import-telegram.php`. Из этой среды FTP недоступен.
+- Старый трекер снимается с to-do-miras.page.gd, его место занимает «Планирование жизни». `deploy.yml` — только вручную и
+  только если домен возвращён трекеру. Полная копия сайта с базой — в закрытых файлах проекта, не в репозитории.
 
 ## Второй проект: сайт SMART WAY (`sites/smartway/`)
 Сайт образовательного центра клиента → smart.is-best.net (тот же FTP-аккаунт). PHP + Twig, три языка
@@ -81,6 +80,19 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 вопросы — `app/content/*.php` (факты только настоящие, тексты для всей семьи: без пошлостей и намёков, но и не для малышей, проверка `tests/content.php`). Секреты ролей отдаёт только `view()`.
 Опрос сервера редкий из-за лимитов хостинга. Проверка: `php sites/newyear/tests/simulate.php`. Деплой `deploy-newyear.yml`.
 
+## Шестой проект: «Планирование жизни» (`sites/planner/`)
+Новый продукт вместо трекера: сайт (`web/`, Vue 3 + TypeScript), сервер (`server/`, Laravel + SQLite), телефон и часы (`android/`).
+Код старого трекера не используем. Правила данных, API и синхронизации — `sites/planner/CONTRACT.md`, поля — `contract/schema.json`
+(меняешь поле — меняй схему, миграцию и `web/src/core/types.ts`; совпадение проверяют тесты).
+Экраны берут данные только через `useStore()`; интерфейс собирается из `@/ui`. Работает без сети: сначала запись в браузере, потом отправка.
+Хостинг пропускает только GET и POST из браузера, поэтому телефон ходит на сервер через WebView и `/gate`.
+Обмен с календарями и полная копия — `web/src/features/exchange`: id загруженного события всегда uuidv5(`ics:<UID>`), поэтому дублей нет;
+UID в наших файлах — `<id>@planner`, у повтора `series-<series_id или id>@planner`. Подписка по ссылке на этом хостинге невозможна.
+Тестовые записи помечены `is_test`, выдуманного без этой пометки не создаём. Запуск и сборка — `sites/planner/README.md`.
+Выкладка на to-do-miras.page.gd — только вручную, `deploy-planner.yml`: `upload` → `switch` → (`rollback` | `cleanup`), дальше `update`.
+Сервер на хостинге лежит в `server/`, не в `core/`: одинаковые пути со старым сайтом ломает кеш PHP. Проверка: `sites/planner/deploy/test-switch.sh`.
+Проверки: `php artisan test` в `server/`; `npm run typecheck && npm test && npm run build` в `web/`.
+
 ## Команды
 - `php artisan migrate:fresh --seed`: база с демо-данными, админ `admin@example.com` / `password`.
 - `php artisan test`: тесты в `tests/Feature`.
@@ -92,7 +104,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 
 | Сайт | Workflow | Когда выкладывается |
 |---|---|---|
-| Трекер (to-do-miras.page.gd) | `deploy.yml` | сам, при пуше в `main` или `claude/sharp-babbage-t64qnn` (кроме `sites/**`) |
+| Планирование жизни (to-do-miras.page.gd) | `deploy-planner.yml` | только вручную |
+| Старый трекер | `deploy.yml` | только вручную, если домен возвращён ему |
 | SMART WAY | `deploy-smartway.yml` | сам, при пуше, если менялась `sites/smartway/**` |
 | Kostobe | `deploy-kostobe.yml` | сам, при пуше, если менялась `sites/kostobe/**` |
 | Новогодние игры (new-year.page.gd) | `deploy-newyear.yml` | сам, при пуше, если менялась `sites/newyear/**` |

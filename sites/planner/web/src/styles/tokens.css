@@ -1,0 +1,113 @@
+/*
+ * Дизайн-токены «Планирования жизни». Единственное место, где заданы цвета, шрифты и размеры.
+ * В компонентах — только var(--…), без своих hex-значений.
+ *
+ * Язык интерфейса:
+ *   цвет   = тип задачи (спорт, знание, навык …), токены --area-*
+ *   форма  = важность: заливка кольца отметки (необходимо — толстое, нужно — тонкое, хочется — пунктир)
+ *   дуга   = день: солнце идёт по ней от подъёма до отбоя, задачи стоят на своём времени
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Поверхности и текст */
+  --bg: light-dark(#f1f0f3, #111014);
+  --surface: light-dark(#ffffff, #1c1b20);
+  --surface-2: light-dark(#e8e6ec, #28262d);
+  /* Выбранная часть переключателя: всегда светлее своей полосы, в тёмной теме тоже */
+  --raised: light-dark(#ffffff, #4a4652);
+  --line: light-dark(#dcd9e1, #343139);
+  --ink: light-dark(#1a181e, #f3f1f6);
+  --ink-2: light-dark(#5b5763, #b1acba);
+  --ink-3: light-dark(#67626f, #928d9c);
+
+  /* Главное действие — чернила, единственный акцент — киноварь («сейчас», выбранное, просрочено) */
+  --action: light-dark(#1a181e, #f3f1f6);
+  --on-action: light-dark(#ffffff, #1a181e);
+  --accent: light-dark(#b8300b, #ff8259);
+  --accent-soft: light-dark(#ffe6de, #44241a);
+  --on-accent: light-dark(#ffffff, #1a181e);
+  --done: light-dark(#17794a, #62cf97);
+  --focus: light-dark(#1f5fd6, #8db6ff);
+
+  /* Типы задач: ключ хранится в areas.color. -soft — фон, основной — знак и текст */
+  --area-coral: light-dark(#bd2d28, #ff8f85);
+  --area-coral-soft: light-dark(#ffe3e0, #47211f);
+  --area-amber: light-dark(#935c00, #f5b84a);
+  --area-amber-soft: light-dark(#ffecc4, #402f10);
+  --area-lime: light-dark(#5a6b00, #c0d24f);
+  --area-lime-soft: light-dark(#ebf3bb, #2f3511);
+  --area-green: light-dark(#17774a, #62cf97);
+  --area-green-soft: light-dark(#d5f4e3, #15382a);
+  --area-teal: light-dark(#00727b, #52cdd6);
+  --area-teal-soft: light-dark(#cff3f5, #0f373b);
+  --area-blue: light-dark(#1f5fd6, #8db6ff);
+  --area-blue-soft: light-dark(#dfeaff, #1d2f52);
+  --area-violet: light-dark(#6f45c9, #bfa3ff);
+  --area-violet-soft: light-dark(#ece4ff, #332652);
+  --area-pink: light-dark(#b32c7c, #ff93cb);
+  --area-pink-soft: light-dark(#ffe1f1, #471f37);
+
+  /* Шрифты: узкий — числа, время и заголовки; Onest — весь остальной текст */
+  --font: 'Onest Variable', system-ui, sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+  --text-xs: 0.8125rem;
+  --text-s: 0.875rem;
+  --text-m: 1rem;
+  --text-l: 1.125rem;
+  --title-s: 1.5rem;
+  --title-m: 2rem;
+  --title-l: 3rem;
+
+  /* Отступы кратны 4 */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  --r-s: 8px;
+  --r-m: 14px;
+  --r-l: 24px;
+  --tap: 44px;
+
+  --shadow-pop: 0 12px 40px light-dark(#1a181e2e, #000000a6);
+  --scrim: light-dark(#1a181e66, #000000a6);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --fast: 140ms;
+  --slow: 280ms;
+
+  --tabbar: 64px;
+  --dock: 0px;
+  --rail: 232px;
+  --gutter: clamp(16px, 4vw, 40px);
+}
+
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --fast: 0ms; --slow: 0ms; }
+}
+
+/* Небо дня: фон шапки «Сегодня» меняется со временем суток. Текст на нём — --sky-ink. */
+:root {
+  --sky-dawn: light-dark(#ffb59a, #5a2c26);
+  --sky-dawn-2: light-dark(#ffd9a8, #6b4426);
+  --sky-day: light-dark(#8fd0f7, #143f5c);
+  --sky-day-2: light-dark(#c5ebf5, #1e5a6b);
+  --sky-evening: light-dark(#f79a7c, #57263a);
+  --sky-evening-2: light-dark(#ffc873, #7a3d2a);
+  --sky-night: #1c1a3a;
+  --sky-night-2: #37305f;
+  --sun: light-dark(#ffffff, #ffe9b8);
+}
+
+/* Идёт таймер: на телефоне подсказка и сообщения встают над его полоской, а не поверх неё */
+@media (max-width: 899px) { :root:has(.timer-pill) { --dock: 64px; } }
+
+/* Сайт открыт внутри приложения: полосы разделов нет, место под неё не оставляем */
+:root[data-app] { --tabbar: 0px; --rail: 0px; }
