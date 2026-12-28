@@ -135,7 +135,7 @@ small b { margin-right: 4px; color: var(--area); font-weight: 650; }
 details { color: var(--ink-2); font-size: var(--text-s); }
 summary { min-height: 36px; font-weight: 600; cursor: pointer; }
 details p { margin: 0 0 var(--s3); max-width: 60ch; }
-.end { position: sticky; bottom: 0; display: grid; justify-content: end; padding-top: var(--s2); background: var(--surface); }
+.end { --under: calc(var(--s5) + env(safe-area-inset-bottom)); position: sticky; z-index: 1; bottom: calc(-1 * var(--under)); margin-bottom: calc(-1 * var(--under)); padding-bottom: calc(var(--under) - var(--s2)); display: grid; justify-content: end; padding-top: var(--s2); background: var(--surface); }
 .end :disabled { opacity: 0.45; }
 @media (pointer: coarse) { .end { justify-content: stretch; } }
 </style>
