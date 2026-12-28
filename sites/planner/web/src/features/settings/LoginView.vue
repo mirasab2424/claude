@@ -35,6 +35,7 @@ async function submit() {
 
 <template>
   <main class="login">
+    <img src="/icon.svg" width="76" height="76" alt="" />
     <h1>Планирование жизни</h1>
     <form @submit.prevent="submit">
       <p v-if="first">Первый вход: создайте свой аккаунт.</p>
@@ -49,7 +50,7 @@ async function submit() {
 </template>
 
 <style scoped>
-.login { max-width: 24rem; margin: 0 auto; padding: 14vh var(--s4) var(--s6); display: grid; gap: var(--s5); }
+.login { max-width: 24rem; margin: 0 auto; padding: 11vh var(--s4) var(--s6); display: grid; gap: var(--s5); }
 form { display: grid; gap: var(--s4); }
 label { display: grid; gap: 6px; font-size: var(--text-s); font-weight: 550; }
 input { min-height: 50px; padding: 0 14px; border: 0; border-radius: var(--r-m); background: var(--surface-2); font-size: 1rem; }

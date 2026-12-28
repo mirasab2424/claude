@@ -11,9 +11,9 @@ import { useUi } from '@/ui/useUi'
 
 /** Каркас: на телефоне — нижняя полоса с большим плюсом, на компьютере — колонка слева. */
 const { openCapture } = useUi()
+useThemeColor()
 keepHabitsCurrent()
 const { openSearch } = useSearch()
-useThemeColor()
 // Внутри приложения для Android своя нижняя полоса, наша не нужна
 if (navigator.userAgent.includes('LifeplanApp')) document.documentElement.dataset.app = 'android'
 const tabs = [
@@ -56,13 +56,13 @@ onBeforeUnmount(() => removeEventListener('keydown', hotkey))
 
 <style scoped>
 :global([data-app] .shell > nav) { display: none; }
-.shell { min-height: 100dvh; padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom)); }
+.shell { min-height: 100dvh; padding-bottom: calc(var(--tabbar) + var(--dock) + env(safe-area-inset-bottom)); }
 nav { position: fixed; z-index: 40; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: calc(var(--tabbar) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
 .brand, kbd { display: none; }
-.tab.settings, .tab.extra, .tab.search { display: none; }
 .tab { display: grid; justify-items: center; align-content: center; gap: 1px; height: 100%; font-size: var(--text-xs); font-weight: 550; color: var(--ink-2); text-decoration: none; }
 .tab svg { box-sizing: content-box; padding: 3px 14px; border-radius: 14px; transition: background var(--fast), transform var(--fast); }
 .tab:active svg { transform: scale(0.9); }
+.tab.settings, .tab.extra, .tab.search { display: none; }
 .tab.router-link-exact-active { color: var(--accent); }
 .tab.router-link-exact-active svg { background: var(--accent-soft); }
 .add { order: 2; justify-self: center; display: grid; place-items: center; width: 56px; height: 48px; border-radius: 18px; background: var(--action); color: var(--on-action); transition: transform var(--fast); }

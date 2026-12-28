@@ -406,7 +406,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
 <style scoped>
 .map-screen {
   display: grid; grid-template-rows: minmax(160px, 40%) minmax(0, 1fr);
-  height: calc(100dvh - var(--tabbar) - env(safe-area-inset-bottom)); background: var(--surface);
+  height: calc(100dvh - var(--tabbar) - var(--dock) - env(safe-area-inset-bottom)); background: var(--surface);
 }
 .canvas { position: relative; isolation: isolate; }
 .offline {
