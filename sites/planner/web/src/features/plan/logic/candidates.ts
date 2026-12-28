@@ -2,9 +2,10 @@ import type { Task } from '@/core/types'
 import { contains, dayAndMonth, diffDays, periodOf, toMinutes, weekdayOf, WEEKDAYS_SHORT } from '@/features/calendar/logic/dates'
 import { overdue } from '@/features/calendar/logic/freeTime'
 import { GoalTree } from '@/features/calendar/logic/goals'
-import type { IsoDate } from '@/features/calendar/logic/types'
+import type { ClockTime, IsoDate } from '@/features/calendar/logic/types'
 import { plural } from '@/ui/dates'
 import type { History } from './estimate'
+import { inThisWeek, readPersonal, type Personal } from './habits'
 import type { Candidate, Kind, PlanInput } from './types'
 
 /** Повтор — одна серия: время, найденное для неё один раз, остаётся и у следующих записей. */
@@ -20,7 +21,7 @@ export const PART_MIN = 90
 const GOAL_STEP_MAX = 60
 
 const IMPORTANCE = { must: 60, need: 30, want: 0 }
-const KIND: Record<Kind, number> = { late: 30, clash: 30, own: 25, moved: 25, overdue: 20, week: 5, goal: 5, idea: 0 }
+const KIND: Record<Kind, number> = { late: 30, clash: 30, own: 25, moved: 25, overdue: 20, week: 5, habit: 25, goal: 5, idea: 0 }
 export const RANK = { must: 0, need: 1, want: 2 }
 
 /** Чем больше, тем раньше получает место. Важность решает, срок и цель уточняют. */
@@ -34,28 +35,59 @@ const times = (n: number) => `${n} ${plural(n, 'раз', 'раза', 'раз')}`
 
 export class Candidates {
   readonly tree: GoalTree
+  readonly personal: Personal
 
   constructor(private readonly input: PlanInput, readonly history: History) {
     this.tree = new GoalTree(input.tasks)
+    this.personal = readPersonal(input.tasks, input.prefs ?? [], input.now.date)
+  }
+
+  /** Обычное время повтора, если сдвиг был в другой день. */
+  home(task: Task, on: IsoDate): ClockTime | null {
+    const home = this.input.home?.[autoKey(task)]
+    return home && task.repeat_rule && home.date < on ? home.time : null
   }
 
   make(task: Task, kind: Kind, on: IsoDate, extra: Partial<Candidate> = {}): Candidate {
     const { minutes, source } = this.history.estimate(task)
     const root = this.tree.path(task)[0] ?? (extra.step ? task : undefined)
     const daysLeft = task.horizon === 'week' && task.date ? diffDays(on, periodOf('week', task.date).to) : null
-    const isAutoTime = isAuto(task, this.input.auto)
+    const own = this.home(task, on) ?? task.start_time
     return {
       key: task.id, task, kind, step: false, source,
       // Часть уже сделана: планируем остаток.
       duration: extra.duration ?? Math.max(15, minutes - Math.floor(this.history.spentOn(task.id))),
-      score: scoreOf(task, kind, daysLeft, root?.horizon === 'year'),
-      preferred: isAutoTime ? toMinutes(task.start_time!) : this.history.usualStart(task.title),
-      reason: this.reason(task, kind, daysLeft, root),
+      score: scoreOf(task, kind, daysLeft, root?.horizon === 'year') + this.bonus(task, on),
+      preferred: own ? toMinutes(own) : this.history.usualStart(task.title),
+      reason: this.reason(task, kind, daysLeft, root, on),
       ...extra,
     }
   }
 
-  private reason(task: Task, kind: Kind, daysLeft: number | null, root: Task | undefined): string {
+  /** Норма недели на исходе — почти как «нужно»; норма есть — можно и пропустить. Выбранная идея тоже весомее прочих «хочется». */
+  private bonus(task: Task, on: IsoDate): number {
+    if (this.personal.wishSteps.has(task.id)) return 30
+    const habit = this.personal.habits.get(task.id)
+    if (!habit || !inThisWeek(on, this.input.now.date)) return 0
+    if (!habit.left) return -15
+    return habit.left >= habit.days ? 30 : 10
+  }
+
+  private habitText(task: Task, on: IsoDate): string {
+    const habit = this.personal.habits.get(task.id)
+    if (!habit || !inThisWeek(on, this.input.now.date)) return ''
+    return habit.left ? `до нормы недели ещё ${times(habit.left)}` : 'норма недели уже есть'
+  }
+
+  /** Привычке не хватит дней по правилу: её ближайший раз можно сделать раньше, следующий придёт сам. */
+  habits(from: IsoDate): Candidate[] {
+    if (!inThisWeek(from, this.input.now.date)) return []
+    return [...this.personal.habits.values()]
+      .filter(({ task, short, doneToday }) => short > 0 && task.date! > from && !(doneToday && from === this.input.now.date))
+      .map(({ task }) => this.make(task, 'habit', from))
+  }
+
+  private reason(task: Task, kind: Kind, daysLeft: number | null, root: Task | undefined, on: IsoDate): string {
     const goal = root && root.id !== task.id ? `шаг к цели ${quote(root.title)}` : ''
     const parts: string[] = []
     if (kind === 'late') parts.push(`${task.start_time} уже прошло`)
@@ -67,6 +99,9 @@ export class Candidates {
     }
     if (kind === 'goal') parts.push('на этой неделе к цели ещё нет шагов')
     if (kind === 'idea') parts.push('ждёт свободного времени')
+    if (this.personal.wishSteps.has(task.id)) parts.push('идея, которую вы выбрали попробовать')
+    const habit = this.habitText(task, on)
+    if (habit) parts.push(habit)
     if (task.importance === 'must' && kind !== 'goal') parts.push('необходимо')
     if (goal) parts.push(goal)
     if (!parts.length && kind === 'own') parts.push('стоит на этот день')

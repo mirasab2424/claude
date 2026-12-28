@@ -1,4 +1,4 @@
-import type { Task, TimeLog } from '@/core/types'
+import type { Setting, Task, TimeLog } from '@/core/types'
 import type { DaySettings, Moment } from '@/features/calendar/logic/freeTime'
 import type { Occurrences } from '@/features/calendar/logic/repeats'
 import type { ClockTime, IsoDate } from '@/features/calendar/logic/types'
@@ -12,11 +12,15 @@ export interface PlanInput {
   date: IsoDate
   tasks: Task[]
   logs: TimeLog[]
+  /** Из них берутся привычки и идеи, выбранные попробовать. */
+  prefs?: readonly Setting[]
   settings: DaySettings
   now: Moment
   occurrences: Occurrences
   /** Время, которое поставил сам планировщик: ключ — autoKey(task). Такое время можно двигать, назначенное человеком — нет. */
   auto?: Record<string, ClockTime>
+  /** Повторы, чьё назначенное человеком время однажды пришлось сдвинуть: в следующий раз оно возвращается. */
+  home?: Record<string, { date: IsoDate; time: ClockTime }>
   /** Идущий таймер: задача уже делается. */
   running?: { taskId: string; elapsedMin: number } | null
   /** «Не сегодня»: не предлагать. */
@@ -27,8 +31,8 @@ export interface PlanInput {
   pinned?: ReadonlyMap<string, { date: IsoDate; start: ClockTime | null }>
 }
 
-/** late — время прошло; own — задача этого дня; idea — без даты; goal — новый шаг к цели. */
-export type Kind = 'late' | 'clash' | 'own' | 'moved' | 'overdue' | 'week' | 'idea' | 'goal'
+/** habit — лишний раз ради нормы недели; late — время прошло; own — задача этого дня; idea — без даты; goal — новый шаг к цели. */
+export type Kind = 'late' | 'clash' | 'own' | 'moved' | 'overdue' | 'week' | 'habit' | 'idea' | 'goal'
 
 export interface Candidate {
   /** id задачи; у нового шага — `id цели#номер`. */
