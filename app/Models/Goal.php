@@ -15,6 +15,7 @@ class Goal extends Model
     protected $fillable = [
         'user_id', 'category_id', 'parent_id', 'title', 'importance', 'horizon', 'status',
         'progress', 'start_date', 'due_date', 'completed_at', 'notes', 'retrospective', 'photo', 'link', 'is_public',
+        'estimate_minutes',
     ];
 
     protected function casts(): array
@@ -28,6 +29,7 @@ class Goal extends Model
             'completed_at' => 'datetime',
             'is_public' => 'boolean',
             'progress' => 'integer',
+            'estimate_minutes' => 'integer',
         ];
     }
 
@@ -69,6 +71,12 @@ class Goal extends Model
     public function scopePublic(Builder $query): void
     {
         $query->where('is_public', true);
+    }
+
+    /** Сколько ещё осталось по оценке с учётом прогресса. */
+    public function remainingMinutes(): int
+    {
+        return (int) ceil($this->estimate_minutes * (100 - min(100, $this->progress)) / 100);
     }
 
     public function isOverdue(): bool

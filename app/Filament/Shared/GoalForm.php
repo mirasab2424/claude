@@ -5,6 +5,7 @@ namespace App\Filament\Shared;
 use App\Enums\GoalStatus;
 use App\Enums\Horizon;
 use App\Enums\Importance;
+use App\Services\WeekPlan;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -114,6 +115,16 @@ class GoalForm
                             ->maxValue(100)
                             ->default(0)
                             ->suffix('%'),
+                        TextInput::make('estimate_minutes')
+                            ->label('Оценка времени')
+                            ->helperText('Сколько часов займёт вся задача. Нужно для «Плана недели»')
+                            ->numeric()
+                            ->step('any')
+                            ->minValue(0.05)
+                            ->maxValue(WeekPlan::MAX_TASK_HOURS)
+                            ->suffix('ч')
+                            ->formatStateUsing(fn ($state) => WeekPlan::hours($state))
+                            ->dehydrateStateUsing(fn ($state) => filled($state) ? (int) round($state * 60) : null),
                         DatePicker::make('start_date')->label('Начало'),
                         DatePicker::make('due_date')->label('Дедлайн'),
                         Toggle::make('is_public')

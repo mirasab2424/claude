@@ -87,6 +87,11 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         return $this->hasMany(DayLog::class)->orderBy('date');
     }
 
+    public function weekBudgets(): HasMany
+    {
+        return $this->hasMany(WeekBudget::class);
+    }
+
     public function habits(): HasMany
     {
         return $this->hasMany(Habit::class)->orderBy('sort_order')->orderBy('id');

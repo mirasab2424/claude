@@ -62,6 +62,7 @@ class GoalsCsvImport
                     'notes' => $col($row, 'заметки') ?: null,
                     'retrospective' => $col($row, 'выводы') ?: null,
                     'is_public' => mb_strtolower($col($row, 'публично')) === 'да',
+                    'estimate_minutes' => WeekPlan::parseHours($col($row, 'оценка, ч'), 0.05, WeekPlan::MAX_TASK_HOURS),
                 ]);
                 $created++;
             }

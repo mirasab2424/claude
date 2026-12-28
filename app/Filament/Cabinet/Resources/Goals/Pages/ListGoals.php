@@ -42,12 +42,12 @@ class ListGoals extends ListRecords
                     return response()->streamDownload(function () use ($goals) {
                         $out = fopen('php://output', 'w');
                         fwrite($out, "\xEF\xBB\xBF"); // BOM — чтобы Excel открыл кириллицу
-                        fputcsv($out, ['Цель', 'Тип', 'Важность', 'Горизонт', 'Статус', 'Прогресс, %', 'Начало', 'Срок', 'Выполнено', 'Внутри цели', 'Заметки', 'Выводы', 'Публично'], ';', escape: '');
+                        fputcsv($out, ['Цель', 'Тип', 'Важность', 'Горизонт', 'Статус', 'Прогресс, %', 'Начало', 'Срок', 'Выполнено', 'Внутри цели', 'Заметки', 'Выводы', 'Публично', 'Оценка, ч'], ';', escape: '');
                         foreach ($goals as $g) {
                             fputcsv($out, [
                                 $g->title, $g->category?->name, $g->importance?->getLabel(), $g->horizon?->getLabel(), $g->status?->getLabel(), $g->progress,
                                 $g->start_date?->toDateString(), $g->due_date?->toDateString(), $g->completed_at?->toDateString(), $g->parent?->title,
-                                $g->notes, $g->retrospective, $g->is_public ? 'да' : 'нет',
+                                $g->notes, $g->retrospective, $g->is_public ? 'да' : 'нет', \App\Services\WeekPlan::hours($g->estimate_minutes),
                             ], ';', escape: '');
                         }
                         fclose($out);
