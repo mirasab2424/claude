@@ -254,7 +254,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
     <div class="panel">
       <template v-if="panel.kind === 'list'">
         <div class="filters">
-          <div class="chips" role="group" :aria-label="t.period">
+          <div class="chips fade-x" role="group" :aria-label="t.period">
             <button
               v-for="p in PERIODS" :key="p" type="button" class="chip"
               :aria-pressed="period === p" @click="period = p"
@@ -264,7 +264,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshTo
             <label>{{ t.from }} <input v-model="custom.from" type="date"></label>
             <label>{{ t.to }} <input v-model="custom.to" type="date"></label>
           </div>
-          <div v-if="data.areas.length" class="chips" role="group" :aria-label="t.type">
+          <div v-if="data.areas.length" class="chips fade-x" role="group" :aria-label="t.type">
             <button type="button" class="chip" :aria-pressed="!areaIds.length" @click="areaIds = []">{{ t.allTypes }}</button>
             <button
               v-for="a in data.areas" :key="a.id" type="button" class="chip"

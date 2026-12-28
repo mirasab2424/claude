@@ -5,4 +5,7 @@ import { router } from './router'
 import './styles/index.css'
 
 await boot()
-createApp(App).use(router).mount('#app')
+const app = createApp(App).use(router)
+// Заставку убираем, когда первый экран готов: без пустого кадра между ними
+await router.isReady()
+app.mount('#app')
