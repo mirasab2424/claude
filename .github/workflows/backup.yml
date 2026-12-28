@@ -57,13 +57,16 @@ jobs:
             echo "set net:max-retries 5"
             echo "set net:timeout 30"
             echo "open -u \"$FTP_USERNAME\",\"$FTP_PASSWORD\" \"$FTP_SERVER\""
-            echo "find /"
+            # Обход в несколько соединений; библиотеки трекера не обходим: их около 14 000, это десятки минут.
+            echo "mirror --dry-run --verbose=0 --parallel=8 --no-perms --exclude '^${FTP_SERVER_DIR#/}core/vendor/' / count/"
           } > lftp.rc
-          lftp -f lftp.rc > list.txt
+          lftp -f lftp.rc > raw.txt || echo "Часть папок прочитать не удалось"
           rm -f lftp.rc
+          # Строки вида «get -O … ftp://…/папка/файл»: оставляем только путь.
+          grep -oE '^(get|mkdir|mirror) .*' raw.txt | sed -E 's#.*ftp://[^/]*/#/#; s#.*file:.*/count/#/#' > list.txt
+          rm -f raw.txt
           # В журнал — только числа по папкам верхнего уровня, без имён файлов.
-          awk -F/ '{t=$2; if (t=="") t="(корень)"; n[t]++; s++} END {for (t in n) print n[t], t; print s, "ВСЕГО"}' list.txt | sort -n
-          echo "Библиотеки трекера: $(grep -cF "${FTP_SERVER_DIR%/}/core/vendor/" list.txt || true)"
+          awk -F/ '{t=$2; if (t=="") t="(корень)"; n[t]++; s++} END {for (t in n) print n[t], t; print s, "ВСЕГО без библиотек трекера"}' list.txt | sort -n
           rm -f list.txt
 
       - name: Choose key

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Проверка switch.sh на временном FTP-сервере (нужны lftp и pip install pyftpdlib): ничего вне своей папки не трогает.
 set -euo pipefail
+export LC_ALL=C.UTF-8
 HERE=$(cd "$(dirname "$0")" && pwd); W=$(mktemp -d); R="$W/root"; D="$R/site.test/htdocs"; O="$R/other.test/htdocs"
 PORT=${PORT:-2199}
 mkdir -p "$D/core/database" "$D/css" "$O"
@@ -16,14 +17,21 @@ before=$(snap "$D"); other=$(snap "$O")
 
 "$S" switch > /dev/null 2>&1 && fail "переключился без нового сайта"; [ "$before" = "$(snap "$D")" ] || fail "старый сайт изменён"; ok "без нового сайта не переключает"
 "$S" open; grep -q denied "$D/_next/.htaccess" || fail "_next открыт"
-N="$D/_next/site"; mkdir -p "$N/server/vendor" "$N/server/database"; for f in index.php index.html .htaccess sw.js server/.htaccess server/deploy-version server/vendor/autoload.php; do echo new > "$N/$f"; done
+N="$D/_next/site"; B="$W/build"; mkdir -p "$B/server/vendor" "$B/server/config" "$B/assets"
+for f in index.php index.html .htaccess sw.js assets/a1.js "assets/с пробелом.js" server/.htaccess server/deploy-version server/vendor/autoload.php server/config/a.php; do echo new > "$B/$f"; done
+cp -r "$B" "$W/bad"; echo K > "$W/bad/server/.env"; "$S" push "$W/bad" next > /dev/null && fail "залил .env"; ok "сборку с .env не заливает"
+"$S" push "$B" next > /dev/null; diff -r -x deploy-manifest "$B" "$N" || fail "залито не всё"; ok "первая заливка"
+out=$("$S" push "$B" next); [[ "$out" == *"Залить: 0, удалить: 0"* ]] || fail "залил неизменное"; ok "неизменное не заливает"
 "$S" switch > /dev/null 2>&1 && fail "переключился без .env"; [ "$before" = "$(snap "$D")" ] || fail "старый сайт изменён"; ok "без .env не переключает"
 "$S" prepare > /dev/null; echo KEY=2 > "$W/env"; "$S" prepare > /dev/null; grep -q KEY=1 "$N/server/.env" || fail ".env перезаписан"; [ -d "$N/server/storage/framework/views" ] || fail "нет storage"; ok "готовый .env не перезаписывается"
 new=$(snap "$N"); "$S" is-live > /dev/null && fail "is-live до переключения"
 "$S" switch > /dev/null; [ "$new" = "$(snap "$D")" ] || fail "новый сайт неполон"; [ "$before" = "$(snap "$D/_old/site")" ] || fail "старый сайт неполон"; grep -q denied "$D/_old/.htaccess"; ok "переключение"
 "$S" is-live || fail "is-live после переключения"
 "$S" switch | grep -q "Уже" || fail "повтор"; ok "повтор ничего не ломает"
-echo newdb > "$D/server/database/database.sqlite"
+mkdir -p "$D/server/database"; echo newdb > "$D/server/database/database.sqlite"
+rm "$B/assets/a1.js"; echo v2 > "$B/assets/a2.js"; echo nEw > "$B/server/config/a.php"
+out=$("$S" push "$B" live); [[ "$out" == *"Залить: 2, удалить: 1"* ]] || fail "обновление"; [ ! -e "$D/assets/a1.js" ] && grep -q nEw "$D/server/config/a.php" && grep -q v2 "$D/assets/a2.js" || fail "обновление неполно"
+grep -q KEY=1 "$D/server/.env" && grep -q newdb "$D/server/database/database.sqlite" && [ -d "$D/server/storage/logs" ] || fail "обновление задело данные"; ok "обновление: только изменённое, данные целы"
 "$S" rollback > /dev/null; [ "$before" = "$(snap "$D")" ] || fail "возврат неполон"; [ ! -e "$D/_old" ] || fail "_old остался"; grep -q newdb "$N/server/database/database.sqlite" || fail "потеряна база нового сайта"; ok "возврат, база нового сайта цела"
 # Обрыв посреди первой фазы: часть старого уже перенесена
 mkdir -p "$D/_old/site"; mv "$D/css" "$D/_old/site/"; "$S" switch > /dev/null; [ "$before" = "$(snap "$D/_old/site")" ] || fail "обрыв 1"; ok "продолжение после обрыва в начале"

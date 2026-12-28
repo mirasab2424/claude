@@ -4,6 +4,8 @@
 #   FTP_SERVER=… FTP_USERNAME=… FTP_PASSWORD=… FTP_SERVER_DIR=/…/htdocs/ switch.sh <команда>
 #
 #   open      закрыть папку _next от браузера (до заливки в неё)
+#   push СБОРКА next|live   залить сборку в _next/site или обновить сайт на домене: только изменённое, по списку
+#             хешей с прошлой заливки (server/deploy-manifest). После обрыва повторить
 #   prepare   дописать к залитому сайту .env и папки storage (ENV_FILE — путь к .env; готовый на сервере не меняется)
 #   switch    старый сайт → _old/site, новый _next/site → корень. Файлы только переименовываются
 #   rollback  вернуть старый сайт, новый — обратно в _next/site вместе с его базой
@@ -15,6 +17,7 @@
 # Каждую команду можно повторить после обрыва связи: она продолжит с того же места.
 # Остальные сайты аккаунта не затрагиваются: всё происходит внутри FTP_SERVER_DIR.
 set -euo pipefail
+export LC_ALL=C.UTF-8
 
 : "${FTP_SERVER:?}" "${FTP_USERNAME:?}" "${FTP_PASSWORD:?}" "${FTP_SERVER_DIR:?}"
 DIR=${FTP_SERVER_DIR%/}
@@ -62,7 +65,39 @@ move_all() { # move_all откуда куда: переименовать всё
   ftp < "$TMP/cmds"
 }
 
+push() { # push сборка папка: в 8 соединений; точка входа и метка версии — последними
+  local src; src=$(cd "$1" && pwd); local to="$2"; local stage="$TMP/stage" last="$TMP/last"
+  [ -f "$src/index.php" ] && [ -f "$src/server/deploy-version" ] || { echo "$1 — не сборка сайта"; exit 1; }
+  if (cd "$src" && find . -name .env -o -name '*.sqlite*' -o -path './server/storage/*') | grep -q .; then
+    echo "В сборке есть .env, база или storage, остановка"; exit 1; fi
+  (cd "$src" && find . -type f ! -path ./server/deploy-manifest -print0 | sort -z | xargs -0 sha256sum) > "$TMP/new"
+  : > "$TMP/old"
+  if has "$to" server && has "${to:+$to/}server" deploy-manifest; then
+    ftp <<<"get \"$DIR/${to:+$to/}server/deploy-manifest\" -o \"$TMP/old.got\""; mv "$TMP/old.got" "$TMP/old"
+  fi
+  # Изменённые и новые файлы; исчезнувшие удаляем в конце.
+  grep -vxFf "$TMP/old" "$TMP/new" | cut -c67- > "$TMP/changed" || true
+  [ -s "$TMP/old" ] || cut -c67- "$TMP/new" > "$TMP/changed"
+  comm -23 <(cut -c67- "$TMP/old" | sort) <(cut -c67- "$TMP/new" | sort) > "$TMP/gone"
+  echo "Залить: $(wc -l < "$TMP/changed"), удалить: $(wc -l < "$TMP/gone"), всего в сборке: $(wc -l < "$TMP/new")"
+  mkdir -p "$stage" "$last/server"
+  (cd "$src" && xargs -r -d '\n' cp --parents -t "$stage" < "$TMP/changed")
+  local f
+  for f in index.html sw.js index.php .htaccess server/deploy-version; do
+    if [ -f "$stage/$f" ]; then mv "$stage/$f" "$last/$f"; fi
+  done
+  cp "$TMP/new" "$TMP/manifest"
+  { echo "mirror -R --parallel=8 --no-perms --transfer-all \"$stage\" \"$DIR${to:+/$to}\""
+    echo "mirror -R --no-perms --transfer-all \"$last\" \"$DIR${to:+/$to}\""
+    while IFS= read -r f; do echo "rm -f \"$DIR/${to:+$to/}${f#./}\""; done < "$TMP/gone"
+    echo "put \"$TMP/manifest\" -o \"$DIR/${to:+$to/}server/deploy-manifest\""; } > "$TMP/cmds"
+  ftp < "$TMP/cmds"
+}
+
 case "${1:-}" in
+  push)
+    case "${3:-}" in next) push "$2" _next/site ;; live) push "$2" "" ;; *) echo "Куда: next или live"; exit 2 ;; esac
+    echo "Залито" ;;
   open)
     closed_dir _next ;;
   prepare)
@@ -78,7 +113,7 @@ case "${1:-}" in
     if ! dir_has _old new-started; then
       # Старый сайт трогаем, только если новый лежит целиком.
       for f in index.php index.html .htaccess server; do has _next/site "$f" || { echo "Нет _next/site/$f, остановка"; exit 1; }; done
-      for f in .env .htaccess deploy-version vendor storage; do has _next/site/server "$f" || { echo "Нет server/$f, остановка"; exit 1; }; done
+      for f in .env .htaccess deploy-version deploy-manifest vendor storage; do has _next/site/server "$f" || { echo "Нет server/$f, остановка"; exit 1; }; done
       closed_dir _old
       move_all "" _old/site
       mark new-started
@@ -114,5 +149,5 @@ case "${1:-}" in
     elif has "" _old; then echo "Переключение прервано: повторить switch или сделать rollback"
     elif has "" _next; then echo "На домене старый сайт, новый готовится в _next"
     else echo "На домене один сайт, служебных папок нет"; fi ;;
-  *) sed -n '2,19p' "$0"; exit 2 ;;
+  *) sed -n '2,21p' "$0"; exit 2 ;;
 esac
