@@ -50,6 +50,14 @@ describe('поле быстрого ввода', () => {
     await w.find('form').trigger('submit')
     expect(await saved()).toMatchObject({ parent_id: 'goal', area_id: 'x', date: '2027-02-01' })
   })
+  it('«В идеи» кладёт в «Хочу попробовать», а не в задачи', async () => {
+    const w = open('хочу попробовать сёрфинг // спросить про школу')
+    await w.findAll('.end button').find((b) => b.text() === 'В идеи')!.trigger('click')
+    await vi.waitFor(() => expect(store.settings).toHaveLength(1))
+    expect(store.settings[0]!.value).toMatchObject({ title: 'Сёрфинг', note: 'спросить про школу' })
+    expect(store.tasks).toHaveLength(0)
+    expect(w.emitted('close')).toHaveLength(1)
+  })
   it('пустое название не сохраняется', async () => {
     const w = open('завтра в 8')
     await w.find('form').trigger('submit')

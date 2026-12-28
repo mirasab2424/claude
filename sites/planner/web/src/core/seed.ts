@@ -5,7 +5,7 @@ import type { Op } from './store'
 import type { Draft, Horizon, Patch } from './types'
 import { uuidv5 } from './uuid'
 
-const areaId = (key?: string) => (key ? uuidv5(`area:${key}`) : null)
+const areaId = (key?: string | null) => (key ? uuidv5(`area:${key}`) : null)
 const testId = (key?: string) => (key ? uuidv5(`test:${key}`) : null)
 
 export const defaultAreaOps = (): Op[] =>
@@ -13,7 +13,7 @@ export const defaultAreaOps = (): Op[] =>
 
 interface TestTask {
   key: string; title: string; importance: string; area: string
-  horizon?: string; period_shift?: number; day?: number; parent?: string; place?: string
+  series?: string; horizon?: string; period_shift?: number; day?: number; parent?: string; place?: string
   start_time?: string; duration_min?: number; remind_min?: number; repeat_rule?: string; notes?: string
   status?: string; moved_count?: number; spent_min?: number; comment?: string; rating?: number
 }
@@ -33,7 +33,7 @@ export function testDataOps(now = today()): Op[] {
       table: 'tasks', id,
       patch: {
         ...mark, title: t.title, importance: t.importance, area_id: areaId(t.area), horizon, date, sort,
-        parent_id: testId(t.parent), place_id: testId(t.place), start_time: t.start_time ?? null,
+        parent_id: testId(t.parent), series_id: testId(t.series), place_id: testId(t.place), start_time: t.start_time ?? null,
         duration_min: t.duration_min ?? null, remind_min: t.remind_min ?? null, repeat_rule: t.repeat_rule ?? null,
         notes: t.notes ?? '', status: t.status ?? 'open', done_at: doneAt, moved_count: t.moved_count ?? 0,
       } as Patch<'tasks'>,
@@ -45,6 +45,12 @@ export function testDataOps(now = today()): Op[] {
   })
   for (const v of data.visits) {
     ops.push({ table: 'visits', id: testId(v.key)!, patch: { ...mark, place_id: testId(v.place)!, date: addDays(now, v.day), note: v.note } })
+  }
+  const setting = (key: string, value: unknown) =>
+    ops.push({ table: 'settings', id: uuidv5(`setting:${key}`), patch: { ...mark, key, value } })
+  for (const key of data.habits) setting(`habit:${testId(key)}`, { added: now })
+  for (const w of data.wishes) {
+    setting(`wish:${testId(`wish:${w.key}`)}`, { title: w.title, note: '', area_id: areaId(w.area), added: now, task_id: testId(w.task), answer: null })
   }
   return ops
 }

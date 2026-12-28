@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
 import { clearLocal, useStore } from '@/core/store'
 import { localDay } from '@/core/dates'
+import { planOps, readWishes } from '@/features/wishes/logic/wishes'
 import { buildEvents } from '../events'
 import { storeRepository } from '../repository'
 
@@ -29,6 +30,28 @@ it('выполненная задача появляется в истории �
   expect(buildEvents(repo.data)).toMatchObject([{ date: localDay(), task: { id: task.id } }])
   await store.reopenTask(task.id)
   expect(buildEvents(repo.data)).toEqual([])
+})
+
+it('желание побывать — обычная идея: план виден на карте, побывали — закрыта', async () => {
+  const repo = storeRepository()
+  await repo.savePlace(place)
+  const key = await repo.addWish(place)
+  expect(repo.data.wishes).toMatchObject([{ key, place_id: place.id, step_id: null }])
+  const wish = readWishes(store.settings)[0]!
+  await store.commit(planOps(wish, { title: 'Тест', date: '2030-01-01', start_time: null, duration_min: 30 }, [], (id) => store.get('tasks', id)))
+  expect(repo.data.wishes).toMatchObject([{ step_id: expect.any(String), date: '2030-01-01' }])
+  const undoStep = await repo.finishStep(repo.data.wishes[0]!.step_id!)
+  expect(repo.data.wishes).toEqual([])
+  expect(buildEvents(repo.data)).toMatchObject([{ place: { id: place.id }, date: localDay() }])
+  await undoStep()
+  expect(repo.data.wishes).toHaveLength(1)
+  await repo.closeWish(key, true)
+  expect(repo.data.wishes).toEqual([])
+  await repo.closeWish(key, false)
+  await repo.removeWish(key)
+  expect(repo.data.wishes).toEqual([])
+  await repo.restoreWish(key)
+  expect(repo.data.wishes).toHaveLength(1)
 })
 
 it('отметка тестового места тоже тестовая', async () => {

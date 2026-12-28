@@ -9,6 +9,8 @@ export interface CapturePrefill {
   parent_id?: string | null
   area_id?: string | null
   place_id?: string | null
+  /** Уже набранный текст, например из поиска. */
+  text?: string
 }
 
 const capture = reactive<{ open: boolean; prefill: CapturePrefill }>({ open: false, prefill: {} })
