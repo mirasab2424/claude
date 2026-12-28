@@ -12,11 +12,12 @@ import {
 import { ideaOps, readWishes } from '@/features/wishes/logic/wishes'
 import { addDays, splitDay, startOfWeek } from './day'
 import { tokenLabel, whenLabel } from './labels'
-import { parseTask, type ParsedTask, type TokenKind } from './parse'
+import { parseTask, type TokenKind } from './parse'
 import RepeatPicker from './RepeatPicker.vue'
 import { firstOccurrence } from './repeat'
 import { entriesToOps } from './save'
-import { enrich, frequent, matchPast, pastTitles, type Suggestion } from './suggest'
+import { goalByName, goalsFor } from './link'
+import { enrich, frequent, matchPast, openGoals, pastTitles, type Enriched, type Suggestion } from './suggest'
 import { useVoice } from './useVoice'
 
 /** Одна строка вместо формы. Всё, что распознано, видно сразу и правится одним касанием. */
@@ -32,7 +33,7 @@ const input = ref<InstanceType<typeof AutoText>>()
 const more = ref(false)
 const ignore = ref<string[]>([])
 /** Выбранное руками важнее распознанного. */
-type Manual = Partial<Pick<ParsedTask, 'date' | 'horizon' | 'startTime' | 'durationMin' | 'importance' | 'areaId' | 'newArea' | 'repeatRule'>>
+type Manual = Partial<Pick<Enriched, 'date' | 'horizon' | 'startTime' | 'durationMin' | 'importance' | 'areaId' | 'newArea' | 'repeatRule' | 'placeId' | 'parentId'>>
 const manual = reactive<Manual>({})
 const notes = ref('')
 
@@ -40,6 +41,7 @@ const focus = () => nextTick(() => input.value?.focus())
 onMounted(focus)
 
 const past = computed(() => pastTitles(store.tasks))
+const known = computed(() => ({ areas: store.areas, places: store.places, goals: openGoals(store.tasks, today.value) }))
 const defaults = computed(() => {
   const p = props.prefill
   const horizon = p.horizon ?? 'day'
@@ -52,8 +54,8 @@ const defaults = computed(() => {
   }
 })
 const parsed = computed(() => parseTask(text.value, { now: now.value, areas: store.areas, defaults: defaults.value, ignore: ignore.value }))
-const task = computed<ParsedTask>(() => {
-  const t = { ...enrich(parsed.value, past.value, store.tasks), ...manual }
+const task = computed<Enriched>(() => {
+  const t = { ...enrich(parsed.value, past.value, known.value), ...manual }
   if (t.repeatRule && t.horizon !== 'day') t.horizon = 'day'
   if (manual.repeatRule) t.date = firstOccurrence(manual.repeatRule, t.date ?? today.value, t.date ?? today.value) ?? t.date
   if (notes.value.trim()) t.notes = [t.notes, notes.value.trim()].filter(Boolean).join('\n')
@@ -70,6 +72,18 @@ const chips = computed(() => {
     return [{ label, text: t.text }]
   })
 })
+/** Место и цель, найденные по названию или по прошлым задачам. Снятое запоминается вместе с задачей. */
+const links = computed(() => {
+  const t = task.value
+  const place = !props.prefill.place_id && !t.place && store.places.find((p) => p.id === t.placeId)
+  const goal = !props.prefill.parent_id && known.value.goals.find((g) => g.id === t.parentId)
+  return [
+    ...(place ? [{ label: place.name, name: `место ${place.name}`, drop: () => { manual.placeId = null } }] : []),
+    ...(goal ? [{ label: `К цели: ${goal.title}`, name: `цель ${goal.title}`, drop: () => { manual.parentId = null } }] : []),
+  ]
+})
+const goalOffers = computed(() =>
+  props.prefill.parent_id || task.value.parentId || manual.parentId === null ? [] : goalByName(parsed.value.title, goalsFor(task.value.horizon, known.value.goals)).maybe)
 const drop = (words: string) => { ignore.value.push(words); void focus() }
 
 /* --- ряды выбора --- */
@@ -106,6 +120,15 @@ const durations = computed(() => (duration.value ? [{ value: null, label: 'Не 
 const duration = computed({ get: () => task.value.durationMin, set: (v) => { manual.durationMin = v ?? null } })
 const repeat = computed({ get: () => task.value.repeatRule, set: (v) => { manual.repeatRule = v } })
 
+const placeOptions = computed(() => {
+  const uses = new Map<string, number>()
+  for (const t of store.tasks) if (t.place_id) uses.set(t.place_id, (uses.get(t.place_id) ?? 0) + 1)
+  const list = [...store.places].sort((a, b) => (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0) || a.name.localeCompare(b.name, 'ru'))
+  const top = list.filter((p, i) => i < 8 || p.id === task.value.placeId)
+  return [{ value: null as string | null, label: 'Не указано' }, ...top.map((p) => ({ value: p.id as string | null, label: p.name }))]
+})
+const place = computed({ get: () => task.value.placeId, set: (v) => { manual.placeId = v ?? null } })
+
 /* --- сохранение --- */
 const lastAdded = ref<{ text: string; undo: Undo } | null>(null)
 
@@ -117,12 +140,12 @@ function reset() {
   for (const k of Object.keys(manual) as (keyof Manual)[]) delete manual[k]
 }
 
-const extra = () => ({ parent_id: props.prefill.parent_id ?? null, place_id: props.prefill.place_id ?? null })
+const extra = (t?: Enriched) => ({ parent_id: props.prefill.parent_id ?? t?.parentId ?? null, place_id: props.prefill.place_id ?? t?.placeId ?? null })
 
 async function add(stay: boolean) {
   const t = task.value
   if (!t.title) return void focus()
-  const { ops } = entriesToOps([{ task: t, extra: extra() }], store, today.value)
+  const { ops } = entriesToOps([{ task: t, extra: extra(t) }], store, today.value)
   reset()
   await done(`${t.title}: ${whenLabel(t, today.value).toLowerCase()}${t.startTime && t.date ? `, ${t.startTime}` : ''}`, await store.commit(ops), stay)
 }
@@ -172,7 +195,7 @@ async function removeTemplate(t: Template) {
 async function saveTemplate() {
   const t = task.value
   if (!t.title) return
-  const { ops } = entriesToOps([{ task: t }], store, today.value)
+  const { ops } = entriesToOps([{ task: t, extra: { place_id: t.placeId } }], store, today.value)
   const { title, importance, area_id, horizon, start_time, duration_min, repeat_rule, notes: text, place_id } = ops.at(-1)!.patch as Template['payload']
   const id = uuidv4()
   const undo = await store.commit([
@@ -227,9 +250,13 @@ watch(text, (v) => { if (v) lastAdded.value = null })
     <p v-if="lastAdded" class="added" role="status"><span>{{ lastAdded.text }}</span><button type="button" @click="undoLast">Отменить</button></p>
 
     <template v-if="text.trim()">
-      <div v-if="chips.length" class="understood">
+      <div v-if="chips.length || links.length" class="understood">
         <p class="title">{{ parsed.title || 'Что именно сделать?' }}</p>
         <button v-for="c in chips" :key="c.label" type="button" class="chip" :aria-label="`Не распознавать: ${c.label}`" @click="drop(c.text)">{{ c.label }}<X :size="14" aria-hidden="true" /></button>
+        <button v-for="l in links" :key="l.name" type="button" class="chip link-chip" :aria-label="`Убрать: ${l.name}`" @click="l.drop"><span>{{ l.label }}</span><X :size="14" aria-hidden="true" /></button>
+      </div>
+      <div v-if="goalOffers.length" class="offers fade-x" role="group" aria-label="Связать с целью">
+        <button v-for="g in goalOffers" :key="g.id" type="button" class="pill" @click="manual.parentId = g.id">К цели «{{ g.title }}»?</button>
       </div>
       <div v-if="matches.length" class="wrap" role="group" aria-label="Из прошлых задач">
         <button v-for="m in matches" :key="m.title" type="button" class="pill" @click="takePast(m)">{{ m.title }}</button>
@@ -257,12 +284,16 @@ watch(text, (v) => { if (v) lastAdded.value = null })
       </template>
     </ChoiceRow>
 
-    <button type="button" class="link more" :aria-expanded="more" @click="more = !more">Время, повтор, заметка<ChevronDown :size="17" aria-hidden="true" /></button>
+    <button type="button" class="link more" :aria-expanded="more" @click="more = !more">Время, место, повтор, заметка<ChevronDown :size="17" aria-hidden="true" /></button>
     <div v-if="more" class="details">
       <div class="when">
         <label>Начало<input type="time" :value="task.startTime ?? ''" @change="manual.startTime = ($event.target as HTMLInputElement).value || null" /></label>
         <ChoiceRow v-model="duration" :options="durations" label="Сколько займёт" />
       </div>
+      <template v-if="store.places.length && !prefill.place_id && !task.place">
+        <h3>Место</h3>
+        <ChoiceRow v-model="place" :options="placeOptions" label="Место" />
+      </template>
       <h3>Повтор</h3>
       <RepeatPicker v-model="repeat" :start="task.date" />
       <AutoText v-model="notes" label="Заметка" placeholder="Заметка: что поможет сделать" />
@@ -289,6 +320,12 @@ watch(text, (v) => { if (v) lastAdded.value = null })
 .title { flex-basis: 100%; font-weight: 600; overflow-wrap: anywhere; }
 .chip, .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 12px; font-size: var(--text-s); font-weight: 550; }
 .chip { background: var(--accent-soft); color: var(--accent); }
+/* Предложения не должны сдвигать остальное: одна строка с прокруткой */
+.offers { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.offers .pill { flex: none; max-width: 86%; }
+.link-chip { max-width: 100%; }
+.link-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-chip svg { flex: none; }
 .pill { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--line); }
 .ready { display: grid; gap: var(--s2); }
 h3 { display: flex; align-items: center; justify-content: space-between; margin: 0; font: 600 var(--text-s)/1.3 var(--font); color: var(--ink-2); }
