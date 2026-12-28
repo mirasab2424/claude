@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="../../../../server/vendor/autoload.php" colors="true" cacheResult="false">
+    <testsuites>
+        <testsuite name="QA"><directory>.</directory></testsuite>
+    </testsuites>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="PLANNER_SETUP_CODE" value="test-code"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="DB_URL" value=""/>
+        <env name="SESSION_DRIVER" value="array"/>
+    </php>
+</phpunit>
