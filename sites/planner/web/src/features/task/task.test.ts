@@ -75,6 +75,15 @@ describe('с хранилищем', () => {
     expect(store.tasks[0]!.title).toBe('Тест')
   })
 
+  it('выбранную длительность можно убрать', async () => {
+    const task = await store.createTask({ title: 'Тест', duration_min: 45 })
+    const w = mount(TaskCard, { props: { task }, global })
+    const unknown = w.get('[aria-label="Сколько займёт"]').findAll('[role=radio]').find((b) => b.text() === 'Не знаю')!
+    await unknown.trigger('click')
+    await flushPromises()
+    expect(store.tasks[0]!.duration_min).toBeNull()
+  })
+
   it('смена горизонта переводит дату на начало периода и убирает время', async () => {
     const task = await store.createTask({ title: 'Тест', date: '2026-12-30', start_time: '10:00' })
     const w = mount(TaskCard, { props: { task }, global })

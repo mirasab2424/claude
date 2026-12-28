@@ -100,7 +100,8 @@ const area = computed({
   get: () => (task.value.newArea ? 'new' : task.value.areaId),
   set: (v) => { if (v !== 'new') Object.assign(manual, { areaId: v ?? null, newArea: null }) },
 })
-const durations = [15, 30, 45, 60, 90, 120].map((value) => ({ value: value as number | null, label: formatDuration(value) }))
+const lengths = [15, 30, 45, 60, 90, 120].map((value) => ({ value: value as number | null, label: formatDuration(value) }))
+const durations = computed(() => (duration.value ? [{ value: null, label: 'Не знаю' }, ...lengths] : lengths))
 const duration = computed({ get: () => task.value.durationMin, set: (v) => { manual.durationMin = v ?? null } })
 const repeat = computed({ get: () => task.value.repeatRule, set: (v) => { manual.repeatRule = v } })
 
