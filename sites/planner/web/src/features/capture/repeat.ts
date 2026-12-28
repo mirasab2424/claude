@@ -103,7 +103,7 @@ function* walk(r: Repeat, start: Day, from: Day, to: Day): Generator<Day> {
     return
   }
 
-  const [sy, sm, sd] = splitDay(start)
+  const [sy, , sd] = splitDay(start)
   const dom = r.byMonthDay ?? sd
   const step = r.freq === 'MONTHLY' ? r.interval : r.interval * 12
   const base = r.freq === 'YEARLY' && r.byMonth ? makeDay(sy, r.byMonth, 1) : startOfMonth(start)
