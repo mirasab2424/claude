@@ -4,6 +4,7 @@ import { conclusions, type ConclusionId } from './conclusions'
 import { nextPeriod, periodLabel, periodOf, prevPeriod } from './period'
 import { goalProgress, indexChildren } from './progress'
 import { pastComments, periodStats } from './stats'
+import { yearStory } from './year'
 import { count, factor, minutes } from './text'
 import type { CommentLike, ReviewData, ReviewLike, TaskLike } from './types'
 
@@ -24,7 +25,7 @@ const review = (over: Partial<ReviewLike>): ReviewLike => ({
   id: `r${++n}`, period: 'day', period_start: '2026-12-28', closed_at: at('2026-12-28', 21).toISOString(),
   rating: null, note: '', moved_task_ids: [], ...over,
 })
-const data = (over: Partial<ReviewData>): ReviewData => ({ tasks: [], comments: [], areas: [], reviews: [], logs: [], habits: [], ideas: [], plans: [], ...over })
+const data = (over: Partial<ReviewData>): ReviewData => ({ tasks: [], comments: [], areas: [], reviews: [], logs: [], habits: [], ideas: [], plans: [], placeDays: [], ...over })
 const times = <T>(k: number, make: (i: number) => T): T[] => Array.from({ length: k }, (_, i) => make(i))
 const ids = (d: ReviewData, kind: 'day' | 'week' | 'month' | 'year', day: string, today = day): ConclusionId[] => {
   const p = periodOf(kind, day)
@@ -319,5 +320,38 @@ describe('таймер, привычки, идеи и план дня', () => {
     }
     expect(make(5)).toContain('plan-part')
     expect(make(4)).not.toContain('plan-part')
+  })
+})
+
+describe('история года', () => {
+  const story = (over: Partial<ReviewData>) => {
+    const d = data(over)
+    return yearStory(d, periodStats(d, periodOf('year', '2028-06-01'), '2028-12-31'))
+  }
+  it('раскладывает дни по месяцам и красит их главным типом дня', () => {
+    const s = story({ tasks: [done('2028-02-29', { area_id: 'a' }), done('2028-02-29', { area_id: 'b' }), done('2028-02-29', { area_id: 'b' }), done('2027-02-01')] })
+    expect([s.done, s.activeDays, s.months.length, s.months[1]?.days.length]).toEqual([3, 1, 12, 29])
+    expect(s.months[1]?.days[28]).toEqual({ date: '2028-02-29', count: 3, area: 'b' })
+  })
+  it('берёт моменты из разных месяцев и только с пятёркой и текстом', () => {
+    const jan = times(8, (i) => done(`2028-01-0${i + 1}`))
+    const jun = done('2028-06-01')
+    const plain = done('2028-07-01')
+    const comments = [...jan, jun].map((t) => comment(t.id, { rating: 5 }))
+    comments.push(comment(plain.id, { rating: 4 }), comment(plain.id, { rating: 5, body: '' }))
+    const s = story({ tasks: [...jan, jun, plain], comments })
+    expect(s.moments).toHaveLength(6)
+    expect(s.moments.at(-1)?.day).toBe('2028-06-01')
+  })
+  it('новым считает место, где раньше не были, и собирает цели и слова о месяцах', () => {
+    const goal = done('2028-03-01', { horizon: 'month' })
+    const s = story({
+      tasks: [goal, done('2028-03-02')],
+      placeDays: [{ id: 'old', name: 'Старое', day: '2028-05-01' }, { id: 'old', name: 'Старое', day: '2027-05-01' }, { id: 'new', name: 'Новое', day: '2028-05-02' }],
+      reviews: [review({ period: 'month', period_start: '2028-03-01', note: ' Хороший ' }), review({ period: 'day', period_start: '2028-03-01', note: 'День' })],
+    })
+    expect(s.newPlaces.map((p) => p.name)).toEqual(['Новое'])
+    expect(s.goalsDone).toEqual([goal])
+    expect(s.notes).toEqual([{ start: '2028-03-01', note: 'Хороший' }])
   })
 })

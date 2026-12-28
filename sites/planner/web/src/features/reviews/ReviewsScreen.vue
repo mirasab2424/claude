@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { areaVars, ChoiceRow, EmptyState, IconButton, RatingPicker } from '@/ui'
 import CloseCard from './CloseCard.vue'
+import YearStory from './YearStory.vue'
 import MeterRow from './MeterRow.vue'
 import { closePlan, duePeriods, leftovers, type ClosePlan, type Leftover } from './logic/close'
 import { conclusions, enoughData, LIMITS } from './logic/conclusions'
@@ -10,6 +11,7 @@ import { inPeriod, localDay, nextPeriod, periodLabel, periodOf, prevPeriod, type
 import { periodStats, type Share } from './logic/stats'
 import type { HabitStats } from './logic/habits'
 import { count, minutes } from './logic/text'
+import { yearStory } from './logic/year'
 import type { Horizon, ReviewData, ReviewLike } from './logic/types'
 
 const props = defineProps<{ data: ReviewData; now: Date }>()
@@ -54,8 +56,13 @@ function submit(items: Leftover[], extra: { rating: number | null; note: string 
   emit('close', closePlan(closing.value, items, props.now, extra), label)
 }
 
+// Пара дел — ещё не история года: до порога показываем обычные итоги.
+const story = computed(() => (period.value.kind === 'year' && stats.value.done.length >= LIMITS.judged ? yearStory(props.data, stats.value) : null))
 // За день показываем только цели, которые сегодня сдвинулись: остальные видны в неделе и дальше.
-const goals = computed(() => stats.value.goals.filter((g) => period.value.kind !== 'day' || g.doneInPeriod > 0))
+const goals = computed(() => stats.value.goals.filter((g) => {
+  if (story.value && g.goal.status === 'done') return false // уже в «Чего вы добились»
+  return period.value.kind !== 'day' || g.doneInPeriod > 0
+}))
 
 const showAllComments = ref(false)
 type Breakdown = 'area' | 'importance'
@@ -140,8 +147,14 @@ const shareValue = (s: Share) => {
       <p v-if="stats.closed.note" class="note">{{ stats.closed.note }}</p>
     </div>
 
+    <YearStory
+      v-if="story" :story="story" :areas="areas" :minutes="stats.focus.min" :today="today"
+      @open-task="emit('openTask', $event)" @open-month="period = periodOf('month', $event)"
+    />
+
     <div v-if="headline" class="block">
-      <p class="hero num">{{ headline }}</p>
+      <h2 v-if="story">План и результат: {{ headline }}</h2>
+      <p v-else class="hero num">{{ headline }}</p>
       <p class="muted">{{ details }}</p>
       <p v-if="timeLine" class="muted">{{ timeLine }}</p>
       <p v-if="matchLine" class="muted">{{ matchLine }}</p>
@@ -217,7 +230,7 @@ const shareValue = (s: Share) => {
       />
     </div>
 
-    <div v-if="written.length" class="block">
+    <div v-if="written.length && !story?.moments.length" class="block">
       <h2>Что вы писали</h2>
       <ul class="plain">
         <li v-for="{ comment, task } in comments" :key="comment.id">

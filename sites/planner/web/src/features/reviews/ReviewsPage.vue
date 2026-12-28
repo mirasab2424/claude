@@ -21,6 +21,7 @@ const data = computed<ReviewData>(() => {
   for (const log of store.timeLogs) {
     if (log.duration_sec !== null) seconds.set(log.task_id, (seconds.get(log.task_id) ?? 0) + log.duration_sec)
   }
+  const places = new Map(store.places.map((p) => [p.id, p]))
   return {
     tasks: store.tasks.map((t) => ({ ...t, spent_min: seconds.has(t.id) ? Math.round(seconds.get(t.id)! / 60) : null })),
     comments: store.comments,
@@ -33,6 +34,13 @@ const data = computed<ReviewData>(() => {
       ...w, visited: store.visits.filter((v) => v.place_id === w.place_id).map((v) => v.date).filter((d) => d >= w.added).sort()[0] ?? null,
     })),
     plans: readPlanned(store.settings),
+    placeDays: [
+      ...store.visits.map((v) => ({ id: v.place_id, day: v.date })),
+      ...store.tasks.flatMap((t) => (t.place_id && t.status === 'done' && t.done_at ? [{ id: t.place_id, day: localDay(t.done_at) }] : [])),
+    ].flatMap((p) => {
+      const place = places.get(p.id)
+      return place ? [{ ...p, name: place.name }] : []
+    }),
   }
 })
 

@@ -16,6 +16,9 @@ export const inPeriod = (day: Day | null, p: Period): boolean => day !== null &&
 const fmt = (day: Day, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('ru-RU', { ...options, timeZone: 'UTC' }).format(new Date(day))
 
+export const formatDay = (day: Day): string => fmt(day, { day: 'numeric', month: 'long' })
+export const monthName = (day: Day): string => fmt(day, { month: 'long' })
+
 export function periodLabel(p: Period): string {
   if (p.kind === 'day') return fmt(p.start, { weekday: 'long', day: 'numeric', month: 'long' })
   if (p.kind === 'week') {

@@ -30,6 +30,8 @@ export interface ReviewData {
   habits: string[]
   ideas: IdeaLike[]
   plans: PlannedDay[]
+  /** Дни, когда человек был в месте: отметки и сделанные там дела. */
+  placeDays: { id: string; name: string; day: Day }[]
 }
 
 export interface Period {
