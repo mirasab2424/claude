@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -23,6 +24,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.wear.compose.material3.CircularProgressIndicator
+import androidx.wear.compose.material3.CircularProgressIndicatorDefaults
 import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.FilledTonalIconButton
 import androidx.wear.compose.material3.Icon
@@ -59,7 +61,8 @@ fun TimerScreen(
         if (planned != null) {
             CircularProgressIndicator(
                 progress = { (elapsed / (planned * 60f)).coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxSize().padding(4.dp),
+                modifier = Modifier.fillMaxSize().padding(2.dp),
+                strokeWidth = CircularProgressIndicatorDefaults.smallStrokeWidth,
                 colors = ProgressIndicatorDefaults.colors(
                     indicatorColor = if (elapsed < planned * 60) DoneGreen else Accent,
                     trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -68,12 +71,12 @@ fun TimerScreen(
         }
         Column(
             Modifier.fillMaxSize().padding(horizontal = 26.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(0.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                timer.title, Modifier.fillMaxWidth().padding(horizontal = 14.dp),
-                maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                timer.title, Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(formatClock(elapsed), style = MaterialTheme.typography.numeralLarge, fontFamily = Condensed, maxLines = 1)
@@ -86,11 +89,12 @@ fun TimerScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
-            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilledTonalIconButton(onClick = onStop) {
+            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                val size = Modifier.size(44.dp)
+                FilledTonalIconButton(onClick = onStop, modifier = size) {
                     Icon(painterResource(R.drawable.ic_stop), stringResource(R.string.stop))
                 }
-                FilledTonalIconButton(onClick = if (timer.running) onPause else onResume) {
+                FilledTonalIconButton(onClick = if (timer.running) onPause else onResume, modifier = size) {
                     Icon(
                         painterResource(if (timer.running) R.drawable.ic_pause else R.drawable.ic_play),
                         stringResource(if (timer.running) R.string.pause else R.string.resume),
@@ -99,7 +103,7 @@ fun TimerScreen(
                 FilledIconButton(onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                     onDone()
-                }) { Icon(painterResource(R.drawable.ic_check), stringResource(R.string.done)) }
+                }, modifier = size) { Icon(painterResource(R.drawable.ic_check), stringResource(R.string.done)) }
             }
         }
     }

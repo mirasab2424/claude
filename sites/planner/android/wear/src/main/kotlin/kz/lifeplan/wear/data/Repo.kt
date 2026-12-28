@@ -120,20 +120,25 @@ class Repo(
     private fun startTimer(state: WatchState, taskId: String): Change {
         val current = state.timer
         if (current?.taskId == taskId) {
-            return if (current.running) state to emptyList()
-            else state.copy(timer = current.copy(runningSince = now())) to emptyList()
+            return if (current.running) state to emptyList() else openSegment(state, current)
         }
         val task = state.task(taskId) ?: return state to emptyList()
         val (stopped, log) = closeTimer(state)
-        return stopped.copy(
-            timer = TaskTimer(taskId, task.title, task.durationMin, runningSince = now()),
-            snoozed = stopped.snoozed - taskId,
-        ) to log
+        val (started, open) = openSegment(
+            stopped.copy(snoozed = stopped.snoozed - taskId), TaskTimer(taskId, task.title, task.durationMin),
+        )
+        return started to log + open
+    }
+
+    private fun openSegment(state: WatchState, timer: TaskTimer): Change {
+        val logId = newId()
+        return state.copy(timer = timer.copy(runningSince = now(), logId = logId)) to
+            listOf(LogTimeOp(newId(), now(), timer.taskId, logId, now()))
     }
 
     fun pauseTimer() = launch { s ->
         val timer = s.timer?.takeIf { it.running } ?: return@launch s to emptyList()
-        s.copy(timer = timer.copy(accumulatedSec = timer.elapsedSec(now()), runningSince = null)) to logSegment(timer)
+        s.copy(timer = timer.copy(accumulatedSec = timer.elapsedSec(now()), runningSince = null, logId = null)) to logSegment(timer)
     }
 
     fun stopTimer() = launch { closeTimer(it) }
@@ -146,8 +151,9 @@ class Repo(
     private fun logSegment(timer: TaskTimer): List<WatchOp> {
         val since = timer.runningSince ?: return emptyList()
         val seconds = timer.segmentSec(now())
-        if (seconds < TaskTimer.MIN_LOGGED_SEC) return emptyList()
-        return listOf(LogTimeOp(newId(), now(), timer.taskId, since, seconds))
+        if (seconds >= TaskTimer.FORGOTTEN_SEC) return emptyList()
+        val counted = if (seconds < TaskTimer.MIN_LOGGED_SEC) 0 else seconds
+        return listOf(LogTimeOp(newId(), now(), timer.taskId, timer.logId ?: newId(), since, counted))
     }
 
     // --- Напоминания ---
@@ -188,9 +194,34 @@ class Repo(
     suspend fun onSnapshot(incoming: WatchSnapshot) {
         change { s ->
             val snapshot = WatchMerge.newer(s.snapshot, incoming)
-            s.copy(snapshot = snapshot, pending = WatchMerge.stillPending(snapshot, s.pending)) to emptyList()
+            val pending = WatchMerge.stillPending(snapshot, s.pending)
+            val merged = s.copy(snapshot = snapshot, pending = pending)
+            merged.copy(timer = timerAfter(merged)) to emptyList()
         }
         resend()
+    }
+
+    /**
+     * Таймер один на все устройства. Пока телефон не подтвердил наши нажатия, верим часам,
+     * потом — снимку: таймер могли запустить или остановить на сайте.
+     */
+    private fun timerAfter(state: WatchState): TaskTimer? {
+        val own = state.timer
+        if (state.pending.any { it is LogTimeOp }) return own
+        val remote = state.snapshot?.running?.takeIf { now() - it.startedAt < TaskTimer.FORGOTTEN_SEC * 1000L }
+        return when {
+            remote == null -> own?.takeIf { !it.running }
+            remote.logId == own?.logId -> own
+            else -> {
+                val task = state.task(remote.taskId)
+                TaskTimer(
+                    remote.taskId, task?.title.orEmpty(), task?.durationMin,
+                    // Продолжили на сайте то, что поставили на паузу здесь: счёт не обнуляем.
+                    accumulatedSec = own?.takeIf { it.taskId == remote.taskId && !it.running }?.accumulatedSec ?: 0,
+                    runningSince = remote.startedAt, logId = remote.logId,
+                )
+            }
+        }
     }
 
     /** Повторяем неподтверждённое: очередь системы могла пропасть, если приложение переустановили. */

@@ -55,6 +55,7 @@ wear-ongoing = { module = "androidx.wear:wear-ongoing", version.ref = "wearOngoi
 wear-input = { module = "androidx.wear:wear-input", version.ref = "wearInput" }
 wear-tiles-renderer = { module = "androidx.wear.tiles:tiles-renderer", version.ref = "tiles" }
 wear-tiles-testing = { module = "androidx.wear.tiles:tiles-testing", version.ref = "tiles" }
+wear-protolayout-proto = { module = "androidx.wear.protolayout:protolayout-proto", version.ref = "protolayout" }
 wear-complications = { module = "androidx.wear.watchface:watchface-complications-data-source-ktx", version.ref = "complications" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }

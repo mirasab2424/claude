@@ -23,6 +23,15 @@ class WatchExchangeTest {
         assertEquals(s, WatchProtocol.decodeSnapshot(WatchProtocol.encodeSnapshot(s)))
     }
 
+    @Test fun switchedOffRemindersStayOff() {
+        val sent = snap().copy(defaultRemindMin = null)
+        val got = WatchProtocol.decodeSnapshot(WatchProtocol.encodeSnapshot(sent))
+        val add = listOf(AddTaskOp("1", 1, "n", "Новая", "2026-12-28", "18:00"))
+        assertNull(WatchMerge.tasks(got, add).single().remindMin)
+        assertEquals(15, WatchMerge.tasks(got.copy(defaultRemindMin = 15), add).single().remindMin)
+        assertEquals("Телефон ещё не подключали", 10, WatchMerge.tasks(null, add).single().remindMin)
+    }
+
     @Test fun everyOpSurvivesTheWire() {
         val ops = listOf(
             SetStatusOp("1", 1, "t", WatchStatus.DONE),
@@ -30,7 +39,8 @@ class WatchExchangeTest {
             AddNoteOp("3", 1, "t", "заметка"),
             AddCommentOp("4", 1, "t", "вывод", 4),
             MoveTaskOp("5", 1, "t", "2026-12-29"),
-            LogTimeOp("6", 1, "t", 0, 90),
+            LogTimeOp("6", 1, "t", "log", 0, 90),
+            LogTimeOp("6a", 1, "t", "log", 0),
             DeleteTaskOp("7", 1, "t"),
         )
         ops.forEach { assertEquals(it, WatchProtocol.decodeOp(WatchProtocol.encodeOp(it))) }

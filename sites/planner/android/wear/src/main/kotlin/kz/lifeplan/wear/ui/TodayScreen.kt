@@ -42,6 +42,7 @@ import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.FilledTonalIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListHeaderDefaults
@@ -97,8 +98,13 @@ fun TodayScreen(
                 ) {
                     Text(
                         if (day.total == 0) stringResource(R.string.today)
-                        else stringResource(R.string.tile_progress, day.doneCount, day.total),
+                        else stringResource(R.string.header_progress, day.doneCount, day.total),
+                        Modifier.align(Alignment.CenterVertically),
                     )
+                    // Большой микрофон внизу списка, этот — чтобы сказать задачу, не листая.
+                    FilledTonalIconButton(onVoice, Modifier.align(Alignment.CenterVertically).padding(start = 6.dp).size(36.dp)) {
+                        Icon(painterResource(R.drawable.ic_mic), stringResource(R.string.add_by_voice), Modifier.size(20.dp))
+                    }
                 }
             }
             state.timer?.let { timer ->
