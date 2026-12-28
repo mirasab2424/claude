@@ -1,3 +1,6 @@
+import type { LogLike } from './focus'
+import type { PlannedDay } from './planMatch'
+import type { IdeaLike } from './tries'
 import type { Area, Horizon, Review, Task, TaskComment } from '@/core/types'
 
 export type { Horizon, Importance } from '@/core/types'
@@ -9,7 +12,7 @@ type Deletable = { deleted_at?: string | null }
 
 /** Только те поля контракта, которые нужны итогам. */
 export type TaskLike = Deletable &
-  Pick<Task, 'id' | 'title' | 'importance' | 'area_id' | 'horizon' | 'parent_id' | 'date' | 'start_time' | 'duration_min' | 'repeat_rule' | 'status' | 'done_at' | 'moved_count'> & {
+  Pick<Task, 'id' | 'title' | 'importance' | 'area_id' | 'horizon' | 'parent_id' | 'date' | 'start_time' | 'duration_min' | 'repeat_rule' | 'status' | 'done_at' | 'moved_count' | 'series_id'> & {
     /** Сумма time_logs. null — неизвестно, планом не подменяем. */
     spent_min: number | null
   }
@@ -22,6 +25,13 @@ export interface ReviewData {
   comments: CommentLike[]
   areas: AreaLike[]
   reviews: ReviewLike[]
+  logs: LogLike[]
+  /** series_id привычек. Их дни не считаются планом: пропуск привычки — не провал. */
+  habits: string[]
+  ideas: IdeaLike[]
+  plans: PlannedDay[]
+  /** Дни, когда человек был в месте: отметки и сделанные там дела. */
+  placeDays: { id: string; name: string; day: Day }[]
 }
 
 export interface Period {

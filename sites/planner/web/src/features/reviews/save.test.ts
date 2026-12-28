@@ -11,7 +11,7 @@ const today = localDay()
 const day = periodOf('day', today)
 const plan = () => {
   const tasks = store.tasks.map((t) => ({ ...t, spent_min: null }))
-  const data = { tasks, comments: [], areas: [], reviews: store.reviews }
+  const data = { tasks, comments: [], areas: [], reviews: store.reviews, logs: [], habits: [], ideas: [], plans: [], placeDays: [] }
   return closePlan([day], leftovers(data, [day], today), new Date(), { rating: 4, note: 'Тест' })
 }
 

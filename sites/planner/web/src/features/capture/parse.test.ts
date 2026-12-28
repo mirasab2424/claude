@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import cases from '@contract/quick-entry.json'
+import live from '@contract/quick-entry-live.json'
+import { canonize, oneSlip } from './canon'
 import { parseTask, type ParsedTask, type ParseContext } from './parse'
 
 const areas = ['Спорт', 'Знание', 'Навык'].map((name) => ({ id: name, name }))
@@ -15,6 +17,39 @@ const asContract = (t: ParsedTask): Record<string, unknown> => ({
 describe('общие примеры contract/quick-entry.json', () => {
   it.each(cases.map((c) => [c.text, c] as const))('%s', (_, c) => {
     expect(asContract(parse(c.text, { now: new Date(c.now) }))).toMatchObject(c.expect)
+  })
+})
+
+describe('как люди пишут и диктуют: contract/quick-entry-live.json', () => {
+  it.each(live.cases.map((c) => [c.text, c] as const))('%s', (_, c) => {
+    expect(asContract(parse(c.text, { now: new Date(live.now) }))).toMatchObject(c.expect)
+  })
+})
+
+describe('черновое чтение строки', () => {
+  it('приводит числа, опечатки и сокращения к одному виду', () => {
+    expect(canonize('Завтар в восемнадцать тридцать').text).toBe('завтра в 18 30')
+    expect(canonize('двадцать пятого янвря').text).toBe('25° января')
+    expect(canonize('после завтра в9').text).toBe('послезавтра в 9')
+  })
+  it('настоящие слова не считает опечатками', () => {
+    const text = 'завтрак четверо четверть марка марту субботник после завтрака пятно'
+    expect(canonize(text).text).toBe(text)
+  })
+  it('каждый знак помнит своё место в исходной строке', () => {
+    const src = 'Созвон в восемнадцать тридцать'
+    const c = canonize(src)
+    const at = c.text.indexOf('18 30')
+    expect(src.slice(c.from[at], c.to[at + 4])).toBe('восемнадцать тридцать')
+    expect([c.from.length, c.to.length]).toEqual([c.text.length, c.text.length])
+  })
+  it('одна ошибка — это замена, пропуск, лишняя буква или перестановка', () => {
+    expect(['зватра', 'завтро', 'завта', 'завтрра'].every((w) => oneSlip(w, 'завтра'))).toBe(true)
+    expect(oneSlip('завтра', 'завтра')).toBe(false)
+    expect(oneSlip('затврк', 'завтра')).toBe(false)
+  })
+  it('снятая подсказка работает и для слов с опечаткой', () => {
+    expect(parse('кино завтро', { ignore: ['завтро'] })).toMatchObject({ title: 'Кино завтро', date: null })
   })
 })
 

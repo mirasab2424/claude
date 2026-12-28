@@ -3,12 +3,15 @@ import { computed, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { areaVars, ChoiceRow, EmptyState, IconButton, RatingPicker } from '@/ui'
 import CloseCard from './CloseCard.vue'
+import YearStory from './YearStory.vue'
 import MeterRow from './MeterRow.vue'
 import { closePlan, duePeriods, leftovers, type ClosePlan, type Leftover } from './logic/close'
 import { conclusions, enoughData, LIMITS } from './logic/conclusions'
 import { inPeriod, localDay, nextPeriod, periodLabel, periodOf, prevPeriod, type Period } from './logic/period'
 import { periodStats, type Share } from './logic/stats'
+import type { HabitStats } from './logic/habits'
 import { count, minutes } from './logic/text'
+import { yearStory } from './logic/year'
 import type { Horizon, ReviewData, ReviewLike } from './logic/types'
 
 const props = defineProps<{ data: ReviewData; now: Date }>()
@@ -53,8 +56,13 @@ function submit(items: Leftover[], extra: { rating: number | null; note: string 
   emit('close', closePlan(closing.value, items, props.now, extra), label)
 }
 
+// Пара дел — ещё не история года: до порога показываем обычные итоги.
+const story = computed(() => (period.value.kind === 'year' && stats.value.done.length >= LIMITS.judged ? yearStory(props.data, stats.value) : null))
 // За день показываем только цели, которые сегодня сдвинулись: остальные видны в неделе и дальше.
-const goals = computed(() => stats.value.goals.filter((g) => period.value.kind !== 'day' || g.doneInPeriod > 0))
+const goals = computed(() => stats.value.goals.filter((g) => {
+  if (story.value && g.goal.status === 'done') return false // уже в «Чего вы добились»
+  return period.value.kind !== 'day' || g.doneInPeriod > 0
+}))
 
 const showAllComments = ref(false)
 type Breakdown = 'area' | 'importance'
@@ -79,7 +87,7 @@ const headline = computed(() => {
 const details = computed(() => {
   const s = stats.value
   if (!s.planned.length) return 'без плана'
-  const extra = s.done.filter((t) => !s.planned.includes(t)).length
+  const extra = s.extra.length
   const ahead = s.planned.length - s.due.length
   return [
     'сделано по плану',
@@ -90,15 +98,25 @@ const details = computed(() => {
   ].filter(Boolean).join(', ')
 })
 const timeLine = computed(() => {
-  const t = stats.value.time
-  return t.tasks.length
-    ? `По плану ${minutes(t.planMin)}, на деле ${minutes(t.factMin)} (${count(t.tasks.length, 'дело', 'дела', 'дел')} с замером).`
-    : null
+  const { time: t, focus } = stats.value
+  return [
+    focus.min >= 1 ? `Записано времени: ${minutes(Math.round(focus.min))}.` : '',
+    t.tasks.length ? `Где есть и план, и замер (${count(t.tasks.length, 'дело', 'дела', 'дел')}): план ${minutes(t.planMin)}, на деле ${minutes(t.factMin)}.` : '',
+  ].filter(Boolean).join(' ')
 })
+const matchLine = computed(() => {
+  const m = stats.value.match
+  return m.planned ? `Из принятого плана дня сделано в свой день: ${m.done} из ${m.planned}.` : null
+})
+// За неделю — против цели; дольше — сколько раз и сколько недель с целью. Пропуски не показываем.
+const habitValue = (h: HabitStats) =>
+  period.value.kind === 'week'
+    ? `${h.count} из ${h.goal}`
+    : `${count(h.count, 'раз', 'раза', 'раз')}${h.weeksReached ? `, ${count(h.weeksReached, 'неделя', 'недели', 'недель')} с целью` : ''}`
 // Полоса — сделанное против запланированного; без плана полосы нет, только число.
 const shareValue = (s: Share) => {
   const main = s.planned ? `${s.plannedDone} из ${s.planned}` : String(s.done)
-  return s.spentKnown ? `${main} · ${minutes(s.spentMin)}` : main
+  return s.spentMin >= 1 ? `${main} · ${minutes(Math.round(s.spentMin))}` : main
 }
 </script>
 
@@ -129,10 +147,17 @@ const shareValue = (s: Share) => {
       <p v-if="stats.closed.note" class="note">{{ stats.closed.note }}</p>
     </div>
 
+    <YearStory
+      v-if="story" :story="story" :areas="areas" :minutes="stats.focus.min" :today="today"
+      @open-task="emit('openTask', $event)" @open-month="period = periodOf('month', $event)"
+    />
+
     <div v-if="headline" class="block">
-      <p class="hero num">{{ headline }}</p>
+      <h2 v-if="story">План и результат: {{ headline }}</h2>
+      <p v-else class="hero num">{{ headline }}</p>
       <p class="muted">{{ details }}</p>
       <p v-if="timeLine" class="muted">{{ timeLine }}</p>
+      <p v-if="matchLine" class="muted">{{ matchLine }}</p>
     </div>
     <EmptyState v-else title="Здесь пока пусто" text="Итоги считаются сами. Отметьте на «Сегодня» первое сделанное дело, и здесь появятся цифры." />
 
@@ -164,7 +189,31 @@ const shareValue = (s: Share) => {
       />
     </div>
 
-    <slot name="habits" :period="period" :today="today" />
+    <div v-if="period.kind !== 'day' && stats.habits.length" class="block">
+      <h2>Привычки</h2>
+      <MeterRow
+        v-for="h in stats.habits"
+        :key="h.series"
+        :label="h.task.title"
+        :value="habitValue(h)"
+        :part="period.kind === 'week' ? Math.min(1, h.count / h.goal) : null"
+        :style="colorOf(h.task.area_id)"
+        clickable
+        @open="emit('openTask', h.task.id)"
+      />
+    </div>
+
+    <div v-if="stats.tried.length" class="block">
+      <h2>Попробовали новое</h2>
+      <ul class="plain">
+        <li v-for="t in stats.tried" :key="t.key">
+          <component :is="t.taskId ? 'button' : 'div'" class="comment" @click="t.taskId && emit('openTask', t.taskId)">
+            <span>{{ t.title }}</span>
+            <span class="muted">{{ t.outcome }}<template v-if="t.rating"> · {{ t.rating }} из 5</template></span>
+          </component>
+        </li>
+      </ul>
+    </div>
 
     <div v-if="shares.length && stats.due.length + stats.done.length >= LIMITS.group" class="block">
       <div class="row">
@@ -181,7 +230,7 @@ const shareValue = (s: Share) => {
       />
     </div>
 
-    <div v-if="written.length" class="block">
+    <div v-if="written.length && !story?.moments.length" class="block">
       <h2>Что вы писали</h2>
       <ul class="plain">
         <li v-for="{ comment, task } in comments" :key="comment.id">

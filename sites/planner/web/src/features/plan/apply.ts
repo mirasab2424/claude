@@ -1,7 +1,9 @@
 import { useStore, type Op, type Undo } from '@/core/store'
 import type { Patch, Task } from '@/core/types'
+import { localDay } from '@/core/dates'
 import { uuidv4 } from '@/core/uuid'
 import type { ClockTime, IsoDate } from '@/features/calendar/logic/types'
+import { plannedOps } from '@/features/reviews/planned'
 import { autoKey, isAuto, type GiveUp, type PlanItem } from './logic'
 
 /** Память планировщика, общая для всех устройств. Ключ в таблице settings. */
@@ -75,6 +77,9 @@ export async function applyPlan(items: PlanItem[], giveUps: GiveUp[], remember: 
     if (action.kind !== 'move') continue
     ops.push({ table: 'tasks', id: task.id, patch: { date: action.date, start_time: null, horizon: action.horizon, moved_count: task.moved_count + later(task, action.date) } })
   }
+  // Для итогов: что из предложенного приняли и на какой день.
+  const accepted = items.map((item, i) => ({ id: ops[i]!.id, date: item.date, start: item.start, is_test: item.task.is_test }))
+  ops.push(...plannedOps(accepted, store.settings, localDay()))
   const undo = [await store.commit(ops)]
   // Пропуск повтора создаёт следующую запись, поэтому идёт через хранилище.
   for (const { task, action } of giveUps) {
