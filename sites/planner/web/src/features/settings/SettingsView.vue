@@ -7,10 +7,11 @@ import { syncNow, syncState } from '@/core/sync'
 import type { Area } from '@/core/types'
 import { useDayHours } from '@/features/calendar/dayHours'
 import { useStart } from '@/features/start'
+import ExchangePanel from '@/features/exchange'
 import AreaEditor from '@/features/task/AreaEditor.vue'
 import { AppButton, AreaTag, ChoiceRow, usePrefs, useToast, type Theme } from '@/ui'
 import DevicesPanel from './DevicesPanel.vue'
-import { download, syncText } from './settings'
+import { syncText } from './settings'
 
 const store = useStore()
 const prefs = usePrefs()
@@ -109,6 +110,8 @@ const leave = (force: boolean) => run('logout', async () => void (unsent.value =
 
     <DevicesPanel v-if="!DEMO" />
 
+    <ExchangePanel />
+
     <section>
       <h2>Тестовые данные</h2>
       <p class="hint">Выдуманные задачи и места, чтобы посмотреть, как всё работает. Ваши записи при стирании остаются.</p>
@@ -119,9 +122,8 @@ const leave = (force: boolean) => run('logout', async () => void (unsent.value =
     </section>
 
     <section v-if="!DEMO">
-      <h2>Копия и выход</h2>
+      <h2>Выход</h2>
       <div class="buttons">
-        <AppButton :disabled="!!busy" @click="run('export', download)">Скачать все данные</AppButton>
         <AppButton kind="danger" :disabled="!!busy" @click="leave(false)">Выйти</AppButton>
       </div>
       <div v-if="unsent" role="alert">
