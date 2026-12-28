@@ -4,7 +4,7 @@ import { withRepeats } from '@/features/calendar/logic/repeats'
 import type { IsoDate } from '@/features/calendar/logic/types'
 import { OFTEN_MOVED } from './candidates'
 import type { History } from './estimate'
-import { block, fitAt, largest, openSlots, roomLeft } from './room'
+import { block, fitAt, largest, openSlots, roomLeft, tailsOn, type Fixed } from './room'
 import type { GiveUp, GiveUpAction, PlanInput } from './types'
 
 /** Насколько вперёд ищем день для переноса. */
@@ -21,9 +21,10 @@ export function giveUps(input: PlanInput, history: History, refused: Refused[], 
   const all = withRepeats(input.tasks.filter(task => !gone.has(task.id)), period, now.date, input.occurrences)
   const days = Array.from({ length: AHEAD_DAYS }, (_, i) => {
     const date = addDays(after, i + 1)
-    const fixed = all
+    const fixed: Fixed[] = all
       .filter(task => task.horizon === 'day' && task.status === 'open' && task.date === date)
       .map(task => ({ task, duration: history.estimate(task).minutes, start: task.start_time ? toMinutes(task.start_time) : null }))
+    fixed.push(...tailsOn(date, all, now))
     let slots = openSlots(date, settings, now)
     for (const item of fixed) if (item.start !== null) slots = block(slots, item.start, item.duration)
     return { date, left: roomLeft(date, fixed, settings, now).left, slots }
