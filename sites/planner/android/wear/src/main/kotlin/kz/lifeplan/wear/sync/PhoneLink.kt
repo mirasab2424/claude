@@ -1,8 +1,8 @@
 package kz.lifeplan.wear.sync
 
 import android.content.Context
-import android.net.Uri
 import android.util.Log
+import androidx.core.net.toUri
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.PutDataRequest
 import com.google.android.gms.wearable.Wearable
@@ -26,7 +26,7 @@ class PhoneLink(private val context: Context) {
     }
 
     suspend fun storedSnapshot(): WatchSnapshot? = quietly("чтение снимка") {
-        val items = data.getDataItems(Uri.parse("wear://*" + WatchProtocol.PATH_SNAPSHOT)).await()
+        val items = data.getDataItems(("wear://*" + WatchProtocol.PATH_SNAPSHOT).toUri()).await()
         try {
             items.mapNotNull { item -> item.data?.let(::decode) }.maxByOrNull { it.generatedAt }
         } finally {

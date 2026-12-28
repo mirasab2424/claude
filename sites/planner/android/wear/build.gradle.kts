@@ -70,6 +70,11 @@ dependencies {
     implementation(libs.wear.ongoing)
     implementation(libs.wear.input)
     implementation(libs.play.services.wearable)
+    constraints {
+        implementation(libs.androidx.fragment) {
+            because("сервисы Google тянут старую версию, с ней ломается запрос разрешений")
+        }
+    }
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
     testImplementation(libs.junit)

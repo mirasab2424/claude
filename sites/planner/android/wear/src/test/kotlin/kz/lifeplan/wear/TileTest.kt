@@ -44,10 +44,11 @@ class TileTest {
     private val app: PlannerApp = ApplicationProvider.getApplicationContext()
     private val client by lazy { TestTileClient(TodayTileService(), Runnable::run) }
 
+    /** Версия, где значки запрашиваются отдельно: на ней легче всего их потерять. */
     private fun device() = DeviceParameters.Builder()
         .setScreenWidthDp(240).setScreenHeightDp(240).setScreenDensity(2f).setFontScale(1f)
         .setScreenShape(SCREEN_SHAPE_ROUND)
-        .setRendererSchemaVersion(VersionInfo.Builder().setMajor(1).setMinor(600).build())
+        .setRendererSchemaVersion(VersionInfo.Builder().setMajor(1).setMinor(500).build())
         .build()
 
     private fun <T> ListenableFuture<T>.done(): T {
@@ -78,13 +79,14 @@ class TileTest {
         val resources = client.requestTileResourcesAsync(
             ResourcesRequest.Builder().setVersion(tile.resourcesVersion).setDeviceConfiguration(device()).build(),
         ).done()
+        assertTrue("Значки плитки доехали", resources.idToImageMapping.isNotEmpty())
         ActivityScenario.launch(androidx.activity.ComponentActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 val root = FrameLayout(activity).apply { setBackgroundColor(android.graphics.Color.BLACK) }
                 activity.setContentView(root)
                 TileRenderer(activity, Runnable::run) {}
                     .inflateAsync(tile.tileTimeline!!.timelineEntries[0].layout!!, resources, root).done()
-                shadowOf(Looper.getMainLooper()).idle()
+                repeat(20) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(20) }
                 assertTrue(root.childCount > 0)
                 (root as View).captureRoboImage("build/screens/tile/$name.png")
             }
@@ -97,6 +99,12 @@ class TileTest {
         request("done:gym:1")
         assertEquals(1, app.repo.state.value.day(app.repo.today(), app.repo.zone()).doneCount)
         shot(request(), "tile-after")
+    }
+
+    /** Из этого снимка сделана картинка плитки для выбора на часах: res/drawable/tile_preview.png. */
+    @Test fun previewImage() {
+        load(*sampleToday().map { it.copy(startTime = null, isTest = false) }.toTypedArray())
+        shot(request(), "tile-preview")
     }
 
     @Test fun emptyTile() {

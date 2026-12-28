@@ -59,6 +59,8 @@ class TodayTileService : Material3TileService(allowDynamicTheme = false, default
             timeline = Timeline.fromLayoutElement(layout(day, now, stamp = repo.now())),
             // «Ближайшее» зависит от времени, поэтому изредка пересчитываем.
             freshness = 30.minutes,
+            // Без непустой версии часы со старым отрисовщиком не находят значки плитки.
+            resourcesVersion = "1",
         )
     }
 
@@ -72,7 +74,7 @@ class TodayTileService : Material3TileService(allowDynamicTheme = false, default
                 if (tasks.isEmpty()) {
                     text(
                         getString(if (day.total > 0) R.string.all_done else R.string.no_tasks).layoutString,
-                        typography = Typography.BODY_LARGE, maxLines = 3,
+                        typography = Typography.BODY_LARGE, maxLines = 3, color = colorScheme.onSurface,
                     )
                 } else {
                     Column.Builder().setWidth(expand()).setHeight(expand()).apply {
@@ -119,7 +121,7 @@ class TodayTileService : Material3TileService(allowDynamicTheme = false, default
                     labelContent = {
                         text(
                             task.title.layoutString,
-                            maxLines = if (details.isEmpty()) 2 else 1, alignment = TEXT_ALIGN_START,
+                            maxLines = 2, alignment = TEXT_ALIGN_START,
                         )
                     },
                     secondaryLabelContent = details.takeIf { it.isNotEmpty() }?.let { d -> { text(d.layoutString) } },
