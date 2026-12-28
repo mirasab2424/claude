@@ -15,6 +15,10 @@ on:
         type: choice
         options: [status, upload, switch, rollback, update, cleanup]
         default: status
+      commit:
+        description: 'upload и update: какой проверенный коммит выложить (полный хеш)'
+        type: string
+        default: ''
       public_key_b64:
         description: 'upload в первый раз: открытый RSA-ключ (PEM в base64) для кода первого входа'
         type: string
@@ -43,8 +47,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      - name: Commit is given
+        if: ${{ contains(fromJSON('["upload","update"]'), inputs.action) }}
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: '[[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "Нужен полный хеш проверенного коммита"; exit 1; }'
+
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit || github.sha }}
 
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp

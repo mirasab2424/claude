@@ -14,6 +14,8 @@
   --bg: light-dark(#f1f0f3, #111014);
   --surface: light-dark(#ffffff, #1c1b20);
   --surface-2: light-dark(#e8e6ec, #28262d);
+  /* Выбранная часть переключателя: всегда светлее своей полосы, в тёмной теме тоже */
+  --raised: light-dark(#ffffff, #4a4652);
   --line: light-dark(#dcd9e1, #343139);
   --ink: light-dark(#1a181e, #f3f1f6);
   --ink-2: light-dark(#5b5763, #b1acba);
@@ -74,10 +76,12 @@
   --shadow-pop: 0 12px 40px light-dark(#1a181e2e, #000000a6);
   --scrim: light-dark(#1a181e66, #000000a6);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
   --fast: 140ms;
   --slow: 280ms;
 
   --tabbar: 64px;
+  --dock: 0px;
   --rail: 232px;
   --gutter: clamp(16px, 4vw, 40px);
 }
@@ -101,6 +105,9 @@
   --sky-night-2: #37305f;
   --sun: light-dark(#ffffff, #ffe9b8);
 }
+
+/* Идёт таймер: на телефоне подсказка и сообщения встают над его полоской, а не поверх неё */
+@media (max-width: 899px) { :root:has(.timer-pill) { --dock: 64px; } }
 
 /* Сайт открыт внутри приложения: полосы разделов нет, место под неё не оставляем */
 :root[data-app] { --tabbar: 0px; --rail: 0px; }

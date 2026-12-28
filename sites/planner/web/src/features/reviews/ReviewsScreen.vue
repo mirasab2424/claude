@@ -134,7 +134,7 @@ const shareValue = (s: Share) => {
       <p class="muted">{{ details }}</p>
       <p v-if="timeLine" class="muted">{{ timeLine }}</p>
     </div>
-    <EmptyState v-else title="Здесь пока пусто" text="Итоги появятся сами, когда в этом периоде будут дела." />
+    <EmptyState v-else title="Здесь пока пусто" text="Итоги считаются сами. Отметьте на «Сегодня» первое сделанное дело, и здесь появятся цифры." />
 
     <div v-if="found.length" class="block">
       <h2>Выводы</h2>
@@ -163,6 +163,8 @@ const shareValue = (s: Share) => {
         @open="emit('openTask', g.goal.id)"
       />
     </div>
+
+    <slot name="habits" :period="period" :today="today" />
 
     <div v-if="shares.length && stats.due.length + stats.done.length >= LIMITS.group" class="block">
       <div class="row">
@@ -201,6 +203,7 @@ const shareValue = (s: Share) => {
 .switcher, .row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
 .switcher { margin-top: var(--s3); }
 h1 { font-size: var(--title-m); text-align: center; }
+@media (max-width: 480px) { h1 { font-size: 1.75rem; } .switcher { gap: 0; } }
 h1::first-letter { text-transform: uppercase; }
 .block { padding: var(--s4); border-radius: var(--r-l); background: var(--surface); display: grid; gap: var(--s3); }
 .breakdown { width: 200px; }

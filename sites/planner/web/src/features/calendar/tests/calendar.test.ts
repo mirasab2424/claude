@@ -47,8 +47,10 @@ it('перенос без перетаскивания: в два касания
 it('выбрать день задаче недели — не откладывание, счётчик переносов не растёт', async () => {
   const task = await store.createTask({ title: 'Тест: неделя', horizon: 'week', date: periodOf('week', today()).from, duration_min: 30 })
   const { page } = await show('?view=week')
-  await page.findAll('button').find(button => button.text() === 'Разложить по свободным дням')!.trigger('click')
+  await page.findAll('button').find(button => button.text() === 'Собрать неделю')!.trigger('click')
   await flushPromises()
+  await page.findAll('button').find(button => button.text() === 'Принять всё')!.trigger('click')
+  await vi.waitFor(() => expect(store.get('tasks', task.id)!.horizon).toBe('day'))
   // Сегодня часть дня уже прошла, поэтому самый свободный день — завтра.
   expect(store.get('tasks', task.id)).toMatchObject({ horizon: 'day', date: '2027-01-07', moved_count: 0 })
 })

@@ -37,7 +37,7 @@ const weeks = computed(() => monthGrid(props.date).map(days => ({
         <AppButton small @click="calendar.add({ horizon: 'month', date: month.from })">Добавить</AppButton>
       </header>
       <GoalRow v-for="goal in goals" :key="goal.id" :goal="goal" :period="month" />
-      <p v-if="!goals.length" class="cal-empty">Целей на этот месяц пока нет</p>
+      <p v-if="!goals.length" class="cal-empty">Добавьте, к чему хотите прийти за месяц. Дела недели станут шагами к этому.</p>
     </section>
 
     <div class="cal-grid">
