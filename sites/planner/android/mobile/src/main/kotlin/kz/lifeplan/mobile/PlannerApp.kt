@@ -12,6 +12,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import android.webkit.CookieManager
+import android.webkit.WebStorage
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -49,6 +52,12 @@ open class PlannerApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        sync.forgetSite = {
+            withContext(Dispatchers.Main) {
+                WebStorage.getInstance().deleteAllData()
+                CookieManager.getInstance().removeAllCookies(null)
+            }
+        }
         store.onChange { local ->
             reminders.refresh()
             refreshWidgets()

@@ -28,6 +28,11 @@ export async function boot(): Promise<void> {
   }
   // Сеть не ждём: с сохранённым входом сайт открывается сразу и без интернета.
   session.user = await getMeta<User | null>('user', null)
+  // Приложение телефона входит само и открывает сайт уже с cookie: второй раз входить не просим.
+  if (!session.user && navigator.userAgent.includes('LifeplanApp')) {
+    const me = await api<{ user: User }>('GET', '/me').catch(() => null)
+    if (me) await setMeta('user', (session.user = me.user))
+  }
   if (session.user) startSync()
 }
 

@@ -29,6 +29,9 @@ data class SyncState(val status: Status = Status.IDLE, val pending: Int = 0, val
 /** Обмен с сервером по CONTRACT.md §6: отправить изменённые поля, забрать всё новее курсора. */
 class SyncEngine(private val store: Store, private val session: Session, private val transport: Transport, private val device: String, private val uptime: () -> Long = SystemClock::elapsedRealtime) {
     private val mutex = Mutex()
+
+    /** Экраны сайта хранят свою копию и вход: чужие не должны остаться следующему человеку. */
+    var forgetSite: suspend () -> Unit = {}
     private val _state = MutableStateFlow(SyncState(if (session.info.value.signedIn) SyncState.Status.IDLE else SyncState.Status.SIGNED_OUT))
     val state = _state.asStateFlow()
 
@@ -54,7 +57,10 @@ class SyncEngine(private val store: Store, private val session: Session, private
         val token = res.str("token")
         val id = user?.str("id")
         if (token == null || id == null) throw ApiException(200, "unavailable", "Сайт ответил не так, как ожидалось")
-        if (session.userId != null && session.userId != id) store.clear()
+        if (session.userId != null && session.userId != id) {
+            store.clear()
+            forgetSite()
+        }
         session.signIn(token, id, user.str("name").orEmpty())
         refresh(SyncState.Status.IDLE)
     }
@@ -62,6 +68,7 @@ class SyncEngine(private val store: Store, private val session: Session, private
     suspend fun logout() {
         runCatching { api("POST", "/auth/logout", JsonObject(emptyMap())) }
         session.signOut()
+        forgetSite()
         refresh(SyncState.Status.SIGNED_OUT)
     }
 
