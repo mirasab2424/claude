@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayLoad, findSlot, overdue, personalSlots, spreadWeek, weekLoad, type DaySettings } from '../logic/freeTime'
+import { dayLoad, findSlot, overdue, personalSlots, weekLoad, type DaySettings } from '../logic/freeTime'
 import { make } from './make'
 
 // Вымышленное расписание: работа с 10 до 14 в понедельник–четверг.
@@ -70,21 +70,6 @@ describe('неделя', () => {
     expect(load.free).toBe(4 * 480 + 3 * 720)
   })
 
-  it('раскладывает задачи по самым свободным дням, начиная с важных', () => {
-    const { placed, rest } = spreadWeek(WED, [
-      make('want', { horizon: 'week', importance: 'want', duration_min: 60 }),
-      make('must', { horizon: 'week', importance: 'must', duration_min: 600 }),
-      make('huge', { horizon: 'week', duration_min: 5000 }),
-      make('unknown', { horizon: 'week' }),
-    ], settings, before)
-    expect(placed.map(item => [item.task.id, item.date])).toEqual([['must', '2027-01-08'], ['want', '2027-01-09']])
-    expect(rest.map(task => task.id)).toEqual(['huge', 'unknown'])
-  })
-
-  it('не раскладывает в прошедшие дни', () => {
-    const now = { date: '2027-01-10', minutes: 0 }
-    expect(spreadWeek(WED, [make('a', { horizon: 'week', duration_min: 30 })], settings, now).placed[0]!.date).toBe('2027-01-10')
-  })
 })
 
 describe('поиск окна', () => {

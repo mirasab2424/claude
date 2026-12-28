@@ -161,35 +161,6 @@ export function findSlot(
   return null
 }
 
-export interface Placement {
-  task: CalendarTask
-  date: IsoDate
-}
-
-/**
- * «Разложить неделю»: задачам без дня подбирает день. Сначала важные, каждая — в самый
- * свободный из оставшихся дней. Что не поместилось, возвращается отдельно, а не теряется.
- */
-export function spreadWeek(
-  date: IsoDate, tasks: CalendarTask[], settings: DaySettings, now: Moment,
-): { placed: Placement[]; rest: CalendarTask[] } {
-  const load = weekLoad(date, tasks, settings, now)
-  const left = new Map(load.days.filter(day => day.date >= now.date).map(day => [day.date, day.left]))
-  const placed: Placement[] = []
-  const rest: CalendarTask[] = []
-  for (const task of load.unscheduled) {
-    const best = [...left].reduce<[IsoDate, number] | null>((top, day) => (!top || day[1] > top[1] ? day : top), null)
-    // Без оценки времени честно подобрать день нельзя.
-    if (task.duration_min === null || !best || best[1] < task.duration_min) {
-      rest.push(task)
-      continue
-    }
-    placed.push({ task, date: best[0] })
-    left.set(best[0], best[1] - task.duration_min)
-  }
-  return { placed, rest }
-}
-
 /** Открытые задачи прошлых дней, ближайшие сверху. */
 export function overdue(tasks: CalendarTask[], today: IsoDate, days = 30): CalendarTask[] {
   const since = addDays(today, -days)
