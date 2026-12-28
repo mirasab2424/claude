@@ -115,9 +115,12 @@ describe('перестройка в течение дня', () => {
       make('later', { start_time: '21:00', duration_min: 30 }),
     ]
     const p = plan(tasks, { now: at(18, 5), auto: { auto: '18:30', later: '21:00' } })
-    expect(brief(p)).toEqual(['late 18:15', 'auto 19:30'])
-    expect(p.items.map(item => item.reason)).toEqual(['17:00 уже прошло, необходимо', 'Сдвинулось с 18:30'])
-    expect(p.standing.map(one => one.task.id)).toEqual(['later'])
+    expect(brief(p)).toEqual(['late 19:45'])
+    expect(p.items[0]!.reason).toBe('17:00 уже прошло, необходимо')
+    expect(p.standing.map(one => one.task.id)).toEqual(['auto', 'later'])
+    // Новая встреча заняла место: сдвигается только то, что ей мешает.
+    const busy = plan([...tasks.slice(1), make('call', { importance: 'must', start_time: '18:15', duration_min: 60 })], { now: at(18, 5), auto: { auto: '18:30', later: '21:00' } })
+    expect(busy.items).toMatchObject([{ key: 'auto', start: '19:30', reason: 'Сдвинулось с 18:30' }])
   })
 
   it('повторный расчёт сразу после принятия ничего не меняет', () => {

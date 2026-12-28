@@ -1,6 +1,5 @@
 import type { Task } from '@/core/types'
 import { periodOf, toMinutes } from '@/features/calendar/logic/dates'
-import type { Slot } from '@/features/calendar/logic/freeTime'
 import { withRepeats } from '@/features/calendar/logic/repeats'
 import type { CalendarTask } from '@/features/calendar/logic/types'
 import { Candidates, isAuto, RANK } from './candidates'
@@ -18,7 +17,7 @@ const SPARE_SHARE = 0.25
 const isExtra = (item: Candidate) => item.kind === 'week' || item.kind === 'idea' || item.kind === 'goal'
 export const byScore = (a: Candidate, b: Candidate) => b.score - a.score || a.task.sort - b.task.sort || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
 
-interface Layout { placed: Map<string, number>; out: Candidate[]; left: number; slots: Slot[] }
+interface Layout { placed: Map<string, number>; out: Candidate[]; left: number }
 
 export function planDay(input: PlanInput): Plan {
   const { date, now, settings, auto, running, dropped = new Set(), kept = new Set(), pinned = new Map() } = input
@@ -77,7 +76,7 @@ export function planDay(input: PlanInput): Plan {
   const queue = pool.filter(item => !byHand.includes(item))
 
   // 3. Раскладываем: сначала важное, каждое — в подходящее окно.
-  const lay = (stay: Fixed[]): Layout => {
+  const layIn = (order: Candidate[], stay: Fixed[]): Layout => {
     let { free, left } = roomLeft(date, stay, settings, now)
     let slots = openSlots(date, settings, now)
     for (const item of stay) if (item.start !== null) slots = block(slots, item.start, item.duration)
@@ -87,7 +86,7 @@ export function planDay(input: PlanInput): Plan {
     let extraMin = 0
     // Две части одного дела в один день не ставим.
     const steps = new Set<string>()
-    for (const item of queue) {
+    for (const item of order) {
       const pin = pinned.get(item.key)
       const extra = isExtra(item) && !pin
       const tooMuch = extra && (extraCount >= EXTRA_COUNT || extraMin + item.duration > EXTRA_MIN || left - item.duration < free * SPARE_SHARE)
@@ -107,7 +106,16 @@ export function planDay(input: PlanInput): Plan {
         extraMin += item.duration
       }
     }
-    return { placed, out, left, slots }
+    return { placed, out, left }
+  }
+  // Уже принятое держится за своё время, пока из-за этого не страдает более важное.
+  const settled = queue.filter(item => item.kind === 'own' && isAuto(item.task, auto))
+  const steady = settled.length ? [...settled, ...queue.filter(item => !settled.includes(item))] : null
+  const loss = (one: Layout) => one.out.reduce((sum, item) => sum + (isExtra(item) ? 0 : item.score), 0)
+  const lay = (stay: Fixed[]): Layout => {
+    const fresh = layIn(queue, stay)
+    const calmer = steady && layIn(steady, stay)
+    return calmer && loss(calmer) <= loss(fresh) ? calmer : fresh
   }
 
   // 4. Важному не хватило места: смотрим, какое назначенное, но менее важное дело уступит.
