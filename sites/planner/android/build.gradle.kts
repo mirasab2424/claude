@@ -20,3 +20,11 @@ val buildNumber = (System.getenv("PLANNER_BUILD") ?: "1").toInt()
 extra["plannerVersionCode"] = buildNumber
 extra["plannerVersionName"] = "0.1.$buildNumber"
 extra["plannerSiteUrl"] = System.getenv("PLANNER_SITE_URL") ?: "https://to-do-miras.page.gd"
+
+// Robolectric докачивает образы Android сам, мимо репозиториев Gradle: берём их из той же копии Maven Central.
+subprojects {
+    tasks.withType<Test>().configureEach {
+        systemProperty("robolectric.dependency.repo.id", "maven-central-mirror")
+        systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+    }
+}
