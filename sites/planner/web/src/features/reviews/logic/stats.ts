@@ -1,3 +1,7 @@
+import { focusTime, type FocusTime } from './focus'
+import { habitStats, seriesOf, type HabitStats } from './habits'
+import { planMatch, type PlanMatch } from './planMatch'
+import { triedIdeas, waitingIdeas, type Tried } from './tries'
 import { inPeriod, localDay, periodOf, rank, type Period } from './period'
 import { goalProgress, indexChildren, type GoalProgress } from './progress'
 import {
@@ -12,9 +16,8 @@ export interface Share {
   plannedDone: number
   /** Сделано всего, вместе с незапланированным. */
   done: number
-  /** Реальные минуты и по скольким задачам они известны. */
+  /** Минуты по таймеру за период, вместе с незаконченными делами. */
   spentMin: number
-  spentKnown: number
 }
 
 export interface TimeCheck {
@@ -35,9 +38,17 @@ export interface PeriodStats {
   done: TaskLike[]
   moved: TaskLike[]
   skipped: TaskLike[]
+  /** Сделано сверх плана, без привычек. */
+  extra: TaskLike[]
   byArea: Share[]
   byImportance: Share[]
   time: TimeCheck
+  focus: FocusTime
+  habits: HabitStats[]
+  tried: Tried[]
+  /** Сколько идей ждёт дольше этого периода. */
+  waiting: number
+  match: PlanMatch
   /** Цели этого периода и более длинных, на которые он приходится. */
   goals: GoalProgress[]
   comments: { comment: CommentLike; task: TaskLike }[]
@@ -85,28 +96,32 @@ export function periodStats(data: ReviewData, period: Period, today: Day): Perio
       .flatMap((r) => r.moved_task_ids),
   )
   const isDatedHere = (t: TaskLike) => inPeriod(t.date, period) && rank(t.horizon) <= rank(period.kind)
-  const planned = items.filter((t) => isDatedHere(t) || movedIds.has(t.id))
+  const habitSet = new Set(data.habits)
+  const isHabit = (t: TaskLike) => habitSet.has(seriesOf(t))
+  const planned = items.filter((t) => !isHabit(t) && (isDatedHere(t) || movedIds.has(t.id)))
   const moved = planned.filter((t) => movedIds.has(t.id) && !isDatedHere(t))
   const movedSet = new Set(moved)
   // Перенесённую и сделанную позже задачу этому периоду не засчитываем.
   const plannedDone = planned.filter((t) => t.status === 'done' && (!movedSet.has(t) || inPeriod(doneDay(t), period)))
+  const plannedSet = new Set(planned)
   const plannedDoneSet = new Set(plannedDone)
   const due = planned.filter(
     (t) => closed || movedSet.has(t) || t.status !== 'open' || (t.date !== null && periodOf(t.horizon, t.date).end < today),
   )
   const done = items.filter((t) => inPeriod(doneDay(t), period))
 
+  const focus = focusTime(data.logs, period)
+  const timedTasks = tasks.filter((t) => focus.byTask.has(t.id))
+
   const share = (key: string | null, label: string, match: (t: TaskLike) => boolean): Share => {
     const mine = done.filter(match)
-    const timed = mine.filter((t) => (t.spent_min ?? 0) > 0)
     return {
       key,
       label,
       planned: due.filter(match).length,
       plannedDone: due.filter((t) => match(t) && plannedDoneSet.has(t)).length,
       done: mine.length,
-      spentMin: timed.reduce((sum, t) => sum + t.spent_min!, 0),
-      spentKnown: timed.length,
+      spentMin: timedTasks.filter(match).reduce((sum, t) => sum + focus.byTask.get(t.id)!, 0),
     }
   }
   const areas: AreaLike[] = alive(data.areas)
@@ -115,11 +130,11 @@ export function periodStats(data: ReviewData, period: Period, today: Day): Perio
     ...areas.map((a) => share(a.id, a.name, (t) => t.area_id === a.id)),
     share(null, 'Без типа', (t) => !t.area_id || !areaIds.has(t.area_id)),
   ]
-    .filter((s) => s.planned || s.done)
+    .filter((s) => s.planned || s.done || s.spentMin)
     .sort((a, b) => b.done - a.done || b.planned - a.planned)
   const byImportance = (['must', 'need', 'want'] as const)
     .map((i) => share(i, IMPORTANCE_LABEL[i], (t) => t.importance === i))
-    .filter((s) => s.planned || s.done)
+    .filter((s) => s.planned || s.done || s.spentMin)
 
   const goals = tasks
     .filter((t) => t.horizon !== 'day' && t.date !== null && t.status !== 'skipped')
@@ -142,7 +157,12 @@ export function periodStats(data: ReviewData, period: Period, today: Day): Perio
   return {
     period, closed, planned, due, plannedDone, done, moved,
     skipped: planned.filter((t) => t.status === 'skipped'),
-    byArea, byImportance, time: timeCheck(done), goals, comments,
+    byArea, byImportance, time: timeCheck(done), focus, goals, comments,
+    extra: done.filter((t) => !plannedSet.has(t) && !isHabit(t)),
+    habits: habitStats(tasks, data.habits, period, today),
+    tried: triedIdeas(data.ideas, tasks, data.comments, period),
+    waiting: waitingIdeas(data.ideas, tasks, period),
+    match: planMatch(data.plans, tasks, period, today),
   }
 }
 

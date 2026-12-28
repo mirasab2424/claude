@@ -77,16 +77,18 @@ describe('сохранение', () => {
 
 describe('подсказки из истории', () => {
   const task = (id: string, title: string, area_id: string | null, over = {}) =>
-    ({ id, title, area_id, duration_min: null, importance: 'need' as const, created_at: `2026-12-0${id}`, series_id: null, ...over })
+    ({ id, title, area_id, duration_min: null, importance: 'need' as const, created_at: `2026-12-0${id}`, series_id: null, place_id: null, parent_id: null, ...over })
   const tasks = [
     task('1', 'Бассейн', 'a', { duration_min: 60 }), task('2', 'бассейн', 'a', { duration_min: 45, importance: 'must' }),
     task('3', 'Глажка рубашек', 'b'), task('4', 'Глажка штор', 'b'), task('5', 'Зарядка', 'a', { series_id: 's' }), task('6', 'Зарядка', 'a', { series_id: 's' }),
   ]
   const past = pastTitles(tasks)
+  const areas = [{ id: 'a', name: 'Здоровье' }, { id: 'b', name: 'Дом' }]
+  const known = { areas, places: [], goals: [] }
 
   it('знакомое название приносит тип, длительность и важность', () => {
-    expect(enrich(parseTask('бассейн завтра', { now }), past, tasks)).toMatchObject({ areaId: 'a', durationMin: 45, importance: 'must' })
-    expect(enrich(parseTask('бассейн 20 минут ! #спорт', { now, areas: [{ id: 'z', name: 'Спорт' }] }), past, tasks))
+    expect(enrich(parseTask('бассейн завтра', { now }), past, known)).toMatchObject({ areaId: 'a', durationMin: 45, importance: 'must' })
+    expect(enrich(parseTask('бассейн 20 минут ! #спорт', { now, areas: [{ id: 'z', name: 'Спорт' }] }), past, known))
       .toMatchObject({ areaId: 'z', durationMin: 20, importance: 'need' })
   })
   it('частыми считаются разные записи, а не повторы одной серии', () => {
@@ -96,7 +98,7 @@ describe('подсказки из истории', () => {
   it('поиск по началу слов и тип по похожим словам', () => {
     expect(matchPast('шт гла', past).map((s) => s.title)).toEqual(['Глажка штор'])
     expect(matchPast('г', past)).toEqual([])
-    expect(learnArea('Глажка брюк', tasks)).toBe('b')
-    expect(learnArea('Купить лампу', tasks)).toBeNull()
+    expect(learnArea('Глажка брюк', past, areas)).toBe('b')
+    expect(learnArea('Купить лампу', past, areas)).toBeNull()
   })
 })
