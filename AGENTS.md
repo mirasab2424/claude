@@ -81,6 +81,15 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 вопросы — `app/content/*.php` (факты только настоящие, тексты для всей семьи: без пошлостей и намёков, но и не для малышей, проверка `tests/content.php`). Секреты ролей отдаёт только `view()`.
 Опрос сервера редкий из-за лимитов хостинга. Проверка: `php sites/newyear/tests/simulate.php`. Деплой `deploy-newyear.yml`.
 
+## Шестой проект: «Планирование жизни» (`sites/planner/`)
+Новый продукт вместо трекера: сайт (`web/`, Vue 3 + TypeScript), сервер (`server/`, Laravel + SQLite), телефон и часы (`android/`).
+Код старого трекера не используем. Правила данных, API и синхронизации — `sites/planner/CONTRACT.md`, поля — `contract/schema.json`
+(меняешь поле — меняй схему, миграцию и `web/src/core/types.ts`; совпадение проверяют тесты).
+Экраны берут данные только через `useStore()`; интерфейс собирается из `@/ui`. Работает без сети: сначала запись в браузере, потом отправка.
+Хостинг пропускает только GET и POST из браузера, поэтому телефон ходит на сервер через WebView и `/gate`.
+Тестовые записи помечены `is_test`, выдуманного без этой пометки не создаём. Запуск и сборка — `sites/planner/README.md`.
+Проверки: `php artisan test` в `server/`; `npm run typecheck && npm test && npm run build` в `web/`.
+
 ## Команды
 - `php artisan migrate:fresh --seed`: база с демо-данными, админ `admin@example.com` / `password`.
 - `php artisan test`: тесты в `tests/Feature`.
