@@ -61,11 +61,15 @@ class MonthReview
             }
         }
 
+        $interests = $this->user->interestSessions()
+            ->whereDate('interest_sessions.date', '>=', $startKey)->whereDate('interest_sessions.date', '<=', $lastKey)->get();
+
         $activity = collect()
             ->concat($goals->map(fn ($goal) => $goal->completed_at->toDateString()))
             ->concat($checks->map(fn ($check) => $check->date->toDateString()))
             ->concat($logs->map(fn ($log) => $log->date->toDateString()))
             ->concat($entries->map(fn ($entry) => $entry->date->toDateString()))
+            ->concat($interests->map(fn ($session) => $session->date->toDateString()))
             ->countBy()->sortKeys();
         $days = [];
         for ($date = $from; $date->lte($last); $date = $date->addDay()) {
@@ -83,6 +87,7 @@ class MonthReview
                 'mood' => $logs->avg('mood'),
                 'energy' => $logs->avg('energy'),
                 'entries' => $entries->count(),
+                'interests' => (int) $interests->sum('minutes'),
             ],
             'days' => $days,
             'bestDay' => $activity->isEmpty() ? null : CarbonImmutable::parse($activity->sortDesc()->keys()->first()),

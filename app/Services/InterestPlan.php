@@ -125,6 +125,15 @@ class InterestPlan
         $this->find($id)->update(['status' => $status]);
     }
 
+    /** Вернуть в очередь. Если проба уже закончена, даём новую, иначе интерес сразу снова «закончится». */
+    public function requeue(int $id): void
+    {
+        if ($this->find($id)->isTrialOver()) {
+            $this->extend($id);
+        }
+        $this->setStatus($id, InterestStatus::Waiting);
+    }
+
     /** Поставить в начало очереди. */
     public function first(int $id): void
     {
@@ -133,17 +142,17 @@ class InterestPlan
         $interest->update(['sort_order' => 0]);
     }
 
-    public function log(int $id, int $minutes): void
+    public function log(int $id, int $minutes, ?CarbonImmutable $date = null): void
     {
         $interest = $this->find($id);
         abort_unless($interest->status === InterestStatus::Focus, 422);
-        $interest->sessions()->create(['date' => CarbonImmutable::today(), 'minutes' => $minutes]);
+        $interest->sessions()->create(['date' => $date ?? CarbonImmutable::today(), 'minutes' => $minutes]);
     }
 
-    /** Убрать последнюю сегодняшнюю запись (нажали случайно). */
+    /** Убрать последнюю запись, сделанную сегодня (нажали случайно). */
     public function undo(int $id): void
     {
-        $this->find($id)->sessions()->whereDate('date', CarbonImmutable::today())->latest('id')->first()?->delete();
+        $this->find($id)->sessions()->whereDate('created_at', CarbonImmutable::today())->latest('id')->first()?->delete();
     }
 
     /** Ещё 10 часов сверх уже потраченного. */

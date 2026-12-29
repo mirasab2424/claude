@@ -29,7 +29,16 @@
     @endunless
 
     @if ($focus->isNotEmpty())
+        <div wire:key="interest-timer" x-data="interestTimer" data-focus="{{ $focus->pluck('id')->toJson() }}">
         <x-filament::section heading="Есть свободное время?">
+            <div x-show="timer" x-cloak style="margin-bottom:14px; overflow-wrap:anywhere">
+                <p style="margin:0"><span x-text="timer?.name"></span></p>
+                <b role="timer" style="display:block; font-size:2rem; font-variant-numeric:tabular-nums" x-text="clock()"></b>
+                <div style="{{ $btns }}">
+                    <x-filament::button x-on:click="finish()">Готово, записать <span x-text="timer?.minutes"></span> мин</x-filament::button>
+                    <x-filament::button color="gray" x-on:click="stop()">Сбросить</x-filament::button>
+                </div>
+            </div>
             <div style="{{ $btns }}">
                 @foreach (\App\Filament\Cabinet\Pages\InterestsPage::SESSIONS as $m)
                     <x-filament::button size="sm" color="{{ $minutes === $m ? 'primary' : 'gray' }}" wire:click="suggest({{ $m }})">{{ $time($m) }}</x-filament::button>
@@ -39,25 +48,16 @@
                 <div style="margin-top:14px; overflow-wrap:anywhere">
                     <p style="font-size:1.25rem; font-weight:700; margin:0">{{ $pick->name }}</p>
                     <p style="margin:4px 0 10px">{{ $pick->next_step ?: 'Следующий шаг не записан. Потратьте первые пять минут на то, чтобы его придумать.' }}</p>
-                    <div style="{{ $btns }}" wire:key="timer-{{ $pick->id }}-{{ $minutes }}" x-data="{
-                        end: null, left: 0, tick: null,
-                        start() { this.end = Date.now() + {{ $minutes * 60000 }}; this.update(); this.tick = setInterval(() => this.update(), 500) },
-                        update() { this.left = Math.max(0, Math.ceil((this.end - Date.now()) / 1000)); if (! this.left) clearInterval(this.tick) },
-                        stop() { clearInterval(this.tick); this.end = null },
-                        destroy() { clearInterval(this.tick) },
-                    }">
-                        <x-filament::button wire:click="log({{ $pick->id }}, {{ $minutes }})" wire:loading.attr="disabled">Готово, записать {{ $time($minutes) }}</x-filament::button>
-                        <x-filament::button color="gray" x-show="! end" x-on:click="start()">Включить таймер</x-filament::button>
-                        <span x-show="end" x-cloak style="{{ $btns }}">
-                            <b role="timer" style="font-size:1.25rem; font-variant-numeric:tabular-nums" x-text="left ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : 'Время вышло'"></b>
-                            <x-filament::button color="gray" size="sm" x-on:click="stop()">Сбросить</x-filament::button>
-                        </span>
+                    <div style="{{ $btns }}">
+                        <x-filament::button wire:click="log({{ $pick->id }}, {{ $minutes }})" wire:loading.attr="disabled" x-show="! timer">Готово, записать {{ $time($minutes) }}</x-filament::button>
+                        <x-filament::button color="gray" :data-id="$pick->id" :data-name="$pick->name" :data-minutes="$minutes" x-show="! timer" x-on:click="start($el.dataset)">Включить таймер</x-filament::button>
                     </div>
                 </div>
             @elseif ($minutes)
                 <p style="margin:14px 0 0">Все пробы в фокусе закончены. Решите ниже, что с ними делать.</p>
             @endif
         </x-filament::section>
+        </div>
     @endif
 
     @unless ($empty)
@@ -82,9 +82,10 @@
                             <x-filament::button size="sm" color="gray" wire:click="release({{ $i->id }})">Отпустить</x-filament::button>
                         @else
                             <x-filament::button size="sm" color="gray" wire:click="log({{ $i->id }}, 30)" wire:loading.attr="disabled">+30 мин</x-filament::button>
+                            {{ ($this->recordAction)(['id' => $i->id]) }}
                             <x-filament::button size="sm" color="gray" wire:click="wait({{ $i->id }})">В очередь</x-filament::button>
                         @endif
-                        @if ($i->sessions->contains(fn ($s) => $s->date->isToday()))
+                        @if ($i->sessions->contains(fn ($s) => $s->created_at->isToday()))
                             <x-filament::button size="sm" color="gray" wire:click="undo({{ $i->id }})">Отменить запись</x-filament::button>
                         @endif
                         {{ ($this->editAction)(['id' => $i->id]) }}
@@ -147,4 +148,46 @@
             </x-filament::section>
         @endif
     @endforeach
+
+    @script
+    <script>
+        // Таймер хранится в браузере: телефон может выгрузить вкладку, а отсчёт не собьётся.
+        Alpine.data('interestTimer', () => ({
+            timer: null, left: 0, tick: null,
+            init() {
+                try { this.timer = JSON.parse(localStorage.getItem('interest-timer')) } catch (e) {}
+                if (this.timer && ! JSON.parse(this.$root.dataset.focus).includes(this.timer.id)) this.stop()
+                if (this.timer) this.run()
+            },
+            start({ id, name, minutes }) {
+                this.timer = { id: +id, name, minutes: +minutes, end: Date.now() + minutes * 60000 }
+                try { localStorage.setItem('interest-timer', JSON.stringify(this.timer)) } catch (e) {}
+                this.run()
+            },
+            run() {
+                clearInterval(this.tick)
+                const update = () => {
+                    this.left = Math.max(0, Math.ceil((this.timer.end - Date.now()) / 1000))
+                    if (! this.left) clearInterval(this.tick)
+                }
+                this.tick = setInterval(update, 500)
+                update()
+            },
+            clock() {
+                return this.left ? Math.floor(this.left / 60) + ':' + String(this.left % 60).padStart(2, '0') : 'Время вышло'
+            },
+            finish() {
+                const { id, minutes } = this.timer
+                this.stop()
+                this.$wire.log(id, minutes)
+            },
+            stop() {
+                clearInterval(this.tick)
+                this.timer = null
+                try { localStorage.removeItem('interest-timer') } catch (e) {}
+            },
+            destroy() { clearInterval(this.tick) },
+        }))
+    </script>
+    @endscript
 </x-filament-panels::page>

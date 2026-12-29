@@ -8,6 +8,7 @@ use App\Filament\Cabinet\Widgets\InterestNow;
 use App\Models\User;
 use App\Services\Coach;
 use App\Services\InterestPlan;
+use App\Services\MonthReview;
 use App\Services\WeekReview;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
@@ -144,6 +145,34 @@ class InterestsTest extends TestCase
     private function interestTip(User $user): ?string
     {
         return collect(Coach::for($user)->tips(20))->firstWhere('icon', '✨')['title'] ?? null;
+    }
+
+    public function test_time_can_be_recorded_for_a_past_day_but_not_the_future(): void
+    {
+        $user = $this->signIn();
+        $i = $user->interests()->create(['name' => 'Гитара', 'status' => 'focus']);
+        Livewire::test(InterestsPage::class)
+            ->callAction('record', ['minutes' => 45, 'date' => '2026-12-30'], ['id' => $i->id])->assertHasFormErrors(['date']);
+        Livewire::test(InterestsPage::class)
+            ->callAction('record', ['minutes' => 45, 'date' => '2026-12-27'], ['id' => $i->id])->assertHasNoFormErrors()
+            ->assertSee('Отменить запись');
+        $this->assertSame('2026-12-27', $i->sessions()->sole()->date->toDateString());
+
+        $month = (new MonthReview($user, CarbonImmutable::today()))->data()['current'];
+        $this->assertSame(45, $month['totals']['interests']);
+        $this->assertSame('2026-12-27', $month['bestDay']->toDateString());
+        $this->get('/cabinet/month-review')->assertOk();
+        Livewire::test(InterestsPage::class)->call('undo', $i->id);
+        $this->assertSame(0, $i->sessions()->count());
+    }
+
+    public function test_returning_a_finished_interest_gives_it_a_new_trial(): void
+    {
+        $user = $this->signIn();
+        $i = $user->interests()->create(['name' => 'Гитара', 'status' => 'released', 'trial_hours' => 1]);
+        $i->sessions()->create(['date' => '2026-12-28', 'minutes' => 60]);
+        Livewire::test(InterestsPage::class)->call('wait', $i->id);
+        $this->assertSame([InterestStatus::Waiting, 11], [$i->refresh()->status, $i->trial_hours]);
     }
 
     public function test_foreign_interests_are_hidden_and_not_mutable(): void

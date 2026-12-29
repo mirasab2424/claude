@@ -36,7 +36,7 @@ class MonthReviewTest extends TestCase
 
         $result = (new MonthReview($user, CarbonImmutable::parse('2026-11-10')))->data();
         $current = $result['current'];
-        $this->assertEquals(['tasks' => 1, 'goals' => 1, 'checks' => 2, 'habitRate' => 67, 'steps' => 6000, 'sleep' => 25200, 'mood' => 4, 'energy' => 3, 'entries' => 2], $current['totals']);
+        $this->assertEquals(['tasks' => 1, 'goals' => 1, 'checks' => 2, 'habitRate' => 67, 'steps' => 6000, 'sleep' => 25200, 'mood' => 4, 'energy' => 3, 'entries' => 2, 'interests' => 0], $current['totals']);
         $this->assertSame(1, $result['previous']['goals']);
         $this->assertSame('2026-11-02', $current['bestDay']->toDateString());
         $this->assertSame(['name' => 'Зарядка', 'days' => 2], $current['streak']);

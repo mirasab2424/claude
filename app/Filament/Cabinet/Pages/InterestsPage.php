@@ -5,7 +5,9 @@ namespace App\Filament\Cabinet\Pages;
 use App\Enums\InterestStatus;
 use App\Services\InterestPlan;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -86,7 +88,7 @@ class InterestsPage extends Page
 
     public function wait(int $id): void
     {
-        $this->plan()->setStatus($id, InterestStatus::Waiting);
+        $this->plan()->requeue($id);
     }
 
     public function keep(int $id): void
@@ -118,6 +120,20 @@ class InterestsPage extends Page
                 TextInput::make('trial_hours')->label('Часов на пробу')->required()->integer()->minValue(1)->maxValue(500),
             ])
             ->action(fn (array $data, array $arguments) => $this->plan()->find((int) $arguments['id'])->update($data));
+    }
+
+    public function recordAction(): Action
+    {
+        return Action::make('record')->label('Другое время')->color('gray')->size('sm')
+            ->modalHeading('Записать время')->modalSubmitActionLabel('Записать')
+            ->fillForm(fn () => ['minutes' => 45, 'date' => CarbonImmutable::today()->toDateString()])
+            ->schema([
+                TextInput::make('minutes')->label('Минут')->required()->integer()->minValue(1)->maxValue(720),
+                DatePicker::make('date')->label('День')->required()
+                    ->minDate(CarbonImmutable::today()->subDays(60))->maxDate(CarbonImmutable::today()),
+            ])
+            ->action(fn (array $data, array $arguments) => $this->plan()
+                ->log((int) $arguments['id'], (int) $data['minutes'], CarbonImmutable::parse($data['date'])->startOfDay()));
     }
 
     public function deleteAction(): Action
