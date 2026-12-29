@@ -1,5 +1,5 @@
 @php
-    $time = fn (int $m) => $m < 60 ? $m.' мин' : rtrim(rtrim(number_format($m / 60, 1, ',', ''), '0'), ',').' ч';
+    $time = fn (int $m) => \App\Models\InterestSession::time($m);
     $row = 'display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-block:10px; border-bottom:1px solid rgba(128,128,128,.15)';
     $btns = 'display:flex; gap:6px; flex-wrap:wrap; align-items:center';
     $empty = $focus->isEmpty() && $queue->isEmpty() && $kept->isEmpty() && $released->isEmpty();
@@ -39,7 +39,20 @@
                 <div style="margin-top:14px; overflow-wrap:anywhere">
                     <p style="font-size:1.25rem; font-weight:700; margin:0">{{ $pick->name }}</p>
                     <p style="margin:4px 0 10px">{{ $pick->next_step ?: 'Следующий шаг не записан. Потратьте первые пять минут на то, чтобы его придумать.' }}</p>
-                    <x-filament::button wire:click="log({{ $pick->id }}, {{ $minutes }})" wire:loading.attr="disabled">Готово, записать {{ $time($minutes) }}</x-filament::button>
+                    <div style="{{ $btns }}" wire:key="timer-{{ $pick->id }}-{{ $minutes }}" x-data="{
+                        end: null, left: 0, tick: null,
+                        start() { this.end = Date.now() + {{ $minutes * 60000 }}; this.update(); this.tick = setInterval(() => this.update(), 500) },
+                        update() { this.left = Math.max(0, Math.ceil((this.end - Date.now()) / 1000)); if (! this.left) clearInterval(this.tick) },
+                        stop() { clearInterval(this.tick); this.end = null },
+                        destroy() { clearInterval(this.tick) },
+                    }">
+                        <x-filament::button wire:click="log({{ $pick->id }}, {{ $minutes }})" wire:loading.attr="disabled">Готово, записать {{ $time($minutes) }}</x-filament::button>
+                        <x-filament::button color="gray" x-show="! end" x-on:click="start()">Включить таймер</x-filament::button>
+                        <span x-show="end" x-cloak style="{{ $btns }}">
+                            <b role="timer" style="font-size:1.25rem; font-variant-numeric:tabular-nums" x-text="left ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : 'Время вышло'"></b>
+                            <x-filament::button color="gray" size="sm" x-on:click="stop()">Сбросить</x-filament::button>
+                        </span>
+                    </div>
                 </div>
             @elseif ($minutes)
                 <p style="margin:14px 0 0">Все пробы в фокусе закончены. Решите ниже, что с ними делать.</p>
@@ -53,7 +66,9 @@
                 <div wire:key="focus-{{ $i->id }}" style="{{ $row }}">
                     <div style="flex:1 1 260px; overflow-wrap:anywhere">
                         <b>{{ $i->name }}</b> <small style="opacity:.7">{{ $time($i->spentMinutes()) }} из {{ $i->trial_hours }} ч</small>
-                        <progress value="{{ $i->spentMinutes() }}" max="{{ $i->trial_hours * 60 }}" aria-label="Проба: {{ $i->name }}" style="display:block; width:100%; max-width:320px; accent-color:#22a845"></progress>
+                        <div aria-hidden="true" style="height:6px; max-width:320px; margin:6px 0; border-radius:3px; background:rgba(128,128,128,.2); overflow:hidden">
+                            <div style="height:100%; border-radius:3px; background:#22a845; width:{{ min(100, round($i->spentMinutes() / $i->trial_hours / 60 * 100)) }}%"></div>
+                        </div>
                         @if ($i->isTrialOver())
                             <span>Проба закончена. Что дальше?</span>
                         @else
@@ -114,13 +129,16 @@
         </form>
     </x-filament::section>
 
-    @foreach ([['Моё', $kept, 'Чтобы интерес не потерялся, заведите для него привычку.'], ['Отпущено', $released, 'Попробовать и отказаться — тоже результат.']] as [$heading, $items, $hint])
+    @foreach ([['Моё', $kept, 'Чтобы интерес не потерялся, сделайте его привычкой.'], ['Отпущено', $released, 'Попробовать и отказаться — тоже результат.']] as [$heading, $items, $hint])
         @if ($items->isNotEmpty())
             <x-filament::section :heading="$heading" :description="$hint" collapsible>
                 @foreach ($items as $i)
                     <div wire:key="closed-{{ $i->id }}" style="{{ $row }}">
                         <span style="overflow-wrap:anywhere">{{ $i->name }} <small style="opacity:.7">{{ $time($i->spentMinutes()) }}</small></span>
                         <div style="{{ $btns }}">
+                            @if ($i->status === \App\Enums\InterestStatus::Kept)
+                                <x-filament::button size="sm" wire:click="habit({{ $i->id }})" wire:loading.attr="disabled">Сделать привычкой</x-filament::button>
+                            @endif
                             <x-filament::button size="sm" color="gray" wire:click="wait({{ $i->id }})">Вернуть в очередь</x-filament::button>
                             {{ ($this->deleteAction)(['id' => $i->id]) }}
                         </div>

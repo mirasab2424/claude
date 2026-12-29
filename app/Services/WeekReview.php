@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\GoalStatus;
+use App\Models\InterestSession;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 
@@ -50,7 +51,13 @@ class WeekReview
         $steps = $metric(HealthStats::STEPS);
         $sleep = $metric(HealthStats::SLEEP);
 
+        $interests = $this->user->interestSessions()->with('interest')
+            ->whereBetween('interest_sessions.date', [$from->toDateString(), $to->toDateString().' 23:59:59'])->get()
+            ->groupBy('interest_id')->map(fn ($s) => ['name' => $s->first()->interest->name, 'minutes' => (int) $s->sum('minutes')])
+            ->sortByDesc('minutes')->values();
+
         $data = [
+            'interests' => $interests,
             'from' => $from, 'to' => $to, 'isCurrent' => $today->between($from, $to), 'daysPassed' => $daysPassed,
             'done' => $done, 'failed' => $failed, 'overdue' => $overdue, 'nextWeek' => $nextWeek,
             'habits' => $habits, 'habitRate' => $habitRate,
@@ -80,6 +87,9 @@ class WeekReview
         }
         if ($d['steps'] !== null) {
             $d['steps'] >= 8000 ? $good[] = 'много движения' : $focus[] = 'движение — '.number_format($d['steps'], 0, ',', ' ').' шагов в день, цель 8 000';
+        }
+        if ($minutes = $d['interests']->sum('minutes')) {
+            $good[] = 'время на интересы: '.InterestSession::time($minutes);
         }
         if ($d['overdue']->count()) {
             $focus[] = 'просроченные цели ('.$d['overdue']->count().') — перенести срок или закрыть';

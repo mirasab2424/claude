@@ -4,8 +4,11 @@ namespace Tests\Feature;
 
 use App\Enums\InterestStatus;
 use App\Filament\Cabinet\Pages\InterestsPage;
+use App\Filament\Cabinet\Widgets\InterestNow;
 use App\Models\User;
+use App\Services\Coach;
 use App\Services\InterestPlan;
+use App\Services\WeekReview;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -93,12 +96,62 @@ class InterestsTest extends TestCase
         $this->assertSame(['Выучить аккорд Am', 5], [$i->refresh()->next_step, $i->trial_hours]);
     }
 
+    public function test_kept_interest_becomes_a_private_habit_once(): void
+    {
+        $user = $this->signIn();
+        $i = $user->interests()->create(['name' => 'Гитара', 'status' => 'kept']);
+        Livewire::test(InterestsPage::class)->call('habit', $i->id)->call('habit', $i->id);
+        $habit = $user->habits()->sole();
+        $this->assertSame(['Гитара', 3, false], [$habit->name, $habit->days_per_week, (bool) $habit->is_public]);
+        $waiting = $user->interests()->create(['name' => 'Blender']);
+        Livewire::test(InterestsPage::class)->call('habit', $waiting->id)->assertStatus(422);
+    }
+
+    public function test_dashboard_widget_suggests_and_logs_half_an_hour(): void
+    {
+        $user = $this->signIn();
+        $this->assertFalse(InterestNow::canView());
+        $i = $user->interests()->create(['name' => 'Гитара', 'status' => 'focus', 'next_step' => 'Аккорд Am']);
+        $this->get('/cabinet')->assertOk()->assertSee('Есть полчаса?')->assertSee('Аккорд Am');
+        Livewire::test(InterestNow::class)->call('log', $i->id);
+        $this->assertSame(30, $i->refresh()->spentMinutes());
+    }
+
+    public function test_time_appears_in_week_review_and_timeline_and_coach_reminds(): void
+    {
+        $user = $this->signIn();
+        $i = $user->interests()->create(['name' => 'Гитара', 'status' => 'focus']);
+        $this->assertNull($this->interestTip($user));
+        foreach ([60, 30] as $minutes) {
+            $i->sessions()->create(['date' => '2026-12-28', 'minutes' => $minutes]);
+        }
+        $i->sessions()->create(['date' => '2026-12-20', 'minutes' => 15]);
+        $foreign = User::factory()->create()->interests()->create(['name' => 'Чужой интерес', 'status' => 'focus']);
+        $foreign->sessions()->create(['date' => '2026-12-28', 'minutes' => 60]);
+
+        $week = WeekReview::for($user, CarbonImmutable::today())->data();
+        $this->assertSame([['name' => 'Гитара', 'minutes' => 90]], $week['interests']->all());
+        $this->assertContains('время на интересы: 1,5 ч', $week['verdict']['good']);
+        $this->get('/cabinet/week')->assertOk()->assertSee('1,5 ч')->assertDontSee('Чужой интерес');
+        $this->get('/cabinet/timeline')->assertOk()->assertSee('Гитара: 1,5 ч')->assertDontSee('Чужой интерес');
+
+        $this->travelTo(CarbonImmutable::parse('2027-01-08 12:00'));
+        $this->assertSame('Интерес ждёт', $this->interestTip($user));
+        $i->update(['trial_hours' => 1]);
+        $this->assertSame('Проба закончена', $this->interestTip($user));
+    }
+
+    private function interestTip(User $user): ?string
+    {
+        return collect(Coach::for($user)->tips(20))->firstWhere('icon', '✨')['title'] ?? null;
+    }
+
     public function test_foreign_interests_are_hidden_and_not_mutable(): void
     {
         $foreign = User::factory()->create()->interests()->create(['name' => 'Чужой интерес', 'status' => 'focus']);
         $this->signIn();
         $this->get('/cabinet/interests')->assertOk()->assertDontSee('Чужой интерес');
-        foreach (['focus', 'wait', 'keep', 'release', 'first', 'extend', 'undo'] as $method) {
+        foreach (['focus', 'habit', 'wait', 'keep', 'release', 'first', 'extend', 'undo'] as $method) {
             Livewire::test(InterestsPage::class)->call($method, $foreign->id)->assertNotFound();
         }
         Livewire::test(InterestsPage::class)->call('log', $foreign->id, 30)->assertNotFound();

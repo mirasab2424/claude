@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\GoalStatus;
+use App\Enums\InterestStatus;
 use App\Enums\MetricDirection;
 use App\Models\Goal;
 use App\Models\Metric;
@@ -64,6 +65,7 @@ class Coach
             $this->missingDayLog(),
             $this->taskLoad(),
             $this->idleGoal(),
+            $this->interest(),
             ...$this->stepTrends(),
             $this->sleepVariability(),
         ]));
@@ -385,6 +387,21 @@ class Coach
         $days = (int) $goal->updated_at->copy()->startOfDay()->diffInDays($this->today->startOfDay());
 
         return $this->tip(self::INFO, '🎯', 'Цель без движения', "«{$goal->title}» без обновлений {$days} дн. Запишите следующий шаг.");
+    }
+
+    /** «Хочу всё»: проба закончена или интерес из фокуса неделю без времени. */
+    private function interest(): ?array
+    {
+        $focus = $this->user->interests()->where('status', InterestStatus::Focus)->with('sessions')->get();
+        if ($over = $focus->first(fn ($i) => $i->isTrialOver())) {
+            return $this->tip(self::INFO, '✨', 'Проба закончена', "«{$over->name}»: решите, оставить или отпустить. Место в фокусе займёт следующий интерес.");
+        }
+        $weekAgo = $this->today->subDays(7);
+        $idle = $focus->first(fn ($i) => ($i->sessions->max('date') ?? $i->updated_at)->lt($weekAgo));
+
+        return $idle
+            ? $this->tip(self::INFO, '✨', 'Интерес ждёт', "«{$idle->name}» в фокусе, но больше недели без времени. Хватит и 15 минут, или верните в очередь.")
+            : null;
     }
 
     private function stepTrends(): array

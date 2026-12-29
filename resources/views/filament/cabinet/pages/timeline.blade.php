@@ -21,6 +21,7 @@
                         @if ($it['log']?->note)<div style="font-style:italic">«{{ $it['log']->note }}»</div>@endif
                         @foreach ($it['goals'] as $g)<div>✅ {{ $g->title }}</div>@endforeach
                         @if ($it['habits']->isNotEmpty())<div style="opacity:.85">🔁 {{ $it['habits']->implode(' · ') }}</div>@endif
+                        @if ($it['interests']->isNotEmpty())<div style="opacity:.85">✨ {{ $it['interests']->implode(' · ') }}</div>@endif
                         @foreach ($it['entries'] as $e)<div style="opacity:.85">📈 {{ $e }}</div>@endforeach
                         @if ($it['steps'])<div style="opacity:.6; font-size:.85rem">👣 {{ number_format($it['steps'], 0, ',', ' ') }} шагов</div>@endif
                     </div>

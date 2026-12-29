@@ -153,6 +153,23 @@ class InterestPlan
         $interest->update(['trial_hours' => intdiv($interest->spentMinutes(), 60) + 10]);
     }
 
+    /** Оставленный интерес — в привычки (приватно, 3 дня в неделю). false — такая привычка уже есть. */
+    public function toHabit(int $id): bool
+    {
+        $interest = $this->find($id);
+        abort_unless($interest->status === InterestStatus::Kept, 422);
+        if ($this->user->habits()->active()->where('name', $interest->name)->exists()) {
+            return false;
+        }
+        $this->user->habits()->create([
+            'name' => $interest->name,
+            'days_per_week' => 3,
+            'sort_order' => (int) $this->user->habits()->max('sort_order') + 1,
+        ]);
+
+        return true;
+    }
+
     public function find(int $id): Interest
     {
         return $this->user->interests()->findOrFail($id);

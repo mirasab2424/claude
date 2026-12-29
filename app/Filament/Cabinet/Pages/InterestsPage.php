@@ -94,6 +94,13 @@ class InterestsPage extends Page
         $this->plan()->setStatus($id, InterestStatus::Kept);
     }
 
+    public function habit(int $id): void
+    {
+        $this->plan()->toHabit($id)
+            ? Notification::make()->title('Привычка создана: 3 дня в неделю')->body('Поменять можно в разделе «Привычки».')->success()->send()
+            : Notification::make()->title('Такая привычка уже есть')->warning()->send();
+    }
+
     public function release(int $id): void
     {
         $this->plan()->setStatus($id, InterestStatus::Released);
