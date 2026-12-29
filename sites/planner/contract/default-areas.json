@@ -1,0 +1,9 @@
+[
+  {"key": "sport", "name": "Спорт", "color": "coral", "icon": "dumbbell"},
+  {"key": "knowledge", "name": "Знание", "color": "blue", "icon": "book-open"},
+  {"key": "skill", "name": "Навык", "color": "violet", "icon": "wrench"},
+  {"key": "work", "name": "Работа", "color": "teal", "icon": "briefcase"},
+  {"key": "people", "name": "Люди", "color": "pink", "icon": "users"},
+  {"key": "rest", "name": "Отдых", "color": "lime", "icon": "trees"},
+  {"key": "home", "name": "Дом и дела", "color": "amber", "icon": "house"}
+]

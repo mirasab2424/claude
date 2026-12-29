@@ -6,6 +6,18 @@ const Family = (() => {
   const store = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, MAX))); return true; } catch (e) { return false; } };
   const IDEAS = ['Где познакомились бабушка и дедушка?', 'Какое первое слово сказал(а) …?', 'Чего в детстве боялся папа?', 'Какое блюдо мама однажды сожгла?', 'Как звали нашего первого питомца?', 'Что … просил(а) у Деда Мороза в пять лет?', 'Куда мы ездили летом 2019 года?', 'Кто в семье громче всех храпит?', 'Какую оценку … прятал(а) в портфеле?', 'Сколько лет нашей ёлке?', 'Какую песню дедушка поёт в машине?', 'Что тётя забыла в поезде?', 'Кем работала прабабушка?', 'Какое прозвище было у … в школе?', 'Какой фильм мама видела больше десяти раз?'];
 
+  /* Список из заметок или Word: вопрос, под ним ответы, первый верный (или отмеченный *). Между вопросами — пустая строка. */
+  function parse(text) {
+    const ok = [], bad = [];
+    text.replace(/\r/g, '').split(/\n\s*\n/).map((b) => b.split('\n').map((l) => l.trim()).filter(Boolean)).filter((b) => b.length).forEach((b) => {
+      const q = b[0].replace(/^\d+\s*[.)]\s+/, '').slice(0, 140), marked = b.slice(1).findIndex((l) => /^\*|\*$/.test(l));
+      let o = b.slice(1).map((l) => l.replace(/^\*\s*|\s*\*$/g, '').replace(/^(?:[a-dа-гәғ1-4]\s*[.)]|[-–—•])\s+/i, '').trim().slice(0, 60)).filter(Boolean);
+      if (marked > 0 && o[marked]) o = [o[marked], ...o.filter((_, i) => i !== marked)];
+      o = o.slice(0, 4);
+      if (q && o.length > 1 && new Set(o.map((x) => x.toLowerCase())).size === o.length) ok.push({ q, o }); else bad.push(q);
+    });
+    return { ok, bad };
+  }
   function page(root, ui) {
     let edit = -1, idea = Math.floor(Math.random() * IDEAS.length), draft = null;
     let got = [];
@@ -17,6 +29,7 @@ const Family = (() => {
         <form class="famform"><textarea name="q" rows="2" maxlength="140" placeholder="Вопрос" aria-label="Вопрос">${x.q}</textarea><button type="button" class="btn small ghost" data-idea>Подсказать вопрос</button>
         ${['Верный ответ', 'Неверный', 'Неверный, если нужен', 'Неверный, если нужен'].map((p, i) => html`<input name="o" maxlength="60" class="${i ? '' : 'okey'}" placeholder="${p}" aria-label="${p}" value="${x.o[i] || ''}" autocomplete="off">`)}
         <button class="btn big">${edit < 0 ? 'Добавить вопрос' : 'Сохранить'}</button>${edit < 0 ? '' : html`<button type="button" class="btn ghost" data-cancel>Не менять</button>`}</form>
+        <details class="bulk"><summary>Вставить сразу списком</summary><p class="hint">Вопрос, под ним ответы, каждый с новой строки. Первый ответ — верный, или отметьте верный звёздочкой. Между вопросами — пустая строка.</p><textarea data-bulk rows="9" aria-label="Список вопросов" placeholder="${'Столица Франции?\nПариж\nЛион\nНицца\n\n7 × 8 = ?\n54\n*56\n63'}"></textarea><button type="button" class="btn" data-paste>Добавить список</button></details>
         <h2>${a.length ? `Готово: ${a.length} из ${MAX}` : 'Пока пусто'}</h2>${need ? html`<p class="hint">Для игры нужно ещё ${need} ${plural(need, 'вопрос', 'вопроса', 'вопросов')}. Лучше всего 8–12.</p>` : ''}
         <ol class="famlist">${a.map((y, i) => html`<li><b>${y.q}</b><span>${y.o[0]}</span><div><button type="button" class="btn small ghost" data-edit="${i}">Изменить</button><button type="button" class="btn small ghost" data-del="${i}">Удалить</button></div></li>`)}</ol>
         ${a.length ? html`<button type="button" class="btn big ghost" data-send-link>Перенести на другой телефон</button><p class="hint">Получится ссылка на 45 дней. По ней вопросы с ответами увидит любой, кому вы её отправите.</p>` : ''}
@@ -42,6 +55,14 @@ const Family = (() => {
     root.onclick = async (e) => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
       if ('idea' in d) { idea = (idea + 1) % IDEAS.length; root.querySelector('[name=q]').value = IDEAS[idea]; }
+      if ('paste' in d) {
+        const r = parse(root.querySelector('[data-bulk]').value), a = list(), have = new Set(a.map((x) => x.q)), add = r.ok.filter((x) => !have.has(x.q)).slice(0, MAX - a.length);
+        if (!r.ok.length) return ui.toast('Не вижу вопросов. Нужны вопрос и хотя бы два ответа под ним.');
+        if (!store([...a, ...add])) return ui.toast('Браузер не даёт сохранять. Выйдите из режима инкогнито.');
+        draft = read(); draw(); const lost = r.ok.length - add.length;
+        ui.ask(html`<h2>Добавлено вопросов: ${add.length}</h2>${lost ? html`<p>Не поместились или уже были: ${lost}. За одну игру — до ${MAX} вопросов.</p>` : ''}${r.bad.length ? html`<p>Не разобрали (нужно от двух разных ответов):</p><ul>${r.bad.slice(0, 5).map((q) => html`<li>${q}</li>`)}</ul>` : html`<p>Проверьте в списке ниже, что верные ответы на месте.</p>`}<button class="btn big" data-close>Хорошо</button>`);
+        return;
+      }
       if ('cancel' in d) { edit = -1; draw(); }
       if (d.edit) { edit = +d.edit; draw(); scrollTo(0, 0); }
       if (d.del) {
@@ -74,5 +95,5 @@ const Family = (() => {
     if (file && navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'itogi-vechera.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
   }
-  return { list, ready: () => list().length > 2, page, card };
+  return { list, parse, ready: () => list().length > 2, page, card };
 })();

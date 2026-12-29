@@ -1,22 +1,11 @@
 name: Deploy
 
-# Заливает сайт на InfinityFree по FTP после каждого пуша.
+# Старый трекер. Автозаливка выключена: на to-do-miras.page.gd теперь «Планирование жизни» (deploy-planner.yml).
+# Ручной запуск нужен, только если домен вернули старому сайту (deploy-planner.yml → rollback).
 # Нужны секреты репозитория: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_SERVER_DIR
 # (Settings → Secrets and variables → Actions). Без них шаг заливки пропускается.
 
 on:
-  push:
-    branches:
-      - main
-      - claude/sharp-babbage-t64qnn
-    paths-ignore:
-      - 'sites/**'
-      - '.github/workflows/deploy-smartway.yml'
-      - '.github/workflows/deploy-kostobe.yml'
-      - '.github/workflows/backup.yml'
-      - '.github/backup/**'
-      - '.github/workflows/deploy-miras.yml'
-      - '.github/workflows/deploy-newyear.yml'
   workflow_dispatch:
     inputs:
       with_vendor:
@@ -43,6 +32,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Domain must hold the old site
+        if: env.HAS_SECRETS == 'true'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          sites/planner/deploy/switch.sh is-old
 
       # Библиотеки Composer заливаем, только если поменялся composer.lock (или попросили вручную).
       - name: Need vendor?

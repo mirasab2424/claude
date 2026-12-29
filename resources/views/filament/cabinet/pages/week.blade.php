@@ -53,15 +53,6 @@
                 <p style="opacity:.65; margin:0">Привычек пока нет.</p>
             @endforelse
         </x-filament::section>
-        @if ($interests->isNotEmpty())
-            <x-filament::section heading="Интересы">
-                @foreach ($interests as $i)
-                    <div style="display:flex; justify-content:space-between; gap:8px; padding:4px 0">
-                        <span style="overflow-wrap:anywhere">{{ $i['name'] }}</span><b style="white-space:nowrap">{{ \App\Models\InterestSession::time($i['minutes']) }}</b>
-                    </div>
-                @endforeach
-            </x-filament::section>
-        @endif
         <x-filament::section heading="Дальше">
             @if ($overdue->count())
                 <p style="margin:0 0 4px; color:#dc2626">Просрочено: {{ $overdue->pluck('title')->take(3)->implode(', ') }}</p>

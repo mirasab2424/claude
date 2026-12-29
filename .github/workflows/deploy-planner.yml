@@ -1,0 +1,166 @@
+name: Deploy planner
+
+# «Планирование жизни» (sites/planner) → to-do-miras.page.gd, вместо старого трекера. Только ручной запуск.
+# Порядок: upload (новый сайт в закрытую папку _next, старый работает) → switch (быстрое переименование) →
+# проверка на домене → при беде rollback, если всё хорошо — cleanup. Дальше обычные обновления: update.
+# Сами шаги с папками — в sites/planner/deploy/switch.sh, там же проверка test-switch.sh.
+# .env создаётся один раз при первой заливке. Код первого входа из него шифруется ключом public_key_b64
+# и выкладывается артефактом на день: репозиторий и журналы публичные.
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Что сделать'
+        type: choice
+        options: [status, upload, switch, rollback, update, cleanup]
+        default: status
+      commit:
+        description: 'upload и update: какой проверенный коммит выложить (полный хеш)'
+        type: string
+        default: ''
+      public_key_b64:
+        description: 'upload в первый раз: открытый RSA-ключ (PEM в base64) для кода первого входа'
+        type: string
+        default: ''
+      confirm:
+        description: 'cleanup: написать delete-old-site'
+        type: string
+        default: ''
+
+concurrency:
+  # Одна очередь со старым трекером: они пишут в одну папку.
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FTP_SERVER: ${{ secrets.FTP_SERVER }}
+  FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+  FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+  FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Commit is given
+        if: ${{ contains(fromJSON('["upload","update"]'), inputs.action) }}
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: '[[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "Нужен полный хеш проверенного коммита"; exit 1; }'
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Test the switch script
+        run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q pyftpdlib==2.2.0
+          PATH="/tmp/venv/bin:$PATH" sites/planner/deploy/test-switch.sh
+
+      - name: Status, switch, rollback, cleanup
+        if: ${{ !contains(fromJSON('["upload","update"]'), inputs.action) }}
+        env:
+          ACTION: ${{ inputs.action }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: sites/planner/deploy/switch.sh "$ACTION"
+
+      - name: Check the domain before upload
+        if: ${{ contains(fromJSON('["upload","update"]'), inputs.action) }}
+        env:
+          ACTION: ${{ inputs.action }}
+        run: sites/planner/deploy/switch.sh "$([ "$ACTION" = update ] && echo is-live || echo is-old)"
+
+      - name: Setup PHP
+        if: ${{ contains(fromJSON('["upload","update"]'), inputs.action) }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_sqlite, sqlite3
+          coverage: none
+
+      - name: Setup Node
+        if: ${{ contains(fromJSON('["upload","update"]'), inputs.action) }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Проверки сервера и сайта и сборка: корень сайта, внутри server/ — сервер. Без .env, базы и storage.
+      - name: Test and build
+        if: ${{ contains(fromJSON('["upload","update"]'), inputs.action) }}
+        run: |
+          sites/planner/deploy/build.sh build/planner
+          test -f build/planner/index.html && test -f build/planner/server/vendor/autoload.php
+          test ! -e build/planner/server/.env
+          big=$(find build/planner -type f -size +9M); [ -z "$big" ] || { echo "Больше лимита хостинга: $big"; exit 1; }
+          echo "Файлов: $(find build/planner -type f | wc -l)"
+
+      - name: Close the _next folder
+        if: inputs.action == 'upload'
+        run: sites/planner/deploy/switch.sh open
+
+      # Метка залитых файлов переезжает вместе с сайтом, поэтому update заливает только изменённое.
+      - name: Upload by FTP
+        if: ${{ contains(fromJSON('["upload","update"]'), inputs.action) }}
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}${{ inputs.action == 'upload' && '_next/site/' || '' }}
+          local-dir: build/planner/
+          protocol: ftp
+          timeout: 600000
+          exclude: |
+            **/.git*
+            **/.git*/**
+            server/.env
+            server/database/*.sqlite*
+            server/storage/**
+
+      - name: Settings and storage folders
+        if: inputs.action == 'upload'
+        env:
+          PUBLIC_KEY_B64: ${{ inputs.public_key_b64 }}
+        run: |
+          umask 077
+          printf '%s' "$PUBLIC_KEY_B64" | base64 -d > public-key.pem
+          openssl pkey -pubin -in public-key.pem -noout
+          code=$(openssl rand -hex 8)
+          {
+            echo 'APP_NAME="Планирование жизни"'
+            echo 'APP_ENV=production'
+            echo "APP_KEY=base64:$(openssl rand -base64 32)"
+            echo 'APP_DEBUG=false'
+            echo 'APP_URL=https://to-do-miras.page.gd'
+            echo 'APP_LOCALE=ru'
+            echo 'LOG_CHANNEL=single'
+            echo 'LOG_LEVEL=error'
+            echo 'DB_CONNECTION=sqlite'
+            echo 'SESSION_DRIVER=array'
+            echo 'CACHE_STORE=file'
+            echo 'QUEUE_CONNECTION=sync'
+            echo "PLANNER_SETUP_CODE=$code"
+          } > planner.env
+          ENV_FILE=planner.env sites/planner/deploy/switch.sh prepare
+          if [ -e planner.env.used ]; then
+            printf '%s' "$code" | openssl pkeyutl -encrypt -pubin -inkey public-key.pem -pkeyopt rsa_padding_mode:oaep -out setup-code.enc
+          fi
+          rm -f planner.env planner.env.used
+
+      - name: Setup code (encrypted)
+        if: inputs.action == 'upload'
+        uses: actions/upload-artifact@v4
+        with:
+          name: setup-code
+          path: setup-code.enc
+          retention-days: 1
+          if-no-files-found: ignore

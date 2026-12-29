@@ -3,7 +3,6 @@
 namespace App\Filament\Cabinet\Pages;
 
 use App\Enums\GoalStatus;
-use App\Models\InterestSession;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Pages\Page;
@@ -49,8 +48,6 @@ class Timeline extends Page
         $entries = \App\Models\MetricEntry::whereIn('metric_id', $user->metrics()->whereNotIn('name', $daily)->pluck('id'))->whereBetween('date', $range)->with('metric')->get()->groupBy(fn ($e) => $key($e->date));
         $steps = $user->metrics()->where('name', 'Шаги')->first()?->entries()->whereBetween('date', $range)->get()->mapWithKeys(fn ($e) => [$e->date->toDateString() => (int) $e->value]) ?? collect();
 
-        $interests = $user->interestSessions()->with('interest')->whereBetween('interest_sessions.date', $range)->get()->groupBy(fn ($s) => $key($s->date));
-
         $items = [];
         for ($d = $to; $d->gte($from); $d = $d->subDay()) {
             $k = $d->toDateString();
@@ -60,11 +57,9 @@ class Timeline extends Page
                 'goals' => $goals[$k] ?? collect(),
                 'habits' => ($checks[$k] ?? collect())->map(fn ($c) => $habitNames[$c->habit_id] ?? null)->filter()->values(),
                 'entries' => ($entries[$k] ?? collect())->map(fn ($e) => $e->metric->name.': '.$e->metric->format($e->value).($e->metric->unit && ! $e->metric->is_duration ? ' '.$e->metric->unit : '')),
-                'interests' => ($interests[$k] ?? collect())->groupBy('interest_id')
-                    ->map(fn ($s) => $s->first()->interest->name.': '.InterestSession::time((int) $s->sum('minutes')))->values(),
                 'steps' => $steps[$k] ?? null,
             ];
-            $item['empty'] = ! $item['log'] && $item['goals']->isEmpty() && $item['habits']->isEmpty() && $item['interests']->isEmpty() && $item['entries']->isEmpty() && ! $item['steps'];
+            $item['empty'] = ! $item['log'] && $item['goals']->isEmpty() && $item['habits']->isEmpty() && $item['entries']->isEmpty() && ! $item['steps'];
             $items[] = $item;
         }
 

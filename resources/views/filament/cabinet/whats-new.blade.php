@@ -1,6 +1,5 @@
 @php
     $links = [
-        ['✨', 'Хочу всё', 'список интересов, фокус и подсказка, чем заняться сейчас', \App\Filament\Cabinet\Pages\InterestsPage::getUrl()],
         ['🤖', 'Робот-тренер', 'советы ниже, по вашим записям', null],
         ['✅', 'Привычки', 'отметка одним нажатием, серии', \App\Filament\Cabinet\Resources\Habits\HabitResource::getUrl()],
         ['❤️', 'Здоровье', 'загрузите выгрузку Samsung Health в «Метриках»', \App\Filament\Cabinet\Pages\Health::getUrl()],
@@ -10,12 +9,12 @@
     ];
 @endphp
 <x-filament-widgets::widget>
-    <div x-data="{ hidden: (() => { try { return localStorage.getItem('whats-new-2026-12-29') === '1' } catch (e) { return false } })() }" x-show="! hidden" x-cloak>
+    <div x-data="{ hidden: (() => { try { return localStorage.getItem('whats-new-2026-11-15') === '1' } catch (e) { return false } })() }" x-show="! hidden" x-cloak>
         <x-filament::section>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px">
                 <h2 style="font-weight:700; margin:0">✨ Новое в кабинете</h2>
                 <button type="button" aria-label="Скрыть" style="font-size:20px; opacity:.6; background:none; border:0; cursor:pointer"
-                    x-on:click="hidden = true; try { localStorage.setItem('whats-new-2026-12-29', '1') } catch (e) {}">×</button>
+                    x-on:click="hidden = true; try { localStorage.setItem('whats-new-2026-11-15', '1') } catch (e) {}">×</button>
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:8px; margin-top:10px">
                 @foreach ($links as [$icon, $name, $hint, $url])

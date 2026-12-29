@@ -9,6 +9,19 @@ foreach ($files as $f) {
     }
     if (str_ends_with($f, '.php')) {
         $all = require $f;
+        if (basename($f) === 'topics.php') { // темы лежат группами
+            preg_match('/const THEMES = \{(.*?)\};/', file_get_contents(dirname(__DIR__) . '/public/js/games.js'), $js);
+            preg_match_all("/(\w+|''): '/", $js[1], $keys);
+            if (array_diff(array_keys($all), $keys[1]) || count($keys[1]) !== count($all) + 1) {
+                $err[] = 'темы в topics.php и THEMES не совпадают';
+            }
+            foreach ($all as $k => $set) {
+                if (count($set) < 20) {
+                    $err[] = "$k: нужно минимум 20 вопросов";
+                }
+            }
+            $all = array_merge(...array_values($all));
+        }
         $q = array_map(fn ($i) => is_array($i) ? ($i['q'] ?? $i['p'] ?? json_encode($i)) : $i, $all);
         if (count($q) !== count(array_unique($q))) {
             $err[] = basename($f) . ': повтор — ' . implode(', ', array_diff_assoc($q, array_unique($q)));

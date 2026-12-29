@@ -8,7 +8,9 @@ const GAMES = {
   spy: { t: 'Шпион', min: 4, time: '20 мин', tag: 'Разговор', c: '#3d7ea6', s: 'Все знают, где мы. Кроме одного', r: ['Телефоны показывают всем одно место, а шпиону — что он шпион', 'По очереди задаём друг другу вопросы: «Тут холодно?»', 'Ищем шпиона, а он пытается понять, где находится'] },
   santa: { t: 'Похищение Деда Мороза', min: 5, time: '20 мин', tag: 'Тайные роли', c: '#b3243a', s: 'Новогодняя мафия без ведущего', r: ['Со второй ночи Гринч уводит по одному гостю', 'Снегурочка проверяет, Снеговик охраняет, остальные рассуждают', 'Днём все вместе решают, кто Гринч'] },
   year: { t: 'Чей это ответ?', min: 3, time: '15 мин', tag: 'По душам', c: '#4b9e5f', s: 'Угадайте, кто что написал о своём годе', r: ['Все честно отвечают на один вопрос', 'Ответы читаем без имён', 'Угадали автора — очко вам, нет — очко автору'] },
-  quiz: { t: 'Новогодняя викторина', min: 2, time: '6 мин', tag: 'Знания', c: '#c8542b', s: '10 вопросов про праздник, кино, музыку и мир', r: ['Четыре варианта, один верный', 'Чем быстрее ответ, тем больше очков', 'Удобно играть с ребёнком вдвоём с одного телефона'] },
+  quiz: { t: 'Викторина', min: 2, time: '6 мин', tag: 'Знания', c: '#c8542b', s: 'Девять тем: праздник, кино, космос, смекалка…', r: ['Ведущий выбирает тему и число вопросов', 'Четыре варианта, один верный', 'Чем быстрее ответ, тем больше очков'] },
+  snow: { t: 'Снежный ком', min: 2, time: '5 мин', tag: 'Знания', c: '#5b7fb5', s: 'Правда или выдумка? Не сбейтесь ни разу', r: ['На экране утверждение: правда это или выдумка?', 'За каждый верный ответ подряд ком растёт: 1, 2, 3, 4, 5 очков', 'Ошиблись или промолчали — ком растаял, начинаем с одного'] },
+  crowd: { t: 'Одним словом', min: 3, time: '6 мин', tag: 'Вместе', c: '#a8557a', s: 'Напишите то же слово, что и большинство', r: ['Вопрос один на всех: «Чем пахнет Новый год?»', 'Напишите одно слово. Верного ответа нет: угадайте, что напишут другие', 'Самое частое слово — 3 очка, второе — 2, другие совпадения — 1'] },
   number: { t: 'Плюс-минус', min: 2, time: '7 мин', tag: 'Знания', c: '#38768f', s: 'Сколько весил новогодний шар? Кто ближе?', r: ['Ответ — всегда число', 'Точно знать не нужно: очки получают трое ближайших', 'Попали в точку — ещё 2 очка'] },
   me: { t: 'Знаете ли вы меня?', min: 3, time: '12 мин', tag: 'По душам', c: '#c2557a', s: 'Одна правда о себе и две выдумки', r: ['Выберите тему, напишите правду о себе и две выдумки', 'Остальные ищут, где правда', 'Угадали — очко и вам, и автору: хорошо, когда вас знают'] },
   emoji: { t: 'Смайлики', min: 2, time: '5 мин', tag: 'Разогрев', c: '#6f8f2f', s: 'Угадайте фильм или сериал по картинкам', r: ['На экране ряд смайликов', 'Выберите, какой фильм, сериал или блюдо зашифрованы', 'Чем быстрее, тем больше очков'] },
@@ -16,15 +18,19 @@ const GAMES = {
   clock: { t: 'Внутренние часы', min: 2, time: '3 мин', tag: 'Разогрев', c: '#7c6a2e', s: 'Нажмите «Стоп» ровно на двенадцатой секунде', r: ['Часы идут три секунды, потом прячутся', 'Считайте про себя и жмите «Стоп»', 'Очки получают трое самых точных'] },
   ships: { t: 'Морской бой', min: 2, max: 2, time: '10 мин', tag: 'Дуэль', c: '#2f7fb8', s: 'Тот самый, только без тетрадки в клетку', r: ['Телефон сам расставит корабли. Не нравится — перемешайте', 'Стреляйте по очереди. Попали — стреляйте ещё раз', 'Кто первым потопит весь флот, тот и победил'] },
   four: { t: 'Четыре в ряд', min: 2, max: 2, time: '6 мин', tag: 'Дуэль', c: '#d7263d', s: 'Бросайте игрушки в столбики и мешайте сопернику', r: ['По очереди выбирайте столбик: игрушка упадёт вниз', 'Соберите четыре подряд: в строку, в столбик или наискосок', 'Играем до двух побед'] },
+  pairs: { t: 'Пары', min: 2, max: 2, time: '5 мин', tag: 'Память', c: '#c65c8f', s: 'Двадцать карточек: где вторая такая же?', r: ['По очереди открывайте по две карточки', 'Одинаковые забираете себе и ходите ещё раз', 'Разные закрываются. Запоминайте: их видели оба'] },
+  flip: { t: 'Переворот', min: 2, max: 2, time: '7 мин', tag: 'Логика', c: '#2f8f6b', s: 'Зажмите чужие фишки, и они станут вашими', r: ['Ставьте фишку так, чтобы чужие оказались между двумя вашими', 'Все зажатые переворачиваются в ваш цвет: по прямой и наискосок', 'Ходить можно в клетки с точкой. Побеждает тот, у кого в конце фишек больше'] },
   safe: { t: 'Взломай сейф', min: 2, max: 2, time: '8 мин', tag: 'Логика', c: '#4a6b8a', s: 'Кто первым угадает чужой код из четырёх цифр?', r: ['Каждый прячет в сейф код из четырёх разных цифр', 'Называйте догадку. Телефон скажет, сколько цифр на месте, а сколько есть, но не там', 'Кто раньше открыл чужой сейф, тот и победил'] },
   word: { t: 'Спаси снеговика', min: 2, max: 2, time: '10 мин', tag: 'Слова', c: '#2aa6a0', s: 'Загадайте друг другу слова и откройте их по буквам', r: ['Напишите слово, которое будет отгадывать соперник', 'Открывайте своё по буквам. С каждой ошибкой снеговик тает', 'Чем больше от него осталось, тем больше очков. Три раунда'] },
   know: { t: 'Как ты меня знаешь?', min: 2, time: '6 мин', tag: 'По душам', c: '#c2557a', s: 'Один выбирает о себе, другой угадывает', r: ['На экране вопрос об одном из вас: любимое утро, отпуск, страхи', 'Он отвечает честно, а остальные угадывают его ответ', 'Угадали — очко. Потом меняетесь'] },
   sync: { t: 'Одна мысль на двоих', min: 2, time: '4 мин', tag: 'Вместе', c: '#8a63d2', s: 'Совпадёт ли ваш выбор, если не сговариваться?', r: ['Шесть вариантов, верного нет', 'Выберите тот, который, по-вашему, выберет и другой. Молча!', 'Совпали — очко обоим. Вдвоём вы одна команда'] },
 };
 /* Для двоих: первые идут ходами, поэтому телефон, который ждёт, спрашивает сервер чаще. */
-const DUELS = ['ships', 'four', 'safe', 'word'], DUO = [...DUELS, 'know', 'sync'];
+const DUELS = ['ships', 'four', 'pairs', 'flip', 'safe', 'word'], DUO = [...DUELS, 'know', 'sync'];
 /* Большая комната: ведущий ведёт, остальные играют. Проверка та же, что в Room::BIG. */
-const BIG = ['quiz', 'emoji', 'own', 'number', 'sync', 'clock'], TEAMS = [['Красные', '#e8486a'], ['Жёлтые', '#ffd23f'], ['Зелёные', '#5cc08a'], ['Синие', '#58a9e0']];
+const BIG = ['quiz', 'own', 'snow', 'crowd', 'emoji', 'number', 'sync', 'clock'], TEAMS = [['Красные', '#e8486a'], ['Жёлтые', '#ffd23f'], ['Зелёные', '#5cc08a'], ['Синие', '#58a9e0']];
+/* Темы викторины: ключи те же, что в app/content/topics.php, пустой — новогодняя. */
+const THEMES = { '': 'Новый год и мир', movies: 'Кино и мультфильмы', space: 'Космос и наука', logic: 'Смекалка', kazakhstan: 'Казахстан', school: 'Школа, 5–7 класс', senior: 'Школа, 8–11 класс', kz: 'Қазақша', english: 'English' };
 const topOf = (v, rows, id, n = 10) => { if (!v.big) return rows; const a = rows.slice(0, n), me = rows.slice(n).find((r) => id(r) === v.me); return me ? [...a, me] : a; };
 /* Среднее очков на человека: команды могут быть неравными. */
 const teamRows = (v, score) => TEAMS.slice(0, v.teams).map((t, i) => { const a = v.players.filter((p) => p.team === i && p.id in score); return { t: t[0], c: t[1], i, n: a.length ? Math.round(a.reduce((s, p) => s + score[p.id], 0) / a.length * 10) / 10 : 0 }; }).sort((a, b) => b.n - a.n);
@@ -63,15 +69,15 @@ const secs = (ms) => (ms / 1000).toFixed(2).replace('.', ',');
 /* Каждая функция возвращает разметку главной части экрана. v.me === null — телевизор. */
 /* Быстрый выбор в комнате: каким играм подходит какое настроение. */
 const MOODS = {
-  duo: ['Вдвоём', [...DUO, 'quiz', 'emoji', 'number', 'clock']],
-  fast: ['Быстрые', ['clock', 'emoji', 'who', 'quiz', 'number']],
+  duo: ['Вдвоём', [...DUO, 'quiz', 'snow', 'emoji', 'number', 'clock']],
+  fast: ['Быстрые', ['clock', 'emoji', 'who', 'crowd', 'quiz', 'snow', 'number']],
   draw: ['Рисуем', ['doodle', 'phone']],
   sly: ['Хитрим', ['bluff', 'spy', 'santa', 'me']],
   soul: ['По душам', ['year', 'know', 'me', 'who', 'own']],
-  mind: ['Знания', ['quiz', 'number', 'emoji', 'own', 'safe']],
+  mind: ['Знания', ['quiz', 'snow', 'number', 'emoji', 'own', 'safe']],
 };
 /* Звания для итогов вечера. */
-const TITLES = { who: 'Знаток своих', bluff: 'Король выдумок', doodle: 'Художник года', phone: 'Мастер связи', quip: 'Главный шутник', spy: 'Агент 00-Мандарин', santa: 'Гроза Гринчей', year: 'Чтец душ', quiz: 'Ходячая энциклопедия', number: 'Точный глаз', me: 'Человек-загадка', emoji: 'Переводчик со смайликов', own: 'Хранитель семейных историй', clock: 'Живые куранты', ships: 'Адмирал', four: 'Гроссмейстер', safe: 'Мастер замков', word: 'Спаситель снеговиков', know: 'Знаток душ', sync: 'Мастер телепатии' };
+const TITLES = { who: 'Знаток своих', bluff: 'Король выдумок', doodle: 'Художник года', phone: 'Мастер связи', quip: 'Главный шутник', spy: 'Агент 00-Мандарин', santa: 'Гроза Гринчей', year: 'Чтец душ', quiz: 'Ходячая энциклопедия', snow: 'Повелитель снега', crowd: 'Голос народа', number: 'Точный глаз', me: 'Человек-загадка', emoji: 'Переводчик со смайликов', own: 'Хранитель семейных историй', clock: 'Живые куранты', ships: 'Адмирал', four: 'Гроссмейстер', pairs: 'Слоновья память', flip: 'Мастер переворотов', safe: 'Мастер замков', word: 'Спаситель снеговиков', know: 'Знаток душ', sync: 'Мастер телепатии' };
 const SPARE = ['Душа компании', 'Мастер хорошего настроения', 'Главный по мандаринам', 'Лучший болельщик', 'Хранитель оливье', 'Повелитель гирлянд', 'Самый загадочный гость', 'Капитан хлопушек'];
 const titleOf = (r, rows) => TITLES[r.title] || SPARE[rows.filter((x) => !TITLES[x.title]).indexOf(r) % SPARE.length];
 
@@ -94,6 +100,19 @@ const R = {
     const cell = (i) => { const c = d.map[i]; return html`<i class="slot ${c === '.' ? '' : 'p' + c} ${d.line.includes(i) ? 'win' : ''} ${d.last === i ? 'last' : ''}">${c === '.' ? '' : raw(toySvg(P(v, v.order[c]).toy))}</i>`; };
     return html`<h1 class="q sm">${v.phase === 'reveal' ? (d.win ? `Четыре в ряд! Раунд за игроком ${P(v, d.win).name}` : 'Поле заполнено. Ничья в раунде') : my ? html`<mark>Ваш ход:</mark> выберите столбик` : `Ходит ${P(v, d.turn).name}`}</h1>
       <div class="rack ${my ? 'my' : ''}">${[0, 1, 2, 3, 4, 5, 6].map((c) => { const col = [5, 4, 3, 2, 1, 0].map((r) => cell(r * 7 + c)); return my && d.map[35 + c] === '.' ? html`<button type="button" class="col" data-act='${JSON.stringify({ c })}' aria-label="Столбик ${c + 1}">${col}</button>` : html`<div class="col">${col}</div>`; })}</div>
+      <p class="tally2">${v.order.map((id, i) => html`<span class="p${i}">${who(v, id)} <b>${v.score[id]}</b></span>`)}</p>`;
+  },
+  pairs(v) {
+    const d = v.d, my = v.phase === 'turn' && d.turn === v.me, end = v.phase === 'reveal';
+    return html`<h1 class="q sm">${end ? 'Все пары найдены!' : v.phase === 'peek' ? 'Не пара. Запоминайте!' : my ? html`<mark>Ваш ход:</mark> ${d.map.some((k, i) => k !== null && d.own[i] === null) ? 'где вторая?' : 'откройте две'}` : `Открывает ${P(v, d.turn).name}`}</h1>
+      <div class="memo">${d.map.map((k, i) => k === null ? html`<button type="button" class="mcard" data-act='${JSON.stringify({ c: i })}' aria-label="Карточка ${i + 1}" ${my ? '' : raw('disabled')}></button>` : html`<div class="mcard up ${d.own[i] === null ? '' : 'p' + d.own[i]}" role="img" aria-label="${TOYS[k][0]}">${raw(toySvg(k))}</div>`)}</div>
+      <p class="tally2">${v.order.map((id, i) => html`<span class="p${i}">${who(v, id)} <b>${v.score[id]}</b></span>`)}</p>`;
+  },
+  flip(v) {
+    const d = v.d, my = v.phase === 'turn' && d.turn === v.me, [a, b] = v.order;
+    const chip = (c) => html`<i class="slot p${c}">${raw(toySvg(P(v, v.order[c]).toy))}</i>`;
+    return html`<h1 class="q sm">${v.phase === 'reveal' ? (v.score[a] === v.score[b] ? 'Поровну!' : `Больше фишек у игрока ${P(v, v.score[a] > v.score[b] ? a : b).name}`) : my ? html`<mark>Ваш ход${d.pass ? ' ещё раз' : ''}:</mark> ${d.pass ? 'сопернику некуда ставить' : 'клетки с точкой'}` : d.pass ? `Вам некуда ставить. Снова ходит ${P(v, d.turn).name}` : `Ходит ${P(v, d.turn).name}`}</h1>
+      <div class="flipmap">${[...d.map].map((c, i) => c === '.' ? (my && d.can.includes(i) ? html`<button type="button" class="fc can" data-act='${JSON.stringify({ c: i })}' aria-label="Ряд ${Math.floor(i / 6) + 1}, место ${i % 6 + 1}"></button>` : html`<div class="fc"></div>`) : html`<div class="fc ${d.last === i ? 'new' : d.took.includes(i) ? 'turned' : ''}">${chip(c)}</div>`)}</div>
       <p class="tally2">${v.order.map((id, i) => html`<span class="p${i}">${who(v, id)} <b>${v.score[id]}</b></span>`)}</p>`;
   },
   safe(v) {
@@ -128,6 +147,17 @@ const R = {
   },
   own: (v) => html`${v.d.author === v.me ? html`<p class="hint">Вы автор: читайте вслух. ${v.phase === 'reveal' ? 'Самое время для истории!' : 'Ответ не выдавайте.'}</p>` : ''}${R.quiz(v)}`,
   emoji: (v) => R.quiz(v),
+  crowd(v) {
+    const d = v.d;
+    if (v.phase === 'ask') return html`<h1 class="q">${d.q}</h1>${v.playing ? html`<form data-send="t" data-auto><input name="t" class="oneword" maxlength="24" autocomplete="off" placeholder="Одно слово" aria-label="Одно слово" value="${d.my || ''}"><button class="btn big">${v.mine ? 'Изменить' : 'Ответить'}</button></form>${sent(v, 'Записали')}` : waitTv(v, 'Пишите одно слово. Угадайте, что напишет большинство!')}`;
+    const max = Math.max(1, ...d.list.map((x) => x.ids.length)), g = d.gain[v.me];
+    return html`<h2 class="q sm">${d.q}</h2>${d.list.length ? html`<ol class="words">${d.list.map((x) => html`<li class="${x.ids.length > 1 ? '' : 'one'} ${x.ids.includes(v.me) ? 'my' : ''}" style="--w:${Math.round(x.ids.length / max * 100)}%"><b>${x.t}</b><span>${v.big ? x.ids.length : x.ids.map((id) => P(v, id).name).join(', ')}</span></li>`)}</ol>` : html`<p class="lead">Ни одного совпадения!</p>`}
+      ${v.big && d.alone ? html`<p class="hint">И ещё ${d.alone} ${plural(d.alone, 'слово', 'слова', 'слов')} без пары.</p>` : ''}${v.playing ? html`<p class="verdict ${g ? 'good' : ''}">${g ? `Совпало! +${g}` : d.my ? 'Так написали только вы' : 'Не успели'}</p>` : ''}`;
+  },
+  snow(v) {
+    const d = v.d, n = v.playing ? d.row[v.me] || 0 : 0, rev = v.phase === 'reveal', best = Math.max(0, ...Object.values(d.row)), top = v.order.filter((id) => best && d.row[id] === best && !P(v, id).gone);
+    return html`${v.playing ? html`<p class="ball ${rev && !n ? 'melted' : ''}" style="--n:${n}"><i></i><span>${n ? `Ком: ${n} из 5` : rev ? 'Ком растаял' : 'Ком пока не слеплен'}</span></p>` : ''}${R.quiz(v)}${rev && !v.playing && best > 1 ? html`<p class="hint">Самый большой ком — ${best}: ${top.length > 3 ? `${top.length} ${plural(top.length, 'игрок', 'игрока', 'игроков')}` : top.map((id) => P(v, id).name).join(', ')}</p>` : ''}`;
+  },
   me(v) {
     const d = v.d;
     if (v.phase === 'write') {
@@ -142,8 +172,8 @@ const R = {
   },
   quiz(v) {
     const d = v.d, rev = v.phase === 'reveal';
-    return html`<h1 class="q">${d.q}</h1><div class="opts four ${d.o.some((o) => o.split(' ').some((w) => w.length > 13)) ? 'long' : ''}">${d.o.map((o, i) => html`<button type="button" class="opt o${i} ${rev ? (i === d.a ? 'right' : 'wrong') : ''}" data-act='${JSON.stringify({ i })}' aria-pressed="${d.my === i}" ${rev || d.my !== null || !v.playing ? raw('disabled') : ''}><b>${o}</b>${rev ? minis(v, by(d.ans, i)) : ''}</button>`)}</div>
-      ${rev ? html`${d.n ? html`<p class="note">${d.n}</p>` : ''}${v.playing ? html`<p class="verdict ${d.my === d.a ? 'good' : ''}">${d.my === d.a ? `Верно! +${d.gain[v.me]}` : d.my === null ? 'Не успели' : 'Мимо'}</p>` : ''}` : sent(v)}`;
+    return html`${d.topic ? html`<p class="topic">${THEMES[d.topic]}</p>` : ''}<h1 class="q">${d.q}</h1><div class="opts four ${d.o.some((o) => o.split(' ').some((w) => w.length > 13)) ? 'long' : ''}">${d.o.map((o, i) => html`<button type="button" class="opt o${i} ${rev ? (i === d.a ? 'right' : 'wrong') : ''}" data-act='${JSON.stringify({ i })}' aria-pressed="${d.my === i}" ${rev || d.my !== null || !v.playing ? raw('disabled') : ''}><b>${o}</b>${rev ? minis(v, by(d.ans, i)) : ''}</button>`)}</div>
+      ${rev ? html`${d.n ? html`<p class="note">${d.n}</p>` : ''}${v.playing ? html`<p class="verdict ${d.my === d.a ? 'good' : ''}">${d.my === d.a ? `Верно! +${d.gain[v.me] || 0}` : d.my === null ? 'Не успели' : 'Мимо'}</p>` : ''}` : sent(v)}`;
   },
   number(v) {
     const d = v.d;

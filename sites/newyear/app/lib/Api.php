@@ -146,7 +146,7 @@ final class Api
                     if ($s['stage'] === 'game') {
                         return false;
                     }
-                    Room::start($s, self::str($d, 'game'), $d['pack'] ?? null);
+                    Room::start($s, self::str($d, 'game'), $d['pack'] ?? null, $d['opt'] ?? null);
                     return true;
                 case 'next':
                     if ($s['stage'] !== 'game' || ($d['seq'] ?? 0) !== $s['g']['seq']) {

@@ -23,7 +23,6 @@
                 'mood' => ['Настроение', 1, ' из 5'],
                 'energy' => ['Энергия', 1, ' из 5'],
                 'entries' => ['Записи метрик', 0, ''],
-                'interests' => ['Время на интересы', 1, ' ч'],
             ];
         @endphp
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap:12px">
@@ -31,14 +30,14 @@
                 @php
                     $value = $current['totals'][$key];
                     $before = $previous[$key];
-                    $scale = ['sleep' => 3600, 'interests' => 60][$key] ?? 1;
+                    $scale = $key === 'sleep' ? 3600 : 1;
                     $difference = $value !== null && $before !== null ? round(($value - $before) / $scale, $precision) : null;
                 @endphp
                 <x-filament::section>
                     <p>{{ $label }}</p>
                     <p style="font-size:1.4rem; font-weight:700">{{ $value === null ? '—' : number_format($value / $scale, $precision, ',', ' ').$unit }}</p>
                     @if ($difference !== null)
-                        <p style="font-size:.83rem">{{ $difference > 0 ? '↑ +' : ($difference < 0 ? '↓ −' : '→ ') }}{{ number_format(abs($difference), $precision, ',', ' ') }}{{ $key === 'habitRate' ? ' п. п.' : (in_array($key, ['sleep', 'interests']) ? ' ч' : '') }} к прошлому месяцу</p>
+                        <p style="font-size:.83rem">{{ $difference > 0 ? '↑ +' : ($difference < 0 ? '↓ −' : '→ ') }}{{ number_format(abs($difference), $precision, ',', ' ') }}{{ $key === 'habitRate' ? ' п. п.' : ($key === 'sleep' ? ' ч' : '') }} к прошлому месяцу</p>
                     @endif
                 </x-filament::section>
             @endforeach
