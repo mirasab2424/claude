@@ -92,6 +92,11 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         return $this->hasMany(Habit::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    public function interests(): HasMany
+    {
+        return $this->hasMany(Interest::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function metrics(): HasMany
     {
         return $this->hasMany(Metric::class);

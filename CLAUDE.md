@@ -35,6 +35,8 @@ Laravel 13 + Filament 5, SQLite, PHP 8.3. Публичная часть на Bla
 - «Как прошёл день» (`day_logs`: настроение/энергия 1–5, заметка, одна запись в день) — всегда приватно, виджет на инфопанели;
   используется тренером и в связях на странице «Здоровье». Ещё в кабинете (группа «Обзор»): «Календарь», «Лента дней»,
   «Итоги недели» (`App\Services\WeekReview`). На публичной странице: «Итоги года» и «Достижения» (`UserStats::yearReviews/badges`).
+- «Хочу всё» (`/cabinet/interests`, `App\Services\InterestPlan`): `interests` + `interest_sessions`, часы в неделю — `users.interest_hours`.
+  Интересу даётся проба на N часов, в фокусе 1–3 (зависит от часов), остальные в очереди с примерной датой. Всегда приватно.
 - Метрики с `is_duration` хранят секунды, показываются как м:сс (`Metric::format`, `Metric::parseDuration`).
 - Хостинг — InfinityFree (to-do-miras.page.gd), без SSH. Деплой автоматический: пуш → `.github/workflows/deploy.yml`
   → FTP (секреты `FTP_*` в GitHub). Миграции применяет первый запрос (`App\Support\PostDeploy`, метка `deploy-version`).
