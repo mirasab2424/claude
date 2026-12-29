@@ -6,7 +6,7 @@ import { testDataOps } from '@/core/seed'
 import { clearLocal, useStore } from '@/core/store'
 import '@/features/capture'
 import { buildHabits, createHabitOps, habitCandidates, habitOp, habitText, habitTotals, markDay, rollOps, unmarkDay, weeklyGoal, type Habit } from './logic/habits'
-import { goalMonth, goalOps, ideaOps, ideaTitle, newWish, planOps, readWishes, stepDays, wishOp, wishState, type Wish } from './logic/wishes'
+import { firstOp, goalMonth, goalOps, ideaForNow, ideaOps, ideaTitle, newWish, planOps, queueOf, queueStart, readWishes, stepDays, wishOp, wishState, type Wish } from './logic/wishes'
 import WishesView from './WishesView.vue'
 
 const store = useStore()
@@ -85,6 +85,49 @@ it('список идей вставляется целиком, лишние с
   await idea('Гитара')
   await store.commit(ideaOps('1. гитара\n\n• Каяк\nПопробовать каяк\n- Рамен', wishes(), [], TODAY))
   expect(wishes().map((w) => w.title).sort()).toEqual(['Гитара', 'Каяк', 'Рамен'])
+})
+
+describe('очередь идей', () => {
+  const titles = () => queueOf(wishes().filter((w) => stateOf(w) === 'idea')).map((w) => w.title)
+  const start = () => queueStart(wishes(), get, TODAY)
+
+  it('новая идея встаёт в конец, любую можно поставить первой', async () => {
+    await store.commit([wishOp({ ...newWish('Гитара', null, '2026-12-01') })])
+    await store.commit([wishOp({ ...newWish('Каяк', null, '2026-12-05') })])
+    await idea('Рамен')
+    expect(titles()).toEqual(['Гитара', 'Каяк', 'Рамен'])
+    const first = (title: string) => store.commit([firstOp(wishes().find((w) => w.title === title)!, wishes())])
+    await first('Рамен')
+    const undo = await first('Каяк')
+    expect(titles()).toEqual(['Каяк', 'Рамен', 'Гитара'])
+    await undo()
+    expect(titles()).toEqual(['Рамен', 'Гитара', 'Каяк'])
+  })
+
+  it('на сегодня предлагается первая в очереди, а после выбора — ничего', async () => {
+    const now = () => ideaForNow(store.settings, get, TODAY)?.title ?? null
+    expect(now()).toBeNull()
+    const w = await idea('Гитара')
+    await idea('Каяк')
+    expect(now()).toBe('Гитара')
+    await store.commit(planOps(w, step, wishes(), get))
+    expect(now()).toBeNull()
+  })
+
+  it('выбранная или попробованная идея занимает неделю', async () => {
+    const w = await idea('Гитара')
+    expect(start()).toBe('2026-12-28')
+    await store.commit(planOps(w, step, wishes(), get))
+    expect(start()).toBe('2027-01-04')
+    await store.commit(planOps(wishes()[0]!, { ...step, date: '2027-01-05' }, wishes(), get))
+    expect(start()).toBe('2027-01-11')
+    // Просроченный первый шаг ещё ждёт
+    await store.commit(planOps(wishes()[0]!, { ...step, date: '2026-12-20' }, wishes(), get))
+    expect(start()).toBe('2027-01-04')
+    await store.finishTask(wishes()[0]!.task_id!)
+    await store.commit([wishOp(wishes()[0]!, { answer: 'no' })])
+    expect(start()).toBe('2027-01-04')
+  })
 })
 
 describe('привычки', () => {
@@ -209,5 +252,25 @@ describe('экран', () => {
     await vi.waitFor(() => expect(w.find('[role=checkbox][aria-label*="среда"]').attributes('aria-checked')).toBe('true'))
     await flushPromises()
     expect(w.find('.count').text()).toBe('1/1')
+  })
+
+  it('у идеи виден срок очереди, а свободное время можно занять сразу', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:all(.*)*', component: { template: '<i />' } }] })
+    await router.push('/wishes')
+    await store.commit(ideaOps('Гитара\nКаяк\nРамен', [], [], TODAY))
+    const w = mount(WishesView, { global: { plugins: [router], stubs: { teleport: true } }, attachTo: document.body })
+    const list = () => w.findAll('.ideas li').map((li) => li.find('small').text())
+    expect(list()).toEqual(['на этой неделе', 'с 4 января 2027', 'с 11 января 2027'])
+    expect(w.text()).toContain('дойдёте до всех к 17 января 2027')
+    const press = async (text: string) => {
+      await vi.waitFor(() => expect([...document.querySelectorAll('button')].some((b) => b.textContent!.includes(text))).toBe(true))
+      ;[...document.querySelectorAll('button')].find((b) => b.textContent!.includes(text))!.click()
+    }
+    await w.findAll('.ideas button')[2]!.trigger('click')
+    await press('Начать сейчас')
+    await vi.waitFor(() => expect(store.runningTimer).toBeTruthy())
+    expect(store.tasks[0]).toMatchObject({ date: TODAY, start_time: '10:00', duration_min: 30, status: 'open' })
+    await vi.waitFor(() => expect(router.currentRoute.value.query.focus).toBe(store.tasks[0]!.id))
+    w.unmount()
   })
 })

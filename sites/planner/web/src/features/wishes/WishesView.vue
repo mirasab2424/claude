@@ -2,22 +2,24 @@
 import { CalendarDays, Dices, Plus, Sprout } from '@lucide/vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { weekday } from '@/core/dates'
+import { addDays, weekday } from '@/core/dates'
 import { useStore } from '@/core/store'
 import type { Task } from '@/core/types'
 import { uuidv5 } from '@/core/uuid'
 import { useDayHours } from '@/features/calendar/dayHours'
 import { findSlot } from '@/features/calendar/logic/freeTime'
-import { AppButton, AppSheet, AreaTag, AutoText, IconButton, relativeDay, toKey, useNow, useToast, useUi } from '@/ui'
+import { useFocus } from '@/features/focus/useFocus'
+import { AppButton, AppSheet, AreaTag, AutoText, IconButton, fromKey, monthGenitive, relativeDay, toKey, useNow, useToast, useUi } from '@/ui'
 import HabitCard from './HabitCard.vue'
 import HabitSheet, { type HabitSeed } from './HabitSheet.vue'
 import WishSheet from './WishSheet.vue'
 import { buildHabits, createHabitOps, habitCandidates, habitOp, markDay, unhabitOp, unmarkDay, type Habit, type HabitDay, type HabitDraft } from './logic/habits'
-import { goalOps, ideaOps, planOps, readWishes, wishOp, wishState, type Step, type Wish } from './logic/wishes'
+import { firstOp, goalOps, ideaOps, planOps, queueOf, queueStart, readWishes, wishOp, wishState, type Step, type Wish } from './logic/wishes'
 
 const store = useStore()
 const { openTask } = useUi()
 const toast = useToast()
+const { startFocus } = useFocus()
 const { hours } = useDayHours()
 const now = useNow()
 const today = computed(() => toKey(now.value))
@@ -30,10 +32,19 @@ const taskOf = (w: Wish) => store.get('tasks', w.task_id)
 // ——— Идеи ———
 const wishes = computed(() => readWishes(store.settings).map((w) => ({ ...w, task: taskOf(w), state: wishState(w, taskOf(w)) })))
 const by = (state: string) => computed(() => wishes.value.filter((w) => w.state === state))
-const ideas = by('idea')
+const ideas = computed(() => queueOf(wishes.value.filter((w) => w.state === 'idea')))
 const planned = by('planned')
 const asking = by('ask')
 const closed = by('closed')
+/** Когда дойдёт очередь: по одной идее в неделю. */
+const firstWeek = computed(() => queueStart(wishes.value, (id) => store.get('tasks', id), today.value))
+const turn = (i: number) => {
+  const week = addDays(firstWeek.value, i * 7)
+  if (week <= today.value) return 'на этой неделе'
+  return `с ${dayMonth(week)}`
+}
+const dayMonth = (key: string) => `${fromKey(key).getDate()} ${monthGenitive(key)}${key.slice(0, 4) === today.value.slice(0, 4) ? '' : ` ${key.slice(0, 4)}`}`
+const lastTurn = computed(() => dayMonth(addDays(firstWeek.value, ideas.value.length * 7 - 1)))
 const ANSWERS = { habit: 'Стало привычкой', goal: 'Стало целью', no: 'Попробовано, хватит' }
 
 const text = ref('')
@@ -43,6 +54,7 @@ async function add() {
   text.value = ''
   const undo = await store.commit(ops)
   if (ops.length > 1) toast.show(`Добавлено идей: ${ops.length}`, undo)
+  else if (ops.length && ideas.value.length > 1) toast.show(`Идея в очереди, дойдёте ${turn(ideas.value.length - 1)}`, undo)
 }
 
 const wishSheet = reactive<{ open: boolean; key: string | null }>({ open: false, key: null })
@@ -75,6 +87,19 @@ async function plan(step: Step, edit: { title: string; note: string }) {
   const undo = await store.commit(planOps(wish, step, wishes.value, (id) => store.get('tasks', id)))
   toast.show(`В календаре: ${relativeDay(step.date, today.value).toLowerCase()}${step.start_time ? `, ${step.start_time}` : ''}`, undo)
 }
+/** Есть свободное время прямо сейчас: шаг ставится на эту минуту и сразу идёт таймер. */
+async function tryNow(step: Step, edit: { title: string; note: string }) {
+  const key = current.value!.key
+  await store.commit(planOps({ ...current.value!, ...edit }, step, wishes.value, (id) => store.get('tasks', id)))
+  wishSheet.open = false
+  const id = wishes.value.find((w) => w.key === key)?.task_id
+  if (id) await startFocus(id)
+}
+async function putFirst(edit: { title: string; note: string }) {
+  const w = { ...current.value!, ...edit }
+  wishSheet.open = false
+  toast.show('Теперь первая в очереди', await store.commit([firstOp(w, ideas.value)]))
+}
 const saveWish = (edit: { title: string; note: string }) => void store.commit([wishOp(current.value!, edit)])
 async function removeWish() {
   const w = current.value!
@@ -100,7 +125,7 @@ async function letGo(w: Wish) {
   const undo = await store.commit([wishOp(w, { answer: 'no' })])
   toast.show('Хорошо. Теперь вы это знаете', undo)
 }
-const reopen = async (w: Wish) => toast.show('Идея снова в списке', await store.commit([wishOp(w, { answer: null, task_id: null })]))
+const reopen = async (w: Wish) => toast.show('Идея снова в списке', await store.commit([wishOp(w, { answer: null, task_id: null, rank: null, added: today.value })]))
 
 // ——— Привычки ———
 const habits = computed(() => buildHabits(store.tasks, store.settings, today.value))
@@ -199,11 +224,12 @@ function editHabit(h: Habit) {
           <IconButton label="Добавить идею" class="plus" :disabled="!text.trim()" @click="add"><Plus :size="22" /></IconButton>
         </form>
         <ul v-if="ideas.length" class="ideas">
-          <li v-for="w in ideas" :key="w.key">
-            <button type="button" @click="openWish(w)"><span>{{ w.title }}</span><AreaTag v-if="area(w.area_id)" :area="area(w.area_id)!" icon-only /></button>
+          <li v-for="(w, i) in ideas" :key="w.key">
+            <button type="button" @click="openWish(w)"><span>{{ w.title }}<small>{{ turn(i) }}</small></span><AreaTag v-if="area(w.area_id)" :area="area(w.area_id)!" icon-only /></button>
           </li>
         </ul>
-        <p v-else-if="!planned.length" class="hint">Сюда можно складывать всё, что стало интересно. Без даты и без обязательств.</p>
+        <p v-if="ideas.length > 2" class="hint">По одной в неделю дойдёте до всех к {{ lastTurn }}. Не хочется ждать? Откройте идею и поставьте её первой.</p>
+        <p v-if="!ideas.length && !planned.length" class="hint">Сюда можно складывать всё, что стало интересно. Без даты и без обязательств.</p>
         <details v-if="closed.length">
           <summary>Уже попробовано <span class="num">{{ closed.length }}</span></summary>
           <ul class="closed">
@@ -214,7 +240,7 @@ function editHabit(h: Habit) {
     </div>
 
     <WishSheet :open="wishSheet.open && !!current" :wish="current" :task="current?.state === 'planned' ? current.task : undefined" :today="today" :replaces="replaces" :slot="freeSlot"
-      @close="wishSheet.open = false" @plan="plan" @save="saveWish" @remove="removeWish" />
+      @close="wishSheet.open = false" @plan="plan" :can-first="current?.state === 'idea' && ideas[0]?.key !== current.key" @now="tryNow" @first="putFirst" @save="saveWish" @remove="removeWish" />
     <HabitSheet :open="habitSheet.open" :seed="habitSheet.seed" :areas="store.areas" :candidates="candidates" @close="habitSheet.open = false" @save="saveHabit" @adopt="adopt" />
     <AppSheet :open="!!more" label="Привычка" :side="false" @close="more = null">
       <template #header><h2>{{ more?.task.title }}</h2></template>
@@ -248,6 +274,7 @@ ul { display: grid; gap: var(--s2); }
 .ideas { gap: 2px; border-radius: var(--r-m); overflow: hidden; }
 .ideas button { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 52px; padding: 10px 14px; background: var(--surface); text-align: left; }
 .ideas button > span:first-child { flex: 1; overflow-wrap: anywhere; }
+.ideas small { display: block; color: var(--ink-2); font-size: var(--text-xs); }
 .ideas button:hover { background: var(--surface-2); }
 .ideas button:focus-visible { outline-offset: -3px; }
 summary { min-height: var(--tap); display: flex; align-items: center; gap: var(--s2); cursor: pointer; font-weight: 600; color: var(--ink-2); }

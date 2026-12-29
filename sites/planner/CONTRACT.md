@@ -70,7 +70,8 @@ InfinityFree, бесплатный тариф. Проверено по фору�
   `features/calendar/dayHours.ts`. Рабочие часы человека в репозиторий не попадают.
 - `start`: `{finished_at, skipped}` — знакомство пройдено или пропущено. `hint:<имя>`: `true` — подсказка уже показана.
 - `last_backup`: время последней скачанной копии (UTC).
-- `wish:<uuid>`: идея «Хочу попробовать» — `{title, note, area_id, added, task_id, answer: habit|goal|no|null}`. `task_id` — первый шаг,
+- `wish:<uuid>`: идея «Хочу попробовать» — `{title, note, area_id, added, task_id, answer: habit|goal|no|null, rank}`. `rank` — число
+  или `null`: поставленные вперёд идут по возрастанию, остальные по `added`; очередь — одна идея в неделю. `task_id` — первый шаг,
   обычная задача на день; состояние идеи вычисляется из неё (`features/wishes/logic/wishes.ts`).
 - `habit:<series_id>`: повторяющаяся задача показана как привычка — `{added}`. Цель недели берётся из `repeat_rule`,
   отметки — сделанные записи серии по дню `done_at`. Отметка задним числом — отдельная сделанная запись с тем же `series_id` без повтора.

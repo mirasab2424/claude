@@ -13,6 +13,7 @@ import {
   addDays, AppButton, areaVars, DayArc, EmptyState, formatDuration, fromKey, HORIZONS, IconButton, monthGenitive, plural, relativeDay,
   skyPhase, TaskRow, toKey, toMinutes, useNow, useToast, useUi, weekdayLong, weekdayShort, weekDays, type TaskView,
 } from '@/ui'
+import { ideaForNow } from '@/features/wishes/logic/wishes'
 import { buildDay, pickNext } from './dayPlan'
 
 const store = useStore()
@@ -73,6 +74,9 @@ const sections = computed(() => [
   { key: 'anytime', title: plan.value.timed.length ? 'В любое время' : 'Задачи', tasks: plan.value.anytime },
 ].filter((s) => s.tasks.length))
 const empty = computed(() => !sections.value.length && !plan.value.finished.length)
+/** Дел на сегодня не осталось — самое время для идеи, до которой дошла очередь. */
+const idea = computed(() =>
+  isToday.value && !sections.value.some((s) => s.tasks.some((t) => t.status === 'open')) ? ideaForNow(store.settings, (id) => store.get('tasks', id), today.value) : null)
 /** Время прошло, а задача ещё открыта. */
 const isLate = (t: TaskView) =>
   isToday.value && t.date === day.value && t.status === 'open' && !!t.start_time && toMinutes(t.start_time) + (t.duration_min ?? 30) <= minute.value
@@ -152,6 +156,10 @@ async function move(tasks: TaskView[], to: string) {
         </EmptyState>
         <button v-else type="button" class="add" @click="openCapture({ date: day })"><Plus :size="20" aria-hidden="true" />Добавить на {{ isToday ? 'сегодня' : 'этот день' }}</button>
 
+        <RouterLink v-if="idea" :to="{ path: '/wishes', query: { idea: idea.key } }" class="idea">
+          <span><small>Есть свободное время? Вы хотели попробовать</small><b>{{ idea.title }}</b></span><ArrowRight :size="20" aria-hidden="true" />
+        </RouterLink>
+
         <details v-if="plan.finished.length">
           <summary>Сделано <span class="num">{{ plan.finished.length }}</span></summary>
           <ul>
@@ -221,6 +229,11 @@ ul { position: relative; display: grid; gap: 6px; }
 .row-enter-from, .row-leave-to { opacity: 0; transform: translateX(24px); }
 .row-leave-active { position: absolute; inset-inline: 0; }
 .add { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 52px; padding: 0 17px; border: 1.5px dashed var(--ink-3); border-radius: var(--r-m); color: var(--ink-2); font-weight: 550; }
+.idea { display: flex; align-items: center; gap: var(--s3); padding: 14px 17px; border-radius: var(--r-m); background: var(--surface); }
+.idea:hover { background: var(--surface-2); }
+.idea span { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.idea small { color: var(--ink-2); font-size: var(--text-s); }
+.idea b { font-weight: 600; }
 .add:hover { background: var(--surface); }
 summary { min-height: var(--tap); display: flex; align-items: center; gap: var(--s2); cursor: pointer; font: 700 var(--title-s)/1 var(--font-display); }
 summary .num { color: var(--ink-3); }

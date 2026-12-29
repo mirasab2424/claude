@@ -1,4 +1,4 @@
-import { addDays, periodEnd, periodStart } from '@/core/dates'
+import { addDays, localDay, periodEnd, periodStart } from '@/core/dates'
 import type { Op } from '@/core/store'
 import type { Draft, Setting, Task } from '@/core/types'
 import { uuidv4, uuidv5 } from '@/core/uuid'
@@ -20,6 +20,8 @@ export interface WishValue {
   /** Последний первый шаг. */
   task_id: string | null
   answer: Answer | null
+  /** Место впереди очереди: чем меньше, тем раньше. null — по порядку записи. */
+  rank: number | null
 }
 export interface Wish extends WishValue {
   /** Ключ в settings. */
@@ -43,6 +45,7 @@ export function readWishes(settings: readonly Setting[]): Wish[] {
         key: s.key, is_test: s.is_test, at: s.created_at,
         title: text(v.title), note: text(v.note), area_id: text(v.area_id) || null, added: text(v.added),
         task_id: text(v.task_id) || null, answer: (['habit', 'goal', 'no'] as const).find((a) => a === v.answer) ?? null,
+        rank: typeof v.rank === 'number' && Number.isFinite(v.rank) ? v.rank : null,
       }
     })
     .filter((w) => w.title)
@@ -62,8 +65,46 @@ export function wishOp({ key, is_test, ...value }: Wish, patch: Partial<WishValu
 }
 
 export const newWish = (title: string, area_id: string | null, today: string): Wish => ({
-  key: PREFIX + uuidv4(), is_test: false, title: title.trim(), note: '', area_id, added: today, task_id: null, answer: null,
+  key: PREFIX + uuidv4(), is_test: false, title: title.trim(), note: '', area_id, added: today, task_id: null, answer: null, rank: null,
 })
+
+/**
+ * Очередь идей: сначала поставленные вперёд, дальше кто раньше записан. Новая идея встаёт в конец
+ * и не отодвигает то, что ждёт давно.
+ */
+export function queueOf<T extends Wish>(ideas: readonly T[]): T[] {
+  // readWishes отдаёт новые сверху: переворот даёт порядок записи и внутри одного дня
+  return [...ideas].reverse().sort((a, b) =>
+    (a.rank ?? Infinity) === (b.rank ?? Infinity) ? a.added.localeCompare(b.added) : (a.rank ?? Infinity) - (b.rank ?? Infinity))
+}
+
+/** Поставить идею первой. */
+export const firstOp = (wish: Wish, ideas: readonly Wish[]): Op => wishOp(wish, { rank: Math.min(0, ...ideas.map((w) => w.rank ?? 0)) - 1 })
+
+/**
+ * С какой недели свободно место для следующей идеи (понедельник). На неделе пробуем одну: если она уже выбрана
+ * или попробована, очередь идёт со следующей.
+ */
+export function queueStart(wishes: readonly Wish[], getTask: (id: string | null) => Task | undefined, today: string): string {
+  const week = periodStart('week', today)
+  const taken = wishes.flatMap((w) => {
+    const task = getTask(w.task_id)
+    if (!task || task.deleted_at || task.status === 'skipped') return []
+    const day = task.status === 'done' ? task.done_at && localDay(task.done_at) : task.date
+    if (!day) return []
+    const at = periodStart('week', day)
+    // Просроченный первый шаг всё ещё ждёт, значит занимает эту неделю
+    return at >= week ? [at] : task.status === 'open' && !w.answer ? [week] : []
+  }).sort()
+  return taken.length ? addDays(taken.at(-1)!, 7) : week
+}
+
+/** Идея, до которой очередь дошла на этой неделе. Уже выбрана или попробована другая — ничего не предлагаем. */
+export function ideaForNow(settings: readonly Setting[], getTask: (id: string | null) => Task | undefined, today: string): Wish | null {
+  const wishes = readWishes(settings)
+  if (queueStart(wishes, getTask, today) > today) return null
+  return queueOf(wishes.filter((w) => wishState(w, getTask(w.task_id)) === 'idea'))[0] ?? null
+}
 
 /** «Хочу попробовать сёрфинг» → «Сёрфинг»: список и так называется «Хочу попробовать». */
 export function ideaTitle(line: string): string {

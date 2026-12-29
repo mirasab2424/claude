@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Trash2 } from '@lucide/vue'
+import { ArrowUpToLine, Play, Trash2 } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import type { Task } from '@/core/types'
-import { AppButton, AppSheet, AutoText, ChoiceRow, relativeDay } from '@/ui'
+import { AppButton, AppSheet, AutoText, ChoiceRow, relativeDay, toKey, toTime } from '@/ui'
 import { stepDays, type Step, type Wish } from './logic/wishes'
 
 /** Идея: поправить и поставить маленький первый шаг. День и время уже подобраны, достаточно одного касания. */
@@ -10,10 +10,12 @@ const props = defineProps<{
   open: boolean; wish: Wish | null; task?: Task; today: string
   /** Другая идея, выбранная на эту неделю: она вернётся в список. */
   replaces?: string | null
+  /** Идея в очереди, но не первая. */
+  canFirst?: boolean
   /** Свободное время дня; null — свободного окна нет. */
   slot: (day: string, minutes: number) => string | null
 }>()
-const emit = defineEmits<{ close: []; plan: [step: Step, edit: { title: string; note: string }]; save: [edit: { title: string; note: string }]; remove: [] }>()
+const emit = defineEmits<{ close: []; plan: [step: Step, edit: { title: string; note: string }]; now: [step: Step, edit: { title: string; note: string }]; first: [edit: { title: string; note: string }]; save: [edit: { title: string; note: string }]; remove: [] }>()
 
 const LENGTHS = [15, 30, 60, 120].map((n) => ({ value: n, label: n < 60 ? `${n} мин` : `${n / 60} ч` }))
 const title = ref('')
@@ -55,9 +57,12 @@ function close() {
   if (changed.value) emit('save', edit())
   emit('close')
 }
-const plan = () => emit('plan', {
-  title: step.value.trim().slice(0, 300) || edit().title, date: date.value, start_time: time.value || null, duration_min: minutes.value,
-}, edit())
+const stepAt = (date: string, start_time: string | null): Step => ({ title: step.value.trim().slice(0, 300) || edit().title, date, start_time, duration_min: minutes.value })
+const plan = () => emit('plan', stepAt(date.value, time.value || null), edit())
+const now = () => {
+  const d = new Date()
+  emit('now', stepAt(toKey(d), toTime(d.getHours() * 60 + d.getMinutes())), edit())
+}
 </script>
 
 <template>
@@ -72,6 +77,10 @@ const plan = () => emit('plan', {
         <AutoText v-model="step" single-line label="Первый шаг" placeholder="С чего начать? Можно оставить пустым" @enter="plan" />
       </div>
       <div><h3>Сколько времени</h3><ChoiceRow v-model="minutes" :options="lengths" label="Сколько времени" /></div>
+      <div class="quick">
+        <AppButton small @click="now"><template #icon><Play :size="18" /></template>Начать сейчас</AppButton>
+        <AppButton v-if="canFirst" small @click="emit('first', edit())"><template #icon><ArrowUpToLine :size="18" /></template>Первой в очередь</AppButton>
+      </div>
       <div><h3>День</h3><ChoiceRow v-model="date" :options="days" label="День" /></div>
       <label class="time"><h3>Время</h3><input v-model="time" type="time" @input="ownTime = true" /></label>
       <p v-if="!time">Время не выбрано: дело встанет в список дня.</p>
@@ -94,6 +103,7 @@ p { color: var(--ink-2); font-size: var(--text-s); }
 .time { display: flex; align-items: center; gap: var(--s3); }
 .time h3 { margin: 0; }
 .time input { min-height: var(--tap); padding: 0 14px; border: 0; border-radius: var(--r-m); background: var(--surface-2); font: 600 1.25rem var(--font-display); }
+.quick { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .foot { display: flex; gap: var(--s2); }
 .go { flex: 1; }
 </style>
