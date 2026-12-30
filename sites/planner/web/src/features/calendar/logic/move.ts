@@ -1,6 +1,7 @@
-import { contains, periodOf, toClock, toMinutes, type Period } from './dates'
+import { contains, periodOf, toClock, type Period } from './dates'
+import { byPriority, segmentOn, type Segment, type Slot } from './freeTime'
 import { canContain } from './goals'
-import type { CalendarTask, StepDraft, TaskPatch } from './types'
+import type { CalendarTask, IsoDate, StepDraft, TaskPatch } from './types'
 
 export interface DropTarget {
   period: Period
@@ -39,37 +40,66 @@ export function moveTask(task: CalendarTask, target: DropTarget, hasSteps: boole
   return Object.keys(patch).length ? { kind: 'patch', id: task.id, patch } : { kind: 'none' }
 }
 
-/** Прилипание к сетке: задача целиком остаётся внутри суток. */
-export function snapMinutes(minutes: number, duration: number, step = 15): number {
-  return Math.max(0, Math.min(Math.floor((24 * 60 - duration) / step) * step, Math.round(minutes / step) * step))
+/** Прилипание к сетке: начало остаётся внутри суток, конец может уйти за полночь. */
+export function snapMinutes(minutes: number, step = 15): number {
+  return Math.max(0, Math.min(24 * 60 - step, Math.round(minutes / step) * step))
 }
 
-export interface Lane {
+/** Новая длина задачи, которую тянут за нижний край: по 15 минут, не меньше 15 и не дальше полуночи. */
+export function resizeTo(start: number, end: number, step = 15): number {
+  const last = Math.floor((24 * 60 - start) / step) * step
+  return Math.max(step, Math.min(last, Math.round((end - start) / step) * step))
+}
+
+export interface Lane extends Segment {
   task: CalendarTask
-  start: number
-  end: number
   lane: number
   lanes: number
 }
 
-/** Раскладка по дорожкам: пересекающиеся задачи стоят рядом, а не друг на друге. */
-export function layoutDay(tasks: CalendarTask[], fallback = 30): Lane[] {
-  const items = tasks
-    .filter(task => task.start_time)
-    .map(task => {
-      const start = toMinutes(task.start_time!)
-      return { task, start, end: start + Math.max(15, task.duration_min ?? fallback), lane: 0, lanes: 1 }
-    })
-    .sort((a, b) => a.start - b.start || b.end - a.end)
+/** Задачи одного часа, которым не хватило дорожек: на экране это одна кнопка «ещё 3». */
+export interface Crowd extends Slot {
+  tasks: CalendarTask[]
+  lanes: number
+}
 
+/** Ниже этого блок не прочитать, поэтому короткие задачи рисуем чуть выше их времени. */
+export const MIN_BLOCK = 28
+
+/** Раскладка по дорожкам: пересекающиеся задачи стоят рядом, а не друг на друге. */
+export function layoutDay(tasks: CalendarTask[], date: IsoDate, maxLanes = Infinity): { items: Lane[]; crowds: Crowd[] } {
+  const all = tasks
+    .flatMap<Lane>(task => {
+      const segment = segmentOn(task, date, 30)
+      if (!segment) return []
+      // У самой полуночи место есть только сверху.
+      const start = Math.min(segment.start, 24 * 60 - MIN_BLOCK)
+      return [{ ...segment, start, end: Math.max(segment.end, start + MIN_BLOCK), task, lane: 0, lanes: 1 }]
+    })
+    .sort((a, b) => a.start - b.start || Number(a.task.status === 'done') - Number(b.task.status === 'done') || byPriority(a.task, b.task))
+
+  const items: Lane[] = []
+  const crowds: Crowd[] = []
   let group: Lane[] = []
   let groupEnd = -1
   const close = () => {
-    const lanes = Math.max(0, ...group.map(item => item.lane)) + 1
-    for (const item of group) item.lanes = lanes
+    const lanes = Math.min(maxLanes, Math.max(0, ...group.map(item => item.lane)) + 1)
+    const crowded = group.some(item => item.lane >= maxLanes)
+    for (const item of group) {
+      item.lanes = lanes
+      if (!crowded || item.lane < lanes - 1) {
+        items.push(item)
+        continue
+      }
+      const last = crowds.at(-1)
+      if (last && item.start < last.end) {
+        last.tasks.push(item.task)
+        last.end = Math.max(last.end, item.end)
+      } else crowds.push({ start: item.start, end: item.end, tasks: [item.task], lanes })
+    }
     group = []
   }
-  for (const item of items) {
+  for (const item of all) {
     if (item.start >= groupEnd) close()
     const taken = new Set(group.filter(other => other.end > item.start).map(other => other.lane))
     while (taken.has(item.lane)) item.lane++
@@ -77,5 +107,5 @@ export function layoutDay(tasks: CalendarTask[], fallback = 30): Lane[] {
     groupEnd = Math.max(groupEnd, item.end)
   }
   close()
-  return items
+  return { items, crowds }
 }

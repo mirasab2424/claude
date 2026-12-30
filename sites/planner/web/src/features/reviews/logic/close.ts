@@ -1,4 +1,5 @@
 import { addDays, KINDS, localDay, periodOf, prevPeriod, rank, type Period } from './period'
+import { seriesOf } from './habits'
 import { reviewFor } from './stats'
 import { alive, type Day, type Horizon, type ReviewData, type TaskLike } from './types'
 
@@ -59,10 +60,13 @@ export function duePeriods(data: ReviewData, now: Date): Period[] {
 /** Незакрытые дела периодов вместе с хвостом прошлых дней: дела не должны теряться, если день не закрыли. */
 export function leftovers(data: ReviewData, periods: Period[], today: Day): Leftover[] {
   const found = new Map<string, Leftover>()
+  const habits = new Set(data.habits)
   for (const period of periods) {
     const target = addDays(period.end, 1) > today ? addDays(period.end, 1) : today
     for (const task of alive(data.tasks)) {
       if (task.status !== 'open' || task.date === null || found.has(task.id)) continue
+      // Привычка сама переезжает на свой ближайший день, закрывать её нечем.
+      if (habits.has(seriesOf(task))) continue
       if (rank(task.horizon) > rank(period.kind) || periodOf(task.horizon, task.date).end > period.end) continue
       // Повтор не переносим: у следующего дня будет свой. Цели хранят дату началом периода.
       found.set(task.id, { task, action: task.repeat_rule ? 'skip' : 'move', moveTo: periodOf(task.horizon, target).start })

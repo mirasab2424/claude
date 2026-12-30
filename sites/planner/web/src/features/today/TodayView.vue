@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useStore } from '@/core/store'
 import { useDayHours } from '@/features/calendar/dayHours'
-import { TestStrip, useStart } from '@/features/start'
+import { TestStrip, TourStrip, useStart } from '@/features/start'
 import { useFocus } from '@/features/focus/useFocus'
 import { useSearch } from '@/features/search/useSearch'
 import { PlanButton } from '@/features/plan'
@@ -73,6 +73,10 @@ const sections = computed(() => [
   { key: 'timed', title: 'По времени', tasks: plan.value.timed },
   { key: 'anytime', title: plan.value.timed.length ? 'В любое время' : 'Задачи', tasks: plan.value.anytime },
 ].filter((s) => s.tasks.length))
+/** Сначала ближайшие цели, остальные — по касанию. */
+const GOALS_SHOWN = 3
+const allGoals = ref(false)
+const goals = computed(() => (allGoals.value ? plan.value.goals : plan.value.goals.slice(0, GOALS_SHOWN)))
 const empty = computed(() => !sections.value.length && !plan.value.finished.length)
 /** Дел на сегодня не осталось — самое время для идеи, до которой дошла очередь. */
 const idea = computed(() =>
@@ -98,10 +102,8 @@ async function move(tasks: TaskView[], to: string) {
   <div class="page">
     <header class="sky" :class="phase">
       <div class="top">
-        <IconButton label="Предыдущий день" @click="go(addDays(day, -1))"><ChevronLeft :size="22" /></IconButton>
         <button v-if="!isToday" type="button" class="back" @click="go(today)">К сегодня</button>
         <span v-else class="back">Сегодня</span>
-        <IconButton label="Следующий день" @click="go(addDays(day, 1))"><ChevronRight :size="22" /></IconButton>
         <RouterLink to="/wishes" class="gear seeds" aria-label="Привычки и идеи"><Sprout :size="21" /></RouterLink>
         <IconButton label="Поиск" class="find" @click="openSearch()"><Search :size="21" /></IconButton>
         <RouterLink to="/settings" class="gear" aria-label="Настройки"><Settings :size="21" /></RouterLink>
@@ -123,17 +125,18 @@ async function move(tasks: TaskView[], to: string) {
         </div>
       </div>
       <nav class="week" aria-label="Дни недели">
+        <button type="button" class="step" aria-label="Предыдущая неделя" @click="go(addDays(day, -7))"><ChevronLeft :size="20" /></button>
         <button v-for="d in week" :key="d.key" type="button" :class="{ now: d.key === today, busy: d.busy }" :aria-current="d.key === day ? 'date' : undefined"
           :aria-label="`${weekdayLong(d.key)}, ${fromKey(d.key).getDate()} ${monthGenitive(d.key)}`" @click="go(d.key)">
           <span>{{ weekdayShort(d.key) }}</span><b class="num">{{ fromKey(d.key).getDate() }}</b>
         </button>
+        <button type="button" class="step" aria-label="Следующая неделя" @click="go(addDays(day, 7))"><ChevronRight :size="20" /></button>
       </nav>
     </header>
 
     <div class="cols">
       <div class="list">
-        <TestStrip />
-        <PlanButton v-if="store.tasks.length" :date="day" />
+        <TourStrip />
         <section v-for="s in sections" :key="s.key" :class="s.key">
           <div class="head">
             <h2>{{ s.title }}</h2>
@@ -154,7 +157,8 @@ async function move(tasks: TaskView[], to: string) {
           <AppButton v-if="isNew" @click="router.push('/help')">Как всё устроено</AppButton>
           <AppButton v-else @click="router.push('/calendar')">Открыть календарь</AppButton>
         </EmptyState>
-        <button v-else type="button" class="add" @click="openCapture({ date: day })"><Plus :size="20" aria-hidden="true" />Добавить на {{ isToday ? 'сегодня' : 'этот день' }}</button>
+
+        <PlanButton v-if="!empty" :date="day" />
 
         <RouterLink v-if="idea" :to="{ path: '/wishes', query: { idea: idea.key } }" class="idea">
           <span><small>Есть свободное время? Вы хотели попробовать</small><b>{{ idea.title }}</b></span><ArrowRight :size="20" aria-hidden="true" />
@@ -166,12 +170,13 @@ async function move(tasks: TaskView[], to: string) {
             <li v-for="t in plan.finished" :key="t.id"><TaskRow :task="t" :today="today" :area="area(t)" @toggle="toggle(t)" @open="openTask(t.id)" /></li>
           </ul>
         </details>
+        <TestStrip />
       </div>
 
       <aside v-if="plan.goals.length" class="goals">
         <div class="head"><h2>К чему иду</h2></div>
         <ul>
-          <li v-for="g in plan.goals" :key="g.task.id" :style="areaVars(area(g.task)?.color)">
+          <li v-for="g in goals" :key="g.task.id" :style="areaVars(area(g.task)?.color)">
             <button type="button" class="goal" @click="openTask(g.task.id)">
               <span class="hz">{{ horizon(g.task) }}</span>
               <span class="gt">{{ g.task.title }}</span>
@@ -184,7 +189,8 @@ async function move(tasks: TaskView[], to: string) {
             <IconButton :label="`Добавить шаг: ${g.task.title}`" @click="openCapture({ parent_id: g.task.id, area_id: g.task.area_id, horizon: 'day', date: day })"><Plus :size="20" /></IconButton>
           </li>
         </ul>
-        <RouterLink to="/reviews" class="more">Все цели и итоги <ArrowRight :size="16" aria-hidden="true" /></RouterLink>
+        <button v-if="goals.length < plan.goals.length" type="button" class="more" @click="allGoals = true">Ещё {{ plan.goals.length - goals.length }}</button>
+        <RouterLink v-else to="/reviews" class="more">Все цели и итоги <ArrowRight :size="16" aria-hidden="true" /></RouterLink>
       </aside>
     </div>
   </div>
@@ -197,7 +203,8 @@ async function move(tasks: TaskView[], to: string) {
 .evening { background: var(--sky-evening) linear-gradient(var(--sky-evening), var(--sky-evening-2)); }
 .night { --sky-ink: #f6f2ff; --action: #f6f2ff; --on-action: #1a181e; --sun: #ffe9b8; background: var(--stars), linear-gradient(var(--sky-night), var(--sky-night-2)); background-color: var(--sky-night);
   --stars: radial-gradient(1.5px 1.5px at 12% 22%, #fffc, #0000), radial-gradient(1px 1px at 27% 9%, #fffa, #0000), radial-gradient(1.5px 1.5px at 44% 16%, #fff9, #0000), radial-gradient(1px 1px at 63% 7%, #fffc, #0000), radial-gradient(1.5px 1.5px at 78% 19%, #fffb, #0000), radial-gradient(1px 1px at 91% 33%, #fff9, #0000), radial-gradient(1px 1px at 7% 52%, #fff8, #0000); }
-.top { display: flex; align-items: center; margin: 0 -10px; padding-top: 6px; }
+.top { display: flex; align-items: center; padding-top: 6px; margin-right: -10px; }
+@media (max-width: 899px) { .week { margin-inline: -12px; } }
 .back { min-height: var(--tap); display: inline-flex; align-items: center; padding: 0 4px; font-weight: 600; }
 button.back { text-decoration: underline; text-underline-offset: 4px; }
 .gear { display: grid; place-items: center; width: var(--tap); height: var(--tap); }
@@ -211,7 +218,8 @@ h1 .month { margin-top: 6px; }
 .next-title { font: 700 2rem/1.02 var(--font-display); text-wrap: balance; overflow-wrap: anywhere; border-radius: var(--r-s); }
 .next-acts { display: flex; gap: var(--s2); margin: 6px 0; }
 .start { background: color-mix(in srgb, var(--sky-ink) 12%, transparent); }
-.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 560px; margin: var(--s3) auto 0; }
+.week { display: grid; grid-template-columns: 28px repeat(7, 1fr) 28px; gap: 2px; max-width: 560px; margin: var(--s3) auto 0; }
+.week .step { opacity: 0.75; }
 .week button { position: relative; display: grid; justify-items: center; align-content: center; height: 56px; border-radius: var(--r-m); font-size: var(--text-xs); }
 .week b { font-size: 1.375rem; line-height: 1; }
 .week button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
@@ -228,13 +236,11 @@ ul { position: relative; display: grid; gap: 6px; }
 .row-move, .row-enter-active, .row-leave-active { transition: transform var(--slow) var(--ease), opacity var(--fast); }
 .row-enter-from, .row-leave-to { opacity: 0; transform: translateX(24px); }
 .row-leave-active { position: absolute; inset-inline: 0; }
-.add { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 52px; padding: 0 17px; border: 1.5px dashed var(--ink-3); border-radius: var(--r-m); color: var(--ink-2); font-weight: 550; }
 .idea { display: flex; text-decoration: none; align-items: center; gap: var(--s3); padding: 14px 17px; border-radius: var(--r-m); background: var(--surface); }
 .idea:hover { background: var(--surface-2); }
 .idea span { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
 .idea small { color: var(--ink-2); font-size: var(--text-s); }
 .idea b { font-weight: 600; }
-.add:hover { background: var(--surface); }
 summary { min-height: var(--tap); display: flex; align-items: center; gap: var(--s2); cursor: pointer; font: 700 var(--title-s)/1 var(--font-display); }
 summary .num { color: var(--ink-3); }
 .goals li { display: flex; align-items: center; padding-right: 6px; border-radius: var(--r-m); background: var(--surface); }

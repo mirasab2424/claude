@@ -107,6 +107,41 @@ describe('экран карты', () => {
     expect(w.emitted('open-date')).toHaveLength(1)
   })
 
+  it('«Хочу побывать»: место попадает в список, а отметка исполняет желание', async () => {
+    const w = open('denied')
+    await press(w, 'Хочу побывать')
+    expect(w.text()).toContain('Куда хочется попасть?')
+    await press(w, 'Добавить место')
+    await w.get('input[type=text]').setValue('Тест: горы')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    const visits = repository.data.visits.length
+    expect(repository.data.wishes).toHaveLength(1)
+    await press(w, 'Выбрать день')
+    expect(w.emitted('open-wish')).toEqual([[repository.data.wishes[0]!.key]])
+    await w.get('.mark').trigger('submit')
+    await flushPromises()
+    expect(repository.data.wishes).toHaveLength(0)
+    expect(repository.data.visits).toHaveLength(visits + 1)
+    await undo()
+    expect(repository.data.wishes).toHaveLength(1)
+    expect(repository.data.visits).toHaveLength(visits)
+  })
+
+  it('отметка закрывает шаг, назначенный на другой день, без лишнего посещения', async () => {
+    const step = repository.data.tasks.find((x) => x.id === 'demo-task-5')!
+    Object.assign(step, { place_id: 'demo-place-cafe', date: '2099-01-01' })
+    repository.data.wishes.push({ key: 'wish:1', place_id: 'demo-place-cafe', added: today, step_id: step.id, date: step.date })
+    const visits = repository.data.visits.length
+    const w = open('denied')
+    await press(w, 'Я здесь')
+    await press(w, 'Тест: кафе')
+    expect(step.status).toBe('done')
+    expect(repository.data.visits).toHaveLength(visits)
+    await undo()
+    expect(step.status).toBe('open')
+  })
+
   it('ошибка сохранения видна', async () => {
     repository.saveVisit = () => Promise.reject(new Error('нет места'))
     const w = open({ lat: 50.0797, lng: 14.4297, accuracy: 10 })

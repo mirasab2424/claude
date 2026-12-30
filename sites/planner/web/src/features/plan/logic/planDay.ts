@@ -1,11 +1,11 @@
 import type { Task } from '@/core/types'
-import { periodOf, toMinutes } from '@/features/calendar/logic/dates'
+import { addDays, periodOf, toMinutes } from '@/features/calendar/logic/dates'
 import { withRepeats } from '@/features/calendar/logic/repeats'
 import type { CalendarTask } from '@/features/calendar/logic/types'
 import { Candidates, isAuto, RANK } from './candidates'
 import { History } from './estimate'
 import { giveUps } from './giveUp'
-import { block, clock, endOf, fitAt, openSlots, roomLeft, type Fixed } from './room'
+import { block, clock, endOf, fitAt, openSlots, roomLeft, tailsOn, type Fixed } from './room'
 import type { Candidate, Plan, PlanInput } from './types'
 
 /** Дела, которых на этот день никто не обещал, — в меру: иначе план невыполним и его бросают. */
@@ -27,7 +27,7 @@ export function planDay(input: PlanInput): Plan {
   if (date < now.date) return plan
   const isToday = date === now.date
 
-  const all: CalendarTask[] = withRepeats(input.tasks, periodOf('day', date), now.date, input.occurrences)
+  const all: CalendarTask[] = withRepeats(input.tasks, { ...periodOf('day', date), from: addDays(date, -7) }, now.date, input.occurrences)
   const mine = all.filter(task => task.horizon === 'day' && task.status === 'open' && task.date === date)
 
   // 1. Что стоит на месте, а что планировщик вправе двигать.
@@ -52,12 +52,14 @@ export function planDay(input: PlanInput): Plan {
     else flexible.push(candidates.make(task, 'own', date))
   }
 
+  fixed.push(...tailsOn(date, all, now).filter(one => one.task.id !== active?.id))
+
   // Два назначенных дела на одно время: менее важное ищет себе другое место.
-  fixed.sort((a, b) => Number(!!b.task.repeat_of || b.start === now.minutes) - Number(!!a.task.repeat_of || a.start === now.minutes)
+  fixed.sort((a, b) => Number(!!b.tail) - Number(!!a.tail) || Number(!!b.task.repeat_of || b.start === now.minutes) - Number(!!a.task.repeat_of || a.start === now.minutes)
     || RANK[a.task.importance] - RANK[b.task.importance] || (a.start ?? 0) - (b.start ?? 0))
   const calm: Fixed[] = []
   for (const item of fixed) {
-    const other = item.start === null || item.task.repeat_of || kept.has(item.task.id)
+    const other = item.start === null || item.tail || item.task.repeat_of || kept.has(item.task.id)
       ? undefined
       : calm.find(one => one.start !== null && one.start < item.start! + item.duration && item.start! < one.start + one.duration)
     if (other) flexible.push(candidates.make(item.task, 'clash', date, { preferred: item.start, reason: `Пересекается с «${other.task.title}»` }))
@@ -126,7 +128,7 @@ export function planDay(input: PlanInput): Plan {
   const release = (blocked: (one: Layout) => boolean, below: number, reason: string) => {
     if (!blocked(layout)) return
     const weak = fixed
-      .filter(one => !one.task.repeat_of && !kept.has(one.task.id) && one.start !== null && one.start > now.minutes * Number(isToday) && RANK[one.task.importance] > below)
+      .filter(one => !one.tail && !one.task.repeat_of && !kept.has(one.task.id) && one.start !== null && one.start > now.minutes * Number(isToday) && RANK[one.task.importance] > below)
       .sort((a, b) => RANK[b.task.importance] - RANK[a.task.importance] || weight(a) - weight(b) || a.duration - b.duration)
     const gone: Fixed[] = []
     for (const one of weak) {

@@ -4,6 +4,7 @@ import { AppButton, areaVars } from '@/ui'
 import { useCalendar } from '../context'
 import { contains, monthName, monthsOf, periodOf } from '../logic/dates'
 import { tasksOf } from '../logic/goals'
+import { everydayIn } from '../logic/repeats'
 import type { IsoDate } from '../logic/types'
 import { useDrag } from '../useDrag'
 import GoalRow from './GoalRow.vue'
@@ -15,9 +16,10 @@ const SHOWN = 4
 
 const year = computed(() => periodOf('year', props.date))
 const goals = computed(() => tasksOf(year.value, calendar.tasks.value))
+const everyday = computed(() => everydayIn(calendar.tasks.value))
 const months = computed(() => monthsOf(props.date).map(period => {
   const small = calendar.tasks.value.filter(task =>
-    (task.horizon === 'day' || task.horizon === 'week') && task.status !== 'skipped' && task.date !== null && contains(period, task.date))
+    (task.horizon === 'day' || task.horizon === 'week') && task.status !== 'skipped' && !everyday.value(task) && task.date !== null && contains(period, task.date))
   return { period, goals: tasksOf(period, calendar.tasks.value), total: small.length, done: small.filter(task => task.status === 'done').length }
 }))
 </script>
@@ -42,8 +44,8 @@ const months = computed(() => monthsOf(props.date).map(period => {
         <button type="button" class="cal-monthcard__name" @click="calendar.go('month', month.period.from)">{{ monthName(month.period.from) }}</button>
         <button
           v-for="goal in month.goals.slice(0, SHOWN)" :key="goal.id" type="button" class="cal-monthcard__goal"
-          :class="{ 'is-done': goal.status === 'done', 'is-dragged': drag.state.task?.id === goal.id }" :style="areaVars(calendar.areaOf(goal)?.color)"
-          @pointerdown="drag.start($event, goal)" @click="calendar.open(goal)"
+          :class="{ 'is-done': goal.status === 'done', 'is-dragged': drag.state.task?.id === goal.id, 'is-picked': calendar.isPicked(goal) }" :style="areaVars(calendar.areaOf(goal)?.color)"
+          @pointerdown="drag.start($event, goal)" @click="calendar.open(goal, $event)"
         >{{ goal.title }}</button>
         <small v-if="month.goals.length > SHOWN">ещё {{ month.goals.length - SHOWN }}</small>
         <small v-if="month.total">Сделано {{ month.done }} из {{ month.total }}</small>

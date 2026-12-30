@@ -31,7 +31,7 @@ describe('периоды', () => {
 })
 
 describe('события', () => {
-  const base: MapData = { areas: [], places: [place('gym', 50, 14, 'sport')], visits: [], tasks: [] }
+  const base: MapData = { areas: [], places: [place('gym', 50, 14, 'sport')], visits: [], tasks: [], wishes: [] }
 
   it('выполненная задача с местом попадает на карту сама, невыполненная нет', () => {
     expect(buildEvents({ ...base, tasks: [task({})] })).toEqual([])

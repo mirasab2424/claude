@@ -1,0 +1,13 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="add" android:enabled="true" android:icon="@drawable/ic_plus" android:shortcutShortLabel="@string/quick_add">
+        <intent android:action="android.intent.action.INSERT" android:targetPackage="kz.lifeplan" android:targetClass="kz.lifeplan.mobile.ui.QuickAddActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="voice" android:enabled="true" android:icon="@drawable/ic_mic" android:shortcutShortLabel="@string/quick_voice">
+        <intent android:action="android.intent.action.INSERT" android:targetPackage="kz.lifeplan" android:targetClass="kz.lifeplan.mobile.ui.QuickAddActivity">
+            <extra android:name="voice" android:value="true" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="here" android:enabled="true" android:icon="@drawable/ic_map_pin" android:shortcutShortLabel="@string/i_am_here">
+        <intent android:action="kz.lifeplan.HERE" android:targetPackage="kz.lifeplan" android:targetClass="kz.lifeplan.mobile.ui.MainActivity" />
+    </shortcut>
+</shortcuts>

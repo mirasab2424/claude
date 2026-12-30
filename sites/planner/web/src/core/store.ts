@@ -1,4 +1,4 @@
-import { computed, reactive, shallowReactive } from 'vue'
+import { computed, reactive, readonly, ref, shallowReactive } from 'vue'
 import { localDay, stamp, today } from './dates'
 import { db, keyOf, WEAK_TIME, type Dirty, type StoredRecord } from './db'
 import { TABLES, defaultsOf } from './schema'
@@ -43,8 +43,21 @@ interface Edit {
 /** Правки, которые уже на экране, но ещё пишутся в IndexedDB: ключ записи → правки по порядку. */
 const inflight = new Map<string, Edit[]>()
 
+/**
+ * Учебный режим: на экране выдуманные дела, правки живут только в памяти. Настоящие данные лежат в IndexedDB
+ * и продолжают синхронизироваться; перезагрузка страницы просто возвращает их.
+ */
+const practice = ref(false)
+export const inPractice = readonly(practice)
+/** Отмена, взятая в одном режиме, не должна сработать в другом. */
+let era = 0
+/** Настоящие записи, пришедшие во время учебного режима. */
+let unseen: StoredRecord[] = []
+
 /** Показывает сохранённую запись вместе с правками, которые ещё пишутся. */
-function show({ key, table, value }: StoredRecord) {
+function show(row: StoredRecord) {
+  if (practice.value) return void unseen.push(row)
+  const { key, table, value } = row
   const waiting = inflight.get(key)
   mapOf(table).set(value.id, waiting?.length ? Object.assign({}, value, ...waiting.map((e) => e.patch)) : value)
 }
@@ -131,6 +144,7 @@ export const hasUnsaved = () => inflight.size > 0
 
 /** Записывает правки одним шагом: сразу на экран, затем в IndexedDB. Возвращает отмену. */
 async function commit(ops: Op[]): Promise<Undo> {
+  const mine = era
   const at = stamp()
   const undo: Op[] = []
   const edits = new Map<string, Edit>()
@@ -166,8 +180,8 @@ async function commit(ops: Op[]): Promise<Undo> {
     } else edits.set(key, { key, table: op.table, id: op.id, patch, derived: op.derived ?? [], fresh: fresh ?? map.get(op.id)! })
   }
 
-  if (edits.size) await save([...edits.values()], at)
-  return async () => void (await commit(undo))
+  if (edits.size && !practice.value) await save([...edits.values()], at)
+  return async () => { if (mine === era) await commit(undo) }
 }
 
 export type Changes = Partial<Record<TableName, AnyRecord[]>>
@@ -206,6 +220,29 @@ export async function applyRemote(changes: Changes): Promise<void> {
 export async function loadAll(): Promise<void> {
   for (const t of TABLES) mapOf(t).clear()
   for (const row of await db.records.toArray()) mapOf(row.table).set(row.value.id, row.value)
+}
+
+/** keep — какие настоящие записи видны и в учебном режиме (типы задач, часы дня). */
+export async function enterPractice(ops: Op[], keep: (table: TableName, record: AnyRecord) => boolean): Promise<void> {
+  if (practice.value) return
+  practice.value = true
+  era++
+  for (const t of TABLES) {
+    for (const [id, record] of mapOf(t)) if (!keep(t, record)) mapOf(t).delete(id)
+  }
+  await commit(ops)
+}
+
+export async function leavePractice(): Promise<void> {
+  if (!practice.value) return
+  unseen = []
+  const rows = await db.records.toArray()
+  // Дальше без ожиданий: экран не должен увидеть пустое хранилище.
+  era++
+  practice.value = false
+  for (const t of TABLES) mapOf(t).clear()
+  ;[...rows, ...unseen].forEach(show)
+  unseen = []
 }
 
 export async function clearLocal(): Promise<void> {

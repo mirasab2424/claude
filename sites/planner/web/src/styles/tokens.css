@@ -107,7 +107,7 @@
 }
 
 /* Идёт таймер: на телефоне подсказка и сообщения встают над его полоской, а не поверх неё */
-@media (max-width: 899px) { :root:has(.timer-pill) { --dock: 64px; } }
+@media (max-width: 899px) { :root:has(.timer-pill) { --dock: 64px; } :root:has(.tour) { --dock: 148px; } }
 
 /* Сайт открыт внутри приложения: полосы разделов нет, место под неё не оставляем */
 :root[data-app] { --tabbar: 0px; --rail: 0px; }

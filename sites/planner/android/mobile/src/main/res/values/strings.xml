@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Планирование жизни</string>
+    <string name="app_short">План</string>
+    <string name="quick_add">Новая задача</string>
+    <string name="quick_voice">Сказать задачу</string>
+    <string name="i_am_here">Я здесь</string>
+    <string name="add_as_task">В задачи</string>
+    <string name="widget_today">Задачи на сегодня</string>
+    <string name="channel_tasks">Напоминания о задачах</string>
+    <string name="channel_digest">Утренний план и вечерний остаток</string>
+    <string name="done">Готово</string>
+    <string name="snooze">Через 30 мин</string>
+    <string name="tomorrow">Завтра</string>
+    <string name="all_tomorrow">Всё на завтра</string>
+    <string name="how_was_it">Сделано. Как прошло?</string>
+    <string name="rate_good">Хорошо</string>
+    <string name="rate_bad">Так себе</string>
+    <string name="write_conclusion">Вывод</string>
+    <string name="conclusion_hint">Что получилось, что изменить</string>
+</resources>
