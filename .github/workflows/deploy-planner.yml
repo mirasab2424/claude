@@ -54,7 +54,7 @@ jobs:
         run: '[[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "Нужен полный хеш проверенного коммита"; exit 1; }'
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.commit || github.sha }}
 
@@ -89,7 +89,7 @@ jobs:
 
       - name: Setup Node
         if: ${{ contains(fromJSON('["upload","update"]'), inputs.action) }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -110,7 +110,7 @@ jobs:
       # Метка залитых файлов переезжает вместе с сайтом, поэтому update заливает только изменённое.
       - name: Upload by FTP
         if: ${{ contains(fromJSON('["upload","update"]'), inputs.action) }}
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
@@ -158,7 +158,7 @@ jobs:
 
       - name: Setup code (encrypted)
         if: inputs.action == 'upload'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: setup-code
           path: setup-code.enc
