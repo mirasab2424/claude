@@ -6,17 +6,18 @@ const Solo = (() => {
   let stop = () => {};
   const top = (t) => html`<header class="bar"><a class="back" href="/" data-go aria-label="На главную">←</a><b>${t}</b></header>`;
 
-  /* Крокодил / Кто я?: слово, минута, счёт команд. */
-  function words(root, head) {
-    const st = { teams: ['Мандарины', 'Снежинки'], score: [0, 0], turn: 0, sec: 60, mode: head ? 'heroes' : 'hard', how: 'show' };
+  /* Крокодил / Кто я? / Крокодил наоборот (back: показывает вся команда, угадывает один): слово, минута, счёт команд. */
+  function words(root, head, back = false) {
+    const name = head ? 'Кто я?' : back ? 'Крокодил наоборот' : 'Крокодил';
+    const st = { teams: ['Мандарины', 'Снежинки'], score: [0, 0], turn: 0, sec: 60, mode: head ? 'heroes' : back ? 'easy' : 'hard', how: 'show' };
     const modes = head ? [] : [['hard', 'Сложные', 'слова с подвохом'], ['phrases', 'Сценки', 'целая ситуация'], ['easy', 'Простые', 'для разминки']];
     const setup = () => {
       stop();
-      root.innerHTML = String(html`${top(head ? 'Кто я?' : 'Крокодил')}<main class="solo">
-        <h1>${head ? 'Кто я?' : 'Крокодил'}</h1>
-        <p class="lead">${head ? 'Приложите телефон ко лбу экраном к остальным. Они подсказывают, не называя слово. Верный ответ — сосед нажимает «Угадано».' : 'Возьмите телефон, посмотрите слово и покажите или объясните его своей команде. Время хода: 60 секунд.'}</p>
+      root.innerHTML = String(html`${top(name)}<main class="solo">
+        <h1>${name}</h1>
+        <p class="lead">${head ? 'Приложите телефон ко лбу экраном к остальным. Они подсказывают, не называя слово. Верный ответ — сосед нажимает «Угадано».' : back ? 'Угадывает один, а вся его команда молча показывает слово жестами. Держите телефон экраном к команде и сами не подглядывайте. Угадали — кто-нибудь из команды нажимает «Угадано». На ход 60 секунд.' : 'Возьмите телефон, посмотрите слово и покажите или объясните его своей команде. Время хода: 60 секунд.'}</p>
         ${head ? '' : html`<div class="seg" role="group" aria-label="Слова">${modes.map(([k, n, s]) => html`<button type="button" data-mode="${k}" aria-pressed="${st.mode === k}"><b>${n}</b><small>${s}</small></button>`)}</div>
-        <div class="seg" role="group" aria-label="Как играть"><button type="button" data-how="show" aria-pressed="${st.how === 'show'}"><b>Показывать</b><small>молча, жестами</small></button><button type="button" data-how="say" aria-pressed="${st.how === 'say'}"><b>Объяснять</b><small>без однокоренных</small></button></div>`}
+        ${back ? '' : html`<div class="seg" role="group" aria-label="Как играть"><button type="button" data-how="show" aria-pressed="${st.how === 'show'}"><b>Показывать</b><small>молча, жестами</small></button><button type="button" data-how="say" aria-pressed="${st.how === 'say'}"><b>Объяснять</b><small>без однокоренных</small></button></div>`}`}
         <div class="teams">${st.teams.map((t, i) => html`<label class="team${st.turn === i ? ' now' : ''}"><input data-team="${i}" value="${t}" maxlength="16" aria-label="Команда ${i + 1}"><output>${st.score[i]}</output></label>`)}</div>
         <button class="btn big" data-start>Ход команды «${st.teams[st.turn]}»</button>
         ${st.teams.length < 4 ? html`<button class="btn ghost" data-more>Добавить команду</button>` : ''}
@@ -32,7 +33,7 @@ const Solo = (() => {
     };
     const ready = () => {
       let n = 3; root.oninput = null; root.onclick = null;
-      const show = () => { root.innerHTML = String(html`<main class="solo mid"><p class="lead">${head ? 'Телефон ко лбу!' : 'Экран видит только ведущий'}</p><p class="huge">${n}</p></main>`); FX.play('tick'); };
+      const show = () => { root.innerHTML = String(html`<main class="solo mid"><p class="lead">${head ? 'Телефон ко лбу!' : back ? 'Поверните экран к команде!' : 'Экран видит только ведущий'}</p><p class="huge">${n}</p></main>`); FX.play('tick'); };
       show(); const t = setInterval(() => { if (--n) show(); else { clearInterval(t); play(); } }, 1000); stop = () => clearInterval(t);
     };
     const play = () => {
@@ -208,7 +209,7 @@ const Solo = (() => {
   document.addEventListener('visibilitychange', () => { if (live && !document.hidden) awake(); });
 
   return {
-    run(name, root) { live = true; awake(); stop(); stop = () => {}; root.onclick = root.oninput = root.onsubmit = null; root.className = 'soloroot'; ({ krokodil: () => words(root, false), ktoya: () => words(root, true), fanty: () => fanty(root), luck: () => luck(root), hlopushka: () => popper(root), tri: () => three(root), ili: () => either(root), midnight: () => midnight(root) })[name](); },
+    run(name, root) { live = true; awake(); stop(); stop = () => {}; root.onclick = root.oninput = root.onsubmit = null; root.className = 'soloroot'; ({ krokodil: () => words(root, false), ktoya: () => words(root, true), naoborot: () => words(root, false, true), fanty: () => fanty(root), luck: () => luck(root), hlopushka: () => popper(root), tri: () => three(root), ili: () => either(root), midnight: () => midnight(root) })[name](); },
     stop() { live = false; lock?.release().catch(() => {}); lock = null; stop(); stop = () => {}; },
   };
 })();
